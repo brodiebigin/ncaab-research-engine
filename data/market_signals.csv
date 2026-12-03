@@ -179,8 +179,8 @@ pbk_44538635ebc3a7c5f199,2026-12-05T00:00:00Z,Iona Gaels,Quinnipiac Bobcats,Play
 pbk_44538635ebc3a7c5f199,2026-12-05T00:00:00Z,Iona Gaels,Quinnipiac Bobcats,Playbook API aggregate splits,moneyline,home,61.0,66.0,5.0,7,ordinary public split,False
 pbk_44538635ebc3a7c5f199,2026-12-05T00:00:00Z,Iona Gaels,Quinnipiac Bobcats,Playbook API aggregate splits,total,over,43.0,39.0,-4.0,8,ordinary public split,False
 pbk_44538635ebc3a7c5f199,2026-12-05T00:00:00Z,Iona Gaels,Quinnipiac Bobcats,Playbook API aggregate splits,total,under,57.0,61.0,4.0,8,ordinary public split,False
-pbk_45f925e66ed50205843f,2026-12-05T00:00:00Z,Seton Hall Pirates,Kansas St Wildcats,Playbook API aggregate splits,spread,away,40.0,34.0,-6.0,8,ordinary public split,False
-pbk_45f925e66ed50205843f,2026-12-05T00:00:00Z,Seton Hall Pirates,Kansas St Wildcats,Playbook API aggregate splits,spread,home,60.0,66.0,6.0,8,ordinary public split,False
+pbk_45f925e66ed50205843f,2026-12-05T00:00:00Z,Seton Hall Pirates,Kansas St Wildcats,Playbook API aggregate splits,spread,away,41.0,35.0,-6.0,8,ordinary public split,False
+pbk_45f925e66ed50205843f,2026-12-05T00:00:00Z,Seton Hall Pirates,Kansas St Wildcats,Playbook API aggregate splits,spread,home,59.0,65.0,6.0,8,ordinary public split,False
 pbk_45f925e66ed50205843f,2026-12-05T00:00:00Z,Seton Hall Pirates,Kansas St Wildcats,Playbook API aggregate splits,moneyline,away,25.0,30.0,5.0,7,ordinary public split,False
 pbk_45f925e66ed50205843f,2026-12-05T00:00:00Z,Seton Hall Pirates,Kansas St Wildcats,Playbook API aggregate splits,moneyline,home,75.0,70.0,-5.0,7,ordinary public split,False
 pbk_45f925e66ed50205843f,2026-12-05T00:00:00Z,Seton Hall Pirates,Kansas St Wildcats,Playbook API aggregate splits,total,over,44.0,40.0,-4.0,8,ordinary public split,False
