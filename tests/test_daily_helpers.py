@@ -66,6 +66,18 @@ class DailyScheduleTests(unittest.TestCase):
         self.assertEqual(merged[0]["home_score"], 80)
         self.assertEqual(merged[0]["away_score"], 70)
 
+    def test_ncaa_final_score_wins_when_sources_conflict(self):
+        ncaa = {"game_id":"10", "date":"12/03/2026", "home_team":"Radford",
+                "away_team":"Virginia-Lynchburg", "status":"STATUS_FINAL",
+                "home_score":80, "away_score":70}
+        espn = {"game_id":"espn:10", "date":"2026-12-03", "home_team":"Radford",
+                "away_team":"VA Lynchburg", "status":"STATUS_FINAL",
+                "home_score":75, "away_score":70}
+        merged = merge_schedule_history([ncaa], [espn])
+        self.assertEqual(len(merged), 1)
+        self.assertEqual(merged[0]["home_score"], 80)
+        self.assertEqual(merged[0]["away_score"], 70)
+
     def test_final_result_cannot_be_overwritten_by_live_snapshot(self):
         final = {"game_id": "123", "date":"12/03/2026", "home_team":"Home U", "away_team":"Away U", "status": "STATUS_FINAL", "home_score": 81, "away_score": 75}
         live = {"game_id": "123.0", "date":"12/03/2026", "home_team":"Home U", "away_team":"Away U", "status": "STATUS_IN_PROGRESS", "home_score": 40, "away_score": 38}
