@@ -61,7 +61,7 @@ class CLVTests(unittest.TestCase):
         updates, row = self._run(ticket, [self._history("moneyline", "home", None, 1.8)])
         self.assertEqual(updates, 1)
         self.assertAlmostEqual(float(row["clv"]), (1/1.8) - (110/210), places=5)
-        self.assertEqual(row["clv_type"], "implied_probability")
+        self.assertEqual(row["clv_type"], "raw_implied_probability")
 
 
 if __name__ == "__main__":
