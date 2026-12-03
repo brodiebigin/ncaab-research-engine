@@ -22,6 +22,15 @@ class ModelTests(unittest.TestCase):
     def test_decimal_price_math(self):
         self.assertAlmostEqual(decimal_to_implied(1.909), 1/1.909, places=6)
         self.assertAlmostEqual(ev_per_unit_decimal(0.55, 1.909), 0.55*0.909-0.45, places=6)
+    def test_team_alias_collision_is_rejected(self):
+        import pandas as pd
+        frame = pd.DataFrame([
+            {"team":"UConn","adjoe":110,"adjde":95,"adjt":68},
+            {"team":"Connecticut","adjoe":109,"adjde":96,"adjt":67},
+        ])
+        with self.assertRaises(ValueError):
+            build_team_lookup(frame)
+
     def test_team_aliases(self):
         self.assertEqual(_norm_team('Western Ill.'), _norm_team('Western Illinois'))
         self.assertEqual(_norm_team('CSU Bakersfield'), _norm_team('Cal St. Bakersfield'))
