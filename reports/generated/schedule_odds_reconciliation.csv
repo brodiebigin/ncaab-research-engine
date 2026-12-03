@@ -28,18 +28,3 @@ schedule_game_id,home_team,away_team,odds_game_found,odds_game_id,status
 6654401,UC Irvine,UC Riverside,True,1641409828.0,MATCHED
 6655015,Portland St.,Eastern Wash.,True,1641413576.0,MATCHED
 6648948,UC San Diego,California Baptist,True,1641410218.0,MATCHED
-espn:401925752,C Connecticut,Mitchell,False,,NO_ODDS_GAME_MATCH
-espn:401922056,Radford,VA Lynchburg,False,,NO_ODDS_GAME_MATCH
-espn:401926155,SE Missouri,Mission,False,,NO_ODDS_GAME_MATCH
-espn:401919206,Green Bay,N Illinois,False,,NO_ODDS_GAME_MATCH
-espn:401925068,Nicholls,UT Rio Grande,False,,NO_ODDS_GAME_MATCH
-espn:401920955,S Illinois,Washington St,False,,NO_ODDS_GAME_MATCH
-espn:401920850,St Thomas,N Central (MN),False,,NO_ODDS_GAME_MATCH
-espn:401913419,N Arizona,Montana,False,,NO_ODDS_GAME_MATCH
-espn:401913417,N Colorado,Idaho,False,,NO_ODDS_GAME_MATCH
-espn:401911526,N Dakota St,UC Davis,False,,NO_ODDS_GAME_MATCH
-espn:401917378,Bakersfield,Santa Barbara,False,,NO_ODDS_GAME_MATCH
-espn:401917379,CSU Northridge,Cal Poly,False,,NO_ODDS_GAME_MATCH
-espn:401917374,Fullerton,Sacramento St,False,,NO_ODDS_GAME_MATCH
-espn:401913416,Portland St,E Washington,False,,NO_ODDS_GAME_MATCH
-espn:401917377,UC San Diego,CA Baptist,False,,NO_ODDS_GAME_MATCH

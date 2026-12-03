@@ -28,18 +28,3 @@ game_id,date,tip_time,home_team,away_team,projection_status,reason,home_rating_f
 6654401,12/03/2026,10:00 PM ET,UC Irvine,UC Riverside,PROJECTED,Both teams matched the ratings lookup,,,
 6655015,12/03/2026,10:00 PM ET,Portland St.,Eastern Wash.,PROJECTED,Both teams matched the ratings lookup,,,
 6648948,12/03/2026,10:30 PM ET,UC San Diego,California Baptist,PROJECTED,Both teams matched the ratings lookup,,,
-espn:401925752,2026-12-03,7:00 PM ET,C Connecticut,Mitchell,MISSING_TEAM_RATING,Named missing team(s) require alias or non-D-I classification,False,False,C Connecticut; Mitchell
-espn:401922056,2026-12-03,7:00 PM ET,Radford,VA Lynchburg,MISSING_TEAM_RATING,Named missing team(s) require alias or non-D-I classification,True,False,VA Lynchburg
-espn:401926155,2026-12-03,7:30 PM ET,SE Missouri,Mission,MISSING_TEAM_RATING,Named missing team(s) require alias or non-D-I classification,False,False,SE Missouri; Mission
-espn:401919206,2026-12-03,7:30 PM ET,Green Bay,N Illinois,MISSING_TEAM_RATING,Named missing team(s) require alias or non-D-I classification,True,False,N Illinois
-espn:401925068,2026-12-03,8:00 PM ET,Nicholls,UT Rio Grande,MISSING_TEAM_RATING,Named missing team(s) require alias or non-D-I classification,True,False,UT Rio Grande
-espn:401920955,2026-12-03,8:00 PM ET,S Illinois,Washington St,MISSING_TEAM_RATING,Named missing team(s) require alias or non-D-I classification,False,True,S Illinois
-espn:401920850,2026-12-03,8:00 PM ET,St Thomas,N Central (MN),MISSING_TEAM_RATING,Named missing team(s) require alias or non-D-I classification,True,False,N Central (MN)
-espn:401913419,2026-12-03,8:00 PM ET,N Arizona,Montana,MISSING_TEAM_RATING,Named missing team(s) require alias or non-D-I classification,False,True,N Arizona
-espn:401913417,2026-12-03,8:00 PM ET,N Colorado,Idaho,MISSING_TEAM_RATING,Named missing team(s) require alias or non-D-I classification,False,True,N Colorado
-espn:401911526,2026-12-03,8:00 PM ET,N Dakota St,UC Davis,MISSING_TEAM_RATING,Named missing team(s) require alias or non-D-I classification,False,True,N Dakota St
-espn:401917378,2026-12-03,9:30 PM ET,Bakersfield,Santa Barbara,MISSING_TEAM_RATING,Named missing team(s) require alias or non-D-I classification,False,False,Bakersfield; Santa Barbara
-espn:401917379,2026-12-03,10:00 PM ET,CSU Northridge,Cal Poly,MISSING_TEAM_RATING,Named missing team(s) require alias or non-D-I classification,False,True,CSU Northridge
-espn:401917374,2026-12-03,10:00 PM ET,Fullerton,Sacramento St,MISSING_TEAM_RATING,Named missing team(s) require alias or non-D-I classification,False,True,Fullerton
-espn:401913416,2026-12-03,10:00 PM ET,Portland St,E Washington,MISSING_TEAM_RATING,Named missing team(s) require alias or non-D-I classification,True,False,E Washington
-espn:401917377,2026-12-03,10:30 PM ET,UC San Diego,CA Baptist,MISSING_TEAM_RATING,Named missing team(s) require alias or non-D-I classification,True,False,CA Baptist
