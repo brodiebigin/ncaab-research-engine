@@ -5,6 +5,7 @@ publisher's text, link, timestamp and official/unofficial label. They are never
 converted into player availability adjustments automatically.
 """
 from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
 from email.utils import parsedate_to_datetime
 from html import unescape
 from xml.etree import ElementTree as ET
@@ -35,13 +36,33 @@ def fetch_availability_changes():
         pub_date = (item.findtext("pubDate", default="") or "").strip()
         if not title and not description:
             continue
-        try:
-            parsed = parsedate_to_datetime(pub_date)
-            if parsed.tzinfo is None:
-                parsed = parsed.replace(tzinfo=timezone.utc)
-            published = parsed.astimezone(timezone.utc).isoformat()
-        except (TypeError, ValueError, OverflowError):
-            published = ""
+        parsed = None
+        if pub_date:
+            try:
+                parsed = parsedate_to_datetime(pub_date)
+                if parsed.tzinfo is None:
+                    parsed = parsed.replace(tzinfo=timezone.utc)
+            except (TypeError, ValueError, OverflowError):
+                parsed = None
+        # The publisher's RSS currently embeds "posted ... PT" in the
+        # description rather than pubDate. Parse that explicit timestamp.
+        if parsed is None:
+            match = re.search(
+                r"posted\\s+(?:[A-Za-z]{3}\\s+)?([A-Za-z]{3}\\s+\\d{1,2},\\s+\\d{1,2}:\\d{2}\\s+[AP]M)\\s+PT",
+                description,
+                re.IGNORECASE,
+            )
+            if match:
+                try:
+                    local_time = datetime.strptime(match.group(1), "%b %d, %I:%M %p")
+                    local_time = local_time.replace(
+                        year=datetime.now(timezone.utc).year,
+                        tzinfo=ZoneInfo("America/Los_Angeles"),
+                    )
+                    parsed = local_time.astimezone(timezone.utc)
+                except (TypeError, ValueError, OverflowError):
+                    parsed = None
+        published = parsed.astimezone(timezone.utc).isoformat() if parsed else ""
         combined = " — ".join(part for part in (title, description) if part)
         unofficial = bool(re.search(r"\bunofficial\b", combined, re.IGNORECASE))
         rows.append({
