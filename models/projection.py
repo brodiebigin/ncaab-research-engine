@@ -130,7 +130,9 @@ def project_game(home: str, away: str, lookup: dict, neutral_site: bool = False)
     pace = (h_t + a_t) / 2.0
     h_eff, a_eff = (h_o + a_d) / 2.0, (a_o + h_d) / 2.0
     hca = 0.0 if neutral_site else HOME_COURT_POINTS
-    home_pts, away_pts = pace * h_eff / 100.0 + hca, pace * a_eff / 100.0
+    # Home court changes the expected margin, not the combined game total.
+    home_pts = pace * h_eff / 100.0 + hca / 2.0
+    away_pts = pace * a_eff / 100.0 - hca / 2.0
     return {
         "home_team": home, "away_team": away, "projected_home": round(home_pts, 2),
         "projected_away": round(away_pts, 2), "projected_margin_home": round(home_pts-away_pts, 2),
