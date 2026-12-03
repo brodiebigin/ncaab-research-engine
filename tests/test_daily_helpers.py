@@ -21,6 +21,8 @@ class DailyScheduleTests(unittest.TestCase):
         after_tip = datetime(2026, 12, 3, 23, 1, tzinfo=timezone.utc)
         game = {"date":"12/03/2026", "tip_time":"6:00 PM ET", "status":"pre"}
         self.assertTrue(is_pregame_game(game, before_tip))
+        espn_game = {"date":"2026-12-03", "tip_time":"6:00 PM ET", "status":"STATUS_SCHEDULED"}
+        self.assertTrue(is_pregame_game(espn_game, before_tip))
         self.assertFalse(is_pregame_game(game, after_tip))
         self.assertFalse(is_pregame_game({**game, "status":"live"}, before_tip))
         self.assertFalse(is_pregame_game({"date":"12/03/2026"}, before_tip))
