@@ -28,3 +28,4 @@ game_id,date,tip_time,home_team,away_team,projection_status,reason,home_rating_f
 6654401,12/03/2026,10:00 PM ET,UC Irvine,UC Riverside,PROJECTED,Both teams matched the ratings lookup,,,
 6655015,12/03/2026,10:00 PM ET,Portland St.,Eastern Wash.,PROJECTED,Both teams matched the ratings lookup,,,
 6648948,12/03/2026,10:30 PM ET,UC San Diego,California Baptist,PROJECTED,Both teams matched the ratings lookup,,,
+espn:401916292,2026-12-03T23:00Z,2026-12-03T23:00Z,Indiana,W Illinois,MISSING_TEAM_RATING,Named missing team(s) require alias or non-D-I classification,True,False,W Illinois

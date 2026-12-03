@@ -1,0 +1,2 @@
+espn_event_id,date,home_team,away_team,home_score,away_score,status,neutral_site,venue,source
+401916292,2026-12-03T23:00Z,Indiana,W Illinois,0,0,STATUS_SCHEDULED,False,Simon Skjodt Assembly Hall,ESPN public scoreboard
