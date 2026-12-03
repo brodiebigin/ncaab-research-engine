@@ -89,6 +89,38 @@ def merge_schedule_sources(ncaa_rows, espn_rows):
     return merged, added
 
 
+def align_odds_rows_to_game(game, odds_rows):
+    """Orient provider markets to the canonical schedule home/away teams."""
+    target_home = _norm_team(game.get("home_team", ""))
+    target_away = _norm_team(game.get("away_team", ""))
+    aligned = []
+    for source in odds_rows:
+        source_home = _norm_team(source.get("home_team", ""))
+        source_away = _norm_team(source.get("away_team", ""))
+        if source_home == target_home and source_away == target_away:
+            aligned.append(dict(source))
+            continue
+        if source_home != target_away or source_away != target_home:
+            continue
+        row = dict(source)
+        row["home_team"], row["away_team"] = game.get("home_team"), game.get("away_team")
+        if row.get("market") in ("spread", "moneyline") and row.get("side") in ("home", "away"):
+            row["side"] = "away" if row["side"] == "home" else "home"
+        if row.get("market") == "spread":
+            convention = str(row.get("line_convention", "home_handicap")).lower()
+            if convention != "selected_side":
+                try:
+                    row["line"] = -float(row["line"])
+                except (TypeError, ValueError):
+                    continue
+        elif row.get("market") == "team_total_home":
+            row["market"] = "team_total_away"
+        elif row.get("market") == "team_total_away":
+            row["market"] = "team_total_home"
+        aligned.append(row)
+    return aligned
+
+
 def merge_schedule_history(*row_groups):
     """Merge schedule snapshots without allowing a later live row to erase a final."""
     by_id = {}
@@ -385,16 +417,15 @@ def main():
             coverage_rows[-1]["projection_status"] = "PROJECTION_ONLY_STARTED_GAME"
             coverage_rows[-1]["reason"] = "Game is live/final or scheduled tip has passed; excluded from pregame EV and backtest history"
             continue
-        for ev in grade_market_rows(p, odds_rows):
-            if _norm_team(ev.get("home_team","")) == _norm_team(g.get("home_team","")) and _norm_team(ev.get("away_team","")) == _norm_team(g.get("away_team","")):
-                ev["model_version"] = "original_baseline_v1"
-                evaluations.append(ev)
+        game_odds = align_odds_rows_to_game(g, odds_rows)
+        for ev in grade_market_rows(p, game_odds):
+            ev["model_version"] = "original_baseline_v1"
+            evaluations.append(ev)
         if v2:
             v2_for_markets = {**p, "projected_margin_home": v2["v2_projected_margin_home"], "projected_total": v2["v2_projected_total"], "projected_home": v2["v2_projected_home"], "projected_away": v2["v2_projected_away"]}
-            for ev in grade_market_rows(v2_for_markets, odds_rows):
-                if _norm_team(ev.get("home_team","")) == _norm_team(g.get("home_team","")) and _norm_team(ev.get("away_team","")) == _norm_team(g.get("away_team","")):
-                    ev["model_version"] = "experimental_interaction_v2"
-                    evaluations.append(ev)
+            for ev in grade_market_rows(v2_for_markets, game_odds):
+                ev["model_version"] = "experimental_interaction_v2"
+                evaluations.append(ev)
 
     # Reconcile schedule games against odds-provider games by normalized team pair.
     odds_pairs = {}
