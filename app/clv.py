@@ -23,12 +23,20 @@ def _parse_datetime(value):
 
 
 def _local_date(value):
+    raw = str(value).strip()
+    # Date-only tracker fields are already local calendar dates, not UTC instants.
+    if len(raw) == 10 and raw[4:5] == "-" and raw[7:8] == "-":
+        return raw
+    try:
+        return datetime.strptime(raw, "%m/%d/%Y").date().isoformat()
+    except (TypeError, ValueError):
+        pass
     dt = _parse_datetime(value)
     if dt is not None:
         from zoneinfo import ZoneInfo
         return dt.astimezone(ZoneInfo("America/New_York")).date().isoformat()
     try:
-        return datetime.strptime(str(value), "%m/%d/%Y").date().isoformat()
+        return datetime.strptime(raw, "%m/%d/%Y").date().isoformat()
     except (TypeError, ValueError):
         try:
             return datetime.fromisoformat(str(value)).date().isoformat()
