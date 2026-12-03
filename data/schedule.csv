@@ -1,6 +1,6 @@
 game_id,date,tip_time,home_team,away_team,venue,neutral_site,status,home_score,away_score,source
-6652737,12/03/2026,6:00 PM ET,Indiana,Western Ill.,,,live,9,5,NCAA.com scoreboard via ncaa-api.henrygd.me
-6653516,12/03/2026,6:00 PM ET,Vermont,Princeton,,,live,6,0,NCAA.com scoreboard via ncaa-api.henrygd.me
+6652737,12/03/2026,6:00 PM ET,Indiana,Western Ill.,,,live,11,7,NCAA.com scoreboard via ncaa-api.henrygd.me
+6653516,12/03/2026,6:00 PM ET,Vermont,Princeton,,,live,9,6,NCAA.com scoreboard via ncaa-api.henrygd.me
 6649063,12/03/2026,7:00 PM ET,VCU,Coppin St.,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me
 6649754,12/03/2026,7:00 PM ET,Elon,James Madison,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me
 6651992,12/03/2026,7:00 PM ET,North Florida,South Dakota,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me
@@ -28,3 +28,4 @@ game_id,date,tip_time,home_team,away_team,venue,neutral_site,status,home_score,a
 6654401,12/03/2026,10:00 PM ET,UC Irvine,UC Riverside,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me
 6655015,12/03/2026,10:00 PM ET,Portland St.,Eastern Wash.,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me
 6648948,12/03/2026,10:30 PM ET,UC San Diego,California Baptist,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me
+espn:401922056,2026-12-03,7:00 PM ET,Radford,VA Lynchburg,The Dedmon Center,False,STATUS_SCHEDULED,0,0,ESPN public scoreboard; absent from NCAA daily feed

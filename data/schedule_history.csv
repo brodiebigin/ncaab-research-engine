@@ -70,8 +70,8 @@ game_id,date,tip_time,home_team,away_team,venue,neutral_site,status,home_score,a
 6655265,12/02/2026,10:00 PM ET,Santa Clara,Fresno St.,,,final,101,76,NCAA.com scoreboard via ncaa-api.henrygd.me
 6656296,12/02/2026,10:00 PM ET,San Francisco,UNLV,,,final,58,75,NCAA.com scoreboard via ncaa-api.henrygd.me
 6652570,12/02/2026,10:30 PM ET,Southern California,Washington,,,final,77,72,NCAA.com scoreboard via ncaa-api.henrygd.me
-6652737,12/03/2026,6:00 PM ET,Indiana,Western Ill.,,,live,9,5,NCAA.com scoreboard via ncaa-api.henrygd.me
-6653516,12/03/2026,6:00 PM ET,Vermont,Princeton,,,live,6,0,NCAA.com scoreboard via ncaa-api.henrygd.me
+6652737,12/03/2026,6:00 PM ET,Indiana,Western Ill.,,,live,11,7,NCAA.com scoreboard via ncaa-api.henrygd.me
+6653516,12/03/2026,6:00 PM ET,Vermont,Princeton,,,live,9,6,NCAA.com scoreboard via ncaa-api.henrygd.me
 6649063,12/03/2026,7:00 PM ET,VCU,Coppin St.,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me
 6649754,12/03/2026,7:00 PM ET,Elon,James Madison,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me
 6651992,12/03/2026,7:00 PM ET,North Florida,South Dakota,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me
@@ -100,40 +100,40 @@ game_id,date,tip_time,home_team,away_team,venue,neutral_site,status,home_score,a
 6655015,12/03/2026,10:00 PM ET,Portland St.,Eastern Wash.,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me
 6648948,12/03/2026,10:30 PM ET,UC San Diego,California Baptist,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me
 espn:401916292,2026-12-03T23:00Z,2026-12-03T23:00Z,Indiana,W Illinois,Simon Skjodt Assembly Hall,False,STATUS_SCHEDULED,0.0,0.0,ESPN public scoreboard; absent from NCAA daily feed
-espn:401917921,2026-12-02,8:00 PM ET,Houston,C Arkansas,Fertitta Center,False,STATUS_FINAL,77.0,38.0,ESPN public scoreboard; absent from NCAA daily feed
-espn:401921878,2026-12-02,8:30 PM ET,Nebraska,Ohio State,Pinnacle Bank Arena,False,STATUS_FINAL,75.0,85.0,ESPN public scoreboard; absent from NCAA daily feed
-espn:401906763,2026-12-02,9:15 PM ET,Miami,Alabama,Watsco Center,False,STATUS_FINAL,101.0,68.0,ESPN public scoreboard; absent from NCAA daily feed
-espn:401921879,2026-12-02,10:30 PM ET,USC,Washington,Galen Center,False,STATUS_FINAL,77.0,72.0,ESPN public scoreboard; absent from NCAA daily feed
-espn:401912233,2026-12-02,11:00 AM ET,Army,UMBC,Christl Arena,False,STATUS_FINAL,58.0,72.0,ESPN public scoreboard; absent from NCAA daily feed
-espn:401926208,2026-12-02,6:00 PM ET,W Carolina,Piedmont,Ramsey Center,False,STATUS_FINAL,117.0,49.0,ESPN public scoreboard; absent from NCAA daily feed
-espn:401925842,2026-12-02,6:30 PM ET,Stony Brook,MD Eastern,Stony Brook Arena,False,STATUS_FINAL,62.0,47.0,ESPN public scoreboard; absent from NCAA daily feed
-espn:401911037,2026-12-02,6:30 PM ET,E Michigan,UMass,Gervin GameAbove Center,False,STATUS_FINAL,68.0,64.0,ESPN public scoreboard; absent from NCAA daily feed
-espn:401926839,2026-12-02,7:00 PM ET,Towson,PSU York,SECU Arena,False,STATUS_FINAL,93.0,65.0,ESPN public scoreboard; absent from NCAA daily feed
-espn:401926758,2026-12-02,7:00 PM ET,Lehigh,PSU Scranton,Stabler Arena,False,STATUS_FINAL,128.0,51.0,ESPN public scoreboard; absent from NCAA daily feed
-espn:401926735,2026-12-02,7:00 PM ET,E Kentucky,UT Martin,Baptist Health Arena,False,STATUS_FINAL,67.0,72.0,ESPN public scoreboard; absent from NCAA daily feed
-espn:401925711,2026-12-02,7:00 PM ET,SC State,Winthrop,Smith-Hammond-Middleton Memorial Center,False,STATUS_FINAL,80.0,81.0,ESPN public scoreboard; absent from NCAA daily feed
-espn:401923264,2026-12-02,7:00 PM ET,FIU,FAU,Ocean Bank Convocation Center,False,STATUS_FINAL,83.0,97.0,ESPN public scoreboard; absent from NCAA daily feed
-espn:401922242,2026-12-02,7:00 PM ET,Stetson,Trinity Co Jax,Insight Credit Union Arena at Edmunds Center,False,STATUS_FINAL,105.0,53.0,ESPN public scoreboard; absent from NCAA daily feed
-espn:401922233,2026-12-02,7:00 PM ET,Queens,Coastal,Curry Arena,False,STATUS_FINAL,86.0,62.0,ESPN public scoreboard; absent from NCAA daily feed
-espn:401921268,2026-12-02,7:00 PM ET,Dayton,Loyola MD,UD Arena,False,STATUS_FINAL,87.0,43.0,ESPN public scoreboard; absent from NCAA daily feed
-espn:401921032,2026-12-02,7:00 PM ET,SC Upstate,GA Southern,G.B. Hodge Center,False,STATUS_FINAL,88.0,81.0,ESPN public scoreboard; absent from NCAA daily feed
-espn:401920860,2026-12-02,7:00 PM ET,Marshall,UNC Wilmington,Cam Henderson Center,False,STATUS_FINAL,75.0,86.0,ESPN public scoreboard; absent from NCAA daily feed
-espn:401919810,2026-12-02,7:00 PM ET,Long Island,Cornell,Brooklyn Athletic Center,False,STATUS_FINAL,81.0,92.0,ESPN public scoreboard; absent from NCAA daily feed
-espn:401919203,2026-12-02,7:00 PM ET,Purdue FW,Detroit Mercy,Hilliard Gates Sports Center,False,STATUS_FINAL,58.0,65.0,ESPN public scoreboard; absent from NCAA daily feed
-espn:401919202,2026-12-02,7:00 PM ET,Oakland,N Kentucky,OU Credit Union O'rena,False,STATUS_FINAL,75.0,84.0,ESPN public scoreboard; absent from NCAA daily feed
-espn:401918997,2026-12-02,7:00 PM ET,South Florida,West Florida,Yuengling Center,False,STATUS_FINAL,94.0,60.0,ESPN public scoreboard; absent from NCAA daily feed
-espn:401917985,2026-12-02,7:00 PM ET,Lamar,UL Monroe,Montagne Center,False,STATUS_FINAL,95.0,78.0,ESPN public scoreboard; absent from NCAA daily feed
-espn:401911036,2026-12-02,7:00 PM ET,W Michigan,Buffalo,University Arena (MI),False,STATUS_FINAL,75.0,64.0,ESPN public scoreboard; absent from NCAA daily feed
-espn:401911035,2026-12-02,7:00 PM ET,Kent State,Bowling Green,M.A.C. Center,False,STATUS_FINAL,82.0,74.0,ESPN public scoreboard; absent from NCAA daily feed
-espn:401911034,2026-12-02,7:00 PM ET,Miami OH,C Michigan,Millett Hall,False,STATUS_FINAL,93.0,83.0,ESPN public scoreboard; absent from NCAA daily feed
-espn:401911033,2026-12-02,7:00 PM ET,Akron,Ball State,James A. Rhodes Arena,False,STATUS_FINAL,71.0,53.0,ESPN public scoreboard; absent from NCAA daily feed
-espn:401926070,2026-12-02,8:00 PM ET,E Illinois,Illinois St,Groniger Arena,False,STATUS_FINAL,57.0,74.0,ESPN public scoreboard; absent from NCAA daily feed
-espn:401925822,2026-12-02,8:00 PM ET,Charlotte,Charleston,Halton Arena,False,STATUS_FINAL,75.0,65.0,ESPN public scoreboard; absent from NCAA daily feed
-espn:401924955,2026-12-02,8:00 PM ET,Louisiana,Hou Christian,Cajundome,False,STATUS_FINAL,63.0,68.0,ESPN public scoreboard; absent from NCAA daily feed
-espn:401911256,2026-12-02,8:00 PM ET,Saint Louis,AR-Pine Bluff,Chaifetz Arena,False,STATUS_FINAL,110.0,65.0,ESPN public scoreboard; absent from NCAA daily feed
-espn:401929187,2026-12-02,10:00 PM ET,Gonzaga,Eastern Oregon,McCarthey Athletic Center,False,STATUS_FINAL,113.0,70.0,ESPN public scoreboard; absent from NCAA daily feed
+espn:401917921,2026-12-02,8:00 PM ET,Houston,C Arkansas,Fertitta Center,False,STATUS_FINAL,77,38,ESPN public scoreboard; absent from NCAA daily feed
+espn:401921878,2026-12-02,8:30 PM ET,Nebraska,Ohio State,Pinnacle Bank Arena,False,STATUS_FINAL,75,85,ESPN public scoreboard; absent from NCAA daily feed
+espn:401906763,2026-12-02,9:15 PM ET,Miami,Alabama,Watsco Center,False,STATUS_FINAL,101,68,ESPN public scoreboard; absent from NCAA daily feed
+espn:401921879,2026-12-02,10:30 PM ET,USC,Washington,Galen Center,False,STATUS_FINAL,77,72,ESPN public scoreboard; absent from NCAA daily feed
+espn:401912233,2026-12-02,11:00 AM ET,Army,UMBC,Christl Arena,False,STATUS_FINAL,58,72,ESPN public scoreboard; absent from NCAA daily feed
+espn:401926208,2026-12-02,6:00 PM ET,W Carolina,Piedmont,Ramsey Center,False,STATUS_FINAL,117,49,ESPN public scoreboard; absent from NCAA daily feed
+espn:401925842,2026-12-02,6:30 PM ET,Stony Brook,MD Eastern,Stony Brook Arena,False,STATUS_FINAL,62,47,ESPN public scoreboard; absent from NCAA daily feed
+espn:401911037,2026-12-02,6:30 PM ET,E Michigan,UMass,Gervin GameAbove Center,False,STATUS_FINAL,68,64,ESPN public scoreboard; absent from NCAA daily feed
+espn:401926839,2026-12-02,7:00 PM ET,Towson,PSU York,SECU Arena,False,STATUS_FINAL,93,65,ESPN public scoreboard; absent from NCAA daily feed
+espn:401926758,2026-12-02,7:00 PM ET,Lehigh,PSU Scranton,Stabler Arena,False,STATUS_FINAL,128,51,ESPN public scoreboard; absent from NCAA daily feed
+espn:401926735,2026-12-02,7:00 PM ET,E Kentucky,UT Martin,Baptist Health Arena,False,STATUS_FINAL,67,72,ESPN public scoreboard; absent from NCAA daily feed
+espn:401925711,2026-12-02,7:00 PM ET,SC State,Winthrop,Smith-Hammond-Middleton Memorial Center,False,STATUS_FINAL,80,81,ESPN public scoreboard; absent from NCAA daily feed
+espn:401923264,2026-12-02,7:00 PM ET,FIU,FAU,Ocean Bank Convocation Center,False,STATUS_FINAL,83,97,ESPN public scoreboard; absent from NCAA daily feed
+espn:401922242,2026-12-02,7:00 PM ET,Stetson,Trinity Co Jax,Insight Credit Union Arena at Edmunds Center,False,STATUS_FINAL,105,53,ESPN public scoreboard; absent from NCAA daily feed
+espn:401922233,2026-12-02,7:00 PM ET,Queens,Coastal,Curry Arena,False,STATUS_FINAL,86,62,ESPN public scoreboard; absent from NCAA daily feed
+espn:401921268,2026-12-02,7:00 PM ET,Dayton,Loyola MD,UD Arena,False,STATUS_FINAL,87,43,ESPN public scoreboard; absent from NCAA daily feed
+espn:401921032,2026-12-02,7:00 PM ET,SC Upstate,GA Southern,G.B. Hodge Center,False,STATUS_FINAL,88,81,ESPN public scoreboard; absent from NCAA daily feed
+espn:401920860,2026-12-02,7:00 PM ET,Marshall,UNC Wilmington,Cam Henderson Center,False,STATUS_FINAL,75,86,ESPN public scoreboard; absent from NCAA daily feed
+espn:401919810,2026-12-02,7:00 PM ET,Long Island,Cornell,Brooklyn Athletic Center,False,STATUS_FINAL,81,92,ESPN public scoreboard; absent from NCAA daily feed
+espn:401919203,2026-12-02,7:00 PM ET,Purdue FW,Detroit Mercy,Hilliard Gates Sports Center,False,STATUS_FINAL,58,65,ESPN public scoreboard; absent from NCAA daily feed
+espn:401919202,2026-12-02,7:00 PM ET,Oakland,N Kentucky,OU Credit Union O'rena,False,STATUS_FINAL,75,84,ESPN public scoreboard; absent from NCAA daily feed
+espn:401918997,2026-12-02,7:00 PM ET,South Florida,West Florida,Yuengling Center,False,STATUS_FINAL,94,60,ESPN public scoreboard; absent from NCAA daily feed
+espn:401917985,2026-12-02,7:00 PM ET,Lamar,UL Monroe,Montagne Center,False,STATUS_FINAL,95,78,ESPN public scoreboard; absent from NCAA daily feed
+espn:401911036,2026-12-02,7:00 PM ET,W Michigan,Buffalo,University Arena (MI),False,STATUS_FINAL,75,64,ESPN public scoreboard; absent from NCAA daily feed
+espn:401911035,2026-12-02,7:00 PM ET,Kent State,Bowling Green,M.A.C. Center,False,STATUS_FINAL,82,74,ESPN public scoreboard; absent from NCAA daily feed
+espn:401911034,2026-12-02,7:00 PM ET,Miami OH,C Michigan,Millett Hall,False,STATUS_FINAL,93,83,ESPN public scoreboard; absent from NCAA daily feed
+espn:401911033,2026-12-02,7:00 PM ET,Akron,Ball State,James A. Rhodes Arena,False,STATUS_FINAL,71,53,ESPN public scoreboard; absent from NCAA daily feed
+espn:401926070,2026-12-02,8:00 PM ET,E Illinois,Illinois St,Groniger Arena,False,STATUS_FINAL,57,74,ESPN public scoreboard; absent from NCAA daily feed
+espn:401925822,2026-12-02,8:00 PM ET,Charlotte,Charleston,Halton Arena,False,STATUS_FINAL,75,65,ESPN public scoreboard; absent from NCAA daily feed
+espn:401924955,2026-12-02,8:00 PM ET,Louisiana,Hou Christian,Cajundome,False,STATUS_FINAL,63,68,ESPN public scoreboard; absent from NCAA daily feed
+espn:401911256,2026-12-02,8:00 PM ET,Saint Louis,AR-Pine Bluff,Chaifetz Arena,False,STATUS_FINAL,110,65,ESPN public scoreboard; absent from NCAA daily feed
+espn:401929187,2026-12-02,10:00 PM ET,Gonzaga,Eastern Oregon,McCarthey Athletic Center,False,STATUS_FINAL,113,70,ESPN public scoreboard; absent from NCAA daily feed
 espn:401925752,2026-12-03,7:00 PM ET,C Connecticut,Mitchell,Detrick Gymnasium,False,STATUS_SCHEDULED,0.0,0.0,ESPN public scoreboard; absent from NCAA daily feed
-espn:401922056,2026-12-03,7:00 PM ET,Radford,VA Lynchburg,The Dedmon Center,False,STATUS_SCHEDULED,0.0,0.0,ESPN public scoreboard; absent from NCAA daily feed
+espn:401922056,2026-12-03,7:00 PM ET,Radford,VA Lynchburg,The Dedmon Center,False,STATUS_SCHEDULED,0,0,ESPN public scoreboard; absent from NCAA daily feed
 espn:401926155,2026-12-03,7:30 PM ET,SE Missouri,Mission,Show Me Center,False,STATUS_SCHEDULED,0.0,0.0,ESPN public scoreboard; absent from NCAA daily feed
 espn:401919206,2026-12-03,7:30 PM ET,Green Bay,N Illinois,Resch Center,False,STATUS_SCHEDULED,0.0,0.0,ESPN public scoreboard; absent from NCAA daily feed
 espn:401925068,2026-12-03,8:00 PM ET,Nicholls,UT Rio Grande,David R. Stopher Gymnasium,False,STATUS_SCHEDULED,0.0,0.0,ESPN public scoreboard; absent from NCAA daily feed

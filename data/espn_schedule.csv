@@ -1,2 +1,30 @@
 espn_event_id,date,tip_time,home_team,away_team,home_score,away_score,status,neutral_site,venue,source
 401916292,2026-12-03,6:00 PM ET,Indiana,W Illinois,11,7,STATUS_IN_PROGRESS,False,Simon Skjodt Assembly Hall,ESPN public scoreboard
+401920696,2026-12-03,6:00 PM ET,Vermont,Princeton,11,6,STATUS_IN_PROGRESS,False,Patrick Gymnasium,ESPN public scoreboard
+401925752,2026-12-03,7:00 PM ET,C Connecticut,Mitchell,0,0,STATUS_SCHEDULED,False,Detrick Gymnasium,ESPN public scoreboard
+401922225,2026-12-03,7:00 PM ET,North Florida,South Dakota,0,0,STATUS_SCHEDULED,False,UNF Arena,ESPN public scoreboard
+401922056,2026-12-03,7:00 PM ET,Radford,VA Lynchburg,0,0,STATUS_SCHEDULED,False,The Dedmon Center,ESPN public scoreboard
+401921143,2026-12-03,7:00 PM ET,Elon,James Madison,0,0,STATUS_SCHEDULED,False,Schar Center,ESPN public scoreboard
+401920203,2026-12-03,7:00 PM ET,VCU,Coppin St,0,0,STATUS_SCHEDULED,False,Siegel Center,ESPN public scoreboard
+401911281,2026-12-03,7:00 PM ET,Le Moyne,Binghamton,0,0,STATUS_SCHEDULED,False,Ted Grant Court,ESPN public scoreboard
+401911204,2026-12-03,7:00 PM ET,Fordham,St Francis IL,0,0,STATUS_SCHEDULED,False,Rose Hill Gym,ESPN public scoreboard
+401926155,2026-12-03,7:30 PM ET,SE Missouri,Mission,0,0,STATUS_SCHEDULED,False,Show Me Center,ESPN public scoreboard
+401919206,2026-12-03,7:30 PM ET,Green Bay,N Illinois,0,0,STATUS_SCHEDULED,False,Resch Center,ESPN public scoreboard
+401928626,2026-12-03,8:00 PM ET,Arkansas St,Missouri St,0,0,STATUS_SCHEDULED,False,First National Bank Arena,ESPN public scoreboard
+401928391,2026-12-03,8:00 PM ET,Howard,Grambling,0,0,STATUS_SCHEDULED,False,Burr Gymnasium,ESPN public scoreboard
+401925068,2026-12-03,8:00 PM ET,Nicholls,UT Rio Grande,0,0,STATUS_SCHEDULED,False,David R. Stopher Gymnasium,ESPN public scoreboard
+401920955,2026-12-03,8:00 PM ET,S Illinois,Washington St,0,0,STATUS_SCHEDULED,False,Banterra Center,ESPN public scoreboard
+401920850,2026-12-03,8:00 PM ET,St Thomas,N Central (MN),0,0,STATUS_SCHEDULED,False,Lee & Penny Anderson Arena,ESPN public scoreboard
+401919207,2026-12-03,8:00 PM ET,Milwaukee,Wright St,0,0,STATUS_SCHEDULED,False,UW-Milwaukee Panther Arena,ESPN public scoreboard
+401913419,2026-12-03,8:00 PM ET,N Arizona,Montana,0,0,STATUS_SCHEDULED,False,Rolle Activity Center,ESPN public scoreboard
+401913417,2026-12-03,8:00 PM ET,N Colorado,Idaho,0,0,STATUS_SCHEDULED,False,Bank of Colorado Arena,ESPN public scoreboard
+401911526,2026-12-03,8:00 PM ET,N Dakota St,UC Davis,0,0,STATUS_SCHEDULED,False,Scheels Center,ESPN public scoreboard
+401913418,2026-12-03,8:30 PM ET,Southern Utah,Idaho St,0,0,STATUS_SCHEDULED,False,America First Event Center,ESPN public scoreboard
+401913420,2026-12-03,9:00 PM ET,Utah Tech,Weber St,0,0,STATUS_SCHEDULED,False,Burns Arena,ESPN public scoreboard
+401917378,2026-12-03,9:30 PM ET,Bakersfield,Santa Barbara,0,0,STATUS_SCHEDULED,False,Icardo Center,ESPN public scoreboard
+401917379,2026-12-03,10:00 PM ET,CSU Northridge,Cal Poly,0,0,STATUS_SCHEDULED,False,Premier America Credit Union Arena,ESPN public scoreboard
+401917376,2026-12-03,10:00 PM ET,UC Irvine,UC Riverside,0,0,STATUS_SCHEDULED,False,Bren Events Center,ESPN public scoreboard
+401917375,2026-12-03,10:00 PM ET,Long Beach St,Utah Valley,0,0,STATUS_SCHEDULED,False,LBS Financial Credit Union Pyramid,ESPN public scoreboard
+401917374,2026-12-03,10:00 PM ET,Fullerton,Sacramento St,0,0,STATUS_SCHEDULED,False,Titan Gym,ESPN public scoreboard
+401913416,2026-12-03,10:00 PM ET,Portland St,E Washington,0,0,STATUS_SCHEDULED,False,Viking Pavilion,ESPN public scoreboard
+401917377,2026-12-03,10:30 PM ET,UC San Diego,CA Baptist,0,0,STATUS_SCHEDULED,False,LionTree Arena,ESPN public scoreboard
