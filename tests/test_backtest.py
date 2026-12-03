@@ -14,8 +14,9 @@ class BacktestTests(unittest.TestCase):
             history = root / "projection_history.csv"
             schedule = root / "schedule_history.csv"
             base = {
-                "game_id": 10, "projected_margin_home": 5.0,
-                "projected_total": 150.0, "model": "baseline",
+                "game_id": "10.0", "projected_margin_home": 5.0,
+                "projected_total": 150.0, "v2_projected_margin_home": 6.0,
+                "v2_projected_total": 152.0, "model": "baseline",
             }
             update_projection_history(history, [{**base, "projected_at_utc": "2026-12-03T12:00:00Z"}])
             update_projection_history(history, [{**base, "projected_margin_home": 9.0, "projected_total": 160.0,
@@ -32,6 +33,9 @@ class BacktestTests(unittest.TestCase):
             self.assertEqual(rows.iloc[0]["actual_margin_home"], 8)
             self.assertEqual(rows.iloc[0]["margin_error_home"], -3)
             self.assertEqual(rows.iloc[0]["total_error"], -2)
+            self.assertEqual(summary["experimental_v2_games"], 1)
+            self.assertEqual(summary["experimental_v2_margin_mae"], 2.0)
+            self.assertEqual(summary["experimental_v2_total_mae"], 0.0)
 
 
 if __name__ == "__main__":
