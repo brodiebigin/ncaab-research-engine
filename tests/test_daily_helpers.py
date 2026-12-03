@@ -1,6 +1,6 @@
 import unittest
 from datetime import datetime, timezone
-from app.daily import merge_schedule_sources, merge_schedule_history, is_pregame_game, align_odds_rows_to_game, filter_split_rows_to_date
+from app.daily import merge_schedule_sources, merge_schedule_history, is_pregame_game, align_odds_rows_to_game, filter_split_rows_to_date, non_ncaa_d1_classification
 
 
 class DailyScheduleTests(unittest.TestCase):
@@ -24,6 +24,14 @@ class DailyScheduleTests(unittest.TestCase):
         ]
         filtered = filter_split_rows_to_date(rows, __import__("datetime").date(2026, 12, 3))
         self.assertEqual([r["game_id"] for r in filtered], ["today-late-utc"])
+
+    def test_verified_non_ncaa_d1_opponents_are_classified_not_mislabelled_missing(self):
+        self.assertIn("NCCAA", non_ncaa_d1_classification("Virginia-Lynchburg")["classification"])
+        self.assertIn("Division III", non_ncaa_d1_classification("Mitchell")["classification"])
+        self.assertEqual(non_ncaa_d1_classification("St. Francis (IL)")["classification"], "NAIA")
+        self.assertIn("NCCAA", non_ncaa_d1_classification("Mission U.")["classification"])
+        self.assertIn("Division III", non_ncaa_d1_classification("North Central (MN)")["classification"])
+        self.assertIsNone(non_ncaa_d1_classification("Unrecognized College"))
 
     def test_started_games_are_excluded_from_pregame_samples(self):
         before_tip = datetime(2026, 12, 3, 22, 30, tzinfo=timezone.utc)
