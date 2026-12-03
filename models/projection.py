@@ -85,7 +85,7 @@ def _norm_team(name: str) -> str:
 def build_team_lookup(ratings: pd.DataFrame) -> dict:
     return {_norm_team(row.get("team", "")): row for row in ratings.to_dict("records")}
 
-def project_game(home: str, away: str, lookup: dict) -> dict | None:
+def project_game(home: str, away: str, lookup: dict, neutral_site: bool = False) -> dict | None:
     h, a = lookup.get(_norm_team(home)), lookup.get(_norm_team(away))
     if not h or not a:
         return None
@@ -96,13 +96,14 @@ def project_game(home: str, away: str, lookup: dict) -> dict | None:
         return None
     pace = (h_t + a_t) / 2.0
     h_eff, a_eff = (h_o + a_d) / 2.0, (a_o + h_d) / 2.0
-    home_pts, away_pts = pace * h_eff / 100.0 + HOME_COURT_POINTS, pace * a_eff / 100.0
+    hca = 0.0 if neutral_site else HOME_COURT_POINTS
+    home_pts, away_pts = pace * h_eff / 100.0 + hca, pace * a_eff / 100.0
     return {
         "home_team": home, "away_team": away, "projected_home": round(home_pts, 2),
         "projected_away": round(away_pts, 2), "projected_margin_home": round(home_pts-away_pts, 2),
         "projected_total": round(home_pts+away_pts, 2), "projected_pace": round(pace, 2),
         "home_rank": h.get("rank"), "away_rank": a.get("rank"),
-        "model": "Torvik adjusted-efficiency matchup baseline",
+        "model": "Torvik adjusted-efficiency matchup baseline", "neutral_site": bool(neutral_site),
         "uncertainty_note": "Uncalibrated baseline; no availability or matchup-specific adjustment",
     }
 
