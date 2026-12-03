@@ -104,7 +104,19 @@ def _norm_team(name: str) -> str:
     return TEAM_ALIASES.get(value, value)
 
 def build_team_lookup(ratings: pd.DataFrame) -> dict:
-    return {_norm_team(row.get("team", "")): row for row in ratings.to_dict("records")}
+    lookup = {}
+    source_names = {}
+    for row in ratings.to_dict("records"):
+        key = _norm_team(row.get("team", ""))
+        if not key:
+            continue
+        if key in lookup:
+            previous = source_names[key]
+            current = str(row.get("team", ""))
+            raise ValueError(f"Team alias collision: {previous!r} and {current!r} both normalize to {key!r}")
+        lookup[key] = row
+        source_names[key] = str(row.get("team", ""))
+    return lookup
 
 def project_game(home: str, away: str, lookup: dict, neutral_site: bool = False) -> dict | None:
     h, a = lookup.get(_norm_team(home)), lookup.get(_norm_team(away))
