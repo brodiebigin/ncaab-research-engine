@@ -7,6 +7,15 @@ class ModelTests(unittest.TestCase):
     def test_ev_even_money(self):
         self.assertAlmostEqual(ev_per_unit(0.5, 100), 0.0, places=6)
 
+    def test_away_spread_uses_selected_team_line_in_output(self):
+        projection = {"home_team":"Home U","away_team":"Away U","projected_margin_home":2.0,"projected_total":140.0}
+        rows = [{"home_team":"Home U","away_team":"Away U","period":"ft","market":"spread","side":"away","line":-4.5,"odds":1.91,"odds_format":"decimal"}]
+        result = grade_market_rows(projection, rows)
+        self.assertEqual(len(result), 1)
+        self.assertEqual(result[0]["line"], 4.5)
+        self.assertEqual(result[0]["line_convention"], "selected_side")
+        self.assertEqual(result[0]["home_handicap_line"], -4.5)
+
     def test_decimal_odds_are_used_in_market_ev(self):
         projection = {"home_team":"Home U","away_team":"Away U","projected_margin_home":0.0,"projected_total":140.0}
         rows = [{"home_team":"Home U","away_team":"Away U","period":"ft","market":"moneyline","side":"home","odds":2.2,"odds_format":"decimal"}]
