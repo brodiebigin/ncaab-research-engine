@@ -19,15 +19,15 @@ def normalize_espn_scoreboard(payload):
         home = next((x for x in competitors if x.get("homeAway") == "home"), {})
         away = next((x for x in competitors if x.get("homeAway") == "away"), {})
         hteam, ateam = home.get("team") or {}, away.get("team") or {}
-        if not hteam.get("displayName") or not ateam.get("displayName"):
+        if not (hteam.get("shortDisplayName") or hteam.get("displayName")) or not (ateam.get("shortDisplayName") or ateam.get("displayName")):
             continue
         status = (event.get("status") or {}).get("type") or {}
         venue = competition.get("venue") or {}
         rows.append({
             "espn_event_id": event.get("id"),
             "date": event.get("date"),
-            "home_team": hteam.get("displayName"),
-            "away_team": ateam.get("displayName"),
+            "home_team": hteam.get("shortDisplayName") or hteam.get("displayName"),
+            "away_team": ateam.get("shortDisplayName") or ateam.get("displayName"),
             "home_score": home.get("score"),
             "away_score": away.get("score"),
             "status": status.get("name") or status.get("detail"),
