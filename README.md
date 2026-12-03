@@ -18,6 +18,8 @@ Automated NCAA Division I men's basketball research pipeline.
 - NCAA-vs-ESPN schedule reconciliation, schedule-vs-odds coverage, team-rating coverage and missing-game reports.
 - Persistent prior-day results archive, wager settlement, and first-projection-per-game out-of-sample backtest.
 - A separate experimental efficiency-interaction model, compared against the original baseline rather than silently replacing it.
+- Append-only `data/model_market_history.csv` preserves every V1/V2 market evaluation by game, book, market, side, line, price and capture timestamp; identical snapshots are deduplicated.
+- `reports/generated/model_comparison.csv` records paired V1/V2 pregame score, margin and total projections for each eligible game, with the differences shown in the daily report.
 - ESPN public injury endpoint output when available; its coverage is sparse and an empty feed is not confirmation of player availability.
 - Tip-Off Status public RSS availability-change monitor for selected conferences; unofficial notes are labeled, source links/timestamps are retained, and alerts are not automatically applied to player projections.
 - Aggregate ticket-share vs money-share divergence watch.
