@@ -1,5 +1,6 @@
 import unittest
-from app.daily import merge_schedule_sources, merge_schedule_history
+from datetime import datetime, timezone
+from app.daily import merge_schedule_sources, merge_schedule_history, is_pregame_game
 
 
 class DailyScheduleTests(unittest.TestCase):
@@ -14,6 +15,15 @@ class DailyScheduleTests(unittest.TestCase):
         self.assertEqual(len(merged), 2)
         self.assertEqual(merged[0]["game_id"], "n1")
         self.assertEqual(merged[1]["game_id"], "espn:e2")
+
+    def test_started_games_are_excluded_from_pregame_samples(self):
+        before_tip = datetime(2026, 12, 3, 22, 30, tzinfo=timezone.utc)
+        after_tip = datetime(2026, 12, 3, 23, 1, tzinfo=timezone.utc)
+        game = {"date":"12/03/2026", "tip_time":"6:00 PM ET", "status":"pre"}
+        self.assertTrue(is_pregame_game(game, before_tip))
+        self.assertFalse(is_pregame_game(game, after_tip))
+        self.assertFalse(is_pregame_game({**game, "status":"live"}, before_tip))
+        self.assertFalse(is_pregame_game({"date":"12/03/2026"}, before_tip))
 
     def test_final_result_cannot_be_overwritten_by_live_snapshot(self):
         final = {"game_id": "123", "status": "STATUS_FINAL", "home_score": 81, "away_score": 75}
