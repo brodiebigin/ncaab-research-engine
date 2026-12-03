@@ -7,7 +7,7 @@ def _table(rows):
         return "_No verified rows available._"
     return pd.DataFrame(rows).to_markdown(index=False)
 
-def render_report(path: Path, games, odds, projections, evaluations, splits, divergence, whales, movement, status, performance):
+def render_report(path: Path, games, odds, projections, evaluations, splits, divergence, movement, status, performance):
     now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     parts = [
         "# NCAA Division I Men's Basketball — Research Report", "",
@@ -21,16 +21,15 @@ def render_report(path: Path, games, odds, projections, evaluations, splits, div
         "## Market movement since previous engine snapshot", _table(movement), "",
         "## Positive-EV research candidates (NOT official picks)", _table([x for x in evaluations if x.get("classification") == "research candidate"]), "",
         "## Other evaluated markets", _table([x for x in evaluations if x.get("classification") != "research candidate"]), "",
-        "## Public betting splits", _table(splits), "",
-        "## Money-share divergence watch (not verified whale action)", _table(divergence), "",
-        "## Actual large-wager records", _table(whales), "",
+        "## Aggregate betting splits", _table(splits), "",
+        "## Money-share divergence watch (aggregate splits only)", _table(divergence), "",
         "## Availability / injuries",
         "No validated NCAAB injury/availability feed is connected. Do not assume players are available; verify before staking.", "",
         "## Official betting card",
         "**No official recommendations are issued by this uncalibrated starter model.** Candidates require backtesting, price/freshness checks, and availability review first.", "",
         "## Signal interpretation",
         "- Money share above ticket share is an aggregate divergence, not proof of a professional bettor or large individual wager.",
-        "- A confirmed large-wager record requires an actual wager-size record with source, amount, time, market and selection.",
+        "- No paid large-wager or individual whale-ticket endpoint is used by this project.",
         "- Movement here is only the change between engine snapshots, not a true opener-to-current history.",
         "- Missing markets and missing injury reports are never guessed.", ""
     ]
