@@ -7,6 +7,7 @@ HOME_COURT_POINTS = 2.5
 TEAM_ALIASES = {
     "western ill": "western illinois",
     "w illinois": "western illinois",
+    "w illinois": "western illinois",
     "coppin st": "coppin st",
     "central conn st": "central connecticut",
     "southeast mo st": "southeast missouri st",
