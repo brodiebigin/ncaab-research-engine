@@ -11,7 +11,8 @@ class TorvikValidationTests(unittest.TestCase):
         ])
         result = validate_ratings(frame, minimum_rows=2)
         self.assertEqual(len(result), 2)
-        self.assertEqual(result["adjoe"].dtype.kind, "f")
+        self.assertTrue(pd.api.types.is_numeric_dtype(result["adjoe"]))
+        self.assertEqual(float(result.loc[0, "adjoe"]), 110.0)
 
     def test_rejects_missing_rows_and_duplicate_names(self):
         with self.assertRaises(ValueError):
