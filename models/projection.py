@@ -147,6 +147,12 @@ TEAM_ALIASES = {
     "col of charleston": "college of charleston",
     "charleston": "college of charleston",
     "lamar": "lamar university",
+    "south carolina st": "south carolina state",
+    "fla atlantic": "florida atlantic",
+    "queens": "queens nc",
+    "kent st": "kent state",
+    "eastern ill": "eastern illinois",
+    "ark pine bluff": "arkansas pine bluff",
 }
 
 def _norm_team(name: str) -> str:
