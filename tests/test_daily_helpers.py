@@ -42,6 +42,19 @@ class DailyScheduleTests(unittest.TestCase):
         self.assertEqual(aligned[2]["market"], "team_total_away")
         self.assertEqual(aligned[2]["home_team"], "Team A")
 
+    def test_cross_source_duplicate_games_collapse_to_ncaa_id(self):
+        ncaa = {"game_id":"6654202", "date":"12/03/2026", "home_team":"Radford",
+                "away_team":"Virginia-Lynchburg", "status":"STATUS_FINAL",
+                "home_score":80, "away_score":70}
+        espn = {"game_id":"espn:401922056", "date":"2026-12-03T23:00Z",
+                "home_team":"Radford", "away_team":"VA Lynchburg",
+                "status":"STATUS_FINAL", "home_score":80, "away_score":70}
+        merged = merge_schedule_history([ncaa], [espn])
+        self.assertEqual(len(merged), 1)
+        self.assertEqual(merged[0]["game_id"], "6654202")
+        self.assertEqual(merged[0]["alternate_game_ids"], "espn:401922056")
+        self.assertEqual(merged[0]["home_score"], 80)
+
     def test_final_result_cannot_be_overwritten_by_live_snapshot(self):
         final = {"game_id": "123", "status": "STATUS_FINAL", "home_score": 81, "away_score": 75}
         live = {"game_id": "123.0", "status": "STATUS_IN_PROGRESS", "home_score": 40, "away_score": 38}
