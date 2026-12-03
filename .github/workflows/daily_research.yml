@@ -57,5 +57,14 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data reports/generated tracker
           git diff --cached --quiet || git commit -m "Update daily NCAAB research"
-          git pull --rebase origin main
-          git push
+          # API commits can land while a runner is finishing; retry a clean rebase/push.
+          for attempt in 1 2 3; do
+            git pull --rebase origin main
+            if git push; then
+              exit 0
+            fi
+            echo "Push race on attempt $attempt; retrying after fetching latest main."
+            sleep 2
+          done
+          echo "Unable to publish snapshots after three rebase/push attempts."
+          exit 1
