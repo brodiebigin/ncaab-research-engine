@@ -1,6 +1,6 @@
 # NCAA Division I Men's Basketball — Research Report
 
-Generated: 2026-12-03 18:43 UTC
+Generated: 2026-12-03 18:44 UTC
 
 > Research output only. This baseline is not yet calibrated or backtested; do not treat model EV as a verified edge.
 
@@ -14,7 +14,7 @@ Generated: 2026-12-03 18:43 UTC
 | Tracker settlement        | OK          |      0 | Only settled picks with verified final scores; B-tier remains 0u unless marked placed_by_user |
 
 ## Full-slate coverage
-- NCAA schedule rows projected: 0
+- Games with ratings-based projections: 0
 - Games returned by odds provider: 0
 - Normalized sportsbook price rows: 0
 
