@@ -9,12 +9,16 @@ def _table(rows):
 
 def render_report(path: Path, games, odds, projections, evaluations, splits, divergence, movement, status, performance, availability=None, backtest_summary=None, legacy_summary=None):
     now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+    pregame_count = sum(1 for p in projections if str(p.get("pregame_eligible", True)).lower() in ("true", "1", "yes"))
+    started_count = len(projections) - pregame_count
     parts = [
         "# NCAA Division I Men's Basketball — Research Report", "",
         f"Generated: {now}", "",
         "> Research output only. This baseline is not yet calibrated or backtested; do not treat model EV as a verified edge.", "",
         "## Data health", _table(status), "",
         "## Full-slate coverage", f"- Games with ratings-based projections: {len(projections)}",
+        f"- Pregame-eligible projections: {pregame_count}",
+        f"- Already-started projections excluded from pregame EV/backtesting: {started_count}",
         f"- Games returned by odds provider: {len(games)}", f"- Normalized sportsbook price rows: {len(odds)}", "",
         "## Independent matchup projections", _table(projections), "",
         "## Performance tracker (separate buckets)", _table(performance), "",
