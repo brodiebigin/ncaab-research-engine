@@ -1,0 +1,78 @@
+"""Settle tracked wagers only when the NCAA schedule provides final scores."""
+from pathlib import Path
+import pandas as pd
+from .config import DATA, TRACKER
+
+def _profit(units, odds, result):
+    if result == "push":
+        return 0.0
+    if result == "loss":
+        return -float(units)
+    price = float(odds)
+    return float(units) * (100/abs(price) if price < 0 else price/100)
+
+def _settle(row, score):
+    market = str(row.get("market", "")).lower()
+    side = str(row.get("side", "")).lower()
+    home, away = float(score["home_score"]), float(score["away_score"])
+    line = float(row.get("line") or 0)
+    margin = home-away
+    if market in ("moneyline", "ml"):
+        won = (margin > 0 and side == "home") or (margin < 0 and side == "away")
+        result = "push" if margin == 0 else ("win" if won else "loss")
+    elif market in ("spread", "handicap"):
+        home_result = margin + line
+        result = "push" if home_result == 0 else ("win" if (home_result > 0 and side == "home") or (home_result < 0 and side == "away") else "loss")
+    elif market in ("total", "over_under", "ou"):
+        total = home+away
+        result = "push" if total == line else ("win" if (total > line and side == "over") or (total < line and side == "under") else "loss")
+    else:
+        return None
+    return result
+
+def settle_file(path: Path, scores: dict, default_units: float = 0.0):
+    if not path.exists():
+        return []
+    df = pd.read_csv(path)
+    if df.empty or "result" not in df:
+        return []
+    updates = []
+    for idx, row in df.iterrows():
+        if str(row.get("result", "")).lower() not in ("", "nan", "pending"):
+            continue
+        game_id = str(row.get("game_id", ""))
+        score = scores.get(game_id)
+        if not score:
+            continue
+        result = _settle(row.to_dict(), score)
+        if not result:
+            continue
+        units = row.get("stake_units", default_units)
+        if pd.isna(units):
+            units = default_units
+        if path.name == "b_tier_picks.csv" and str(row.get("placed_by_user", "")).lower() not in ("true","1","yes"):
+            units = 0.0
+        odds = row.get("odds", -110)
+        profit = _profit(units, odds, result) if pd.notna(odds) else 0.0
+        df.at[idx, "result"] = result
+        df.at[idx, "profit_units"] = round(profit, 4)
+        updates.append({"file":path.name,"game_id":game_id,"result":result,"profit_units":round(profit,4)})
+    if updates:
+        df.to_csv(path, index=False)
+    return updates
+
+def settle_all():
+    schedule = DATA / "schedule.csv"
+    if not schedule.exists():
+        return []
+    games = pd.read_csv(schedule)
+    scores = {}
+    for g in games.to_dict("records"):
+        status = str(g.get("status", "")).lower()
+        if "final" not in status or pd.isna(g.get("home_score")) or pd.isna(g.get("away_score")):
+            continue
+        scores[str(g.get("game_id"))] = {"home_score":g["home_score"],"away_score":g["away_score"]}
+    results = []
+    for name in ("official_picks.csv","b_tier_picks.csv","user_placed_bets.csv"):
+        results.extend(settle_file(TRACKER / name, scores))
+    return results
