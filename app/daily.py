@@ -11,6 +11,7 @@ from .config import DATA, REPORTS
 from collectors.torvik import fetch_ratings
 from collectors.espn_injuries import fetch_injuries
 from collectors.hoopsapi import fetch_games, normalize_odds
+from collectors.odds_cache import load_same_day_odds
 from collectors.playbook import fetch_splits
 from collectors.ncaa import fetch_day, normalize_scoreboard
 from collectors.market_history import append_and_compare
@@ -130,16 +131,40 @@ def main():
         status.append({"feed":"NCAA prior-day results archive","status":"ERROR","rows":0,"detail":f"Prior-day scores unavailable; existing archive retained: {str(exc)[:180]}"})
     hoops_key = os.getenv("HOOPSAPI_API_KEY", "")
     games = []
-    try:
-        games = fetch_games(hoops_key)
-        save_json(DATA / "raw" / "hoopsapi_games.json", games)
-        odds_rows = normalize_odds(games)
-        save_csv(DATA / "odds.csv", odds_rows)
-        movement, _ = append_and_compare(odds_rows, DATA / "odds_history.csv", now.isoformat())
-        save_csv(DATA / "market_movement.csv", movement)
-        status.append({"feed":"HoopsAPI odds","status":"OK" if games else ("MISSING KEY" if not hoops_key else "EMPTY"),"rows":len(odds_rows),"detail":"Free-tier key required; 10 requests/day"})
-    except Exception as exc:
-        status.append({"feed":"HoopsAPI odds","status":"ERROR","rows":0,"detail":str(exc)[:220]})
+    odds_cache_path = DATA / "odds.csv"
+    cached_odds = load_same_day_odds(odds_cache_path, now, max_age_hours=4)
+    if cached_odds:
+        odds_rows = cached_odds["rows"]
+        cached_frame = pd.DataFrame(odds_rows)
+        games = cached_frame[["game_id", "date", "home_team", "away_team"]].drop_duplicates("game_id").to_dict("records")
+        movement = []
+        status.append({
+            "feed":"HoopsAPI odds", "status":"CACHED", "rows":len(odds_rows),
+            "detail":f"Reusing same-day free-tier market snapshot captured {cached_odds['captured_at']} ({cached_odds['age_hours']:.1f} hours old); no API request made.",
+        })
+    else:
+        try:
+            games = fetch_games(hoops_key)
+            save_json(DATA / "raw" / "hoopsapi_games.json", games)
+            odds_rows = normalize_odds(games)
+            save_csv(odds_cache_path, odds_rows)
+            movement, _ = append_and_compare(odds_rows, DATA / "odds_history.csv", now.isoformat())
+            save_csv(DATA / "market_movement.csv", movement)
+            status.append({"feed":"HoopsAPI odds","status":"OK" if games else ("MISSING KEY" if not hoops_key else "EMPTY"),"rows":len(odds_rows),"detail":"Free-tier endpoint; cached same-day snapshots prevent repeated calls and protect the 10-requests/day limit."})
+        except Exception as exc:
+            fallback = load_same_day_odds(odds_cache_path, now, max_age_hours=6)
+            if fallback:
+                odds_rows = fallback["rows"]
+                cached_frame = pd.DataFrame(odds_rows)
+                games = cached_frame[["game_id", "date", "home_team", "away_team"]].drop_duplicates("game_id").to_dict("records")
+                movement = []
+                status.append({
+                    "feed":"HoopsAPI odds", "status":"STALE_CACHE", "rows":len(odds_rows),
+                    "detail":f"Live request failed ({str(exc)[:90]}); using same-day snapshot captured {fallback['captured_at']} ({fallback['age_hours']:.1f} hours old). Recheck prices before use.",
+                })
+            else:
+                odds_rows = []
+                status.append({"feed":"HoopsAPI odds","status":"ERROR","rows":0,"detail":str(exc)[:220]})
 
     playbook_key = os.getenv("PLAYBOOK_API_KEY", "")
     if playbook_key:
