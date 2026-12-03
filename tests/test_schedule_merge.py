@@ -1,5 +1,5 @@
 import unittest
-from app.daily import merge_schedule_sources
+from app.daily import merge_schedule_sources, schedule_pair_match_ratio
 
 
 class ScheduleMergeTests(unittest.TestCase):
@@ -20,6 +20,39 @@ class ScheduleMergeTests(unittest.TestCase):
         self.assertEqual(merged[0]["game_id"], "ncaa-1")
         self.assertEqual(merged[1]["game_id"], "espn:e2")
         self.assertEqual(merged[1]["home_team"], "Duke")
+
+    def test_refuses_to_supplement_when_pair_match_ratio_is_low(self):
+        ncaa = [
+            {"game_id": f"n{i}", "home_team": f"Home {i}", "away_team": f"Away {i}"}
+            for i in range(10)
+        ]
+        espn = [
+            {"espn_event_id": f"e{i}", "home_team": f"Home {i}", "away_team": f"Away {i}"}
+            for i in range(5)
+        ] + [
+            {"espn_event_id": f"x{i}", "home_team": f"Other {i}", "away_team": f"Team {i}"}
+            for i in range(5)
+        ]
+        self.assertAlmostEqual(schedule_pair_match_ratio(ncaa, espn), 0.5)
+        merged, added = merge_schedule_sources(ncaa, espn, require_complete=False)
+        self.assertEqual(len(merged), 10)
+        self.assertEqual(added, 0)
+
+    def test_supplements_when_sources_agree_on_existing_matchups(self):
+        ncaa = [
+            {"game_id": f"n{i}", "home_team": f"Home {i}", "away_team": f"Away {i}"}
+            for i in range(10)
+        ]
+        espn = [
+            {"espn_event_id": f"e{i}", "home_team": f"Home {i}", "away_team": f"Away {i}"}
+            for i in range(10)
+        ] + [
+            {"espn_event_id": f"x{i}", "home_team": f"Other {i}", "away_team": f"Team {i}"}
+            for i in range(2)
+        ]
+        merged, added = merge_schedule_sources(ncaa, espn, require_complete=False)
+        self.assertEqual(len(merged), 12)
+        self.assertEqual(added, 2)
 
 
 if __name__ == "__main__":
