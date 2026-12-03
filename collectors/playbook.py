@@ -8,7 +8,8 @@ def _call(path: str, api_key: str, params: dict | None = None):
         return {}
     query = dict(params or {})
     query["league"] = "NCAAB"
-    headers = {"x-api-key": api_key, "X-Token": api_key}
+    query["api_key"] = api_key
+    headers = {"x-api-key": api_key, "X-Token": api_key, "Authorization": api_key}
     return get_json(f"{BASE}/{path}", params=query, headers=headers)
 
 def fetch_splits(api_key: str) -> list[dict]:
