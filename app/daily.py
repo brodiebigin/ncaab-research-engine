@@ -1,7 +1,7 @@
 """Daily orchestration using free-tier sources only; no paid wager feed.
 Uses a validated same-season ratings cache for up to 7 days if Torvik temporarily blocks collection; age is always reported.
 """
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 from pathlib import Path
 import json
 import os
@@ -107,6 +107,26 @@ def main():
     except Exception as exc:
         status.append({"feed":"NCAA D-I schedule","status":"ERROR","rows":0,"detail":str(exc)[:220]})
 
+    # Preserve the current slate and fetch yesterday's completed scores so
+    # wagers from prior dates can still be settled on later daily runs.
+    history_path = DATA / "schedule_history.csv"
+    historical_rows = []
+    try:
+        yesterday = now.date() - timedelta(days=1)
+        prior_payload = fetch_day(yesterday.year, yesterday.month, yesterday.day)
+        historical_rows = normalize_scoreboard(prior_payload)
+        if history_path.exists():
+            prior_history = pd.read_csv(history_path).to_dict("records")
+        else:
+            prior_history = []
+        combined = prior_history + historical_rows + schedule_rows
+        history_df = pd.DataFrame(combined)
+        if not history_df.empty and "game_id" in history_df:
+            history_df = history_df.dropna(subset=["game_id"]).drop_duplicates(subset=["game_id"], keep="last")
+            history_df.to_csv(history_path, index=False)
+        status.append({"feed":"NCAA prior-day results archive","status":"OK" if historical_rows else "CHECK","rows":len(historical_rows),"detail":f"Fetched previous calendar day's scoreboard ({yesterday.isoformat()}) and updated persistent game history for tracker settlement."})
+    except Exception as exc:
+        status.append({"feed":"NCAA prior-day results archive","status":"ERROR","rows":0,"detail":f"Prior-day scores unavailable; existing archive retained: {str(exc)[:180]}"})
     hoops_key = os.getenv("HOOPSAPI_API_KEY", "")
     games = []
     try:
