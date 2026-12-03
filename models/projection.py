@@ -281,11 +281,20 @@ def grade_market_rows(projection: dict, odds_rows: list[dict]) -> list[dict]:
                 continue
         except (TypeError, ValueError, KeyError, OverflowError, ZeroDivisionError):
             continue
+        minimum_decimal = (1.03 / prob) if prob > 0 else None
+        if minimum_decimal is None:
+            minimum_american = None
+        elif minimum_decimal >= 2.0:
+            minimum_american = (minimum_decimal - 1.0) * 100.0
+        else:
+            minimum_american = -100.0 / (minimum_decimal - 1.0)
         out.append({
             **output_row, "selection": market_label, "model_probability": round(prob, 6),
             "odds_format": odds_format, "break_even_probability": round(implied, 6),
             "edge_probability": round(prob-implied, 6),
             "expected_value_per_unit": round(ev, 6),
+            "minimum_decimal_odds_3pct_ev": round(minimum_decimal, 4) if minimum_decimal is not None else None,
+            "minimum_american_odds_3pct_ev": round(minimum_american, 1) if minimum_american is not None else None,
             "classification": "research candidate" if ev >= 0.03 else "pass",
         })
     return out
