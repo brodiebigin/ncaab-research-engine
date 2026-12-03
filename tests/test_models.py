@@ -81,6 +81,19 @@ class ModelTests(unittest.TestCase):
         self.assertEqual(len(result), 1)
         self.assertEqual(result[0]["market"], "total")
 
+    def test_extreme_model_market_spread_gap_is_review_not_ev_pick(self):
+        projection = {"projected_margin_home":13.14, "projected_total":146.0}
+        rows = [{
+            "period":"ft", "market":"spread", "side":"away",
+            "line":-30.5, "odds":1.83, "odds_format":"decimal",
+        }]
+        result = grade_market_rows(projection, rows)
+        self.assertEqual(len(result), 1)
+        self.assertGreater(result[0]["expected_value_per_unit"], 0.03)
+        self.assertEqual(result[0]["classification"], "REVIEW_MODEL_MARKET_GAP")
+        self.assertTrue(result[0]["market_gap_review"])
+        self.assertAlmostEqual(result[0]["model_market_gap_points"], 17.36, places=2)
+
     def test_team_total_market_uses_team_points(self):
         projection = {
             "projected_margin_home": 4.0, "projected_total": 145.0,
