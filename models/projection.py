@@ -73,6 +73,8 @@ TEAM_ALIASES = {
     "cal state northridge": "cal st northridge",
     "cal poly slo": "cal poly",
     "cs fullerton": "cal st fullerton",
+    "uconn": "connecticut",
+    "connecticut": "connecticut",
 }
 
 def _norm_team(name: str) -> str:
