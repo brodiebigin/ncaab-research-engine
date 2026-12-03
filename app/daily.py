@@ -116,6 +116,33 @@ def merge_schedule_history(*row_groups):
     return list(by_id.values())
 
 
+def is_pregame_game(game: dict, now_utc: datetime) -> bool:
+    """Reject live, final, or already-tipped games from pregame EV/backtest samples."""
+    status_value = str(game.get("status", "")).strip().lower()
+    if any(token in status_value for token in ("live", "in progress", "final", "completed")):
+        return False
+    date_value = str(game.get("date", "")).strip()
+    tip_value = str(game.get("tip_time", "")).strip()
+    if not date_value or not tip_value:
+        return False
+    try:
+        # NCAA feed convention: MM/DD/YYYY and '6:00 PM ET'.
+        if " ET" in tip_value.upper():
+            clock = tip_value.upper().replace(" ET", "")
+            local_naive = datetime.strptime(f"{date_value} {clock}", "%m/%d/%Y %I:%M %p")
+            tip_utc = local_naive.replace(tzinfo=ZoneInfo("America/New_York")).astimezone(timezone.utc)
+        else:
+            # ESPN fallback may provide an ISO timestamp.
+            raw = tip_value.replace("Z", "+00:00")
+            tip_utc = datetime.fromisoformat(raw)
+            if tip_utc.tzinfo is None:
+                tip_utc = tip_utc.replace(tzinfo=timezone.utc)
+            tip_utc = tip_utc.astimezone(timezone.utc)
+        return now_utc < tip_utc
+    except (TypeError, ValueError, OverflowError):
+        return False
+
+
 def main():
     DATA.mkdir(parents=True, exist_ok=True)
     now = datetime.now(timezone.utc)
@@ -347,8 +374,13 @@ def main():
         v2 = project_game_v2(g.get("home_team",""), g.get("away_team",""), lookup, neutral_site=neutral_site)
         if v2:
             p.update(v2)
-        p.update({"game_id":g.get("game_id"),"date":g.get("date"),"tip_time":g.get("tip_time"),"neutral_site":neutral_site})
+        pregame_eligible = is_pregame_game(g, now)
+        p.update({"game_id":g.get("game_id"),"date":g.get("date"),"tip_time":g.get("tip_time"),"neutral_site":neutral_site,"pregame_eligible":pregame_eligible})
         projections.append(p)
+        if not pregame_eligible:
+            coverage_rows[-1]["projection_status"] = "PROJECTION_ONLY_STARTED_GAME"
+            coverage_rows[-1]["reason"] = "Game is live/final or scheduled tip has passed; excluded from pregame EV and backtest history"
+            continue
         for ev in grade_market_rows(p, odds_rows):
             if _norm_team(ev.get("home_team","")) == _norm_team(g.get("home_team","")) and _norm_team(ev.get("away_team","")) == _norm_team(g.get("away_team","")):
                 ev["model_version"] = "original_baseline_v1"
@@ -415,10 +447,11 @@ def main():
     except Exception as exc:
         save_csv(DATA / "availability.csv", [])
         status.append({"feed":"ESPN MBB injuries","status":"ERROR","rows":0,"detail":f"Availability unknown; ESPN feed failed: {str(exc)[:180]}"})
-    for projection in projections:
+    pregame_projections = [p for p in projections if p.get("pregame_eligible") is True]
+    for projection in pregame_projections:
         projection.setdefault("projected_at_utc", now.isoformat())
     projection_history = DATA / "projection_history.csv"
-    update_projection_history(projection_history, projections)
+    update_projection_history(projection_history, pregame_projections)
     backtest_rows, backtest_summary = evaluate_backtest(DATA / "schedule_history.csv", projection_history)
     save_csv(REPORTS / "backtest_results.csv", backtest_rows.to_dict("records"))
     save_csv(REPORTS / "backtest_summary.csv", [backtest_summary])
