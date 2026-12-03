@@ -9,6 +9,9 @@ from app.settle import settle_all, _profit
 
 
 class HistoricalSettlementTests(unittest.TestCase):
+    def test_game_id_numeric_formats_match(self):
+        self.assertEqual(_game_key(123.0), "123")
+        self.assertEqual(_game_key("123"), "123")
     def test_decimal_odds_profit(self):
         self.assertAlmostEqual(_profit(0.5, 1.91, "win", "decimal"), 0.455, places=6)
         self.assertAlmostEqual(_profit(0.5, 1.91, "loss", "decimal"), -0.5, places=6)
