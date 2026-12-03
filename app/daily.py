@@ -64,10 +64,29 @@ def unwrap_splits(rows):
                 })
     return normalized
 
+def schedule_pair_match_ratio(ncaa_rows, espn_rows):
+    if not ncaa_rows or not espn_rows:
+        return 0.0
+    ncaa_pairs = {
+        frozenset((_norm_team(g.get("home_team", "")), _norm_team(g.get("away_team", ""))))
+        for g in ncaa_rows
+    }
+    espn_pairs = {
+        frozenset((_norm_team(g.get("home_team", "")), _norm_team(g.get("away_team", ""))))
+        for g in espn_rows
+    }
+    denominator = min(len(ncaa_pairs), len(espn_pairs))
+    return len(ncaa_pairs & espn_pairs) / denominator if denominator else 0.0
+
+
 def merge_schedule_sources(ncaa_rows, espn_rows, require_complete=True):
     """Union schedule sources; historical archives may accept partial supplements."""
     if require_complete and not is_complete_schedule_crosscheck(len(ncaa_rows), len(espn_rows)):
         return list(ncaa_rows), 0
+    if ncaa_rows and espn_rows and schedule_pair_match_ratio(ncaa_rows, espn_rows) < 0.85:
+        return list(ncaa_rows), 0
+    if not ncaa_rows and len(espn_rows) < 3:
+        return [], 0
     merged = list(ncaa_rows)
     existing = {frozenset((_norm_team(g.get("home_team","")), _norm_team(g.get("away_team","")))) for g in merged}
     added = 0
@@ -328,8 +347,11 @@ def main():
     try:
         prior_espn_payload = fetch_scoreboard(yesterday.year, yesterday.month, yesterday.day)
         prior_espn_rows = normalize_espn_scoreboard(prior_espn_payload)
-        historical_rows, prior_espn_added = merge_schedule_sources(historical_rows, prior_espn_rows, require_complete=False)
-        status.append({"feed":"ESPN prior-day results archive","status":"OK" if is_complete_schedule_crosscheck(len(historical_rows), len(prior_espn_rows)) else ("PARTIAL" if prior_espn_rows else "CHECK"),"rows":len(prior_espn_rows),"detail":f"Fetched prior-day ESPN results; added {prior_espn_added} ESPN-only games to the results archive."})
+        ncaa_prior_rows = list(historical_rows)
+        prior_pair_ratio = schedule_pair_match_ratio(ncaa_prior_rows, prior_espn_rows)
+        historical_rows, prior_espn_added = merge_schedule_sources(ncaa_prior_rows, prior_espn_rows, require_complete=False)
+        prior_merge_status = "OK" if not prior_espn_rows or prior_pair_ratio >= 0.85 else "PARTIAL_NOT_MERGED"
+        status.append({"feed":"ESPN prior-day results archive","status":prior_merge_status,"rows":len(prior_espn_rows),"detail":f"Fetched prior-day ESPN results; pair-match ratio {prior_pair_ratio:.0%}; added {prior_espn_added} ESPN-only games to the results archive."})
     except Exception as exc:
         status.append({"feed":"ESPN prior-day results archive","status":"ERROR","rows":0,"detail":f"Prior-day ESPN results unavailable: {str(exc)[:160]}"})
     combined = merge_schedule_history(prior_history, historical_rows, schedule_rows)
