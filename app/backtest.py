@@ -97,11 +97,10 @@ def evaluate_backtest(schedule_path: Path, projection_path: Path):
 
     preds["game_id"] = preds["game_id"].map(_game_key)
     scores["game_id"] = scores["game_id"].map(_game_key)
-    # Keep only one final score per canonical game ID.
-    scores = scores.sort_values(
-        by=["status"] if "status" in scores else ["game_id"],
-        kind="stable"
-    ).drop_duplicates("game_id", keep="last")
+    # Only verified finals are eligible; never let a stale pre/live row replace a final.
+    if "status" in scores:
+        scores = scores[scores["status"].astype(str).str.lower().str.contains("final", na=False)]
+    scores = scores.drop_duplicates("game_id", keep="last")
     joined = preds.merge(scores, on="game_id", how="inner", suffixes=("_pred", "_result"))
     joined["home_score"] = pd.to_numeric(joined.get("home_score"), errors="coerce")
     joined["away_score"] = pd.to_numeric(joined.get("away_score"), errors="coerce")
