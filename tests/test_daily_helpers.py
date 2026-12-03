@@ -1,6 +1,6 @@
 import unittest
 from datetime import datetime, timezone
-from app.daily import merge_schedule_sources, merge_schedule_history, is_pregame_game
+from app.daily import merge_schedule_sources, merge_schedule_history, is_pregame_game, align_odds_rows_to_game
 
 
 class DailyScheduleTests(unittest.TestCase):
@@ -26,6 +26,21 @@ class DailyScheduleTests(unittest.TestCase):
         self.assertFalse(is_pregame_game(game, after_tip))
         self.assertFalse(is_pregame_game({**game, "status":"live"}, before_tip))
         self.assertFalse(is_pregame_game({"date":"12/03/2026"}, before_tip))
+
+    def test_reversed_provider_orientation_is_normalized(self):
+        game = {"home_team":"Team A", "away_team":"Team B"}
+        rows = [
+            {"home_team":"Team B","away_team":"Team A","market":"spread","side":"home","line":-4.5,"line_convention":"home_handicap","odds":1.91},
+            {"home_team":"Team B","away_team":"Team A","market":"moneyline","side":"away","odds":2.2},
+            {"home_team":"Team B","away_team":"Team A","market":"team_total_home","side":"over","line":80.5,"odds":1.9},
+        ]
+        aligned = align_odds_rows_to_game(game, rows)
+        self.assertEqual(len(aligned), 3)
+        self.assertEqual(aligned[0]["side"], "away")
+        self.assertEqual(aligned[0]["line"], 4.5)
+        self.assertEqual(aligned[1]["side"], "home")
+        self.assertEqual(aligned[2]["market"], "team_total_away")
+        self.assertEqual(aligned[2]["home_team"], "Team A")
 
     def test_final_result_cannot_be_overwritten_by_live_snapshot(self):
         final = {"game_id": "123", "status": "STATUS_FINAL", "home_score": 81, "away_score": 75}
