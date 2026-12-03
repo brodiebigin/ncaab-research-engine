@@ -299,7 +299,9 @@ def grade_market_rows(projection: dict, odds_rows: list[dict]) -> list[dict]:
             minimum_american = (minimum_decimal - 1.0) * 100.0
         else:
             minimum_american = -100.0 / (minimum_decimal - 1.0)
-        gap_review = model_market_gap is not None and model_market_gap >= gap_review_threshold
+        probability_gap = abs(prob - implied)
+        gap_review = ((model_market_gap is not None and model_market_gap >= gap_review_threshold)
+                      or probability_gap >= 0.10)
         classification = ("REVIEW_MODEL_MARKET_GAP" if gap_review else
                           "research candidate" if ev >= 0.03 else "pass")
         out.append({
@@ -310,6 +312,7 @@ def grade_market_rows(projection: dict, odds_rows: list[dict]) -> list[dict]:
             "minimum_decimal_odds_3pct_ev": round(minimum_decimal, 4) if minimum_decimal is not None else None,
             "minimum_american_odds_3pct_ev": round(minimum_american, 1) if minimum_american is not None else None,
             "model_market_gap_points": round(model_market_gap, 2) if model_market_gap is not None else None,
+            "model_market_gap_probability": round(probability_gap, 6),
             "market_gap_review": gap_review,
             "classification": classification,
         })
