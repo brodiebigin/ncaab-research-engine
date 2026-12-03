@@ -46,8 +46,10 @@ def ev_per_unit(prob: float, american_odds: float) -> float:
 def grade_market_rows(projection: dict, odds_rows: list[dict]) -> list[dict]:
     out = []
     for row in odds_rows:
-        if row.get("period") != "ft":
+        period = row.get("period")
+        if period not in ("ft", "h1"):
             continue
+        half = period == "h1"
         market, side = row.get("market"), row.get("side")
         try:
             price = float(row["odds"])
@@ -56,16 +58,18 @@ def grade_market_rows(projection: dict, odds_rows: list[dict]) -> list[dict]:
         if market == "spread":
             home_handicap = float(row["line"])
             home_margin_threshold = -home_handicap
-            mean, sd = projection["projected_margin_home"], 11.5
+            mean = projection["projected_margin_home"] * (0.49 if half else 1.0)
+            sd = 8.2 if half else 11.5
             home_cover = 1-normal_cdf(home_margin_threshold, mean, sd)
             prob = home_cover if side == "home" else 1-home_cover
             market_label = f"{side} spread {home_handicap:+g}"
         elif market == "total":
             line = float(row["line"])
-            mean, sd = projection["projected_total"], 14.5
+            mean = projection["projected_total"] * (0.49 if half else 1.0)
+            sd = 10.5 if half else 14.5
             prob = 1-normal_cdf(line, mean, sd) if side == "over" else normal_cdf(line, mean, sd)
             market_label = f"{side} {line:g}"
-        elif market == "moneyline":
+        elif market == "moneyline" and not half:
             mean = projection["projected_margin_home"]
             home_prob = 1/(1+math.exp(-mean/8.8))
             prob = home_prob if side == "home" else 1-home_prob
