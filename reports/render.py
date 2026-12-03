@@ -53,7 +53,8 @@ def render_report(path: Path, games, odds, projections, evaluations, splits, div
         f"{len(other_rows)} additional market evaluations are retained in reports/generated/evaluations.csv.", "",
         "## Aggregate betting splits", _table(splits), "",
         "## Money-share divergence watch (aggregate splits only)", _table(divergence), "",
-        "## Availability / injuries",
+        "## Availability / injuries and public status alerts",
+        "Tip-Off Status covers selected conferences only. Secondary notes are labeled unofficial; every entry retains its source link and timestamp. These alerts are not automatically converted into player-rating adjustments.",
         (("Availability unknown: ESPN injury feed failed. Do not infer player availability from missing data.")
          if any(x.get("feed") == "ESPN MBB injuries" and x.get("status") == "ERROR" for x in status)
          else (_table(availability) if availability else
