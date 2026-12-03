@@ -1,6 +1,5 @@
 {
   "season": 2027,
-  "fetched_at_utc": "2026-12-03T18:39:46Z",
-  "source": "https://barttorvik.com/2027_team_results.csv",
-  "note": "Timestamp derived from the Git commit that last updated data/team_stats.csv."
+  "fetched_at_utc": "2026-12-03T22:46:39.018989+00:00",
+  "source": "https://barttorvik.com/2027_team_results.csv"
 }
