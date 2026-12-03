@@ -15,7 +15,7 @@ from collectors.hoopsapi import fetch_games, normalize_odds, filter_odds_rows_to
 from collectors.odds_cache import load_same_day_odds
 from collectors.playbook import fetch_splits
 from collectors.ncaa import fetch_day, normalize_scoreboard
-from collectors.espn_scoreboard import fetch_scoreboard, normalize_espn_scoreboard
+from collectors.espn_scoreboard import fetch_scoreboard, normalize_espn_scoreboard, is_complete_schedule_crosscheck
 from collectors.market_history import append_and_compare
 from models.projection import build_team_lookup, project_game, project_game_v2, grade_market_rows, _norm_team
 from reports.render import render_report
@@ -65,7 +65,9 @@ def unwrap_splits(rows):
     return normalized
 
 def merge_schedule_sources(ncaa_rows, espn_rows):
-    """Union schedule sources while preserving NCAA IDs where both feeds match."""
+    """Union only when the secondary source has sufficient slate coverage."""
+    if not is_complete_schedule_crosscheck(len(ncaa_rows), len(espn_rows)):
+        return list(ncaa_rows), 0
     merged = list(ncaa_rows)
     existing = {frozenset((_norm_team(g.get("home_team","")), _norm_team(g.get("away_team","")))) for g in merged}
     added = 0
@@ -176,11 +178,13 @@ def main():
     if espn_schedule_rows:
         schedule_rows, espn_only_added = merge_schedule_sources(ncaa_schedule_rows, espn_schedule_rows)
         save_csv(DATA / "schedule.csv", schedule_rows)
+        source_complete = is_complete_schedule_crosscheck(len(ncaa_schedule_rows), len(espn_schedule_rows))
         status.append({
             "feed":"Merged NCAA + ESPN schedule",
-            "status":"OK" if espn_only_added == 0 else "CHECK",
+            "status":("OK" if espn_only_added == 0 else "CHECK") if source_complete else "PARTIAL_NOT_MERGED",
             "rows":len(schedule_rows),
-            "detail":f"Canonical schedule retains all NCAA rows and adds {espn_only_added} ESPN-only matchups; review source reconciliation for discrepancies.",
+            "detail":(f"Canonical schedule retains all NCAA rows and adds {espn_only_added} ESPN-only matchups."
+                      if source_complete else f"ESPN returned only {len(espn_schedule_rows)} of {len(ncaa_schedule_rows)} NCAA games; secondary feed too incomplete to expand the canonical slate."),
         })
 
     # Always preserve today's schedule, even if yesterday's scoreboard request fails.
@@ -235,7 +239,7 @@ def main():
     schedule_discrepancies = sum(1 for r in schedule_reconciliation if r["status"] != "MATCHED")
     status.append({
         "feed":"NCAA vs ESPN schedule reconciliation",
-        "status":"CHECK" if schedule_discrepancies else ("OK" if schedule_rows and espn_schedule_rows else "UNAVAILABLE"),
+        "status":("PARTIAL_SOURCE" if not is_complete_schedule_crosscheck(len(ncaa_schedule_rows), len(espn_schedule_rows)) else ("CHECK" if schedule_discrepancies else "OK")) if espn_schedule_rows else "UNAVAILABLE",
         "rows":len(schedule_reconciliation),
         "detail":f"{len(ncaa_pairs)} NCAA games; {len(espn_pairs)} ESPN games; {schedule_discrepancies} discrepancies. See schedule_source_reconciliation.csv.",
     })
@@ -341,13 +345,7 @@ def main():
                 ev["model_version"] = "original_baseline_v1"
                 evaluations.append(ev)
         if v2:
-            v2_for_markets = {
-                **p,
-                "projected_margin_home": v2["v2_projected_margin_home"],
-                "projected_total": v2["v2_projected_total"],
-                "projected_home": v2["v2_projected_home"],
-                "projected_away": v2["v2_projected_away"],
-            }
+            v2_for_markets = {**p, "projected_margin_home": v2["v2_projected_margin_home"], "projected_total": v2["v2_projected_total"]}
             for ev in grade_market_rows(v2_for_markets, odds_rows):
                 if _norm_team(ev.get("home_team","")) == _norm_team(g.get("home_team","")) and _norm_team(ev.get("away_team","")) == _norm_team(g.get("away_team","")):
                     ev["model_version"] = "experimental_interaction_v2"
