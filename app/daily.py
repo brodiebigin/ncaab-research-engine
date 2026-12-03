@@ -67,7 +67,8 @@ def unwrap_splits(rows):
 def main():
     DATA.mkdir(parents=True, exist_ok=True)
     now = datetime.now(timezone.utc)
-    season = now.year + (1 if now.month >= 7 else 0)
+    slate_date = now.astimezone(ZoneInfo("America/New_York")).date()
+    season = slate_date.year + (1 if slate_date.month >= 7 else 0)
     status, projections, evaluations = [], [], []
     schedule_rows, odds_rows, split_rows, movement = [], [], [], []
     espn_schedule_rows = []
@@ -102,7 +103,7 @@ def main():
             status.append({"feed":"Bart Torvik ratings","status":"ERROR","rows":0,"detail":str(exc)[:220]})
 
     try:
-        payload = fetch_day(now.year, now.month, now.day)
+        payload = fetch_day(slate_date.year, slate_date.month, slate_date.day)
         save_json(DATA / "raw" / "ncaa_scoreboard.json", payload)
         schedule_rows = normalize_scoreboard(payload)
         save_csv(DATA / "schedule.csv", schedule_rows)
@@ -111,7 +112,7 @@ def main():
         status.append({"feed":"NCAA D-I schedule","status":"ERROR","rows":0,"detail":str(exc)[:220]})
 
     try:
-        espn_payload = fetch_scoreboard(now.year, now.month, now.day)
+        espn_payload = fetch_scoreboard(slate_date.year, slate_date.month, slate_date.day)
         save_json(DATA / "raw" / "espn_scoreboard.json", espn_payload)
         espn_schedule_rows = normalize_espn_scoreboard(espn_payload)
         save_csv(DATA / "espn_schedule.csv", espn_schedule_rows)
@@ -130,7 +131,7 @@ def main():
             status.append({"feed":"NCAA results archive","status":"CHECK","rows":0,"detail":"Existing history file could not be read; rebuilding from available scoreboards."})
     else:
         prior_history = []
-    yesterday = now.date() - timedelta(days=1)
+    yesterday = slate_date - timedelta(days=1)
     try:
         prior_payload = fetch_day(yesterday.year, yesterday.month, yesterday.day)
         historical_rows = normalize_scoreboard(prior_payload)
@@ -170,7 +171,7 @@ def main():
     })
 
     hoops_key = os.getenv("HOOPSAPI_API_KEY", "")
-    target_slate_date = now.astimezone(ZoneInfo("America/New_York")).date()
+    target_slate_date = slate_date
     games = []
     odds_cache_path = DATA / "odds.csv"
     cached_odds = load_same_day_odds(odds_cache_path, now, max_age_hours=4)
