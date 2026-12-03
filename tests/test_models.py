@@ -1,5 +1,5 @@
 import unittest
-from models.projection import american_to_implied, ev_per_unit, decimal_to_implied, ev_per_unit_decimal, grade_market_rows, project_game, build_team_lookup, _norm_team
+from models.projection import american_to_implied, ev_per_unit, decimal_to_implied, ev_per_unit_decimal, grade_market_rows, project_game, project_game_v2, build_team_lookup, _norm_team
 
 class ModelTests(unittest.TestCase):
     def test_implied_probability(self):
@@ -25,6 +25,11 @@ class ModelTests(unittest.TestCase):
         p = project_game("Home U","Away U",build_team_lookup(__import__("pandas").DataFrame(rows)))
         self.assertIsNotNone(p)
         self.assertGreater(p["projected_home"], p["projected_away"])
+        lookup = build_team_lookup(__import__("pandas").DataFrame(rows))
+        v2_home = project_game_v2("Home U", "Away U", lookup)
+        v2_neutral = project_game_v2("Home U", "Away U", lookup, neutral_site=True)
+        self.assertAlmostEqual(v2_home["v2_projected_margin_home"] - v2_neutral["v2_projected_margin_home"], 2.5, places=2)
+        self.assertAlmostEqual(v2_home["v2_projected_total"] - v2_neutral["v2_projected_total"], 2.5, places=2)
         v2_home = project_game_v2("Home U", "Away U", build_team_lookup(__import__("pandas").DataFrame(rows)))
         v2_neutral = project_game_v2("Home U", "Away U", build_team_lookup(__import__("pandas").DataFrame(rows)), neutral_site=True)
         self.assertAlmostEqual(v2_home["v2_projected_margin_home"] - v2_neutral["v2_projected_margin_home"], 2.5, places=2)
