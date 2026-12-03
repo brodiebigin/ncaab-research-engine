@@ -24,7 +24,13 @@ Automated NCAA Division I men's basketball research pipeline.
 - Automatic grading when final scores are supplied by the NCAA scoreboard.
 
 ## Important limits
-The initial model is a research baseline, not yet calibrated or backtested. It does not have a comprehensive, verified NCAAB injury feed. The ESPN public endpoint is sparse. It must not issue official bets or be treated as a proven positive-EV model until out-of-sample calibration, historical backtesting, market freshness checks and player-availability validation are added. Missing inputs are reported, never guessed. Public split divergence is not proof of professional or large-wager activity.
+The original baseline formula is preserved as model v1. An experimental interaction model v2 is evaluated alongside it; v2 does not replace v1. The out-of-sample pipeline now saves the first pregame projection for each game and grades it against later final scores, but the settled sample is still being accumulated. Neither model is calibrated or a proven positive-EV system. Do not issue official bets until at least 100 settled games are available for calibration review, market freshness is confirmed, and relevant player availability is independently verified. The ESPN public injury endpoint is sparse; an empty feed is not confirmation that players are available. Missing inputs are reported, never guessed. Public split divergence is not proof of professional or large-wager activity.
+
+### Wager tracker conventions
+- The line is the handicap for the selected side: home -3.5 or away +3.5.
+- line_convention defaults to selected_side. Use home_handicap only for legacy rows that store the home team's line regardless of selection.
+- odds_format must be american or decimal; blank values default to American odds.
+- Official recommendations, B-tier research, and user-placed tickets remain separate. B-tier stakes count as zero unless placed_by_user is true.
 
 ## GitHub Actions secrets
 Add these two free API keys as repository Actions secrets:
