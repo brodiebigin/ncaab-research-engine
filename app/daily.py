@@ -264,7 +264,14 @@ def main():
         projections.append(p)
         for ev in grade_market_rows(p, odds_rows):
             if str(ev.get("home_team","")).lower() == str(g.get("home_team","")).lower() and str(ev.get("away_team","")).lower() == str(g.get("away_team","")).lower():
+                ev["model_version"] = "original_baseline_v1"
                 evaluations.append(ev)
+        if v2:
+            v2_for_markets = {**p, "projected_margin_home": v2["v2_projected_margin_home"], "projected_total": v2["v2_projected_total"]}
+            for ev in grade_market_rows(v2_for_markets, odds_rows):
+                if str(ev.get("home_team","")).lower() == str(g.get("home_team","")).lower() and str(ev.get("away_team","")).lower() == str(g.get("away_team","")).lower():
+                    ev["model_version"] = "experimental_interaction_v2"
+                    evaluations.append(ev)
 
     # Reconcile schedule games against odds-provider games by normalized team pair.
     odds_pairs = {}
