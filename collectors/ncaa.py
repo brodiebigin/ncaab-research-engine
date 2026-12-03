@@ -46,6 +46,8 @@ def normalize_month(payload: dict) -> list[dict]:
             "venue": g.get("venue") or g.get("location"),
             "neutral_site": g.get("neutralSite") or g.get("neutral_site"),
             "status": g.get("gameState") or g.get("status"),
+            "home_score": (home.get("score") if isinstance(home, dict) else None),
+            "away_score": (away.get("score") if isinstance(away, dict) else None),
             "source": "NCAA.com via ncaa-api.henrygd.me",
         })
     return rows
