@@ -3,12 +3,16 @@ from pathlib import Path
 import pandas as pd
 from .config import DATA, TRACKER
 
-def _profit(units, odds, result):
+def _profit(units, odds, result, odds_format="american"):
     if result == "push":
         return 0.0
     if result == "loss":
         return -float(units)
     price = float(odds)
+    if str(odds_format).lower() == "decimal":
+        if price <= 1.0:
+            raise ValueError("Decimal odds must be greater than 1.0")
+        return float(units) * (price - 1.0)
     return float(units) * (100/abs(price) if price < 0 else price/100)
 
 def _settle(row, score):
@@ -53,7 +57,8 @@ def settle_file(path: Path, scores: dict, default_units: float = 0.0):
         if path.name == "b_tier_picks.csv" and str(row.get("placed_by_user", "")).lower() not in ("true","1","yes"):
             units = 0.0
         odds = row.get("odds", -110)
-        profit = _profit(units, odds, result) if pd.notna(odds) else 0.0
+        odds_format = row.get("odds_format", "american")
+        profit = _profit(units, odds, result, odds_format) if pd.notna(odds) else 0.0
         df.at[idx, "result"] = result
         df.at[idx, "profit_units"] = round(profit, 4)
         updates.append({"file":path.name,"game_id":game_id,"result":result,"profit_units":round(profit,4)})
