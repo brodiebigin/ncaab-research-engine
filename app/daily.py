@@ -310,7 +310,9 @@ def main():
 
     coverage_rows = []
     for g in schedule_rows:
-        p = project_game(g.get("home_team",""), g.get("away_team",""), lookup) if lookup else None
+        neutral_raw = g.get("neutral_site")
+        neutral_site = str(neutral_raw).strip().lower() in ("true", "1", "yes", "y")
+        p = project_game(g.get("home_team",""), g.get("away_team",""), lookup, neutral_site=neutral_site) if lookup else None
         if not p:
             coverage_rows.append({
                 "game_id": g.get("game_id"), "date": g.get("date"),
@@ -329,8 +331,6 @@ def main():
             "away_team": g.get("away_team"), "projection_status": "PROJECTED",
             "reason": "Both teams matched the ratings lookup",
         })
-        neutral_raw = g.get("neutral_site")
-        neutral_site = str(neutral_raw).strip().lower() in ("true", "1", "yes", "y")
         v2 = project_game_v2(g.get("home_team",""), g.get("away_team",""), lookup, neutral_site=neutral_site)
         if v2:
             p.update(v2)
