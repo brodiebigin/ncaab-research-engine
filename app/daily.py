@@ -227,7 +227,7 @@ def main():
             "schedule_game_id": g.get("game_id"), "home_team": g.get("home_team"),
             "away_team": g.get("away_team"), "odds_game_found": bool(odds_id),
             "odds_game_id": odds_id,
-            "status": "MATCHED" if odds_id else "NO_ODDS_GAME_MATCH",
+            "status": "ODDS_FEED_UNAVAILABLE" if not odds_rows else ("MATCHED" if odds_id else "NO_ODDS_GAME_MATCH"),
         })
     odds_only_rows = [
         {"odds_game_id": game_id, "home_team": next((r.get("home_team") for r in odds_rows if r.get("game_id") == game_id), ""),
@@ -240,9 +240,10 @@ def main():
     unmatched_schedule = sum(1 for r in odds_coverage_rows if not r["odds_game_found"])
     status.append({
         "feed": "NCAA schedule vs odds reconciliation",
-        "status": "OK" if unmatched_schedule == 0 and not odds_only_rows else "CHECK",
+        "status": "ODDS_FEED_UNAVAILABLE" if not odds_rows else ("OK" if unmatched_schedule == 0 and not odds_only_rows else "CHECK"),
         "rows": len(odds_coverage_rows),
-        "detail": f"{len(odds_coverage_rows)-unmatched_schedule} schedule games matched to odds; {unmatched_schedule} without odds; {len(odds_only_rows)} odds-only games. See reconciliation CSVs.",
+        "detail": ("No odds rows available because the odds feed failed or was unavailable; no game-level market coverage conclusions can be drawn."
+                   if not odds_rows else f"{len(odds_coverage_rows)-unmatched_schedule} schedule games matched to odds; {unmatched_schedule} without odds; {len(odds_only_rows)} odds-only games. See reconciliation CSVs."),
     })
     save_csv(REPORTS / "projections.csv", projections)
     save_csv(REPORTS / "coverage_reconciliation.csv", coverage_rows)
