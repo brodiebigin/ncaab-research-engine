@@ -109,26 +109,29 @@ def main():
     except Exception as exc:
         status.append({"feed":"NCAA D-I schedule","status":"ERROR","rows":0,"detail":str(exc)[:220]})
 
-    # Preserve the current slate and fetch yesterday's completed scores so
-    # wagers from prior dates can still be settled on later daily runs.
+    # Always preserve today's schedule, even if yesterday's scoreboard request fails.
     history_path = DATA / "schedule_history.csv"
     historical_rows = []
+    if history_path.exists():
+        try:
+            prior_history = pd.read_csv(history_path).to_dict("records")
+        except Exception:
+            prior_history = []
+            status.append({"feed":"NCAA results archive","status":"CHECK","rows":0,"detail":"Existing history file could not be read; rebuilding from available scoreboards."})
+    else:
+        prior_history = []
+    yesterday = now.date() - timedelta(days=1)
     try:
-        yesterday = now.date() - timedelta(days=1)
         prior_payload = fetch_day(yesterday.year, yesterday.month, yesterday.day)
         historical_rows = normalize_scoreboard(prior_payload)
-        if history_path.exists():
-            prior_history = pd.read_csv(history_path).to_dict("records")
-        else:
-            prior_history = []
-        combined = prior_history + historical_rows + schedule_rows
-        history_df = pd.DataFrame(combined)
-        if not history_df.empty and "game_id" in history_df:
-            history_df = history_df.dropna(subset=["game_id"]).drop_duplicates(subset=["game_id"], keep="last")
-            history_df.to_csv(history_path, index=False)
-        status.append({"feed":"NCAA prior-day results archive","status":"OK" if historical_rows else "CHECK","rows":len(historical_rows),"detail":f"Fetched previous calendar day's scoreboard ({yesterday.isoformat()}) and updated persistent game history for tracker settlement."})
+        status.append({"feed":"NCAA prior-day results archive","status":"OK" if historical_rows else "CHECK","rows":len(historical_rows),"detail":f"Fetched previous calendar day's scoreboard ({yesterday.isoformat()}) for delayed wager settlement."})
     except Exception as exc:
-        status.append({"feed":"NCAA prior-day results archive","status":"ERROR","rows":0,"detail":f"Prior-day scores unavailable; existing archive retained: {str(exc)[:180]}"})
+        status.append({"feed":"NCAA prior-day results archive","status":"ERROR","rows":0,"detail":f"Prior-day scores unavailable; current slate will still be archived: {str(exc)[:180]}"})
+    combined = prior_history + historical_rows + schedule_rows
+    history_df = pd.DataFrame(combined)
+    if not history_df.empty and "game_id" in history_df:
+        history_df = history_df.dropna(subset=["game_id"]).drop_duplicates(subset=["game_id"], keep="last")
+        history_df.to_csv(history_path, index=False)
     hoops_key = os.getenv("HOOPSAPI_API_KEY", "")
     games = []
     odds_cache_path = DATA / "odds.csv"
