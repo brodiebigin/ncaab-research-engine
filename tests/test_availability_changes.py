@@ -11,7 +11,7 @@ RSS = """<?xml version="1.0"?>
 <link>https://example.com/report</link><pubDate>Thu, 03 Dec 2026 20:00:00 GMT</pubDate></item>
 <item><title>Conference report changed · Team B</title>
 <description>Available status posted.</description>
-<link>https://example.com/conference</link><pubDate>Thu, 03 Dec 2026 19:00:00 GMT</pubDate></item>
+<link>https://example.com/conference</link><pubDate></pubDate></item>
 </channel></rss>"""
 
 
@@ -26,6 +26,7 @@ class AvailabilityChangesTests(unittest.TestCase):
         self.assertEqual(rows[0]["source_url"], "https://example.com/report")
         self.assertIn("Reported out", rows[0]["details"])
         self.assertEqual(meta["items_returned"], 2)
+        self.assertTrue(rows[1]["published_at_utc"].startswith("2026-12-03T"))
 
     @patch("collectors.availability_changes.get_text", return_value="<rss><channel></channel></rss>")
     def test_empty_feed_is_empty_not_all_clear(self, _mock):
