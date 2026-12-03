@@ -28,4 +28,3 @@ game_id,date,tip_time,home_team,away_team,projection_status,home_rating_found,aw
 6654401,12/03/2026,10:00 PM ET,UC Irvine,UC Riverside,PROJECTED,True,True,,Both teams matched the ratings lookup
 6655015,12/03/2026,10:00 PM ET,Portland St.,Eastern Wash.,PROJECTED,True,True,,Both teams matched the ratings lookup
 6648948,12/03/2026,10:30 PM ET,UC San Diego,California Baptist,PROJECTED,True,True,,Both teams matched the ratings lookup
-espn:401922056,2026-12-03,7:00 PM ET,Radford,VA Lynchburg,MISSING_TEAM_RATING,True,False,VA Lynchburg,Named missing team(s) require alias or non-D-I classification

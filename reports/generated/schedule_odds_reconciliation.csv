@@ -28,4 +28,3 @@ schedule_game_id,home_team,away_team,odds_game_found,odds_game_id,status
 6654401,UC Irvine,UC Riverside,True,1641409828.0,MATCHED
 6655015,Portland St.,Eastern Wash.,True,1641413576.0,MATCHED
 6648948,UC San Diego,California Baptist,True,1641410218.0,MATCHED
-espn:401922056,Radford,VA Lynchburg,False,,NO_ODDS_GAME_MATCH

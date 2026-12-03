@@ -28,4 +28,3 @@ game_id,date,tip_time,home_team,away_team,venue,neutral_site,status,home_score,a
 6654401,12/03/2026,10:00 PM ET,UC Irvine,UC Riverside,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me
 6655015,12/03/2026,10:00 PM ET,Portland St.,Eastern Wash.,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me
 6648948,12/03/2026,10:30 PM ET,UC San Diego,California Baptist,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me
-espn:401922056,2026-12-03,7:00 PM ET,Radford,VA Lynchburg,The Dedmon Center,False,STATUS_SCHEDULED,0,0,ESPN public scoreboard; absent from NCAA daily feed
