@@ -5,10 +5,14 @@ from unittest.mock import patch
 
 import pandas as pd
 
-from app.settle import settle_all
+from app.settle import settle_all, _profit
 
 
 class HistoricalSettlementTests(unittest.TestCase):
+    def test_decimal_odds_profit(self):
+        self.assertAlmostEqual(_profit(0.5, 1.91, "win", "decimal"), 0.455, places=6)
+        self.assertAlmostEqual(_profit(0.5, 1.91, "loss", "decimal"), -0.5, places=6)
+
     def test_uses_persistent_history_for_prior_date_bets(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
