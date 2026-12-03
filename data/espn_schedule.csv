@@ -1,6 +1,6 @@
 espn_event_id,date,tip_time,home_team,away_team,home_score,away_score,status,neutral_site,venue,source
 401916292,2026-12-03,6:00 PM ET,Indiana,W Illinois,21,13,STATUS_IN_PROGRESS,False,Simon Skjodt Assembly Hall,ESPN public scoreboard
-401920696,2026-12-03,6:00 PM ET,Vermont,Princeton,13,16,STATUS_IN_PROGRESS,False,Patrick Gymnasium,ESPN public scoreboard
+401920696,2026-12-03,6:00 PM ET,Vermont,Princeton,16,19,STATUS_IN_PROGRESS,False,Patrick Gymnasium,ESPN public scoreboard
 401925752,2026-12-03,7:00 PM ET,C Connecticut,Mitchell,0,0,STATUS_SCHEDULED,False,Detrick Gymnasium,ESPN public scoreboard
 401922225,2026-12-03,7:00 PM ET,North Florida,South Dakota,0,0,STATUS_SCHEDULED,False,UNF Arena,ESPN public scoreboard
 401922056,2026-12-03,7:00 PM ET,Radford,VA Lynchburg,0,0,STATUS_SCHEDULED,False,The Dedmon Center,ESPN public scoreboard
