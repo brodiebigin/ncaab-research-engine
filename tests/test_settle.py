@@ -5,7 +5,7 @@ from unittest.mock import patch
 
 import pandas as pd
 
-from app.settle import settle_all, _profit
+from app.settle import settle_all, _profit, _game_key
 
 
 class HistoricalSettlementTests(unittest.TestCase):
