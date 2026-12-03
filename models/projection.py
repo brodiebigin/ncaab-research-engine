@@ -1,11 +1,25 @@
 """Tempo/efficiency matchup projection with conservative uncertainty."""
 import math
+import re
 import pandas as pd
 
 HOME_COURT_POINTS = 2.5
+TEAM_ALIASES = {
+    "western ill": "western illinois",
+    "coppin st": "coppin state",
+    "central conn st": "central connecticut",
+    "southeast mo st": "southeast missouri state",
+    "northern ariz": "northern arizona",
+    "niu": "northern illinois",
+    "csu bakersfield": "cal state bakersfield",
+    "cal st fullerton": "cal state fullerton",
+    "csun": "cal state northridge",
+}
 
 def _norm_team(name: str) -> str:
-    return " ".join(str(name).lower().replace("&", "and").replace(".", "").split())
+    value = re.sub(r"[^a-z0-9 ]", "", str(name).lower().replace("&", "and"))
+    value = " ".join(value.split())
+    return TEAM_ALIASES.get(value, value)
 
 def build_team_lookup(ratings: pd.DataFrame) -> dict:
     return {_norm_team(row.get("team", "")): row for row in ratings.to_dict("records")}
