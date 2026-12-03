@@ -11,6 +11,7 @@ import pandas as pd
 from .config import DATA, REPORTS, TRACKER
 from collectors.torvik import fetch_ratings, validate_ratings
 from collectors.espn_injuries import fetch_injuries
+from collectors.availability_changes import fetch_availability_changes
 from collectors.hoopsapi import fetch_games, normalize_odds, filter_odds_rows_to_date
 from collectors.odds_cache import load_same_day_odds
 from collectors.playbook import fetch_splits
@@ -641,17 +642,40 @@ def main():
         "detail": f"{ratings_match_count} games have both team ratings; {pregame_count} are pregame-eligible; {started_count} already started and are excluded from EV/backtesting; {non_d1_count} games involve verified non-NCAA-DI opponents and are intentionally not projected; {missing_count} unresolved rating matches. Unresolved: {missing_details or 'none'}. Non-DI: {non_d1_details or 'none'}. See coverage_reconciliation.csv.",
     })
     save_csv(REPORTS / "evaluations.csv", evaluations)
+    availability_rows = []
     try:
-        availability_rows, injury_payload = fetch_injuries()
+        espn_availability_rows, injury_payload = fetch_injuries()
         save_json(DATA / "raw" / "espn_injuries.json", injury_payload)
-        save_csv(DATA / "availability.csv", availability_rows)
-        injury_status = "OK_WITH_ENTRIES" if availability_rows else "OK_EMPTY"
-        injury_detail = (f"{len(availability_rows)} reported injury entries; ESPN MBB coverage is sparse and empty does not mean all players are available."
-                         if availability_rows else "ESPN returned no listed injuries; MBB coverage is sparse, so this does not confirm player availability.")
-        status.append({"feed":"ESPN MBB injuries","status":injury_status,"rows":len(availability_rows),"detail":injury_detail})
+        availability_rows.extend(espn_availability_rows)
+        injury_status = "OK_WITH_ENTRIES" if espn_availability_rows else "OK_EMPTY"
+        injury_detail = (f"{len(espn_availability_rows)} reported injury entries; ESPN MBB coverage is sparse and empty does not mean all players are available."
+                         if espn_availability_rows else "ESPN returned no listed injuries; MBB coverage is sparse, so this does not confirm player availability.")
+        status.append({"feed":"ESPN MBB injuries","status":injury_status,"rows":len(espn_availability_rows),"detail":injury_detail})
     except Exception as exc:
-        save_csv(DATA / "availability.csv", [])
         status.append({"feed":"ESPN MBB injuries","status":"ERROR","rows":0,"detail":f"Availability unknown; ESPN feed failed: {str(exc)[:180]}"})
+
+    # Tip-Off Status aggregates selected conference reports and secondary notes.
+    # Keep provenance explicit and never turn RSS alerts into automatic model adjustments.
+    try:
+        availability_change_rows, availability_meta = fetch_availability_changes()
+        save_json(DATA / "raw" / "tipoff_status_changes.json", {
+            **availability_meta, "items": availability_change_rows,
+        })
+        availability_rows.extend(availability_change_rows)
+        change_status = "OK_WITH_ENTRIES" if availability_change_rows else "OK_EMPTY"
+        status.append({
+            "feed":"Tip-Off Status availability-change monitor",
+            "status":change_status,
+            "rows":len(availability_change_rows),
+            "detail":"Free public RSS; selected conference coverage only. Unofficial notes are labeled separately, source text and links are retained, and no automatic player adjustment is applied.",
+        })
+    except Exception as exc:
+        status.append({
+            "feed":"Tip-Off Status availability-change monitor",
+            "status":"ERROR","rows":0,
+            "detail":f"Secondary availability monitor unavailable; ESPN and official team checks remain separate: {str(exc)[:180]}",
+        })
+    save_csv(DATA / "availability.csv", availability_rows)
     pregame_projections = [p for p in projections if p.get("pregame_eligible") is True]
     for projection in pregame_projections:
         projection.setdefault("projected_at_utc", now.isoformat())
