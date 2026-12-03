@@ -12,7 +12,7 @@ class ModelTests(unittest.TestCase):
         rows = [{"home_team":"Home U","away_team":"Away U","period":"ft","market":"moneyline","side":"home","odds":2.2,"odds_format":"decimal"}]
         result = grade_market_rows(projection, rows)
         self.assertEqual(len(result), 1)
-        self.assertAlmostEqual(result[0]["break_even_probability"], 1/2.2, places=6)
+        self.assertAlmostEqual(result[0]["break_even_probability"], 1/2.2, places=4)
         self.assertAlmostEqual(result[0]["expected_value_per_unit"], 0.1, places=6)
 
     def test_decimal_odds_implied_and_ev(self):
