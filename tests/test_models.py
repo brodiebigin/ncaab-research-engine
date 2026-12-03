@@ -75,6 +75,17 @@ class ModelTests(unittest.TestCase):
         self.assertIn("home team over", result[0]["selection"])
         self.assertGreater(result[0]["model_probability"], 0.5)
 
+    def test_away_spread_label_uses_positive_selected_line(self):
+        projection = {"projected_margin_home": 0.0, "projected_total": 150.0}
+        rows = [{
+            "period":"ft", "market":"spread", "side":"away",
+            "line":-3.5, "odds":1.91, "odds_format":"decimal",
+        }]
+        result = grade_market_rows(projection, rows)
+        self.assertEqual(len(result), 1)
+        self.assertEqual(result[0]["selection_line"], 3.5)
+        self.assertEqual(result[0]["selection"], "away spread +3.5")
+
     def test_market_grader_uses_decimal_odds(self):
         projection = {"projected_margin_home": 0.0, "projected_total": 150.0}
         rows = [{
