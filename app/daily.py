@@ -17,6 +17,7 @@ from collectors.market_history import append_and_compare
 from models.projection import build_team_lookup, project_game, grade_market_rows, _norm_team
 from reports.render import render_report
 from .settle import settle_all, performance_summary
+from .backtest import update_projection_history, evaluate_backtest
 
 def save_json(path: Path, obj):
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -239,11 +240,24 @@ def main():
     except Exception as exc:
         save_csv(DATA / "availability.csv", [])
         status.append({"feed":"ESPN MBB injuries","status":"ERROR","rows":0,"detail":f"Availability unknown; ESPN feed failed: {str(exc)[:180]}"})
+    for projection in projections:
+        projection.setdefault("projected_at_utc", now.isoformat())
+    projection_history = DATA / "projection_history.csv"
+    update_projection_history(projection_history, projections)
+    backtest_rows, backtest_summary = evaluate_backtest(DATA / "schedule_history.csv", projection_history)
+    save_csv(REPORTS / "backtest_results.csv", backtest_rows.to_dict("records"))
+    save_csv(REPORTS / "backtest_summary.csv", [backtest_summary])
+    status.append({
+        "feed": "Out-of-sample model backtest",
+        "status": backtest_summary.get("status", "NO_DATA"),
+        "rows": backtest_summary.get("games", 0),
+        "detail": "First pregame projection per game is preserved; report includes margin/total errors. No model parameter fitting occurs. Minimum 100 settled games before calibration review.",
+    })
     settled = settle_all()
     performance = performance_summary()
     save_csv(REPORTS / "performance.csv", performance)
     status.append({"feed":"Tracker settlement","status":"OK","rows":len(settled),"detail":"Only settled picks with verified final scores; B-tier remains 0u unless marked placed_by_user"})
-    render_report(REPORTS / "daily_report.md", games, odds_rows, projections, evaluations, split_rows, divergence, movement, status, performance, availability_rows)
+    render_report(REPORTS / "daily_report.md", games, odds_rows, projections, evaluations, split_rows, divergence, movement, status, performance, availability_rows, backtest_summary)
     print(f"Settled picks this run: {len(settled)}")
     print(f"Generated report: {REPORTS / 'daily_report.md'}")
 
