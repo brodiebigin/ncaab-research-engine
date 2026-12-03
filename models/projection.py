@@ -222,6 +222,8 @@ def grade_market_rows(projection: dict, odds_rows: list[dict]) -> list[dict]:
             if not math.isfinite(price):
                 continue
             output_row = dict(row)
+            model_market_gap = None
+            gap_review_threshold = 0.0
             if market == "spread":
                 if side not in ("home", "away"):
                     continue
