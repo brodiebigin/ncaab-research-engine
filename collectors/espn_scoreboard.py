@@ -1,11 +1,25 @@
 """Independent public ESPN scoreboard cross-check for men's Division I basketball."""
 from collectors.http import get_json
 
-URL = "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard"
+URLS = (
+    "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard",
+    "https://site.web.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard",
+)
+HEADERS = {
+    "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36",
+    "Accept": "application/json,text/plain,*/*",
+}
 
 
 def fetch_scoreboard(year: int, month: int, day: int):
-    return get_json(URL, params={"dates": f"{year}{month:02d}{day:02d}", "limit": 500})
+    params = {"dates": f"{year}{month:02d}{day:02d}", "limit": 500}
+    last_error = None
+    for url in URLS:
+        try:
+            return get_json(url, params=params, headers=HEADERS)
+        except Exception as exc:
+            last_error = exc
+    raise RuntimeError(f"All ESPN scoreboard endpoints failed: {last_error}")
 
 
 def normalize_espn_scoreboard(payload):
