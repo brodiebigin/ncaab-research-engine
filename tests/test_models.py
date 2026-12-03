@@ -1,5 +1,5 @@
 import unittest
-from models.projection import american_to_implied, ev_per_unit, decimal_to_implied, ev_per_unit_decimal, project_game, build_team_lookup, _norm_team
+from models.projection import american_to_implied, ev_per_unit, decimal_to_implied, ev_per_unit_decimal, grade_market_rows, project_game, build_team_lookup, _norm_team
 
 class ModelTests(unittest.TestCase):
     def test_implied_probability(self):
@@ -25,6 +25,19 @@ class ModelTests(unittest.TestCase):
         p = project_game("Home U","Away U",build_team_lookup(__import__("pandas").DataFrame(rows)))
         self.assertIsNotNone(p)
         self.assertGreater(p["projected_home"], p["projected_away"])
+
+    def test_market_grader_uses_decimal_odds(self):
+        projection = {"projected_margin_home": 0.0, "projected_total": 150.0}
+        rows = [{
+            "period": "ft", "market": "total", "side": "over",
+            "line": 140.0, "odds": 1.909, "odds_format": "decimal",
+        }]
+        result = grade_market_rows(projection, rows)
+        self.assertEqual(len(result), 1)
+        self.assertAlmostEqual(result[0]["break_even_probability"], 1/1.909, places=4)
+        self.assertAlmostEqual(result[0]["expected_value_per_unit"],
+                               result[0]["model_probability"]*(1.909-1)-(1-result[0]["model_probability"]),
+                               places=4)
 
     def test_ncaascoreboard_torvik_aliases(self):
         pairs = [
