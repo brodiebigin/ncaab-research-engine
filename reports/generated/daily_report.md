@@ -1,6 +1,6 @@
 # NCAA Division I Men's Basketball — Research Report
 
-Generated: 2026-12-03 18:44 UTC
+Generated: 2026-12-03 18:45 UTC
 
 > Research output only. This baseline is not yet calibrated or backtested; do not treat model EV as a verified edge.
 
