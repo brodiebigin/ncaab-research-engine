@@ -14,7 +14,7 @@ def render_report(path: Path, games, odds, projections, evaluations, splits, div
         f"Generated: {now}", "",
         "> Research output only. This baseline is not yet calibrated or backtested; do not treat model EV as a verified edge.", "",
         "## Data health", _table(status), "",
-        "## Full-slate coverage", f"- NCAA schedule rows projected: {len(projections)}",
+        "## Full-slate coverage", f"- Games with ratings-based projections: {len(projections)}",
         f"- Games returned by odds provider: {len(games)}", f"- Normalized sportsbook price rows: {len(odds)}", "",
         "## Independent matchup projections", _table(projections), "",
         "## Performance tracker (separate buckets)", _table(performance), "",
