@@ -53,11 +53,28 @@ def main():
     try:
         ratings = fetch_ratings(season)
         ratings.to_csv(DATA / "team_stats.csv", index=False)
+        save_json(DATA / "team_stats_meta.json", {"season":season,"fetched_at_utc":now.isoformat(),"source":f"https://barttorvik.com/{season}_team_results.csv"})
         lookup = build_team_lookup(ratings)
         status.append({"feed":"Bart Torvik ratings","status":"OK","rows":len(ratings),"detail":f"season {season}; public adjusted efficiency CSV"})
     except Exception as exc:
         lookup = {}
-        status.append({"feed":"Bart Torvik ratings","status":"ERROR","rows":0,"detail":str(exc)[:220]})
+        meta_path = DATA / "team_stats_meta.json"
+        cache_path = DATA / "team_stats.csv"
+        if meta_path.exists() and cache_path.exists():
+            try:
+                meta = json.loads(meta_path.read_text(encoding="utf-8"))
+                fetched = datetime.fromisoformat(meta["fetched_at_utc"].replace("Z","+00:00"))
+                age_hours = (now - fetched).total_seconds() / 3600
+                if int(meta.get("season", 0)) == season and 0 <= age_hours <= 24:
+                    ratings = pd.read_csv(cache_path)
+                    lookup = build_team_lookup(ratings)
+                    status.append({"feed":"Bart Torvik ratings","status":"CACHED","rows":len(ratings),"detail":f"Live request blocked ({str(exc)[:90]}); using same-season cache aged {age_hours:.1f} hours"})
+                else:
+                    status.append({"feed":"Bart Torvik ratings","status":"ERROR","rows":0,"detail":f"Live request failed and cache is stale ({age_hours:.1f} hours)"})
+            except Exception as cache_exc:
+                status.append({"feed":"Bart Torvik ratings","status":"ERROR","rows":0,"detail":f"Live request failed; cache invalid: {str(cache_exc)[:120]}"})
+        else:
+            status.append({"feed":"Bart Torvik ratings","status":"ERROR","rows":0,"detail":str(exc)[:220]})
 
     try:
         payload = fetch_day(now.year, now.month, now.day)
