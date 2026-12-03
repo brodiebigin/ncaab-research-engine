@@ -26,7 +26,7 @@ class AvailabilityChangesTests(unittest.TestCase):
         self.assertEqual(rows[0]["source_url"], "https://example.com/report")
         self.assertIn("Reported out", rows[0]["details"])
         self.assertEqual(meta["items_returned"], 2)
-        self.assertTrue(rows[1]["published_at_utc"].startswith("2026-12-03T"))
+        self.assertEqual(rows[1]["published_at_utc"], "2026-12-04T03:00:00+00:00")
 
     @patch("collectors.availability_changes.get_text", return_value="<rss><channel></channel></rss>")
     def test_empty_feed_is_empty_not_all_clear(self, _mock):
