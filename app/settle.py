@@ -76,3 +76,23 @@ def settle_all():
     for name in ("official_picks.csv","b_tier_picks.csv","user_placed_bets.csv"):
         results.extend(settle_file(TRACKER / name, scores))
     return results
+
+def performance_summary():
+    summaries = []
+    for name, bucket in (("official_picks.csv","Official"),("b_tier_picks.csv","B-tier"),("user_placed_bets.csv","User-placed")):
+        path = TRACKER / name
+        if not path.exists():
+            continue
+        df = pd.read_csv(path)
+        if df.empty or "result" not in df:
+            continue
+        settled = df[df["result"].astype(str).str.lower().isin(["win","loss","push"])]
+        wins = int((settled["result"].astype(str).str.lower()=="win").sum())
+        losses = int((settled["result"].astype(str).str.lower()=="loss").sum())
+        pushes = int((settled["result"].astype(str).str.lower()=="push").sum())
+        profit = pd.to_numeric(settled.get("profit_units", pd.Series(dtype=float)), errors="coerce").fillna(0).sum()
+        if bucket == "B-tier" and "placed_by_user" in settled:
+            placed = settled[settled["placed_by_user"].astype(str).str.lower().isin(["true","1","yes"])]
+            profit = pd.to_numeric(placed.get("profit_units", pd.Series(dtype=float)), errors="coerce").fillna(0).sum()
+        summaries.append({"bucket":bucket,"wins":wins,"losses":losses,"pushes":pushes,"net_units":round(float(profit),4)})
+    return summaries
