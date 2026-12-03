@@ -202,7 +202,7 @@ def main():
         save_json(DATA / "raw" / "espn_scoreboard.json", espn_payload)
         espn_schedule_rows = normalize_espn_scoreboard(espn_payload)
         save_csv(DATA / "espn_schedule.csv", espn_schedule_rows)
-        status.append({"feed":"ESPN independent schedule cross-check","status":"OK" if espn_schedule_rows else "CHECK","rows":len(espn_schedule_rows),"detail":"Independent public scoreboard; compare event pairs with NCAA schedule, not treated as a replacement source."})
+        status.append({"feed":"ESPN independent schedule cross-check","status":"OK" if is_complete_schedule_crosscheck(len(ncaa_schedule_rows), len(espn_schedule_rows)) else ("PARTIAL" if espn_schedule_rows else "CHECK"),"rows":len(espn_schedule_rows),"detail":"Independent public scoreboard; partial results do not establish full-slate coverage and are not merged."})
     except Exception as exc:
         status.append({"feed":"ESPN independent schedule cross-check","status":"ERROR","rows":0,"detail":f"Independent schedule cross-check unavailable: {str(exc)[:180]}"})
 
@@ -250,7 +250,7 @@ def main():
         prior_espn_payload = fetch_scoreboard(yesterday.year, yesterday.month, yesterday.day)
         prior_espn_rows = normalize_espn_scoreboard(prior_espn_payload)
         historical_rows, prior_espn_added = merge_schedule_sources(historical_rows, prior_espn_rows)
-        status.append({"feed":"ESPN prior-day results archive","status":"OK" if prior_espn_rows else "CHECK","rows":len(prior_espn_rows),"detail":f"Fetched prior-day ESPN results; added {prior_espn_added} ESPN-only games to the results archive."})
+        status.append({"feed":"ESPN prior-day results archive","status":"OK" if is_complete_schedule_crosscheck(len(historical_rows), len(prior_espn_rows)) else ("PARTIAL" if prior_espn_rows else "CHECK"),"rows":len(prior_espn_rows),"detail":f"Fetched prior-day ESPN results; added {prior_espn_added} ESPN-only games to the results archive."})
     except Exception as exc:
         status.append({"feed":"ESPN prior-day results archive","status":"ERROR","rows":0,"detail":f"Prior-day ESPN results unavailable: {str(exc)[:160]}"})
     combined = merge_schedule_history(prior_history, historical_rows, schedule_rows)
