@@ -23,6 +23,36 @@ from .settle import settle_all, performance_summary
 from .backtest import update_projection_history, evaluate_backtest
 from .clv import update_clv_all
 
+# Opponents verified not to be NCAA Division I. Their ratings are intentionally
+# not fabricated or borrowed from an NCAA-DI team. Sources are retained in reports.
+NON_NCAA_D1_OPPONENTS = {
+    "virginia lynchburg": {
+        "classification": "NCCAA member (NCCAA Division I; not NCAA Division I)",
+        "source": "https://thenccaa.org/stats.aspx?path=mbball&year=2026",
+    },
+    "mitchell": {
+        "classification": "NCAA Division III",
+        "source": "https://readthefield.com/colleges/mens-basketball/division/d3",
+    },
+    "st francis il": {
+        "classification": "NAIA",
+        "source": "https://gofightingsaints.com/sports/mens-basketball/schedule/2026-27",
+    },
+    "mission u": {
+        "classification": "NAIA / NCCAA member (not NCAA Division I)",
+        "source": "https://gopatriotathletics.com/news/2026/10/23/mission-mens-basketball-2026-2027-season-preview.aspx",
+    },
+    "north central mn": {
+        "classification": "NCAA Division III",
+        "source": "https://ncaaorg.s3.amazonaws.com/championships/sports/basketball/d3/men/2025-26D3MBB_PreChamps.pdf",
+    },
+}
+
+
+def non_ncaa_d1_classification(team_name):
+    """Return verified non-NCAA-DI classification, or None when unresolved."""
+    return NON_NCAA_D1_OPPONENTS.get(_norm_team(team_name))
+
 def save_json(path: Path, obj):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(obj, indent=2, default=str), encoding="utf-8")
@@ -493,15 +523,38 @@ def main():
         neutral_site = str(neutral_raw).strip().lower() in ("true", "1", "yes", "y")
         p = project_game(g.get("home_team",""), g.get("away_team",""), lookup, neutral_site=neutral_site) if lookup else None
         if not p:
+            missing_names = [
+                name for name in (g.get("home_team", ""), g.get("away_team", ""))
+                if not lookup.get(_norm_team(name))
+            ] if lookup else []
+            non_d1_matches = [non_ncaa_d1_classification(name) for name in missing_names]
+            all_missing_are_non_d1 = bool(missing_names) and all(non_d1_matches)
+            if not lookup:
+                projection_status = "RATINGS_UNAVAILABLE"
+                reason = "No valid ratings dataset available"
+            elif all_missing_are_non_d1:
+                projection_status = "NON_NCAA_DI_OPPONENT"
+                reason = "Opponent classification verified; no NCAA-DI rating expected, so no rating was fabricated"
+            else:
+                projection_status = "MISSING_TEAM_RATING"
+                reason = "Unresolved team rating; verify alias, classification, and ratings-source coverage"
             coverage_rows.append({
                 "game_id": g.get("game_id"), "date": g.get("date"),
                 "tip_time": g.get("tip_time"), "home_team": g.get("home_team"),
                 "away_team": g.get("away_team"),
-                "projection_status": "RATINGS_UNAVAILABLE" if not lookup else "MISSING_TEAM_RATING",
+                "projection_status": projection_status,
                 "home_rating_found": bool(lookup.get(_norm_team(g.get("home_team","")))) if lookup else False,
                 "away_rating_found": bool(lookup.get(_norm_team(g.get("away_team","")))) if lookup else False,
-                "missing_team_names": "; ".join(name for name in (g.get("home_team",""), g.get("away_team","")) if not lookup.get(_norm_team(name))) if lookup else "all teams; ratings unavailable",
-                "reason": "No valid ratings dataset available" if not lookup else "Named missing team(s) require alias or non-D-I classification",
+                "missing_team_names": "; ".join(missing_names) if lookup else "all teams; ratings unavailable",
+                "opponent_classification": "; ".join(
+                    f"{name}: {classification['classification']}"
+                    for name, classification in zip(missing_names, non_d1_matches)
+                    if classification
+                ),
+                "classification_sources": "; ".join(
+                    classification["source"] for classification in non_d1_matches if classification
+                ),
+                "reason": reason,
             })
             continue
         coverage_rows.append({
@@ -569,6 +622,7 @@ def main():
     save_csv(REPORTS / "projections.csv", projections)
     save_csv(REPORTS / "coverage_reconciliation.csv", coverage_rows)
     missing_count = sum(1 for r in coverage_rows if r["projection_status"] in ("MISSING_TEAM_RATING", "RATINGS_UNAVAILABLE"))
+    non_d1_count = sum(1 for r in coverage_rows if r["projection_status"] == "NON_NCAA_DI_OPPONENT")
     started_count = sum(1 for r in coverage_rows if r["projection_status"] == "PROJECTION_ONLY_STARTED_GAME")
     pregame_count = sum(1 for r in coverage_rows if r["projection_status"] == "PROJECTED")
     ratings_match_count = sum(1 for r in coverage_rows if r.get("home_rating_found") and r.get("away_rating_found"))
@@ -576,11 +630,15 @@ def main():
         f"{r.get('home_team')} vs {r.get('away_team')} ({r.get('missing_team_names')})"
         for r in coverage_rows if r["projection_status"] in ("MISSING_TEAM_RATING", "RATINGS_UNAVAILABLE")
     )
+    non_d1_details = "; ".join(
+        f"{r.get('home_team')} vs {r.get('away_team')} [{r.get('opponent_classification')}]"
+        for r in coverage_rows if r["projection_status"] == "NON_NCAA_DI_OPPONENT"
+    )
     status.append({
         "feed": "Projection coverage reconciliation",
         "status": "OK" if missing_count == 0 else "CHECK",
         "rows": len(coverage_rows),
-        "detail": f"{ratings_match_count} games have both team ratings; {pregame_count} are pregame-eligible; {started_count} already started and are excluded from EV/backtesting; {missing_count} missing team-rating matches. Missing: {missing_details or 'none'}. See coverage_reconciliation.csv.",
+        "detail": f"{ratings_match_count} games have both team ratings; {pregame_count} are pregame-eligible; {started_count} already started and are excluded from EV/backtesting; {non_d1_count} games involve verified non-NCAA-DI opponents and are intentionally not projected; {missing_count} unresolved rating matches. Unresolved: {missing_details or 'none'}. Non-DI: {non_d1_details or 'none'}. See coverage_reconciliation.csv.",
     })
     save_csv(REPORTS / "evaluations.csv", evaluations)
     try:
