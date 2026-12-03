@@ -176,16 +176,24 @@ def main():
 
     # Merge the two independent feeds; preserve NCAA IDs where available.
     if espn_schedule_rows:
-        schedule_rows, espn_only_added = merge_schedule_sources(ncaa_schedule_rows, espn_schedule_rows)
-        save_csv(DATA / "schedule.csv", schedule_rows)
         source_complete = is_complete_schedule_crosscheck(len(ncaa_schedule_rows), len(espn_schedule_rows))
-        status.append({
-            "feed":"Merged NCAA + ESPN schedule",
-            "status":("OK" if espn_only_added == 0 else "CHECK") if source_complete else "PARTIAL_NOT_MERGED",
-            "rows":len(schedule_rows),
-            "detail":(f"Canonical schedule retains all NCAA rows and adds {espn_only_added} ESPN-only matchups."
-                      if source_complete else f"ESPN returned only {len(espn_schedule_rows)} of {len(ncaa_schedule_rows)} NCAA games; secondary feed too incomplete to expand the canonical slate."),
-        })
+        if source_complete:
+            schedule_rows, espn_only_added = merge_schedule_sources(ncaa_schedule_rows, espn_schedule_rows)
+            save_csv(DATA / "schedule.csv", schedule_rows)
+            status.append({
+                "feed":"Merged NCAA + ESPN schedule",
+                "status":"OK" if espn_only_added == 0 else "CHECK",
+                "rows":len(schedule_rows),
+                "detail":f"Secondary feed met the completeness threshold; retained all NCAA rows and added {espn_only_added} ESPN-only matchups.",
+            })
+        else:
+            schedule_rows = list(ncaa_schedule_rows)
+            status.append({
+                "feed":"Merged NCAA + ESPN schedule",
+                "status":"PARTIAL_NOT_MERGED",
+                "rows":len(schedule_rows),
+                "detail":f"ESPN returned {len(espn_schedule_rows)} games versus {len(ncaa_schedule_rows)} NCAA games; secondary feed failed completeness threshold and was not allowed to expand the canonical slate.",
+            })
 
     # Always preserve today's schedule, even if yesterday's scoreboard request fails.
     history_path = DATA / "schedule_history.csv"
