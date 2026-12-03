@@ -70,35 +70,35 @@ game_id,date,tip_time,home_team,away_team,venue,neutral_site,status,home_score,a
 6655265,12/02/2026,10:00 PM ET,Santa Clara,Fresno St.,,,final,101,76,NCAA.com scoreboard via ncaa-api.henrygd.me,
 6656296,12/02/2026,10:00 PM ET,San Francisco,UNLV,,,final,58,75,NCAA.com scoreboard via ncaa-api.henrygd.me,
 6652570,12/02/2026,10:30 PM ET,Southern California,Washington,,,final,77,72,NCAA.com scoreboard via ncaa-api.henrygd.me,
-6652737,12/03/2026,6:00 PM ET,Indiana,Western Ill.,Simon Skjodt Assembly Hall,False,live,21,10,NCAA.com scoreboard via ncaa-api.henrygd.me,espn:401916292
+6652737,12/03/2026,6:00 PM ET,Indiana,Western Ill.,,,live,21,10,NCAA.com scoreboard via ncaa-api.henrygd.me,
 6653516,12/03/2026,6:00 PM ET,Vermont,Princeton,,,live,11,9,NCAA.com scoreboard via ncaa-api.henrygd.me,
 6649063,12/03/2026,7:00 PM ET,VCU,Coppin St.,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,
 6649754,12/03/2026,7:00 PM ET,Elon,James Madison,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,
 6651992,12/03/2026,7:00 PM ET,North Florida,South Dakota,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,
 6653995,12/03/2026,7:00 PM ET,Le Moyne,Binghamton,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,
-6654202,12/03/2026,7:00 PM ET,Radford,Virginia-Lynchburg,The Dedmon Center,False,pre,0.0,0.0,NCAA.com scoreboard via ncaa-api.henrygd.me,espn:401922056
-6660575,12/03/2026,7:00 PM ET,Central Conn. St.,Mitchell,Detrick Gymnasium,False,pre,0.0,0.0,NCAA.com scoreboard via ncaa-api.henrygd.me,espn:401925752
+6654202,12/03/2026,7:00 PM ET,Radford,Virginia-Lynchburg,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,
+6660575,12/03/2026,7:00 PM ET,Central Conn. St.,Mitchell,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,
 6663377,12/03/2026,7:00 PM ET,Fordham,St. Francis (IL),,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,
-6655481,12/03/2026,7:30 PM ET,Green Bay,NIU,Resch Center,False,pre,0.0,0.0,NCAA.com scoreboard via ncaa-api.henrygd.me,espn:401919206
-6656355,12/03/2026,7:30 PM ET,Southeast Mo. St.,Mission U.,Show Me Center,False,pre,0.0,0.0,NCAA.com scoreboard via ncaa-api.henrygd.me,espn:401926155
+6655481,12/03/2026,7:30 PM ET,Green Bay,NIU,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,
+6656355,12/03/2026,7:30 PM ET,Southeast Mo. St.,Mission U.,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,
 6651782,12/03/2026,8:00 PM ET,Milwaukee,Wright St.,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,
-6652275,12/03/2026,8:00 PM ET,St. Thomas (MN),North Central (MN),Lee & Penny Anderson Arena,False,pre,0.0,0.0,NCAA.com scoreboard via ncaa-api.henrygd.me,espn:401920850
+6652275,12/03/2026,8:00 PM ET,St. Thomas (MN),North Central (MN),,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,
 6654313,12/03/2026,8:00 PM ET,Arkansas St.,Missouri St.,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,
-6654638,12/03/2026,8:00 PM ET,Southern Ill.,Washington St.,Banterra Center,False,pre,0.0,0.0,NCAA.com scoreboard via ncaa-api.henrygd.me,espn:401920955
-6654684,12/03/2026,8:00 PM ET,Northern Colo.,Idaho,Bank of Colorado Arena,False,pre,0.0,0.0,NCAA.com scoreboard via ncaa-api.henrygd.me,espn:401913417
-6655275,12/03/2026,8:00 PM ET,North Dakota St.,UC Davis,Scheels Center,False,pre,0.0,0.0,NCAA.com scoreboard via ncaa-api.henrygd.me,espn:401911526
-6655332,12/03/2026,8:00 PM ET,Northern Ariz.,Montana,Rolle Activity Center,False,pre,0.0,0.0,NCAA.com scoreboard via ncaa-api.henrygd.me,espn:401913419
-6655861,12/03/2026,8:00 PM ET,Nicholls,UTRGV,David R. Stopher Gymnasium,False,pre,0.0,0.0,NCAA.com scoreboard via ncaa-api.henrygd.me,espn:401925068
+6654638,12/03/2026,8:00 PM ET,Southern Ill.,Washington St.,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,
+6654684,12/03/2026,8:00 PM ET,Northern Colo.,Idaho,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,
+6655275,12/03/2026,8:00 PM ET,North Dakota St.,UC Davis,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,
+6655332,12/03/2026,8:00 PM ET,Northern Ariz.,Montana,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,
+6655861,12/03/2026,8:00 PM ET,Nicholls,UTRGV,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,
 6655975,12/03/2026,8:00 PM ET,Howard,Grambling,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,
 6650162,12/03/2026,8:30 PM ET,Southern Utah,Idaho St.,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,
 6652431,12/03/2026,9:00 PM ET,Utah Tech,Weber St.,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,
-6653695,12/03/2026,9:30 PM ET,CSU Bakersfield,UC Santa Barbara,Icardo Center,False,pre,0.0,0.0,NCAA.com scoreboard via ncaa-api.henrygd.me,espn:401917378
-6649129,12/03/2026,10:00 PM ET,Cal St. Fullerton,Sacramento St.,Titan Gym,False,pre,0.0,0.0,NCAA.com scoreboard via ncaa-api.henrygd.me,espn:401917374
-6651754,12/03/2026,10:00 PM ET,CSUN,Cal Poly,Premier America Credit Union Arena,False,pre,0.0,0.0,NCAA.com scoreboard via ncaa-api.henrygd.me,espn:401917379
+6653695,12/03/2026,9:30 PM ET,CSU Bakersfield,UC Santa Barbara,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,
+6649129,12/03/2026,10:00 PM ET,Cal St. Fullerton,Sacramento St.,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,
+6651754,12/03/2026,10:00 PM ET,CSUN,Cal Poly,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,
 6653424,12/03/2026,10:00 PM ET,Long Beach St.,Utah Valley,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,
 6654401,12/03/2026,10:00 PM ET,UC Irvine,UC Riverside,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,
-6655015,12/03/2026,10:00 PM ET,Portland St.,Eastern Wash.,Viking Pavilion,False,pre,0.0,0.0,NCAA.com scoreboard via ncaa-api.henrygd.me,espn:401913416
-6648948,12/03/2026,10:30 PM ET,UC San Diego,California Baptist,LionTree Arena,False,pre,0.0,0.0,NCAA.com scoreboard via ncaa-api.henrygd.me,espn:401917377
+6655015,12/03/2026,10:00 PM ET,Portland St.,Eastern Wash.,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,
+6648948,12/03/2026,10:30 PM ET,UC San Diego,California Baptist,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,
 espn:401917921,2026-12-02,8:00 PM ET,Houston,C Arkansas,Fertitta Center,False,STATUS_FINAL,77.0,38.0,ESPN public scoreboard; absent from NCAA daily feed,
 espn:401921878,2026-12-02,8:30 PM ET,Nebraska,Ohio State,Pinnacle Bank Arena,False,STATUS_FINAL,75.0,85.0,ESPN public scoreboard; absent from NCAA daily feed,
 espn:401906763,2026-12-02,9:15 PM ET,Miami,Alabama,Watsco Center,False,STATUS_FINAL,101.0,68.0,ESPN public scoreboard; absent from NCAA daily feed,
