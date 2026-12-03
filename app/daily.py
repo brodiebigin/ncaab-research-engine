@@ -180,15 +180,17 @@ def merge_schedule_history(*row_groups):
                 by_id[key] = row
 
     by_pair_date = {}
+    unpaired_rows = []
     for row in by_id.values():
         home = _norm_team(row.get("home_team", ""))
         away = _norm_team(row.get("away_team", ""))
         if not home or not away:
+            unpaired_rows.append(row)
             continue
         key = (_schedule_date_key(row), tuple(sorted((home, away))))
         by_pair_date.setdefault(key, []).append(row)
 
-    merged = []
+    merged = list(unpaired_rows)
     for rows in by_pair_date.values():
         canonical = [r for r in rows if not str(r.get("game_id", "")).startswith("espn:")]
         chosen = canonical[0] if canonical else rows[0]
