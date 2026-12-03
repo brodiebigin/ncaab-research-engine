@@ -35,6 +35,18 @@ def render_report(path: Path, games, odds, projections, evaluations, splits, div
         f"- Already-started projections excluded from pregame EV/backtesting: {started_count}",
         f"- Games returned by odds provider: {len(games)}", f"- Normalized sportsbook price rows: {len(odds)}", "",
         "## Independent matchup projections", _table(projections), "",
+        "## Pregame V1 vs V2 projection comparison",
+        _table([{
+            "game_id": p.get("game_id"), "matchup": f"{p.get('home_team')} vs {p.get('away_team')}",
+            "V1 margin": p.get("projected_margin_home"), "V2 margin": p.get("v2_projected_margin_home"),
+            "V2 minus V1 margin": (round(float(p.get("v2_projected_margin_home")) - float(p.get("projected_margin_home")), 2)
+                                  if p.get("v2_projected_margin_home") is not None else None),
+            "V1 total": p.get("projected_total"), "V2 total": p.get("v2_projected_total"),
+            "V2 minus V1 total": (round(float(p.get("v2_projected_total")) - float(p.get("projected_total")), 2)
+                                  if p.get("v2_projected_total") is not None else None),
+            "pregame eligible": p.get("pregame_eligible"),
+        } for p in projections]),
+        "Full market-by-market V1/V2 evaluations are archived separately; these are projections, not official betting picks.", "",
         "## Performance tracker (separate buckets)", _table(performance), "",
         "## Historical tracker baseline (user-reported aggregates; not pick-level verified)",
         (_table(legacy_summary) if legacy_summary else "No legacy aggregate history imported."), "",
