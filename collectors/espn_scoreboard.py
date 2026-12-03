@@ -16,16 +16,22 @@ HEADERS = {
 def fetch_scoreboard(year: int, month: int, day: int):
     date_value = f"{year}{month:02d}{day:02d}"
     last_error = None
-    # Ask ESPN for the full event list first. A single group filter can
-    # silently omit conferences or tournament games, so it is fallback-only.
+    best_payload = None
+    best_count = -1
+    # Compare both public hosts and both documented query shapes. The first
+    # successful response can be a short featured slate, not the full schedule.
     for url in URLS:
-        for params in ({"dates": date_value, "limit": 500}, {"dates": date_value, "groups": 50, "limit": 500}):
+        for params in ({"dates": date_value, "groups": 50, "limit": 500},
+                       {"dates": date_value, "limit": 500}):
             try:
                 payload = get_json(url, params=params, headers=HEADERS)
-                if isinstance(payload, dict) and payload.get("events"):
-                    return payload
+                count = len(payload.get("events", [])) if isinstance(payload, dict) else 0
+                if count > best_count:
+                    best_payload, best_count = payload, count
             except Exception as exc:
                 last_error = exc
+    if best_payload is not None:
+        return best_payload
     raise RuntimeError(f"All ESPN scoreboard endpoints failed: {last_error}")
 
 
