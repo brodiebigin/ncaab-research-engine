@@ -19,6 +19,7 @@ Automated NCAA Division I men's basketball research pipeline.
 - Persistent prior-day results archive, wager settlement, and first-projection-per-game out-of-sample backtest.
 - A separate experimental efficiency-interaction model, compared against the original baseline rather than silently replacing it.
 - ESPN public injury endpoint output when available; its coverage is sparse and an empty feed is not confirmation of player availability.
+- Tip-Off Status public RSS availability-change monitor for selected conferences; unofficial notes are labeled, source links/timestamps are retained, and alerts are not automatically applied to player projections.
 - Aggregate ticket-share vs money-share divergence watch.
 - Separate official, B-tier, user-placed, whale-signal and performance ledgers.
 - Automatic grading when final scores are supplied by the NCAA scoreboard.
