@@ -101,7 +101,9 @@ class ModelTests(unittest.TestCase):
         }]
         result = grade_market_rows(projection, rows)
         self.assertEqual(len(result), 1)
-        self.assertEqual(result[0]["selection_line"], 3.5)
+        self.assertEqual(result[0]["line"], 3.5)
+        self.assertEqual(result[0]["line_convention"], "selected_side")
+        self.assertEqual(result[0]["home_handicap_line"], -3.5)
         self.assertEqual(result[0]["selection"], "away spread +3.5")
 
     def test_market_grader_uses_decimal_odds(self):
