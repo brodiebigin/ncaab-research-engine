@@ -1,5 +1,5 @@
 """Daily orchestration using free-tier sources only; no paid wager feed.
-Uses a same-season ratings cache for up to 24 hours if Torvik temporarily blocks collection.
+Uses a validated same-season ratings cache for up to 7 days if Torvik temporarily blocks collection; age is always reported.
 """
 from datetime import datetime, timezone
 from pathlib import Path
@@ -81,12 +81,16 @@ def main():
                 meta = json.loads(meta_path.read_text(encoding="utf-8"))
                 fetched = datetime.fromisoformat(meta["fetched_at_utc"].replace("Z","+00:00"))
                 age_hours = (now - fetched).total_seconds() / 3600
-                if int(meta.get("season", 0)) == season and 0 <= age_hours <= 24:
+                if int(meta.get("season", 0)) == season and 0 <= age_hours <= 168:
                     ratings = pd.read_csv(cache_path)
+                    required = {"team", "adjoe", "adjde", "adjt"}
+                    if not required.issubset(ratings.columns) or len(ratings) < 250:
+                        raise ValueError(f"ratings cache failed validation: {len(ratings)} rows; required columns {sorted(required)}")
                     lookup = build_team_lookup(ratings)
-                    status.append({"feed":"Bart Torvik ratings","status":"CACHED","rows":len(ratings),"detail":f"Live request blocked ({str(exc)[:90]}); using same-season cache aged {age_hours:.1f} hours"})
+                    cache_status = "CACHED" if age_hours <= 24 else "STALE_CACHE"
+                    status.append({"feed":"Bart Torvik ratings","status":cache_status,"rows":len(ratings),"detail":f"Live request failed ({str(exc)[:90]}); validated same-season cache aged {age_hours:.1f} hours. Treat projections as stale."})
                 else:
-                    status.append({"feed":"Bart Torvik ratings","status":"ERROR","rows":0,"detail":f"Live request failed and cache is stale ({age_hours:.1f} hours)"})
+                    status.append({"feed":"Bart Torvik ratings","status":"ERROR","rows":0,"detail":f"Live request failed and cache is unavailable or older than 7 days (age {age_hours:.1f} hours)"})
             except Exception as cache_exc:
                 status.append({"feed":"Bart Torvik ratings","status":"ERROR","rows":0,"detail":f"Live request failed; cache invalid: {str(cache_exc)[:120]}"})
         else:
@@ -133,28 +137,28 @@ def main():
     save_csv(REPORTS / "split_divergence_watch.csv", divergence)
 
     coverage_rows = []
-    if lookup:
-        for g in schedule_rows:
-            p = project_game(g.get("home_team",""), g.get("away_team",""), lookup)
-            if not p:
-                coverage_rows.append({
-                    "game_id": g.get("game_id"), "date": g.get("date"),
-                    "tip_time": g.get("tip_time"), "home_team": g.get("home_team"),
-                    "away_team": g.get("away_team"), "projection_status": "MISSING_TEAM_RATING",
-                    "reason": "One or both team names did not match the ratings lookup; verify alias or non-D-I opponent",
-                })
-                continue
+    for g in schedule_rows:
+        p = project_game(g.get("home_team",""), g.get("away_team",""), lookup) if lookup else None
+        if not p:
             coverage_rows.append({
                 "game_id": g.get("game_id"), "date": g.get("date"),
                 "tip_time": g.get("tip_time"), "home_team": g.get("home_team"),
-                "away_team": g.get("away_team"), "projection_status": "PROJECTED",
-                "reason": "Both teams matched the ratings lookup",
+                "away_team": g.get("away_team"),
+                "projection_status": "RATINGS_UNAVAILABLE" if not lookup else "MISSING_TEAM_RATING",
+                "reason": "No valid ratings dataset available" if not lookup else "One or both team names did not match ratings; verify alias or non-D-I opponent",
             })
-            p.update({"game_id":g.get("game_id"),"date":g.get("date"),"tip_time":g.get("tip_time")})
-            projections.append(p)
-            for ev in grade_market_rows(p, odds_rows):
-                if str(ev.get("home_team","")).lower() == str(g.get("home_team","")).lower() and str(ev.get("away_team","")).lower() == str(g.get("away_team","")).lower():
-                    evaluations.append(ev)
+            continue
+        coverage_rows.append({
+            "game_id": g.get("game_id"), "date": g.get("date"),
+            "tip_time": g.get("tip_time"), "home_team": g.get("home_team"),
+            "away_team": g.get("away_team"), "projection_status": "PROJECTED",
+            "reason": "Both teams matched the ratings lookup",
+        })
+        p.update({"game_id":g.get("game_id"),"date":g.get("date"),"tip_time":g.get("tip_time")})
+        projections.append(p)
+        for ev in grade_market_rows(p, odds_rows):
+            if str(ev.get("home_team","")).lower() == str(g.get("home_team","")).lower() and str(ev.get("away_team","")).lower() == str(g.get("away_team","")).lower():
+                evaluations.append(ev)
 
     save_csv(REPORTS / "projections.csv", projections)
     save_csv(REPORTS / "coverage_reconciliation.csv", coverage_rows)
