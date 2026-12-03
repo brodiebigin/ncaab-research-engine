@@ -121,8 +121,22 @@ def align_odds_rows_to_game(game, odds_rows):
     return aligned
 
 
+def _schedule_date_key(row):
+    raw = str(row.get("date", "")).strip()
+    try:
+        try:
+            parsed = datetime.strptime(raw, "%m/%d/%Y")
+        except ValueError:
+            parsed = datetime.fromisoformat(raw.replace("Z", "+00:00"))
+        if parsed.tzinfo is not None:
+            return parsed.astimezone(ZoneInfo("America/New_York")).date().isoformat()
+        return parsed.date().isoformat()
+    except (TypeError, ValueError, OverflowError):
+        return raw
+
+
 def merge_schedule_history(*row_groups):
-    """Merge schedule snapshots without allowing a later live row to erase a final."""
+    """Merge snapshots by ID, then collapse cross-source duplicate games by date/team pair."""
     by_id = {}
     for rows in row_groups:
         for source in rows:
@@ -145,7 +159,40 @@ def merge_schedule_history(*row_groups):
                 continue
             if (new_final and new_scores) or (new_scores and not old_scores) or (not old_final and not new_final):
                 by_id[key] = row
-    return list(by_id.values())
+
+    by_pair_date = {}
+    for row in by_id.values():
+        home = _norm_team(row.get("home_team", ""))
+        away = _norm_team(row.get("away_team", ""))
+        if not home or not away:
+            continue
+        key = (_schedule_date_key(row), tuple(sorted((home, away))))
+        by_pair_date.setdefault(key, []).append(row)
+
+    merged = []
+    for rows in by_pair_date.values():
+        canonical = [r for r in rows if not str(r.get("game_id", "")).startswith("espn:")]
+        chosen = canonical[0] if canonical else rows[0]
+        final_rows = [r for r in rows if "final" in str(r.get("status", "")).lower()
+                      and pd.notna(r.get("home_score")) and pd.notna(r.get("away_score"))]
+        merged_row = dict(chosen)
+        # Fill blank metadata from the other feed without changing canonical teams/ID.
+        for row in rows:
+            for field, value in row.items():
+                if field not in merged_row or pd.isna(merged_row.get(field)) or merged_row.get(field) == "":
+                    merged_row[field] = value
+        if final_rows:
+            final_row = final_rows[-1]
+            for field in ("status", "home_score", "away_score"):
+                merged_row[field] = final_row.get(field)
+        ids = []
+        for row in rows:
+            value = str(row.get("game_id", "")).strip()
+            if value and value != str(chosen.get("game_id", "")).strip() and value not in ids:
+                ids.append(value)
+        merged_row["alternate_game_ids"] = ";".join(ids)
+        merged.append(merged_row)
+    return merged
 
 
 def is_pregame_game(game: dict, now_utc: datetime) -> bool:
