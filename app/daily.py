@@ -262,7 +262,7 @@ def main():
         p.update({"game_id":g.get("game_id"),"date":g.get("date"),"tip_time":g.get("tip_time"),"neutral_site":neutral_site})
         projections.append(p)
         for ev in grade_market_rows(p, odds_rows):
-            if str(ev.get("home_team","")).lower() == str(g.get("home_team","")).lower() and str(ev.get("away_team","")).lower() == str(g.get("away_team","")).lower():
+            if _norm_team(ev.get("home_team","")) == _norm_team(g.get("home_team","")) and _norm_team(ev.get("away_team","")) == _norm_team(g.get("away_team","")):
                 ev["model_version"] = "original_baseline_v1"
                 evaluations.append(ev)
         if v2:
