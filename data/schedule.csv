@@ -1,6 +1,6 @@
 game_id,date,tip_time,home_team,away_team,venue,neutral_site,status,home_score,away_score,source
-6652737,12/03/2026,6:00 PM ET,Indiana,Western Ill.,,,live,14,7,NCAA.com scoreboard via ncaa-api.henrygd.me
-6653516,12/03/2026,6:00 PM ET,Vermont,Princeton,,,live,11,6,NCAA.com scoreboard via ncaa-api.henrygd.me
+6652737,12/03/2026,6:00 PM ET,Indiana,Western Ill.,,,live,18,7,NCAA.com scoreboard via ncaa-api.henrygd.me
+6653516,12/03/2026,6:00 PM ET,Vermont,Princeton,,,live,11,9,NCAA.com scoreboard via ncaa-api.henrygd.me
 6649063,12/03/2026,7:00 PM ET,VCU,Coppin St.,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me
 6649754,12/03/2026,7:00 PM ET,Elon,James Madison,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me
 6651992,12/03/2026,7:00 PM ET,North Florida,South Dakota,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me
