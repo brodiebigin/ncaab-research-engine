@@ -7,7 +7,7 @@ import json
 import os
 import pandas as pd
 
-from .config import DATA, REPORTS
+from .config import DATA, REPORTS, TRACKER
 from collectors.torvik import fetch_ratings
 from collectors.espn_injuries import fetch_injuries
 from collectors.hoopsapi import fetch_games, normalize_odds
@@ -284,9 +284,11 @@ def main():
     })
     settled = settle_all()
     performance = performance_summary()
+    legacy_path = TRACKER / "legacy_summary.csv"
+    legacy_summary = pd.read_csv(legacy_path).to_dict("records") if legacy_path.exists() else []
     save_csv(REPORTS / "performance.csv", performance)
     status.append({"feed":"Tracker settlement","status":"OK","rows":len(settled),"detail":"Only settled picks with verified final scores; B-tier remains 0u unless marked placed_by_user"})
-    render_report(REPORTS / "daily_report.md", games, odds_rows, projections, evaluations, split_rows, divergence, movement, status, performance, availability_rows, backtest_summary)
+    render_report(REPORTS / "daily_report.md", games, odds_rows, projections, evaluations, split_rows, divergence, movement, status, performance, availability_rows, backtest_summary, legacy_summary)
     print(f"Settled picks this run: {len(settled)}")
     print(f"Generated report: {REPORTS / 'daily_report.md'}")
 
