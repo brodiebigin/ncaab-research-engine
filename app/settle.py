@@ -32,12 +32,15 @@ def _settle(row, score):
     market = str(row.get("market", "")).lower()
     side = str(row.get("side", "")).lower()
     home, away = float(score["home_score"]), float(score["away_score"])
-    line = float(row.get("line") or 0)
+    line_raw = row.get("line")
+    line = None if line_raw is None or pd.isna(line_raw) else float(line_raw)
     margin = home-away
     if market in ("moneyline", "ml"):
         won = (margin > 0 and side == "home") or (margin < 0 and side == "away")
         result = "push" if margin == 0 else ("win" if won else "loss")
     elif market in ("spread", "handicap"):
+        if line is None or side not in ("home", "away"):
+            return None
         line_convention = str(row.get("line_convention", "selected_side")).lower()
         if line_convention in ("home_handicap", "home_line", "market_home"):
             home_result = margin + line
@@ -51,6 +54,8 @@ def _settle(row, score):
                 return None
             result = "push" if selected_result == 0 else ("win" if selected_result > 0 else "loss")
     elif market in ("total", "over_under", "ou"):
+        if line is None or side not in ("over", "under"):
+            return None
         total = home+away
         result = "push" if total == line else ("win" if (total > line and side == "over") or (total < line and side == "under") else "loss")
     else:
