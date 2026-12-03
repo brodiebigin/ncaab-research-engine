@@ -405,6 +405,8 @@ def main():
             "game_id": g.get("game_id"), "date": g.get("date"),
             "tip_time": g.get("tip_time"), "home_team": g.get("home_team"),
             "away_team": g.get("away_team"), "projection_status": "PROJECTED",
+            "home_rating_found": True, "away_rating_found": True,
+            "missing_team_names": "",
             "reason": "Both teams matched the ratings lookup",
         })
         v2 = project_game_v2(g.get("home_team",""), g.get("away_team",""), lookup, neutral_site=neutral_site)
