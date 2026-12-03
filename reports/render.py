@@ -28,7 +28,7 @@ def render_report(path: Path, games, odds, projections, evaluations, splits, div
         "## Official betting card",
         "**No official recommendations are issued by this uncalibrated starter model.** Candidates require backtesting, price/freshness checks, and availability review first.", "",
         "## Signal interpretation",
-        "- Money share above ticket share is an aggregate divergence, not proof of a professional bettor or large individual wager.",
+        "- Divergence watch flags either money share at least 15 percentage points above ticket share OR ticket share at least 15 points above money share; these are aggregate public splits, not verified whale tickets.",
         "- No paid large-wager or individual whale-ticket endpoint is used by this project.",
         "- Movement here is only the change between engine snapshots, not a true opener-to-current history.",
         "- Missing markets and missing injury reports are never guessed.", ""
