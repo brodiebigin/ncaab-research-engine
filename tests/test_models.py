@@ -185,6 +185,12 @@ class ModelTests(unittest.TestCase):
             ("AR-Pine Bluff", "Arkansas-Pine Bluff"),
             ("E Oregon", "Eastern Oregon"),
             ("Coastal", "Coastal Carolina"),
+            ("SC State", "South Carolina State"),
+            ("Fla Atlantic", "Florida Atlantic"),
+            ("Queens", "Queens (NC)"),
+            ("Kent St.", "Kent State"),
+            ("Eastern Ill.", "Eastern Illinois"),
+            ("Ark.-Pine Bluff", "Arkansas-Pine Bluff"),
             ("VA Lynchburg", "Virginia-Lynchburg"),
         ]
         for scoreboard_name, ratings_name in pairs:
