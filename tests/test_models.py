@@ -18,5 +18,24 @@ class ModelTests(unittest.TestCase):
         self.assertIsNotNone(p)
         self.assertGreater(p["projected_home"], p["projected_away"])
 
+    def test_ncaascoreboard_torvik_aliases(self):
+        pairs = [
+            ("Washington St.", "Washington State"),
+            ("Southern Ill.", "Southern Illinois"),
+            ("Northern Colo.", "Northern Colorado"),
+            ("UTRGV", "UT Rio Grande Valley"),
+            ("Nicholls", "Nicholls St."),
+            ("Portland St.", "Portland State"),
+            ("Eastern Wash.", "Eastern Washington"),
+            ("California Baptist", "Cal Baptist"),
+            ("Wright St.", "Wright State"),
+            ("Weber St.", "Weber State"),
+            ("Long Beach St.", "Long Beach State"),
+            ("Sacramento St.", "Sacramento State"),
+        ]
+        for scoreboard_name, ratings_name in pairs:
+            with self.subTest(scoreboard_name=scoreboard_name):
+                self.assertEqual(_norm_team(scoreboard_name), _norm_team(ratings_name))
+
 if __name__ == "__main__":
     unittest.main()
