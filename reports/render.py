@@ -7,7 +7,7 @@ def _table(rows):
         return "_No verified rows available._"
     return pd.DataFrame(rows).to_markdown(index=False)
 
-def render_report(path: Path, games, odds, projections, evaluations, splits, divergence, movement, status, performance, availability=None):
+def render_report(path: Path, games, odds, projections, evaluations, splits, divergence, movement, status, performance, availability=None, backtest_summary=None):
     now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     parts = [
         "# NCAA Division I Men's Basketball — Research Report", "",
@@ -18,6 +18,9 @@ def render_report(path: Path, games, odds, projections, evaluations, splits, div
         f"- Games returned by odds provider: {len(games)}", f"- Normalized sportsbook price rows: {len(odds)}", "",
         "## Independent matchup projections", _table(projections), "",
         "## Performance tracker (separate buckets)", _table(performance), "",
+        "## Out-of-sample model backtest",
+        (_table([backtest_summary]) if backtest_summary else "No backtest summary available. Predictions are preserved before tip and graded against later final scores."), "",
+
         "## Market movement since previous engine snapshot", _table(movement), "",
         "## Positive-EV research candidates (NOT official picks)", _table([x for x in evaluations if x.get("classification") == "research candidate"]), "",
         "## Other evaluated markets", _table([x for x in evaluations if x.get("classification") != "research candidate"]), "",
