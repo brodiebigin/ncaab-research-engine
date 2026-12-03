@@ -132,6 +132,7 @@ def main():
     save_csv(REPORTS / "performance.csv", performance)
     status.append({"feed":"Tracker settlement","status":"OK","rows":len(settled),"detail":"Only settled picks with verified final scores; B-tier remains 0u unless marked placed_by_user"})
     render_report(REPORTS / "daily_report.md", games, odds_rows, projections, evaluations, split_rows, divergence, whale_rows, movement, status, performance)
+    print(f"Settled picks this run: {len(settled)}")
     print(f"Generated report: {REPORTS / 'daily_report.md'}")
 
 if __name__ == "__main__":
