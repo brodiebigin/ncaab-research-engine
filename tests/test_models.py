@@ -69,7 +69,7 @@ class ModelTests(unittest.TestCase):
         home = project_game("Home U", "Away U", lookup)
         neutral = project_game("Home U", "Away U", lookup, neutral_site=True)
         self.assertAlmostEqual(home["projected_margin_home"] - neutral["projected_margin_home"], 2.5, places=2)
-        self.assertAlmostEqual(home["projected_total"] - neutral["projected_total"], 2.5, places=2)
+        self.assertAlmostEqual(home["projected_total"], neutral["projected_total"], places=2)
 
     def test_malformed_market_rows_are_skipped_without_aborting(self):
         projection = {"projected_margin_home": 4.0, "projected_total": 145.0}
