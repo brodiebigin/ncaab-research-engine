@@ -7,7 +7,6 @@ on:
       - 'app/**'
       - 'collectors/**'
       - 'models/**'
-      - 'reports/**'
       - 'tests/**'
       - 'requirements.txt'
   workflow_dispatch:
@@ -18,6 +17,10 @@ on:
 
 permissions:
   contents: write
+
+concurrency:
+  group: ncaab-research-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   research:
@@ -45,4 +48,5 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data reports/generated tracker
           git diff --cached --quiet || git commit -m "Update daily NCAAB research"
+          git pull --rebase origin main
           git push
