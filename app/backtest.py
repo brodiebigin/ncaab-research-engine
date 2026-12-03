@@ -178,3 +178,69 @@ def evaluate_backtest(schedule_path: Path, projection_path: Path):
                 on="game_id", how="left",
             )
     return joined, summary
+
+MODEL_MARKET_KEY_FIELDS = (
+    "game_id", "date", "model_version", "book", "period", "market",
+    "side", "line", "odds", "captured_at",
+)
+
+
+def append_model_market_history(path: Path, evaluations: list[dict]) -> pd.DataFrame:
+    """Append immutable model-vs-market snapshots without overwriting prior runs.
+
+    Each V1/V2 row retains its own market, book, side, price, capture timestamp,
+    model probability and EV. Repeated workflow runs with identical snapshots
+    are idempotent; later prices/timestamps remain separate observations.
+    """
+    path.parent.mkdir(parents=True, exist_ok=True)
+    new = pd.DataFrame(evaluations)
+    if path.exists():
+        old = pd.read_csv(path)
+        combined = pd.concat([old, new], ignore_index=True)
+    else:
+        combined = new
+    if combined.empty:
+        return combined
+    keys = [field for field in MODEL_MARKET_KEY_FIELDS if field in combined.columns]
+    if not keys:
+        raise ValueError("Model market history requires identifying snapshot fields")
+    combined = combined.drop_duplicates(subset=keys, keep="first")
+    combined.to_csv(path, index=False)
+    return combined
+
+
+def build_model_comparison(projections: list[dict], captured_at_utc: str) -> pd.DataFrame:
+    """Create a per-game V1/V2 pregame comparison without changing either model."""
+    rows = []
+    for p in projections:
+        if str(p.get("pregame_eligible", True)).lower() not in ("true", "1", "yes"):
+            continue
+        v2_margin = p.get("v2_projected_margin_home")
+        v2_total = p.get("v2_projected_total")
+        rows.append({
+            "game_id": p.get("game_id"),
+            "date": p.get("date"),
+            "tip_time": p.get("tip_time"),
+            "home_team": p.get("home_team"),
+            "away_team": p.get("away_team"),
+            "captured_at_utc": captured_at_utc,
+            "v1_projected_home": p.get("projected_home"),
+            "v1_projected_away": p.get("projected_away"),
+            "v1_projected_margin_home": p.get("projected_margin_home"),
+            "v1_projected_total": p.get("projected_total"),
+            "v2_projected_home": p.get("v2_projected_home"),
+            "v2_projected_away": p.get("v2_projected_away"),
+            "v2_projected_margin_home": v2_margin,
+            "v2_projected_total": v2_total,
+            "v2_minus_v1_margin": (
+                round(float(v2_margin) - float(p["projected_margin_home"]), 3)
+                if pd.notna(v2_margin) and pd.notna(p.get("projected_margin_home")) else None
+            ),
+            "v2_minus_v1_total": (
+                round(float(v2_total) - float(p["projected_total"]), 3)
+                if pd.notna(v2_total) and pd.notna(p.get("projected_total")) else None
+            ),
+            "comparison_status": "PAIRED" if pd.notna(v2_margin) and pd.notna(v2_total) else "MISSING_V2",
+        })
+    return pd.DataFrame(rows)
+
