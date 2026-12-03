@@ -85,6 +85,15 @@ def _oriented_snapshot(snapshot, ticket):
                     return None
     row["market"] = "spread" if market == "handicap" else "moneyline" if market == "ml" else market
     row["side"] = side
+    if row["market"] == "spread":
+        convention = str(row.get("line_convention", "home_handicap")).lower()
+        if convention not in ("selected_side",):
+            try:
+                raw_line = float(row["line"])
+                row["line"] = raw_line if side == "home" else -raw_line
+                row["line_convention"] = "selected_side"
+            except (TypeError, ValueError):
+                return None
     return row
 
 
