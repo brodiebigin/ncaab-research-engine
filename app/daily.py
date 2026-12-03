@@ -21,7 +21,7 @@ from collectors.market_history import append_and_compare
 from models.projection import build_team_lookup, project_game, project_game_v2, grade_market_rows, _norm_team
 from reports.render import render_report
 from .settle import settle_all, performance_summary
-from .backtest import update_projection_history, evaluate_backtest
+from .backtest import (update_projection_history, evaluate_backtest,\n                       append_model_market_history, build_model_comparison)
 from .clv import update_clv_all
 
 # Opponents verified not to be NCAA Division I. Their ratings are intentionally
@@ -621,6 +621,8 @@ def main():
                    if not odds_rows else f"{len(odds_coverage_rows)-unmatched_schedule} schedule games matched to odds; {unmatched_schedule} without odds; {len(odds_only_rows)} odds-only games. See reconciliation CSVs."),
     })
     save_csv(REPORTS / "projections.csv", projections)
+    model_comparison = build_model_comparison(projections, now.isoformat())
+    save_csv(REPORTS / "model_comparison.csv", model_comparison.to_dict("records"))
     save_csv(REPORTS / "coverage_reconciliation.csv", coverage_rows)
     missing_count = sum(1 for r in coverage_rows if r["projection_status"] in ("MISSING_TEAM_RATING", "RATINGS_UNAVAILABLE"))
     non_d1_count = sum(1 for r in coverage_rows if r["projection_status"] == "NON_NCAA_DI_OPPONENT")
@@ -642,6 +644,15 @@ def main():
         "detail": f"{ratings_match_count} games have both team ratings; {pregame_count} are pregame-eligible; {started_count} already started and are excluded from EV/backtesting; {non_d1_count} games involve verified non-NCAA-DI opponents and are intentionally not projected; {missing_count} unresolved rating matches. Unresolved: {missing_details or 'none'}. Non-DI: {non_d1_details or 'none'}. See coverage_reconciliation.csv.",
     })
     save_csv(REPORTS / "evaluations.csv", evaluations)
+    model_market_history = append_model_market_history(
+        DATA / "model_market_history.csv", evaluations
+    )
+    status.append({
+        "feed": "Persistent V1/V2 market-pick history",
+        "status": "OK" if not model_market_history.empty else "NO_MARKET_ROWS",
+        "rows": len(model_market_history),
+        "detail": "Append-only pregame market evaluations by model, game, book, market, side, line, price and capture time; duplicate snapshots are ignored.",
+    })
     availability_rows = []
     try:
         espn_availability_rows, injury_payload = fetch_injuries()
