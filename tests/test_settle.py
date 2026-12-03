@@ -1,0 +1,43 @@
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+import pandas as pd
+
+from app.settle import settle_all
+
+
+class HistoricalSettlementTests(unittest.TestCase):
+    def test_uses_persistent_history_for_prior_date_bets(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            data = root / "data"
+            tracker = root / "tracker"
+            data.mkdir()
+            tracker.mkdir()
+            pd.DataFrame([{
+                "game_id": 123, "status": "final", "home_score": 78,
+                "away_score": 70, "date": "12/02/2026"
+            }]).to_csv(data / "schedule_history.csv", index=False)
+            pd.DataFrame([{
+                "date": "12/02/2026", "game_id": 123, "market": "spread",
+                "side": "home", "line": -3.5, "odds": -110,
+                "stake_units": 1.0, "result": "pending", "profit_units": 0.0
+            }]).to_csv(tracker / "official_picks.csv", index=False)
+            for name, headers in [
+                ("b_tier_picks.csv", ["game_id", "result", "placed_by_user"]),
+                ("user_placed_bets.csv", ["game_id", "result"]),
+            ]:
+                pd.DataFrame(columns=headers).to_csv(tracker / name, index=False)
+            with patch("app.settle.DATA", data), patch("app.settle.TRACKER", tracker):
+                updates = settle_all()
+            self.assertEqual(len(updates), 1)
+            self.assertEqual(updates[0]["result"], "win")
+            settled = pd.read_csv(tracker / "official_picks.csv")
+            self.assertEqual(settled.loc[0, "result"], "win")
+            self.assertAlmostEqual(settled.loc[0, "profit_units"], 100/110, places=4)
+
+
+if __name__ == "__main__":
+    unittest.main()
