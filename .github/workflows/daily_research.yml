@@ -1,6 +1,7 @@
 name: Daily NCAAB Research
 
 # Free-tier schedule, ratings, odds and aggregate-splits research pipeline.
+# Daily output is saved as both a repository report and a downloadable Actions artifact.
 
 on:
   push:
