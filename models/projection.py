@@ -192,62 +192,74 @@ def ev_per_unit_decimal(prob: float, decimal_odds: float) -> float:
 
 
 def grade_market_rows(projection: dict, odds_rows: list[dict]) -> list[dict]:
+    """Evaluate supported markets defensively; malformed prices never abort a slate."""
     out = []
     for row in odds_rows:
-        period = row.get("period")
+        period = str(row.get("period", "")).lower()
         if period not in ("ft", "h1"):
             continue
         half = period == "h1"
         market, side = row.get("market"), row.get("side")
         try:
             price = float(row["odds"])
-        except (TypeError, ValueError, KeyError):
-            continue
-        selection_line = None
-        if market == "spread":
-            home_handicap = float(row["line"])
-            home_margin_threshold = -home_handicap
-            mean = projection["projected_margin_home"] * (0.49 if half else 1.0)
-            sd = 8.2 if half else 11.5
-            home_cover = 1-normal_cdf(home_margin_threshold, mean, sd)
-            prob = home_cover if side == "home" else 1-home_cover
-            selection_line = home_handicap if side == "home" else -home_handicap
-            market_label = f"{side} spread {selection_line:+g}"
-        elif market == "total":
-            line = float(row["line"])
-            mean = projection["projected_total"] * (0.49 if half else 1.0)
-            sd = 10.5 if half else 14.5
-            prob = 1-normal_cdf(line, mean, sd) if side == "over" else normal_cdf(line, mean, sd)
-            market_label = f"{side} {line:g}"
-        elif market in ("team_total_home", "team_total_away"):
-            team_key = "projected_home" if market == "team_total_home" else "projected_away"
-            if team_key not in projection:
+            if not math.isfinite(price):
                 continue
-            line = float(row["line"])
-            mean = float(projection[team_key]) * (0.49 if half else 1.0)
-            sd = 7.0 if half else 9.8
-            prob = 1-normal_cdf(line, mean, sd) if side == "over" else normal_cdf(line, mean, sd)
-            market_label = f"{'home' if market == 'team_total_home' else 'away'} team {side} {line:g}"
-        elif market == "moneyline" and not half:
-            mean = projection["projected_margin_home"]
-            home_prob = 1/(1+math.exp(-mean/8.8))
-            prob = home_prob if side == "home" else 1-home_prob
-            market_label = f"{side} moneyline"
-        else:
-            continue
-        odds_format = str(row.get("odds_format", "american")).lower()
-        try:
+            if market == "spread":
+                if side not in ("home", "away"):
+                    continue
+                line = float(row["line"])
+                mean = float(projection["projected_margin_home"]) * (0.49 if half else 1.0)
+                sd = 8.2 if half else 11.5
+                home_cover = 1-normal_cdf(-line, mean, sd)
+                prob = home_cover if side == "home" else 1-home_cover
+                market_label = f"{side} spread {line:+g}"
+            elif market == "total":
+                if side not in ("over", "under"):
+                    continue
+                line = float(row["line"])
+                mean = float(projection["projected_total"]) * (0.49 if half else 1.0)
+                sd = 10.5 if half else 14.5
+                prob = 1-normal_cdf(line, mean, sd) if side == "over" else normal_cdf(line, mean, sd)
+                market_label = f"{side} {line:g}"
+            elif market in ("team_total_home", "team_total_away"):
+                if side not in ("over", "under"):
+                    continue
+                team_key = "projected_home" if market == "team_total_home" else "projected_away"
+                line = float(row["line"])
+                mean = float(projection[team_key]) * (0.49 if half else 1.0)
+                sd = 7.0 if half else 9.8
+                prob = 1-normal_cdf(line, mean, sd) if side == "over" else normal_cdf(line, mean, sd)
+                market_label = f"{'home' if market == 'team_total_home' else 'away'} team {side} {line:g}"
+            elif market == "moneyline" and not half:
+                if side not in ("home", "away"):
+                    continue
+                mean = float(projection["projected_margin_home"])
+                home_prob = 1/(1+math.exp(-mean/8.8))
+                prob = home_prob if side == "home" else 1-home_prob
+                market_label = f"{side} moneyline"
+            else:
+                continue
+            if not math.isfinite(prob):
+                continue
+            prob = min(1.0, max(0.0, prob))
+            odds_format = str(row.get("odds_format", "american") or "american").lower()
             if odds_format == "decimal":
                 implied, ev = decimal_to_implied(price), ev_per_unit_decimal(prob, price)
-            else:
-                odds_format = "american"
+            elif odds_format == "american":
+                if price == 0:
+                    continue
                 implied, ev = american_to_implied(price), ev_per_unit(prob, price)
-        except (ValueError, ZeroDivisionError):
+            else:
+                continue
+            if not math.isfinite(implied) or not math.isfinite(ev):
+                continue
+        except (TypeError, ValueError, KeyError, OverflowError, ZeroDivisionError):
             continue
         out.append({
-            **row, "selection": market_label, "selection_line": selection_line, "model_probability": round(prob,6), "odds_format": odds_format,
-            "break_even_probability": round(implied,6), "edge_probability": round(prob-implied,6),
-            "expected_value_per_unit": round(ev,6),
+            **row, "selection": market_label, "model_probability": round(prob, 6),
+            "odds_format": odds_format, "break_even_probability": round(implied, 6),
+            "edge_probability": round(prob-implied, 6),
+            "expected_value_per_unit": round(ev, 6),
             "classification": "research candidate" if ev >= 0.03 else "pass",
         })
     return out
