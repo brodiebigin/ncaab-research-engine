@@ -375,5 +375,9 @@ def grade_market_rows(projection: dict, odds_rows: list[dict]) -> list[dict]:
             "model_market_gap_probability": round(probability_gap, 6),
             "market_gap_review": gap_review,
             "classification": classification,
+            # Fixed probability scales remain uncalibrated assumptions.
+            "probability_calibration_status": "UNCALIBRATED",
+            "edge_is_verified": False,
+            "eligible_for_official_card": False,
         })
     return out
