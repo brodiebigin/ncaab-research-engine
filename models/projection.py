@@ -75,6 +75,9 @@ TEAM_ALIASES = {
     "cs fullerton": "cal st fullerton",
     "uconn": "connecticut",
     "connecticut": "connecticut",
+    "w illinois": "western illinois",
+    "western ill": "western illinois",
+    "w ill": "western illinois",
 }
 
 def _norm_team(name: str) -> str:
