@@ -341,7 +341,13 @@ def main():
                 ev["model_version"] = "original_baseline_v1"
                 evaluations.append(ev)
         if v2:
-            v2_for_markets = {**p, "projected_margin_home": v2["v2_projected_margin_home"], "projected_total": v2["v2_projected_total"]}
+            v2_for_markets = {
+                **p,
+                "projected_margin_home": v2["v2_projected_margin_home"],
+                "projected_total": v2["v2_projected_total"],
+                "projected_home": v2["v2_projected_home"],
+                "projected_away": v2["v2_projected_away"],
+            }
             for ev in grade_market_rows(v2_for_markets, odds_rows):
                 if _norm_team(ev.get("home_team","")) == _norm_team(g.get("home_team","")) and _norm_team(ev.get("away_team","")) == _norm_team(g.get("away_team","")):
                     ev["model_version"] = "experimental_interaction_v2"
