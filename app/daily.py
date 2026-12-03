@@ -13,6 +13,7 @@ from collectors.ncaa import fetch_month, normalize_month
 from collectors.market_history import append_and_compare
 from models.projection import build_team_lookup, project_game, grade_market_rows
 from reports.render import render_report
+from .settle import settle_all
 
 def save_json(path: Path, obj):
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -126,6 +127,8 @@ def main():
     save_csv(REPORTS / "projections.csv", projections)
     save_csv(REPORTS / "evaluations.csv", evaluations)
     save_csv(DATA / "availability.csv", [])
+    settled = settle_all()
+    status.append({"feed":"Tracker settlement","status":"OK","rows":len(settled),"detail":"Only settled picks with verified final scores; B-tier remains 0u unless marked placed_by_user"})
     render_report(REPORTS / "daily_report.md", games, odds_rows, projections, evaluations, split_rows, divergence, whale_rows, movement, status)
     print(f"Generated report: {REPORTS / 'daily_report.md'}")
 
