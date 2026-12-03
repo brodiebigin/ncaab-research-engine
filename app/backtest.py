@@ -3,6 +3,19 @@ from pathlib import Path
 import pandas as pd
 
 
+def _game_key(value):
+    if pd.isna(value):
+        return ""
+    text = str(value).strip()
+    try:
+        number = float(text)
+        if number.is_integer():
+            return str(int(number))
+    except (TypeError, ValueError):
+        pass
+    return text
+
+
 def update_projection_history(path: Path, projections: list[dict]) -> pd.DataFrame:
     path.parent.mkdir(parents=True, exist_ok=True)
     new = pd.DataFrame(projections)
@@ -15,6 +28,7 @@ def update_projection_history(path: Path, projections: list[dict]) -> pd.DataFra
         return combined
     if "game_id" not in combined:
         raise ValueError("Projection history requires game_id")
+    combined["game_id"] = combined["game_id"].map(_game_key)
     if "projected_at_utc" in combined:
         combined = combined.sort_values("projected_at_utc", na_position="last")
     combined = combined.dropna(subset=["game_id"]).drop_duplicates("game_id", keep="first")
@@ -30,6 +44,8 @@ def evaluate_backtest(schedule_path: Path, projection_path: Path):
     preds = pd.read_csv(projection_path)
     if scores.empty or preds.empty or "game_id" not in scores or "game_id" not in preds:
         return empty, {"status": "NO_DATA", "games": 0}
+    preds["game_id"] = preds["game_id"].map(_game_key)
+    scores["game_id"] = scores["game_id"].map(_game_key)
     joined = preds.merge(scores, on="game_id", how="inner", suffixes=("_pred", "_result"))
     joined["home_score"] = pd.to_numeric(joined.get("home_score"), errors="coerce")
     joined["away_score"] = pd.to_numeric(joined.get("away_score"), errors="coerce")
