@@ -7,6 +7,14 @@ class ModelTests(unittest.TestCase):
     def test_ev_even_money(self):
         self.assertAlmostEqual(ev_per_unit(0.5, 100), 0.0, places=6)
 
+    def test_decimal_odds_are_used_in_market_ev(self):
+        projection = {"home_team":"Home U","away_team":"Away U","projected_margin_home":0.0,"projected_total":140.0}
+        rows = [{"home_team":"Home U","away_team":"Away U","period":"ft","market":"moneyline","side":"home","odds":2.2,"odds_format":"decimal"}]
+        result = grade_market_rows(projection, rows)
+        self.assertEqual(len(result), 1)
+        self.assertAlmostEqual(result[0]["break_even_probability"], 1/2.2, places=6)
+        self.assertAlmostEqual(result[0]["expected_value_per_unit"], 0.1, places=6)
+
     def test_decimal_odds_implied_and_ev(self):
         self.assertAlmostEqual(decimal_to_implied(2.0), 0.5, places=6)
         self.assertAlmostEqual(ev_per_unit_decimal(0.5, 2.0), 0.0, places=6)
