@@ -38,8 +38,18 @@ def _settle(row, score):
         won = (margin > 0 and side == "home") or (margin < 0 and side == "away")
         result = "push" if margin == 0 else ("win" if won else "loss")
     elif market in ("spread", "handicap"):
-        home_result = margin + line
-        result = "push" if home_result == 0 else ("win" if (home_result > 0 and side == "home") or (home_result < 0 and side == "away") else "loss")
+        line_convention = str(row.get("line_convention", "selected_side")).lower()
+        if line_convention in ("home_handicap", "home_line", "market_home"):
+            home_result = margin + line
+            result = "push" if home_result == 0 else ("win" if (home_result > 0 and side == "home") or (home_result < 0 and side == "away") else "loss")
+        else:
+            if side == "home":
+                selected_result = margin + line
+            elif side == "away":
+                selected_result = -margin + line
+            else:
+                return None
+            result = "push" if selected_result == 0 else ("win" if selected_result > 0 else "loss")
     elif market in ("total", "over_under", "ou"):
         total = home+away
         result = "push" if total == line else ("win" if (total > line and side == "over") or (total < line and side == "under") else "loss")
