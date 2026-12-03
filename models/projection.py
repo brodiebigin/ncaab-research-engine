@@ -212,21 +212,32 @@ def grade_market_rows(projection: dict, odds_rows: list[dict]) -> list[dict]:
             continue
         half = period == "h1"
         market, side = row.get("market"), row.get("side")
-        selection_line = None
         try:
             price = float(row["odds"])
             if not math.isfinite(price):
                 continue
+            output_row = dict(row)
             if market == "spread":
                 if side not in ("home", "away"):
                     continue
                 line = float(row["line"])
+                source_convention = str(row.get("line_convention", "home_handicap")).lower()
+                if source_convention == "selected_side":
+                    selected_line = line
+                    home_handicap_line = line if side == "home" else -line
+                else:
+                    home_handicap_line = line
+                    selected_line = line if side == "home" else -line
                 mean = float(projection["projected_margin_home"]) * (0.49 if half else 1.0)
                 sd = 8.2 if half else 11.5
-                home_cover = 1-normal_cdf(-line, mean, sd)
+                home_cover = 1-normal_cdf(-home_handicap_line, mean, sd)
                 prob = home_cover if side == "home" else 1-home_cover
-                selection_line = line if side == "home" else -line
-                market_label = f"{side} spread {selection_line:+g}"
+                market_label = f"{side} spread {selected_line:+g}"
+                output_row.update({
+                    "line": selected_line,
+                    "line_convention": "selected_side",
+                    "home_handicap_line": home_handicap_line,
+                })
             elif market == "total":
                 if side not in ("over", "under"):
                     continue
@@ -270,7 +281,7 @@ def grade_market_rows(projection: dict, odds_rows: list[dict]) -> list[dict]:
         except (TypeError, ValueError, KeyError, OverflowError, ZeroDivisionError):
             continue
         out.append({
-            **row, "selection": market_label, "selection_line": selection_line, "model_probability": round(prob, 6),
+            **output_row, "selection": market_label, "model_probability": round(prob, 6),
             "odds_format": odds_format, "break_even_probability": round(implied, 6),
             "edge_probability": round(prob-implied, 6),
             "expected_value_per_unit": round(ev, 6),
