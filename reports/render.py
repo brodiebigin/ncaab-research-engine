@@ -14,7 +14,7 @@ def render_report(path: Path, games, odds, projections, evaluations, splits, div
     parts = [
         "# NCAA Division I Men's Basketball — Research Report", "",
         f"Generated: {now}", "",
-        "> Research output only. This baseline is not yet calibrated or backtested; do not treat model EV as a verified edge.", "",
+        "> Research output only. Baseline v1 and experimental v2 are uncalibrated; automated out-of-sample grading is active, but no settled prediction sample is available yet. Do not treat model EV as a verified edge.", "",
         "## Data health", _table(status), "",
         "## Full-slate coverage", f"- Games with ratings-based projections: {len(projections)}",
         f"- Pregame-eligible projections: {pregame_count}",
