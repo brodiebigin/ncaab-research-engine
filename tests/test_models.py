@@ -80,6 +80,9 @@ class ModelTests(unittest.TestCase):
         result = grade_market_rows(projection, rows)
         self.assertEqual(len(result), 1)
         self.assertEqual(result[0]["market"], "total")
+        self.assertEqual(result[0]["probability_calibration_status"], "UNCALIBRATED")
+        self.assertFalse(result[0]["edge_is_verified"])
+        self.assertFalse(result[0]["eligible_for_official_card"])
 
     def test_extreme_model_market_spread_gap_is_review_not_ev_pick(self):
         projection = {"projected_margin_home":13.14, "projected_total":146.0}
