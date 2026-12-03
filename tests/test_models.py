@@ -51,6 +51,16 @@ class ModelTests(unittest.TestCase):
         self.assertAlmostEqual(home["projected_margin_home"] - neutral["projected_margin_home"], 2.5, places=2)
         self.assertAlmostEqual(home["projected_total"] - neutral["projected_total"], 2.5, places=2)
 
+    def test_malformed_market_rows_are_skipped_without_aborting(self):
+        projection = {"projected_margin_home": 4.0, "projected_total": 145.0}
+        rows = [
+            {"period":"ft", "market":"spread", "side":"home", "line":None, "odds":1.91, "odds_format":"decimal"},
+            {"period":"ft", "market":"total", "side":"over", "line":140.5, "odds":1.91, "odds_format":"decimal"},
+        ]
+        result = grade_market_rows(projection, rows)
+        self.assertEqual(len(result), 1)
+        self.assertEqual(result[0]["market"], "total")
+
     def test_team_total_market_uses_team_points(self):
         projection = {
             "projected_margin_home": 4.0, "projected_total": 145.0,
