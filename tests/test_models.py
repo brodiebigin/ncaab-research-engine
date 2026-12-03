@@ -6,6 +6,11 @@ class ModelTests(unittest.TestCase):
         self.assertAlmostEqual(american_to_implied(-110), 110/210, places=6)
     def test_ev_even_money(self):
         self.assertAlmostEqual(ev_per_unit(0.5, 100), 0.0, places=6)
+
+    def test_decimal_odds_implied_and_ev(self):
+        self.assertAlmostEqual(decimal_to_implied(2.0), 0.5, places=6)
+        self.assertAlmostEqual(ev_per_unit_decimal(0.5, 2.0), 0.0, places=6)
+        self.assertAlmostEqual(ev_per_unit_decimal(0.55, 1.91), 0.0505, places=4)
     def test_decimal_price_math(self):
         self.assertAlmostEqual(decimal_to_implied(1.909), 1/1.909, places=6)
         self.assertAlmostEqual(ev_per_unit_decimal(0.55, 1.909), 0.55*0.909-0.45, places=6)
