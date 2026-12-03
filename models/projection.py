@@ -56,6 +56,9 @@ TEAM_ALIASES = {
     "sacramento state": "sacramento st",
     "st thomas mn": "st thomas",
     "university of st thomas": "st thomas",
+    "grambling": "grambling st",
+    "grambling state": "grambling st",
+    "grambling st": "grambling st",
 }
 
 def _norm_team(name: str) -> str:
