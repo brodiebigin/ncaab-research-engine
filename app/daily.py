@@ -87,6 +87,31 @@ def merge_schedule_sources(ncaa_rows, espn_rows):
     return merged, added
 
 
+def merge_schedule_history(*row_groups):
+    """Merge schedule snapshots without allowing a later live row to erase a final."""
+    by_id = {}
+    for rows in row_groups:
+        for source in rows:
+            row = dict(source)
+            game_id = row.get("game_id")
+            if game_id is None or pd.isna(game_id):
+                continue
+            key = str(game_id).strip()
+            if key.endswith(".0") and key[:-2].isdigit():
+                key = key[:-2]
+            previous = by_id.get(key)
+            if previous is None:
+                by_id[key] = row
+                continue
+            old_final = "final" in str(previous.get("status", "")).lower()
+            new_final = "final" in str(row.get("status", "")).lower()
+            old_scores = pd.notna(previous.get("home_score")) and pd.notna(previous.get("away_score"))
+            new_scores = pd.notna(row.get("home_score")) and pd.notna(row.get("away_score"))
+            if (new_final and new_scores) or (new_scores and not old_scores) or (not old_final and not new_final):
+                by_id[key] = row
+    return list(by_id.values())
+
+
 def main():
     DATA.mkdir(parents=True, exist_ok=True)
     now = datetime.now(timezone.utc)
@@ -182,10 +207,9 @@ def main():
         status.append({"feed":"ESPN prior-day results archive","status":"OK" if prior_espn_rows else "CHECK","rows":len(prior_espn_rows),"detail":f"Fetched prior-day ESPN results; added {prior_espn_added} ESPN-only games to the results archive."})
     except Exception as exc:
         status.append({"feed":"ESPN prior-day results archive","status":"ERROR","rows":0,"detail":f"Prior-day ESPN results unavailable: {str(exc)[:160]}"})
-    combined = prior_history + historical_rows + schedule_rows
+    combined = merge_schedule_history(prior_history, historical_rows, schedule_rows)
     history_df = pd.DataFrame(combined)
     if not history_df.empty and "game_id" in history_df:
-        history_df = history_df.dropna(subset=["game_id"]).drop_duplicates(subset=["game_id"], keep="last")
         history_df.to_csv(history_path, index=False)
     # Independent NCAA-vs-ESPN schedule reconciliation.
     ncaa_pairs = {frozenset((_norm_team(g.get("home_team","")), _norm_team(g.get("away_team","")))): g for g in ncaa_schedule_rows}
