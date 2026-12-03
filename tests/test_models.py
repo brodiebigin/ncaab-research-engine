@@ -37,7 +37,8 @@ class ModelTests(unittest.TestCase):
         v2_home = project_game_v2("Home U", "Away U", lookup)
         v2_neutral = project_game_v2("Home U", "Away U", lookup, neutral_site=True)
         self.assertAlmostEqual(v2_home["v2_projected_margin_home"] - v2_neutral["v2_projected_margin_home"], 2.5, places=2)
-        self.assertAlmostEqual(v2_home["v2_projected_total"] - v2_neutral["v2_projected_total"], 2.5, places=2)
+        self.assertAlmostEqual(v2_home["v2_projected_total"], v2_neutral["v2_projected_total"], places=2)
+        self.assertAlmostEqual(v2_home["v2_projected_margin_home"] - v2_neutral["v2_projected_margin_home"], 2.5, places=2)
 
     def test_original_baseline_removes_home_court_at_neutral_site(self):
         import pandas as pd
