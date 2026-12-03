@@ -27,8 +27,8 @@ game_id,date,tip_time,home_team,away_team,venue,neutral_site,status,home_score,a
 6652542,12/02/2026,7:00 PM ET,Indiana St.,SIUE,,,final,69,55,NCAA.com scoreboard via ncaa-api.henrygd.me,
 6652669,12/02/2026,7:00 PM ET,Towson,Penn St.-York,,,final,93,65,NCAA.com scoreboard via ncaa-api.henrygd.me,
 6652889,12/02/2026,7:00 PM ET,USC Upstate,Ga. Southern,,,final,88,81,NCAA.com scoreboard via ncaa-api.henrygd.me,
-6652892,12/02/2026,7:00 PM ET,FIU,Fla. Atlantic,Ocean Bank Convocation Center,False,final,83,97,NCAA.com scoreboard via ncaa-api.henrygd.me,espn:401923264
-6653158,12/02/2026,7:00 PM ET,Queens (NC),Coastal Carolina,Curry Arena,False,final,86,62,NCAA.com scoreboard via ncaa-api.henrygd.me,espn:401922233
+6652892,12/02/2026,7:00 PM ET,FIU,Fla. Atlantic,,,final,83,97,NCAA.com scoreboard via ncaa-api.henrygd.me,
+6653158,12/02/2026,7:00 PM ET,Queens (NC),Coastal Carolina,,,final,86,62,NCAA.com scoreboard via ncaa-api.henrygd.me,
 6653188,12/02/2026,7:00 PM ET,Purdue Fort Wayne,Detroit Mercy,,,final,58,65,NCAA.com scoreboard via ncaa-api.henrygd.me,
 6653226,12/02/2026,7:00 PM ET,Delaware,Bucknell,,,final,79,54,NCAA.com scoreboard via ncaa-api.henrygd.me,
 6653307,12/02/2026,7:00 PM ET,Longwood,Campbell,,,final,79,76,NCAA.com scoreboard via ncaa-api.henrygd.me,
@@ -38,17 +38,17 @@ game_id,date,tip_time,home_team,away_team,venue,neutral_site,status,home_score,a
 6653957,12/02/2026,7:00 PM ET,Eastern Ky.,UT Martin,,,final,67,72,NCAA.com scoreboard via ncaa-api.henrygd.me,
 6654251,12/02/2026,7:00 PM ET,Lamar University,ULM,,,final,95,78,NCAA.com scoreboard via ncaa-api.henrygd.me,
 6654348,12/02/2026,7:00 PM ET,Miami (OH),Central Mich.,,,final,93,83,NCAA.com scoreboard via ncaa-api.henrygd.me,
-6655165,12/02/2026,7:00 PM ET,Kent St.,Bowling Green,M.A.C. Center,False,final,82,74,NCAA.com scoreboard via ncaa-api.henrygd.me,espn:401911035
+6655165,12/02/2026,7:00 PM ET,Kent St.,Bowling Green,,,final,82,74,NCAA.com scoreboard via ncaa-api.henrygd.me,
 6655233,12/02/2026,7:00 PM ET,Lehigh,Penn St.-Scranton,,,final,128,51,NCAA.com scoreboard via ncaa-api.henrygd.me,
 6655732,12/02/2026,7:00 PM ET,LIU,Cornell,,,final,81,92,NCAA.com scoreboard via ncaa-api.henrygd.me,
-6656102,12/02/2026,7:00 PM ET,South Carolina St.,Winthrop,Smith-Hammond-Middleton Memorial Center,False,final,80,81,NCAA.com scoreboard via ncaa-api.henrygd.me,espn:401925711
+6656102,12/02/2026,7:00 PM ET,South Carolina St.,Winthrop,,,final,80,81,NCAA.com scoreboard via ncaa-api.henrygd.me,
 6661675,12/02/2026,7:00 PM ET,Cleveland St.,Youngstown St.,,,final,77,87,NCAA.com scoreboard via ncaa-api.henrygd.me,
 6650645,12/02/2026,7:15 PM ET,Virginia,Kentucky,,,final,73,76,NCAA.com scoreboard via ncaa-api.henrygd.me,
 6652983,12/02/2026,7:15 PM ET,Notre Dame,Vanderbilt,,,final,67,82,NCAA.com scoreboard via ncaa-api.henrygd.me,
 6652424,12/02/2026,7:30 PM ET,UAB,Samford,,,final,83,85,NCAA.com scoreboard via ncaa-api.henrygd.me,
 6661268,12/02/2026,7:45 PM ET,Morehead St.,Bellarmine,,,final,51,58,NCAA.com scoreboard via ncaa-api.henrygd.me,
 6649199,12/02/2026,8:00 PM ET,Louisiana,Houston Christian,,,final,63,68,NCAA.com scoreboard via ncaa-api.henrygd.me,
-6652330,12/02/2026,8:00 PM ET,Eastern Ill.,Illinois St.,Groniger Arena,False,final,57,74,NCAA.com scoreboard via ncaa-api.henrygd.me,espn:401926070
+6652330,12/02/2026,8:00 PM ET,Eastern Ill.,Illinois St.,,,final,57,74,NCAA.com scoreboard via ncaa-api.henrygd.me,
 6652618,12/02/2026,8:00 PM ET,Houston,Central Ark.,,,final,77,38,NCAA.com scoreboard via ncaa-api.henrygd.me,
 6652897,12/02/2026,8:00 PM ET,Oklahoma St.,Grand Canyon,,,final,77,58,NCAA.com scoreboard via ncaa-api.henrygd.me,
 6653495,12/02/2026,8:00 PM ET,Tarleton St.,Randall,,,final,93,49,NCAA.com scoreboard via ncaa-api.henrygd.me,
@@ -57,7 +57,7 @@ game_id,date,tip_time,home_team,away_team,venue,neutral_site,status,home_score,a
 6654380,12/02/2026,8:00 PM ET,Lipscomb,UNC Asheville,,,final,60,75,NCAA.com scoreboard via ncaa-api.henrygd.me,
 6655176,12/02/2026,8:00 PM ET,Murray St.,Chicago St.,,,final,89,53,NCAA.com scoreboard via ncaa-api.henrygd.me,
 6655324,12/02/2026,8:00 PM ET,Texas St.,Louisiana Tech,,,final,82,54,NCAA.com scoreboard via ncaa-api.henrygd.me,
-6656145,12/02/2026,8:00 PM ET,Saint Louis,Ark.-Pine Bluff,Chaifetz Arena,False,final,110,65,NCAA.com scoreboard via ncaa-api.henrygd.me,espn:401911256
+6656145,12/02/2026,8:00 PM ET,Saint Louis,Ark.-Pine Bluff,,,final,110,65,NCAA.com scoreboard via ncaa-api.henrygd.me,
 6653642,12/02/2026,8:30 PM ET,Nebraska,Ohio St.,,,final,75,85,NCAA.com scoreboard via ncaa-api.henrygd.me,
 6654161,12/02/2026,8:30 PM ET,Southern Miss.,Tulane,,,final,84,94,NCAA.com scoreboard via ncaa-api.henrygd.me,
 6649998,12/02/2026,9:00 PM ET,Wyoming,Austin Peay,,,final,93,67,NCAA.com scoreboard via ncaa-api.henrygd.me,
@@ -71,7 +71,7 @@ game_id,date,tip_time,home_team,away_team,venue,neutral_site,status,home_score,a
 6656296,12/02/2026,10:00 PM ET,San Francisco,UNLV,,,final,58,75,NCAA.com scoreboard via ncaa-api.henrygd.me,
 6652570,12/02/2026,10:30 PM ET,Southern California,Washington,,,final,77,72,NCAA.com scoreboard via ncaa-api.henrygd.me,
 6652737,12/03/2026,6:00 PM ET,Indiana,Western Ill.,,,live,21,13,NCAA.com scoreboard via ncaa-api.henrygd.me,
-6653516,12/03/2026,6:00 PM ET,Vermont,Princeton,,,live,13,16,NCAA.com scoreboard via ncaa-api.henrygd.me,
+6653516,12/03/2026,6:00 PM ET,Vermont,Princeton,,,live,16,22,NCAA.com scoreboard via ncaa-api.henrygd.me,
 6649063,12/03/2026,7:00 PM ET,VCU,Coppin St.,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,
 6649754,12/03/2026,7:00 PM ET,Elon,James Madison,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,
 6651992,12/03/2026,7:00 PM ET,North Florida,South Dakota,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,
