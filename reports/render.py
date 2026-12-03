@@ -24,8 +24,10 @@ def render_report(path: Path, games, odds, projections, evaluations, splits, div
         "## Aggregate betting splits", _table(splits), "",
         "## Money-share divergence watch (aggregate splits only)", _table(divergence), "",
         "## Availability / injuries",
-        (_table(availability) if availability else
-         "No injuries were listed by the connected ESPN feed. ESPN men's college basketball injury coverage is sparse; an empty feed does not confirm players are available. Verify key rotation players before staking."), "",
+        (("Availability unknown: ESPN injury feed failed. Do not infer player availability from missing data.")
+         if any(x.get("feed") == "ESPN MBB injuries" and x.get("status") == "ERROR" for x in status)
+         else (_table(availability) if availability else
+               "No injuries were listed by the connected ESPN feed. ESPN men's college basketball injury coverage is sparse; an empty feed does not confirm players are available. Verify key rotation players before staking.")), "",
         "## Official betting card",
         "**No official recommendations are issued by this uncalibrated starter model.** Candidates require backtesting, price/freshness checks, and availability review first.", "",
         "## Signal interpretation",
