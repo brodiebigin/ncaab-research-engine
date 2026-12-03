@@ -5,13 +5,21 @@ from unittest.mock import patch
 
 import pandas as pd
 
-from app.settle import settle_all, _profit, _game_key, _game_key
+from app.settle import settle_all, _profit, _game_key, _settle
 
 
 class HistoricalSettlementTests(unittest.TestCase):
     def test_game_id_numeric_formats_match(self):
         self.assertEqual(_game_key(123.0), "123")
         self.assertEqual(_game_key("123"), "123")
+    def test_spread_settlement_uses_selected_team_line(self):
+        score = {"home_score": 78, "away_score": 76}
+        self.assertEqual(_settle({"market":"spread","side":"away","line":3.5}, score), "win")
+        self.assertEqual(_settle({"market":"spread","side":"home","line":-3.5}, score), "loss")
+        self.assertEqual(_settle({"market":"spread","side":"away","line":2.0}, score), "push")
+        self.assertEqual(_settle({"market":"spread","side":"away","line":-3.5,
+                                  "line_convention":"home_handicap"}, score), "win")
+
     def test_decimal_odds_profit(self):
         self.assertAlmostEqual(_profit(0.5, 1.91, "win", "decimal"), 0.455, places=6)
         self.assertAlmostEqual(_profit(0.5, 1.91, "loss", "decimal"), -0.5, places=6)
