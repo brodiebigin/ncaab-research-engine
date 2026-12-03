@@ -1,1 +1,1 @@
-date,game_id,away_team,home_team,market,period,side,line,line_convention,book,odds,odds_format,stake_units,result,profit_units,placed_by_user,notes
+date,game_id,away_team,home_team,market,period,side,line,line_convention,book,odds,odds_format,closing_line,closing_odds,closing_snapshot_at,closing_book,clv,clv_type,stake_units,result,profit_units,placed_by_user,notes
