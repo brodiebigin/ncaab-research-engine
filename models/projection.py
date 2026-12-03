@@ -6,14 +6,14 @@ import pandas as pd
 HOME_COURT_POINTS = 2.5
 TEAM_ALIASES = {
     "western ill": "western illinois",
-    "coppin st": "coppin state",
+    "coppin st": "coppin st",
     "central conn st": "central connecticut",
-    "southeast mo st": "southeast missouri state",
+    "southeast mo st": "southeast missouri st",
     "northern ariz": "northern arizona",
     "niu": "northern illinois",
-    "csu bakersfield": "cal state bakersfield",
-    "cal st fullerton": "cal state fullerton",
-    "csun": "cal state northridge",
+    "csu bakersfield": "cal st bakersfield",
+    "cal st fullerton": "cal st fullerton",
+    "csun": "cal st northridge",
 }
 
 def _norm_team(name: str) -> str:
