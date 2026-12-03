@@ -71,13 +71,19 @@ def evaluate_backtest(schedule_path: Path, projection_path: Path):
         "parameter_fitting": False,
     }
     if {"v2_projected_margin_home", "v2_projected_total"}.issubset(joined.columns):
-        joined["v2_margin_error_home"] = pd.to_numeric(joined["v2_projected_margin_home"], errors="coerce") - joined["actual_margin_home"]
-        joined["v2_total_error"] = pd.to_numeric(joined["v2_projected_total"], errors="coerce") - joined["actual_total"]
-        summary.update({
-            "experimental_v2_games": int(joined["v2_margin_error_home"].notna().sum()),
-            "experimental_v2_margin_mae": round(float(joined["v2_margin_error_home"].abs().mean()), 3),
-            "experimental_v2_margin_bias": round(float(joined["v2_margin_error_home"].mean()), 3),
-            "experimental_v2_total_mae": round(float(joined["v2_total_error"].abs().mean()), 3),
-            "experimental_v2_total_bias": round(float(joined["v2_total_error"].mean()), 3),
-        })
+        v2_rows = joined.dropna(subset=["v2_projected_margin_home", "v2_projected_total"]).copy()
+        if not v2_rows.empty:
+            v2_rows["v2_margin_error_home"] = pd.to_numeric(v2_rows["v2_projected_margin_home"], errors="coerce") - v2_rows["actual_margin_home"]
+            v2_rows["v2_total_error"] = pd.to_numeric(v2_rows["v2_projected_total"], errors="coerce") - v2_rows["actual_total"]
+            joined = joined.merge(
+                v2_rows[["game_id", "v2_margin_error_home", "v2_total_error"]],
+                on="game_id", how="left",
+            )
+            summary.update({
+                "experimental_v2_games": len(v2_rows),
+                "experimental_v2_margin_mae": round(float(v2_rows["v2_margin_error_home"].abs().mean()), 3),
+                "experimental_v2_margin_bias": round(float(v2_rows["v2_margin_error_home"].mean()), 3),
+                "experimental_v2_total_mae": round(float(v2_rows["v2_total_error"].abs().mean()), 3),
+                "experimental_v2_total_bias": round(float(v2_rows["v2_total_error"].mean()), 3),
+            })
     return joined, summary
