@@ -10,7 +10,7 @@ RSS = """<?xml version="1.0"?>
 <description>&lt;p&gt;Reported out for tonight.&lt;/p&gt;</description>
 <link>https://example.com/report</link><pubDate>Thu, 03 Dec 2026 20:00:00 GMT</pubDate></item>
 <item><title>Conference report changed · Team B</title>
-<description>Available status posted.</description>
+<description>Available status posted Dec 3, 7:00 PM PT.</description>
 <link>https://example.com/conference</link><pubDate></pubDate></item>
 </channel></rss>"""
 
