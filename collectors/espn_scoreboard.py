@@ -50,3 +50,14 @@ def normalize_espn_scoreboard(payload):
             "source": "ESPN public scoreboard",
         })
     return rows
+
+
+
+def is_complete_schedule_crosscheck(primary_count: int, secondary_count: int, coverage_ratio: float = 0.75) -> bool:
+    """Require meaningful secondary coverage before allowing it to add games."""
+    if secondary_count <= 0:
+        return False
+    if primary_count <= 0:
+        return secondary_count >= 3
+    required = max(1, int(primary_count * coverage_ratio + 0.999999))
+    return secondary_count >= required
