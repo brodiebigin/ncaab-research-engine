@@ -85,6 +85,7 @@ TEAM_ALIASES = {
     "csu northridge": "cal st northridge",
     "fullerton": "cal st fullerton",
     "e washington": "eastern washington",
+    "e oregon": "eastern oregon",
     "ca baptist": "cal baptist",
     "ut rio grande": "ut rio grande valley",
     "n central mn": "north central mn",
