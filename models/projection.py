@@ -217,6 +217,8 @@ def grade_market_rows(projection: dict, odds_rows: list[dict]) -> list[dict]:
             continue
         half = period == "h1"
         market, side = row.get("market"), row.get("side")
+        model_market_gap = None
+        gap_review_threshold = None
         try:
             price = float(row["odds"])
             if not math.isfinite(price):
