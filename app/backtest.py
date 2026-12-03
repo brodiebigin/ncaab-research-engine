@@ -48,10 +48,19 @@ def evaluate_backtest(schedule_path: Path, projection_path: Path):
     summary = {
         "status": "INSUFFICIENT_SAMPLE" if n < 100 else "EVALUATION_ONLY",
         "games": n,
-        "margin_mae": round(float(joined["abs_margin_error"].mean()), 3),
-        "margin_bias": round(float(joined["margin_error_home"].mean()), 3),
-        "total_mae": round(float(joined["abs_total_error"].mean()), 3),
-        "total_bias": round(float(joined["total_error"].mean()), 3),
+        "baseline_v1_margin_mae": round(float(joined["abs_margin_error"].mean()), 3),
+        "baseline_v1_margin_bias": round(float(joined["margin_error_home"].mean()), 3),
+        "baseline_v1_total_mae": round(float(joined["abs_total_error"].mean()), 3),
+        "baseline_v1_total_bias": round(float(joined["total_error"].mean()), 3),
         "parameter_fitting": False,
     }
+    if {"v2_projected_margin_home", "v2_projected_total"}.issubset(joined.columns):
+        joined["v2_margin_error_home"] = pd.to_numeric(joined["v2_projected_margin_home"], errors="coerce") - joined["actual_margin_home"]
+        joined["v2_total_error"] = pd.to_numeric(joined["v2_projected_total"], errors="coerce") - joined["actual_total"]
+        summary.update({
+            "experimental_v2_margin_mae": round(float(joined["v2_margin_error_home"].abs().mean()), 3),
+            "experimental_v2_margin_bias": round(float(joined["v2_margin_error_home"].mean()), 3),
+            "experimental_v2_total_mae": round(float(joined["v2_total_error"].abs().mean()), 3),
+            "experimental_v2_total_bias": round(float(joined["v2_total_error"].mean()), 3),
+        })
     return joined, summary
