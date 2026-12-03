@@ -1,6 +1,7 @@
 """Settle tracked wagers only when the NCAA schedule provides final scores."""
 from pathlib import Path
 import pandas as pd
+from models.projection import _norm_team
 from .config import DATA, TRACKER
 
 def _game_key(value):
@@ -58,11 +59,16 @@ def _settle(row, score):
             return None
         total = home+away
         result = "push" if total == line else ("win" if (total > line and side == "over") or (total < line and side == "under") else "loss")
+    elif market in ("team_total_home", "team_total_away"):
+        if line is None or side not in ("over", "under"):
+            return None
+        team_score = home if market == "team_total_home" else away
+        result = "push" if team_score == line else ("win" if (team_score > line and side == "over") or (team_score < line and side == "under") else "loss")
     else:
         return None
     return result
 
-def settle_file(path: Path, scores: dict, default_units: float = 0.0):
+def settle_file(path: Path, scores: dict, scores_by_pair: dict | None = None, default_units: float = 0.0):
     if not path.exists():
         return []
     df = pd.read_csv(path)
@@ -74,6 +80,15 @@ def settle_file(path: Path, scores: dict, default_units: float = 0.0):
             continue
         game_id = _game_key(row.get("game_id", ""))
         score = scores.get(game_id)
+        if not score and scores_by_pair:
+            home_name = _norm_team(row.get("home_team", ""))
+            away_name = _norm_team(row.get("away_team", ""))
+            if home_name and away_name:
+                score = scores_by_pair.get((home_name, away_name))
+                if score is None:
+                    reverse = scores_by_pair.get((away_name, home_name))
+                    if reverse is not None:
+                        score = {"home_score": reverse["away_score"], "away_score": reverse["home_score"]}
         if not score:
             continue
         result = _settle(row.to_dict(), score)
@@ -107,9 +122,23 @@ def settle_all():
         if "final" not in status or pd.isna(g.get("home_score")) or pd.isna(g.get("away_score")):
             continue
         scores[_game_key(g.get("game_id"))] = {"home_score":g["home_score"],"away_score":g["away_score"]}
+    # Odds-provider game IDs differ from NCAA IDs. Build a conservative
+    # fallback by normalized, directed matchup; ambiguous repeat matchups are
+    # excluded rather than guessed.
+    pair_candidates = {}
+    for g in games.to_dict("records"):
+        status = str(g.get("status", "")).lower()
+        if "final" not in status or pd.isna(g.get("home_score")) or pd.isna(g.get("away_score")):
+            continue
+        home_name, away_name = _norm_team(g.get("home_team", "")), _norm_team(g.get("away_team", ""))
+        if home_name and away_name:
+            pair_candidates.setdefault((home_name, away_name), []).append({
+                "home_score": float(g["home_score"]), "away_score": float(g["away_score"])
+            })
+    scores_by_pair = {pair: values[0] for pair, values in pair_candidates.items() if len(values) == 1}
     results = []
     for name in ("official_picks.csv","b_tier_picks.csv","user_placed_bets.csv"):
-        results.extend(settle_file(TRACKER / name, scores))
+        results.extend(settle_file(TRACKER / name, scores, scores_by_pair))
     return results
 
 def performance_summary():
