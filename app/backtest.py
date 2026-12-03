@@ -67,14 +67,30 @@ def update_projection_history(path: Path, projections: list[dict]) -> pd.DataFra
 
         v2_candidates = group.dropna(
             subset=["v2_projected_margin_home", "v2_projected_total"]
-        ) if {"v2_projected_margin_home", "v2_projected_total"}.issubset(group.columns) else pd.DataFrame()
+        ).copy() if {"v2_projected_margin_home", "v2_projected_total"}.issubset(group.columns) else pd.DataFrame()
 
         if not v2_candidates.empty:
-            v2 = v2_candidates.iloc[0]
+            if "v2_projected_at_utc" in v2_candidates:
+                v2_candidates["_v2_time"] = v2_candidates["v2_projected_at_utc"].where(
+                    v2_candidates["v2_projected_at_utc"].notna(),
+                    v2_candidates["projected_at_utc"],
+                )
+            else:
+                v2_candidates["_v2_time"] = v2_candidates["projected_at_utc"]
+            v2_candidates["_v2_time"] = pd.to_datetime(
+                v2_candidates["_v2_time"], utc=True, errors="coerce"
+            )
+            v2 = v2_candidates.sort_values(
+                "_v2_time", na_position="last", kind="stable"
+            ).iloc[0]
             for field in V2_FIELDS:
                 if field in v2.index and pd.notna(v2[field]):
                     base[field] = v2[field]
-            base["v2_projected_at_utc"] = v2.get("projected_at_utc")
+            base["v2_projected_at_utc"] = (
+                v2.get("v2_projected_at_utc")
+                if pd.notna(v2.get("v2_projected_at_utc"))
+                else v2.get("projected_at_utc")
+            )
         elif "v2_projected_at_utc" not in base:
             base["v2_projected_at_utc"] = pd.NA
 
