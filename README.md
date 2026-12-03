@@ -1,38 +1,37 @@
 # NCAAB Research Engine
 
-Automated NCAA Division I men's basketball research pipeline designed to stay on free tiers.
+Automated NCAA Division I men's basketball research pipeline.
 
-## Free-tier data
-- NCAA D-I schedule/scores via the public NCAA API proxy (best-effort; verify slate completeness).
-- Bart Torvik public season ratings CSV (adjusted offense, defense, tempo and rank).
-- HoopsAPI odds using its free tier (API key required; currently documented allowance: 10 requests/day).
-- Playbook aggregate betting splits using its free tier (API key required; currently documented allowance: 500 requests/month).
+## Free-tier data sources
+- NCAA.com daily D-I men's scoreboard through the public NCAA API proxy.
+- Bart Torvik season ratings CSV: adjusted offense, adjusted defense, adjusted tempo and team ratings; no key required.
+- HoopsAPI NCAA odds: free tier advertises 10 requests/day; API key required.
+- Playbook API aggregate betting splits: free tier advertises 500 requests/month; API key required.
+- No paid individual large-wager feed is used. Aggregate money-share divergence is not a verified whale ticket.
 
-No paid large-wager endpoint, individual whale-ticket feed, or paid data plan is used or enabled. The split report only compares aggregate ticket share with aggregate money share. A money/ticket divergence is not proof of a sharp bettor or an individual large wager.
+## Outputs
+- Independent baseline score, margin, total and tempo projections.
+- Full-game and first-half spread/total evaluation where prices exist.
+- Model probability, break-even probability, estimated edge and EV per unit.
+- Snapshot-to-snapshot line movement (not opener-to-current history).
+- Aggregate ticket-share vs money-share divergence watch.
+- Separate official, B-tier, user-placed, whale-signal and performance ledgers.
+- Automatic grading when final scores are supplied by the NCAA scoreboard.
 
-## What it calculates
-- Baseline expected score, margin, total and tempo from adjusted efficiency and tempo.
-- Full-game and first-half spread/total EV estimates where available.
-- Break-even probability, model probability, edge and EV per unit.
-- Snapshot-to-snapshot line changes.
-- Aggregate money-share vs ticket-share divergences.
-- Separate official, B-tier and user-placed bet trackers with score-based settlement.
+## Important limits
+The initial model is a research baseline, not yet calibrated or backtested. It does not have a verified NCAAB injury feed. It must not issue official bets or be treated as a proven positive-EV model until out-of-sample calibration, historical backtesting, market freshness checks and player-availability validation are added. Missing inputs are reported, never guessed. Public split divergence is not proof of professional or large-wager activity.
 
-## Important limitations
-The starter model is not yet backtested or probability-calibrated and does not include a validated player availability feed. It must not issue official bets from raw estimates. Schedule and odds coverage may differ; reports must expose missing data. Movement is only measured between the engine's own snapshots, not a verified opening-line history.
+## GitHub Actions secrets
+Add these two free API keys as repository Actions secrets:
+- HOOPSAPI_API_KEY — https://hoopsapi.com/sign-up
+- PLAYBOOK_API_KEY — https://playbook-api.com (optional, for aggregate betting splits)
 
-## Optional free-tier API keys
-Add these as repository Actions secrets only if you choose to use those providers:
-- HOOPSAPI_API_KEY — from https://hoopsapi.com/sign-up
-- PLAYBOOK_API_KEY — from https://playbook-api.com
-
-Do not enter billing details or upgrade plans for this project. If either provider's free tier asks for payment or a paid plan, leave that key unset; the pipeline will show the feed as unavailable rather than use paid data.
-
-Never paste keys into source files, commit history, or chat. Add them under Settings → Secrets and variables → Actions.
+Never paste API keys into source files, commit history or chat. Add them at:
+https://github.com/brodiebigin/ncaab-research-engine/settings/secrets/actions
 
 ## Run
     pip install -r requirements.txt
     python -m app.daily
     python -m unittest discover -s tests
 
-Reports are written to reports/generated/daily_report.md.
+Daily report: reports/generated/daily_report.md
