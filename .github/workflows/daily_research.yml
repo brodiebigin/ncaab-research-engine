@@ -1,5 +1,7 @@
 name: Daily NCAAB Research
 
+# Free-tier schedule, ratings, odds and aggregate-splits research pipeline.
+
 on:
   push:
     paths:
