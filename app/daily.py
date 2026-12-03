@@ -465,7 +465,7 @@ def main():
     })
     save_csv(REPORTS / "projections.csv", projections)
     save_csv(REPORTS / "coverage_reconciliation.csv", coverage_rows)
-    missing_count = sum(1 for r in coverage_rows if r["projection_status"] != "PROJECTED")
+    missing_count = sum(1 for r in coverage_rows if r["projection_status"] in ("MISSING_TEAM_RATING", "RATINGS_UNAVAILABLE"))
     status.append({
         "feed": "Projection coverage reconciliation",
         "status": "OK" if missing_count == 0 else "CHECK",
