@@ -15,6 +15,7 @@ from collectors.hoopsapi import fetch_games, normalize_odds, filter_odds_rows_to
 from collectors.odds_cache import load_same_day_odds
 from collectors.playbook import fetch_splits
 from collectors.ncaa import fetch_day, normalize_scoreboard
+from collectors.espn_scoreboard import fetch_scoreboard, normalize_espn_scoreboard
 from collectors.market_history import append_and_compare
 from models.projection import build_team_lookup, project_game, project_game_v2, grade_market_rows, _norm_team
 from reports.render import render_report
@@ -69,6 +70,7 @@ def main():
     season = now.year + (1 if now.month >= 7 else 0)
     status, projections, evaluations = [], [], []
     schedule_rows, odds_rows, split_rows, movement = [], [], [], []
+    espn_schedule_rows = []
     availability_rows = []
 
     try:
@@ -110,6 +112,15 @@ def main():
     except Exception as exc:
         status.append({"feed":"NCAA D-I schedule","status":"ERROR","rows":0,"detail":str(exc)[:220]})
 
+    try:
+        espn_payload = fetch_scoreboard(now.year, now.month, now.day)
+        save_json(DATA / "raw" / "espn_scoreboard.json", espn_payload)
+        espn_schedule_rows = normalize_espn_scoreboard(espn_payload)
+        save_csv(DATA / "espn_schedule.csv", espn_schedule_rows)
+        status.append({"feed":"ESPN independent schedule cross-check","status":"OK" if espn_schedule_rows else "CHECK","rows":len(espn_schedule_rows),"detail":"Independent public scoreboard; compare event pairs with NCAA schedule, not treated as a replacement source."})
+    except Exception as exc:
+        status.append({"feed":"ESPN independent schedule cross-check","status":"ERROR","rows":0,"detail":f"Independent schedule cross-check unavailable: {str(exc)[:180]}"})
+
     # Always preserve today's schedule, even if yesterday's scoreboard request fails.
     history_path = DATA / "schedule_history.csv"
     historical_rows = []
@@ -133,6 +144,33 @@ def main():
     if not history_df.empty and "game_id" in history_df:
         history_df = history_df.dropna(subset=["game_id"]).drop_duplicates(subset=["game_id"], keep="last")
         history_df.to_csv(history_path, index=False)
+    # Independent NCAA-vs-ESPN schedule reconciliation.
+    ncaa_pairs = {frozenset((_norm_team(g.get("home_team","")), _norm_team(g.get("away_team","")))): g for g in schedule_rows}
+    espn_pairs = {frozenset((_norm_team(g.get("home_team","")), _norm_team(g.get("away_team","")))): g for g in espn_schedule_rows}
+    schedule_reconciliation = []
+    for pair, game in ncaa_pairs.items():
+        other = espn_pairs.get(pair)
+        schedule_reconciliation.append({
+            "home_team": game.get("home_team"), "away_team": game.get("away_team"),
+            "ncaa_game_id": game.get("game_id"), "espn_event_id": other.get("espn_event_id") if other else None,
+            "status": "MATCHED" if other else ("ESPN_FEED_UNAVAILABLE" if not espn_schedule_rows else "NOT_FOUND_ON_ESPN"),
+        })
+    for pair, game in espn_pairs.items():
+        if pair not in ncaa_pairs:
+            schedule_reconciliation.append({
+                "home_team": game.get("home_team"), "away_team": game.get("away_team"),
+                "ncaa_game_id": None, "espn_event_id": game.get("espn_event_id"),
+                "status": "ESPN_ONLY_NOT_FOUND_ON_NCAA",
+            })
+    save_csv(REPORTS / "schedule_source_reconciliation.csv", schedule_reconciliation)
+    schedule_discrepancies = sum(1 for r in schedule_reconciliation if r["status"] != "MATCHED")
+    status.append({
+        "feed":"NCAA vs ESPN schedule reconciliation",
+        "status":"CHECK" if schedule_discrepancies else ("OK" if schedule_rows and espn_schedule_rows else "UNAVAILABLE"),
+        "rows":len(schedule_reconciliation),
+        "detail":f"{len(ncaa_pairs)} NCAA games; {len(espn_pairs)} ESPN games; {schedule_discrepancies} discrepancies. See schedule_source_reconciliation.csv.",
+    })
+
     hoops_key = os.getenv("HOOPSAPI_API_KEY", "")
     target_slate_date = now.astimezone(ZoneInfo("America/New_York")).date()
     games = []
