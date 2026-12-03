@@ -1,4 +1,6 @@
 """Independent public ESPN scoreboard cross-check for men's Division I basketball."""
+from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
 from collectors.http import get_json
 
 URLS = (
@@ -37,9 +39,20 @@ def normalize_espn_scoreboard(payload):
             continue
         status = (event.get("status") or {}).get("type") or {}
         venue = competition.get("venue") or {}
+        raw_date = event.get("date")
+        try:
+            parsed_date = datetime.fromisoformat(str(raw_date).replace("Z", "+00:00"))
+            if parsed_date.tzinfo is None:
+                parsed_date = parsed_date.replace(tzinfo=timezone.utc)
+            local_date = parsed_date.astimezone(ZoneInfo("America/New_York"))
+            event_date = local_date.date().isoformat()
+            tip_time = local_date.strftime("%I:%M %p ET").lstrip("0")
+        except (TypeError, ValueError, OverflowError):
+            event_date, tip_time = raw_date, raw_date
         rows.append({
             "espn_event_id": event.get("id"),
-            "date": event.get("date"),
+            "date": event_date,
+            "tip_time": tip_time,
             "home_team": hteam.get("shortDisplayName") or hteam.get("displayName"),
             "away_team": ateam.get("shortDisplayName") or ateam.get("displayName"),
             "home_score": home.get("score"),
