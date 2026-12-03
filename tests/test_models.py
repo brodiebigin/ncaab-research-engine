@@ -38,10 +38,6 @@ class ModelTests(unittest.TestCase):
         v2_neutral = project_game_v2("Home U", "Away U", lookup, neutral_site=True)
         self.assertAlmostEqual(v2_home["v2_projected_margin_home"] - v2_neutral["v2_projected_margin_home"], 2.5, places=2)
         self.assertAlmostEqual(v2_home["v2_projected_total"] - v2_neutral["v2_projected_total"], 2.5, places=2)
-        v2_home = project_game_v2("Home U", "Away U", build_team_lookup(__import__("pandas").DataFrame(rows)))
-        v2_neutral = project_game_v2("Home U", "Away U", build_team_lookup(__import__("pandas").DataFrame(rows)), neutral_site=True)
-        self.assertAlmostEqual(v2_home["v2_projected_margin_home"] - v2_neutral["v2_projected_margin_home"], 2.5, places=2)
-        self.assertAlmostEqual(v2_home["v2_projected_total"] - v2_neutral["v2_projected_total"], 2.5, places=2)
 
     def test_market_grader_uses_decimal_odds(self):
         projection = {"projected_margin_home": 0.0, "projected_total": 150.0}
