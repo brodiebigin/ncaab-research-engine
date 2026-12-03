@@ -56,16 +56,16 @@ class DailyScheduleTests(unittest.TestCase):
         self.assertEqual(merged[0]["home_score"], 80)
 
     def test_final_result_cannot_be_overwritten_by_live_snapshot(self):
-        final = {"game_id": "123", "status": "STATUS_FINAL", "home_score": 81, "away_score": 75}
-        live = {"game_id": "123.0", "status": "STATUS_IN_PROGRESS", "home_score": 40, "away_score": 38}
+        final = {"game_id": "123", "date":"12/03/2026", "home_team":"Home U", "away_team":"Away U", "status": "STATUS_FINAL", "home_score": 81, "away_score": 75}
+        live = {"game_id": "123.0", "date":"12/03/2026", "home_team":"Home U", "away_team":"Away U", "status": "STATUS_IN_PROGRESS", "home_score": 40, "away_score": 38}
         merged = merge_schedule_history([final], [live])
         self.assertEqual(len(merged), 1)
         self.assertEqual(merged[0]["home_score"], 81)
         self.assertEqual(merged[0]["status"], "STATUS_FINAL")
 
     def test_later_final_result_replaces_earlier_snapshot(self):
-        old = {"game_id": "456", "status": "STATUS_IN_PROGRESS", "home_score": 40, "away_score": 38}
-        final = {"game_id": "456", "status": "STATUS_FINAL", "home_score": 78, "away_score": 70}
+        old = {"game_id": "456", "date":"12/03/2026", "home_team":"Home U", "away_team":"Away U", "status": "STATUS_IN_PROGRESS", "home_score": 40, "away_score": 38}
+        final = {"game_id": "456", "date":"12/03/2026", "home_team":"Home U", "away_team":"Away U", "status": "STATUS_FINAL", "home_score": 78, "away_score": 70}
         merged = merge_schedule_history([old], [final])
         self.assertEqual(merged[0]["home_score"], 78)
         self.assertEqual(merged[0]["status"], "STATUS_FINAL")
