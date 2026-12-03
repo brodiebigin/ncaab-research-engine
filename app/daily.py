@@ -2,6 +2,7 @@
 Uses a validated same-season ratings cache for up to 7 days if Torvik temporarily blocks collection; age is always reported.
 """
 from datetime import datetime, timezone, timedelta
+from zoneinfo import ZoneInfo
 from pathlib import Path
 import json
 import os
@@ -10,7 +11,7 @@ import pandas as pd
 from .config import DATA, REPORTS, TRACKER
 from collectors.torvik import fetch_ratings
 from collectors.espn_injuries import fetch_injuries
-from collectors.hoopsapi import fetch_games, normalize_odds
+from collectors.hoopsapi import fetch_games, normalize_odds, filter_odds_rows_to_date
 from collectors.odds_cache import load_same_day_odds
 from collectors.playbook import fetch_splits
 from collectors.ncaa import fetch_day, normalize_scoreboard
@@ -133,37 +134,45 @@ def main():
         history_df = history_df.dropna(subset=["game_id"]).drop_duplicates(subset=["game_id"], keep="last")
         history_df.to_csv(history_path, index=False)
     hoops_key = os.getenv("HOOPSAPI_API_KEY", "")
+    target_slate_date = now.astimezone(ZoneInfo("America/New_York")).date()
     games = []
     odds_cache_path = DATA / "odds.csv"
     cached_odds = load_same_day_odds(odds_cache_path, now, max_age_hours=4)
     if cached_odds:
-        odds_rows = cached_odds["rows"]
+        odds_rows = filter_odds_rows_to_date(cached_odds["rows"], target_slate_date)
         cached_frame = pd.DataFrame(odds_rows)
-        games = cached_frame[["game_id", "date", "home_team", "away_team"]].drop_duplicates("game_id").to_dict("records")
+        games = cached_frame[["game_id", "date", "home_team", "away_team"]].drop_duplicates("game_id").to_dict("records") if not cached_frame.empty else []
         movement = []
         status.append({
             "feed":"HoopsAPI odds", "status":"CACHED", "rows":len(odds_rows),
-            "detail":f"Reusing same-day free-tier market snapshot captured {cached_odds['captured_at']} ({cached_odds['age_hours']:.1f} hours old); no API request made.",
+            "detail":f"Using same-day snapshot captured {cached_odds['captured_at']} ({cached_odds['age_hours']:.1f} hours old), filtered to Eastern slate date {target_slate_date}; no API request made.",
         })
     else:
         try:
-            games = fetch_games(hoops_key)
-            save_json(DATA / "raw" / "hoopsapi_games.json", games)
-            odds_rows = normalize_odds(games)
-            save_csv(odds_cache_path, odds_rows)
+            raw_games = fetch_games(hoops_key)
+            save_json(DATA / "raw" / "hoopsapi_games.json", raw_games)
+            all_odds_rows = normalize_odds(raw_games)
+            save_csv(odds_cache_path, all_odds_rows)
+            odds_rows = filter_odds_rows_to_date(all_odds_rows, target_slate_date)
+            current_frame = pd.DataFrame(odds_rows)
+            games = current_frame[["game_id", "date", "home_team", "away_team"]].drop_duplicates("game_id").to_dict("records") if not current_frame.empty else []
             movement, _ = append_and_compare(odds_rows, DATA / "odds_history.csv", now.isoformat())
             save_csv(DATA / "market_movement.csv", movement)
-            status.append({"feed":"HoopsAPI odds","status":"OK" if games else ("MISSING KEY" if not hoops_key else "EMPTY"),"rows":len(odds_rows),"detail":"Free-tier endpoint; cached same-day snapshots prevent repeated calls and protect the 10-requests/day limit."})
+            odds_status = "OK" if odds_rows else ("MISSING KEY" if not hoops_key else "EMPTY_FOR_TARGET_DATE" if raw_games else "EMPTY")
+            status.append({
+                "feed":"HoopsAPI odds", "status":odds_status, "rows":len(odds_rows),
+                "detail":f"Fetched {len(raw_games)} provider games; retained {len(games)} for Eastern slate date {target_slate_date}. Same-day caching protects the free-tier 10-requests/day limit.",
+            })
         except Exception as exc:
             fallback = load_same_day_odds(odds_cache_path, now, max_age_hours=6)
             if fallback:
-                odds_rows = fallback["rows"]
+                odds_rows = filter_odds_rows_to_date(fallback["rows"], target_slate_date)
                 cached_frame = pd.DataFrame(odds_rows)
-                games = cached_frame[["game_id", "date", "home_team", "away_team"]].drop_duplicates("game_id").to_dict("records")
+                games = cached_frame[["game_id", "date", "home_team", "away_team"]].drop_duplicates("game_id").to_dict("records") if not cached_frame.empty else []
                 movement = []
                 status.append({
                     "feed":"HoopsAPI odds", "status":"STALE_CACHE", "rows":len(odds_rows),
-                    "detail":f"Live request failed ({str(exc)[:90]}); using same-day snapshot captured {fallback['captured_at']} ({fallback['age_hours']:.1f} hours old). Recheck prices before use.",
+                    "detail":f"Live request failed ({str(exc)[:90]}); using same-day snapshot captured {fallback['captured_at']} ({fallback['age_hours']:.1f} hours old), filtered to Eastern slate date {target_slate_date}. Recheck prices before use.",
                 })
             else:
                 odds_rows = []
