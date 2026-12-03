@@ -64,5 +64,53 @@ class BacktestTests(unittest.TestCase):
             self.assertTrue(summary["v2_comparison_is_paired"])
 
 
+    def test_model_market_history_is_append_only_and_idempotent(self):
+        from app.backtest import append_model_market_history
+        with tempfile.TemporaryDirectory() as tmp:
+            history = Path(tmp) / "model_market_history.csv"
+            first = {
+                "game_id": "22", "date": "2026-12-03", "model_version": "original_baseline_v1",
+                "book": "book-a", "period": "ft", "market": "spread", "side": "home",
+                "line": -3.5, "odds": -110, "captured_at": "2026-12-03T18:00:00Z",
+                "model_probability": 0.55, "expected_value_per_unit": 0.05,
+            }
+            append_model_market_history(history, [first])
+            append_model_market_history(history, [first])
+            later = {**first, "model_version": "experimental_interaction_v2",
+                     "model_probability": 0.58, "captured_at": "2026-12-03T18:05:00Z"}
+            saved = append_model_market_history(history, [later])
+            self.assertEqual(len(saved), 2)
+            self.assertEqual(set(saved["model_version"]), {
+                "original_baseline_v1", "experimental_interaction_v2"
+            })
+
+    def test_build_model_comparison_keeps_only_pregame_and_marks_missing_v2(self):
+        from app.backtest import build_model_comparison
+        projections = [
+            {
+                "game_id": "1", "home_team": "Home", "away_team": "Away",
+                "pregame_eligible": True, "projected_home": 80, "projected_away": 70,
+                "projected_margin_home": 10, "projected_total": 150,
+                "v2_projected_home": 79, "v2_projected_away": 71,
+                "v2_projected_margin_home": 8, "v2_projected_total": 150,
+            },
+            {
+                "game_id": "2", "home_team": "Live", "away_team": "Other",
+                "pregame_eligible": False, "projected_margin_home": 4,
+                "projected_total": 140,
+            },
+            {
+                "game_id": "3", "home_team": "Missing", "away_team": "V2",
+                "pregame_eligible": True, "projected_margin_home": 3,
+                "projected_total": 145,
+            },
+        ]
+        rows = build_model_comparison(projections, "2026-12-03T18:00:00Z")
+        self.assertEqual(len(rows), 2)
+        self.assertEqual(rows.iloc[0]["comparison_status"], "PAIRED")
+        self.assertEqual(rows.iloc[0]["v2_minus_v1_margin"], -2)
+        self.assertEqual(rows.iloc[1]["comparison_status"], "MISSING_V2")
+
+
 if __name__ == "__main__":
     unittest.main()
