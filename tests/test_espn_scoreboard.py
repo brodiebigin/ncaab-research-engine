@@ -1,5 +1,5 @@
 import unittest
-from collectors.espn_scoreboard import normalize_espn_scoreboard
+from collectors.espn_scoreboard import normalize_espn_scoreboard, is_complete_schedule_crosscheck
 
 
 class ESPNScoreboardTests(unittest.TestCase):
@@ -25,6 +25,13 @@ class ESPNScoreboardTests(unittest.TestCase):
         self.assertEqual(rows[0]["away_team"], "Away U")
         self.assertEqual(rows[0]["home_score"], "78")
         self.assertTrue(rows[0]["neutral_site"])
+
+    def test_partial_secondary_feed_cannot_expand_primary_slate(self):
+        self.assertFalse(is_complete_schedule_crosscheck(29, 1))
+        self.assertTrue(is_complete_schedule_crosscheck(29, 29))
+        self.assertTrue(is_complete_schedule_crosscheck(2, 2))
+        self.assertFalse(is_complete_schedule_crosscheck(0, 1))
+        self.assertTrue(is_complete_schedule_crosscheck(0, 3))
 
 
 if __name__ == "__main__":
