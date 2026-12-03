@@ -4,10 +4,15 @@ import pandas as pd
 from .http import get_text
 
 BASE = "https://barttorvik.com"
+BROWSER_HEADERS = {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+    "Accept": "text/csv,text/plain,*/*",
+    "Referer": "https://barttorvik.com/",
+}
 
 def fetch_ratings(season: int) -> pd.DataFrame:
     url = f"{BASE}/{season}_team_results.csv"
-    raw = get_text(url)
+    raw = get_text(url, headers=BROWSER_HEADERS)
     frame = pd.read_csv(StringIO(raw))
     frame.columns = [str(c).strip().lower() for c in frame.columns]
     aliases = {
