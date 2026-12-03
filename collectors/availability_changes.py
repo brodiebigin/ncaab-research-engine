@@ -48,7 +48,7 @@ def fetch_availability_changes():
         # description rather than pubDate. Parse that explicit timestamp.
         if parsed is None:
             match = re.search(
-                r"posted\s+(?:[A-Za-z]{3}\s+)?([A-Za-z]{3}\s+\d{1,2},\s+\d{1,2}:\d{2}\s+[AP]M)\s+PT",
+                r"posted\s+(?:(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)\s+)?([A-Za-z]{3}\s+\d{1,2},\s+\d{1,2}:\d{2}\s+[AP]M)\s+PT",
                 description,
                 re.IGNORECASE,
             )
