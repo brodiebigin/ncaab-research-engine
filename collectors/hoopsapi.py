@@ -35,6 +35,7 @@ def normalize_odds(games: list[dict]) -> list[dict]:
                         "market": market,
                         "captured_at": (game.get("providers") or {}).get(book, {}).get("captured_at"),
                         "source": "HoopsAPI",
+                        "odds_format": "decimal",
                     }
                     if market == "moneyline":
                         for side in ("home", "away"):
