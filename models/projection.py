@@ -238,6 +238,8 @@ def grade_market_rows(projection: dict, odds_rows: list[dict]) -> list[dict]:
                 home_cover = 1-normal_cdf(-home_handicap_line, mean, sd)
                 prob = home_cover if side == "home" else 1-home_cover
                 market_label = f"{side} spread {selected_line:+g}"
+                model_market_gap = abs(mean - (-home_handicap_line))
+                gap_review_threshold = 12.0
                 output_row.update({
                     "line": selected_line,
                     "selection_line": selected_line,
@@ -252,6 +254,8 @@ def grade_market_rows(projection: dict, odds_rows: list[dict]) -> list[dict]:
                 sd = 10.5 if half else 14.5
                 prob = 1-normal_cdf(line, mean, sd) if side == "over" else normal_cdf(line, mean, sd)
                 market_label = f"{side} {line:g}"
+                model_market_gap = abs(mean - line)
+                gap_review_threshold = 15.0
             elif market in ("team_total_home", "team_total_away"):
                 if side not in ("over", "under"):
                     continue
@@ -261,6 +265,8 @@ def grade_market_rows(projection: dict, odds_rows: list[dict]) -> list[dict]:
                 sd = 7.0 if half else 9.8
                 prob = 1-normal_cdf(line, mean, sd) if side == "over" else normal_cdf(line, mean, sd)
                 market_label = f"{'home' if market == 'team_total_home' else 'away'} team {side} {line:g}"
+                model_market_gap = abs(mean - line)
+                gap_review_threshold = 12.0
             elif market == "moneyline" and not half:
                 if side not in ("home", "away"):
                     continue
@@ -293,6 +299,9 @@ def grade_market_rows(projection: dict, odds_rows: list[dict]) -> list[dict]:
             minimum_american = (minimum_decimal - 1.0) * 100.0
         else:
             minimum_american = -100.0 / (minimum_decimal - 1.0)
+        gap_review = model_market_gap is not None and model_market_gap >= gap_review_threshold
+        classification = ("REVIEW_MODEL_MARKET_GAP" if gap_review else
+                          "research candidate" if ev >= 0.03 else "pass")
         out.append({
             **output_row, "selection": market_label, "model_probability": round(prob, 6),
             "odds_format": odds_format, "break_even_probability": round(implied, 6),
@@ -300,6 +309,8 @@ def grade_market_rows(projection: dict, odds_rows: list[dict]) -> list[dict]:
             "expected_value_per_unit": round(ev, 6),
             "minimum_decimal_odds_3pct_ev": round(minimum_decimal, 4) if minimum_decimal is not None else None,
             "minimum_american_odds_3pct_ev": round(minimum_american, 1) if minimum_american is not None else None,
-            "classification": "research candidate" if ev >= 0.03 else "pass",
+            "model_market_gap_points": round(model_market_gap, 2) if model_market_gap is not None else None,
+            "market_gap_review": gap_review,
+            "classification": classification,
         })
     return out
