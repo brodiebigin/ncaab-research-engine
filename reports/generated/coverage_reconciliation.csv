@@ -1,30 +1,30 @@
-game_id,date,tip_time,home_team,away_team,projection_status,reason
-6652737,12/03/2026,6:00 PM ET,Indiana,Western Ill.,PROJECTED,Both teams matched the ratings lookup
-6653516,12/03/2026,6:00 PM ET,Vermont,Princeton,PROJECTED,Both teams matched the ratings lookup
-6649063,12/03/2026,7:00 PM ET,VCU,Coppin St.,PROJECTED,Both teams matched the ratings lookup
-6649754,12/03/2026,7:00 PM ET,Elon,James Madison,PROJECTED,Both teams matched the ratings lookup
-6651992,12/03/2026,7:00 PM ET,North Florida,South Dakota,PROJECTED,Both teams matched the ratings lookup
-6653995,12/03/2026,7:00 PM ET,Le Moyne,Binghamton,PROJECTED,Both teams matched the ratings lookup
-6654202,12/03/2026,7:00 PM ET,Radford,Virginia-Lynchburg,MISSING_TEAM_RATING,One or both team names did not match the ratings lookup; verify alias or non-D-I opponent
-6660575,12/03/2026,7:00 PM ET,Central Conn. St.,Mitchell,MISSING_TEAM_RATING,One or both team names did not match the ratings lookup; verify alias or non-D-I opponent
-6663377,12/03/2026,7:00 PM ET,Fordham,St. Francis (IL),MISSING_TEAM_RATING,One or both team names did not match the ratings lookup; verify alias or non-D-I opponent
-6655481,12/03/2026,7:30 PM ET,Green Bay,NIU,PROJECTED,Both teams matched the ratings lookup
-6656355,12/03/2026,7:30 PM ET,Southeast Mo. St.,Mission U.,MISSING_TEAM_RATING,One or both team names did not match the ratings lookup; verify alias or non-D-I opponent
-6651782,12/03/2026,8:00 PM ET,Milwaukee,Wright St.,PROJECTED,Both teams matched the ratings lookup
-6652275,12/03/2026,8:00 PM ET,St. Thomas (MN),North Central (MN),MISSING_TEAM_RATING,One or both team names did not match the ratings lookup; verify alias or non-D-I opponent
-6654313,12/03/2026,8:00 PM ET,Arkansas St.,Missouri St.,PROJECTED,Both teams matched the ratings lookup
-6654638,12/03/2026,8:00 PM ET,Southern Ill.,Washington St.,PROJECTED,Both teams matched the ratings lookup
-6654684,12/03/2026,8:00 PM ET,Northern Colo.,Idaho,PROJECTED,Both teams matched the ratings lookup
-6655275,12/03/2026,8:00 PM ET,North Dakota St.,UC Davis,PROJECTED,Both teams matched the ratings lookup
-6655332,12/03/2026,8:00 PM ET,Northern Ariz.,Montana,PROJECTED,Both teams matched the ratings lookup
-6655861,12/03/2026,8:00 PM ET,Nicholls,UTRGV,PROJECTED,Both teams matched the ratings lookup
-6655975,12/03/2026,8:00 PM ET,Howard,Grambling,MISSING_TEAM_RATING,One or both team names did not match the ratings lookup; verify alias or non-D-I opponent
-6650162,12/03/2026,8:30 PM ET,Southern Utah,Idaho St.,PROJECTED,Both teams matched the ratings lookup
-6652431,12/03/2026,9:00 PM ET,Utah Tech,Weber St.,PROJECTED,Both teams matched the ratings lookup
-6653695,12/03/2026,9:30 PM ET,CSU Bakersfield,UC Santa Barbara,PROJECTED,Both teams matched the ratings lookup
-6649129,12/03/2026,10:00 PM ET,Cal St. Fullerton,Sacramento St.,PROJECTED,Both teams matched the ratings lookup
-6651754,12/03/2026,10:00 PM ET,CSUN,Cal Poly,PROJECTED,Both teams matched the ratings lookup
-6653424,12/03/2026,10:00 PM ET,Long Beach St.,Utah Valley,PROJECTED,Both teams matched the ratings lookup
-6654401,12/03/2026,10:00 PM ET,UC Irvine,UC Riverside,PROJECTED,Both teams matched the ratings lookup
-6655015,12/03/2026,10:00 PM ET,Portland St.,Eastern Wash.,PROJECTED,Both teams matched the ratings lookup
-6648948,12/03/2026,10:30 PM ET,UC San Diego,California Baptist,PROJECTED,Both teams matched the ratings lookup
+game_id,date,tip_time,home_team,away_team,projection_status,reason,home_rating_found,away_rating_found,missing_team_names
+6652737,12/03/2026,6:00 PM ET,Indiana,Western Ill.,PROJECTED,Both teams matched the ratings lookup,,,
+6653516,12/03/2026,6:00 PM ET,Vermont,Princeton,PROJECTED,Both teams matched the ratings lookup,,,
+6649063,12/03/2026,7:00 PM ET,VCU,Coppin St.,PROJECTED,Both teams matched the ratings lookup,,,
+6649754,12/03/2026,7:00 PM ET,Elon,James Madison,PROJECTED,Both teams matched the ratings lookup,,,
+6651992,12/03/2026,7:00 PM ET,North Florida,South Dakota,PROJECTED,Both teams matched the ratings lookup,,,
+6653995,12/03/2026,7:00 PM ET,Le Moyne,Binghamton,PROJECTED,Both teams matched the ratings lookup,,,
+6654202,12/03/2026,7:00 PM ET,Radford,Virginia-Lynchburg,MISSING_TEAM_RATING,Named missing team(s) require alias or non-D-I classification,True,False,Virginia-Lynchburg
+6660575,12/03/2026,7:00 PM ET,Central Conn. St.,Mitchell,MISSING_TEAM_RATING,Named missing team(s) require alias or non-D-I classification,True,False,Mitchell
+6663377,12/03/2026,7:00 PM ET,Fordham,St. Francis (IL),MISSING_TEAM_RATING,Named missing team(s) require alias or non-D-I classification,True,False,St. Francis (IL)
+6655481,12/03/2026,7:30 PM ET,Green Bay,NIU,PROJECTED,Both teams matched the ratings lookup,,,
+6656355,12/03/2026,7:30 PM ET,Southeast Mo. St.,Mission U.,MISSING_TEAM_RATING,Named missing team(s) require alias or non-D-I classification,True,False,Mission U.
+6651782,12/03/2026,8:00 PM ET,Milwaukee,Wright St.,PROJECTED,Both teams matched the ratings lookup,,,
+6652275,12/03/2026,8:00 PM ET,St. Thomas (MN),North Central (MN),MISSING_TEAM_RATING,Named missing team(s) require alias or non-D-I classification,True,False,North Central (MN)
+6654313,12/03/2026,8:00 PM ET,Arkansas St.,Missouri St.,PROJECTED,Both teams matched the ratings lookup,,,
+6654638,12/03/2026,8:00 PM ET,Southern Ill.,Washington St.,PROJECTED,Both teams matched the ratings lookup,,,
+6654684,12/03/2026,8:00 PM ET,Northern Colo.,Idaho,PROJECTED,Both teams matched the ratings lookup,,,
+6655275,12/03/2026,8:00 PM ET,North Dakota St.,UC Davis,PROJECTED,Both teams matched the ratings lookup,,,
+6655332,12/03/2026,8:00 PM ET,Northern Ariz.,Montana,PROJECTED,Both teams matched the ratings lookup,,,
+6655861,12/03/2026,8:00 PM ET,Nicholls,UTRGV,PROJECTED,Both teams matched the ratings lookup,,,
+6655975,12/03/2026,8:00 PM ET,Howard,Grambling,PROJECTED,Both teams matched the ratings lookup,,,
+6650162,12/03/2026,8:30 PM ET,Southern Utah,Idaho St.,PROJECTED,Both teams matched the ratings lookup,,,
+6652431,12/03/2026,9:00 PM ET,Utah Tech,Weber St.,PROJECTED,Both teams matched the ratings lookup,,,
+6653695,12/03/2026,9:30 PM ET,CSU Bakersfield,UC Santa Barbara,PROJECTED,Both teams matched the ratings lookup,,,
+6649129,12/03/2026,10:00 PM ET,Cal St. Fullerton,Sacramento St.,PROJECTED,Both teams matched the ratings lookup,,,
+6651754,12/03/2026,10:00 PM ET,CSUN,Cal Poly,PROJECTED,Both teams matched the ratings lookup,,,
+6653424,12/03/2026,10:00 PM ET,Long Beach St.,Utah Valley,PROJECTED,Both teams matched the ratings lookup,,,
+6654401,12/03/2026,10:00 PM ET,UC Irvine,UC Riverside,PROJECTED,Both teams matched the ratings lookup,,,
+6655015,12/03/2026,10:00 PM ET,Portland St.,Eastern Wash.,PROJECTED,Both teams matched the ratings lookup,,,
+6648948,12/03/2026,10:30 PM ET,UC San Diego,California Baptist,PROJECTED,Both teams matched the ratings lookup,,,
