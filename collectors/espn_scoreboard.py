@@ -12,7 +12,7 @@ HEADERS = {
 
 
 def fetch_scoreboard(year: int, month: int, day: int):
-    params = {"dates": f"{year}{month:02d}{day:02d}", "limit": 500}
+    params = {"dates": f"{year}{month:02d}{day:02d}", "groups": 50, "limit": 500}
     last_error = None
     for url in URLS:
         try:
