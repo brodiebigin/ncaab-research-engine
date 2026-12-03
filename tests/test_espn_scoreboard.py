@@ -1,8 +1,18 @@
 import unittest
-from collectors.espn_scoreboard import normalize_espn_scoreboard, is_complete_schedule_crosscheck
+from unittest.mock import patch
+from collectors.espn_scoreboard import normalize_espn_scoreboard, is_complete_schedule_crosscheck, fetch_scoreboard
 
 
 class ESPNScoreboardTests(unittest.TestCase):
+    @patch("collectors.espn_scoreboard.get_json")
+    def test_uses_most_complete_host_response(self, get_json):
+        short = {"events": [{}]}
+        complete = {"events": [{}, {}, {}, {}]}
+        get_json.side_effect = [short, complete, {"events": [{}, {}]}, short]
+        result = fetch_scoreboard(2026, 12, 3)
+        self.assertEqual(len(result["events"]), 4)
+        self.assertEqual(get_json.call_count, 4)
+
     def test_normalizes_event_and_scores(self):
         payload = {
             "events": [{
