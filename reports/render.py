@@ -7,25 +7,31 @@ def _table(rows):
         return "_No verified rows available._"
     return pd.DataFrame(rows).to_markdown(index=False)
 
-def render_report(path: Path, games, odds, projections, evaluations, splits, whales, status):
+def render_report(path: Path, games, odds, projections, evaluations, splits, divergence, whales, movement, status):
     now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     parts = [
         "# NCAA Division I Men's Basketball — Research Report", "",
         f"Generated: {now}", "",
-        "> This is a research aid, not a guarantee. Missing or stale inputs are never imputed as facts.", "",
+        "> Research output only. This baseline is not yet calibrated or backtested; do not treat model EV as a verified edge.", "",
         "## Data health", _table(status), "",
-        "## Slate / odds coverage", f"- Games with odds: {len(games)}", f"- Normalized price rows: {len(odds)}", "",
-        "## Independent projections", _table(projections), "",
-        "## Positive-EV candidates (baseline model)", _table([x for x in evaluations if x.get("classification") == "candidate"]), "",
-        "## Other evaluated markets", _table([x for x in evaluations if x.get("classification") != "candidate"]), "",
-        "## Betting splits (public bet share vs money share)", _table(splits), "",
-        "## Whale / large-wager watch", _table(whales), "",
-        "## Interpretation rules",
-        "- A split showing money share above ticket share is a divergence, not proof of a professional wager.",
-        "- A true large-wager flag requires a source that reports actual wager size, timestamp, market and selection.",
-        "- No official card is issued when odds, model coverage, freshness or availability checks are insufficient.",
-        "- Baseline probabilities are not yet backtested/calibrated; treat all EV candidates as research-only until validation.",
-        ""
+        "## Full-slate coverage", f"- NCAA schedule rows projected: {len(projections)}",
+        f"- Games returned by odds provider: {len(games)}", f"- Normalized sportsbook price rows: {len(odds)}", "",
+        "## Independent matchup projections", _table(projections), "",
+        "## Market movement since previous engine snapshot", _table(movement), "",
+        "## Positive-EV research candidates (NOT official picks)", _table([x for x in evaluations if x.get("classification") == "research candidate"]), "",
+        "## Other evaluated markets", _table([x for x in evaluations if x.get("classification") != "research candidate"]), "",
+        "## Public betting splits", _table(splits), "",
+        "## Money-share divergence watch (not verified whale action)", _table(divergence), "",
+        "## Actual large-wager records", _table(whales), "",
+        "## Availability / injuries",
+        "No validated NCAAB injury/availability feed is connected. Do not assume players are available; verify before staking.", "",
+        "## Official betting card",
+        "**No official recommendations are issued by this uncalibrated starter model.** Candidates require backtesting, price/freshness checks, and availability review first.", "",
+        "## Signal interpretation",
+        "- Money share above ticket share is an aggregate divergence, not proof of a professional bettor or large individual wager.",
+        "- A confirmed large-wager record requires an actual wager-size record with source, amount, time, market and selection.",
+        "- Movement here is only the change between engine snapshots, not a true opener-to-current history.",
+        "- Missing markets and missing injury reports are never guessed.", ""
     ]
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("\n".join(parts), encoding="utf-8")
