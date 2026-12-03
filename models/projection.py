@@ -99,7 +99,7 @@ TEAM_ALIASES = {
 }
 
 def _norm_team(name: str) -> str:
-    value = re.sub(r"[^a-z0-9 ]", "", str(name).lower().replace("&", "and"))
+    value = re.sub(r"[^a-z0-9 ]", "", str(name).lower().replace("&", "and").replace("-", " "))
     value = " ".join(value.split())
     return TEAM_ALIASES.get(value, value)
 
