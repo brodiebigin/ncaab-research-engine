@@ -117,19 +117,6 @@ def ev_per_unit_decimal(prob: float, decimal_odds: float) -> float:
     return prob * (odds - 1.0) - (1.0 - prob)
 
 
-def decimal_to_implied(decimal_odds: float) -> float:
-    odds = float(decimal_odds)
-    if odds <= 1:
-        raise ValueError("Decimal odds must be greater than 1")
-    return 1.0 / odds
-
-
-def ev_per_unit_decimal(prob: float, decimal_odds: float) -> float:
-    odds = float(decimal_odds)
-    if odds <= 1:
-        raise ValueError("Decimal odds must be greater than 1")
-    return prob * (odds - 1.0) - (1.0 - prob)
-
 def grade_market_rows(projection: dict, odds_rows: list[dict]) -> list[dict]:
     out = []
     for row in odds_rows:
@@ -164,16 +151,13 @@ def grade_market_rows(projection: dict, odds_rows: list[dict]) -> list[dict]:
         else:
             continue
         odds_format = str(row.get("odds_format", "american")).lower()
-        if odds_format == "decimal":
-            implied, ev = decimal_to_implied(price), ev_per_unit_decimal(prob, price)
-        else:
-            odds_format = str(row.get("odds_format", "american")).lower()
         try:
             if odds_format == "decimal":
                 implied, ev = decimal_to_implied(price), ev_per_unit_decimal(prob, price)
             else:
+                odds_format = "american"
                 implied, ev = american_to_implied(price), ev_per_unit(prob, price)
-        except ValueError:
+        except (ValueError, ZeroDivisionError):
             continue
         out.append({
             **row, "selection": market_label, "model_probability": round(prob,4), "odds_format": odds_format,
