@@ -155,12 +155,12 @@ pbk_09e0c352b531c2d91915,2026-12-05T00:00:00Z,Canisius Golden Griffins,Rider Bro
 pbk_09e0c352b531c2d91915,2026-12-05T00:00:00Z,Canisius Golden Griffins,Rider Broncs,Playbook API aggregate splits,moneyline,home,61.0,65.0,4.0,5,ordinary public split,False
 pbk_09e0c352b531c2d91915,2026-12-05T00:00:00Z,Canisius Golden Griffins,Rider Broncs,Playbook API aggregate splits,total,over,54.0,51.0,-3.0,7,ordinary public split,False
 pbk_09e0c352b531c2d91915,2026-12-05T00:00:00Z,Canisius Golden Griffins,Rider Broncs,Playbook API aggregate splits,total,under,46.0,49.0,3.0,7,ordinary public split,False
-pbk_fe0fd87516cf074b2849,2026-12-05T00:00:00Z,Duke Blue Devils,Harvard Crimson,Playbook API aggregate splits,spread,away,36.0,30.0,-6.0,7,ordinary public split,False
-pbk_fe0fd87516cf074b2849,2026-12-05T00:00:00Z,Duke Blue Devils,Harvard Crimson,Playbook API aggregate splits,spread,home,64.0,70.0,6.0,7,ordinary public split,False
+pbk_fe0fd87516cf074b2849,2026-12-05T00:00:00Z,Duke Blue Devils,Harvard Crimson,Playbook API aggregate splits,spread,away,36.0,30.0,-6.0,8,ordinary public split,False
+pbk_fe0fd87516cf074b2849,2026-12-05T00:00:00Z,Duke Blue Devils,Harvard Crimson,Playbook API aggregate splits,spread,home,64.0,70.0,6.0,8,ordinary public split,False
 pbk_fe0fd87516cf074b2849,2026-12-05T00:00:00Z,Duke Blue Devils,Harvard Crimson,Playbook API aggregate splits,moneyline,away,34.0,37.0,3.0,2,ordinary public split,False
 pbk_fe0fd87516cf074b2849,2026-12-05T00:00:00Z,Duke Blue Devils,Harvard Crimson,Playbook API aggregate splits,moneyline,home,66.0,63.0,-3.0,2,ordinary public split,False
-pbk_fe0fd87516cf074b2849,2026-12-05T00:00:00Z,Duke Blue Devils,Harvard Crimson,Playbook API aggregate splits,total,over,53.0,49.0,-4.0,7,ordinary public split,False
-pbk_fe0fd87516cf074b2849,2026-12-05T00:00:00Z,Duke Blue Devils,Harvard Crimson,Playbook API aggregate splits,total,under,47.0,51.0,4.0,7,ordinary public split,False
+pbk_fe0fd87516cf074b2849,2026-12-05T00:00:00Z,Duke Blue Devils,Harvard Crimson,Playbook API aggregate splits,total,over,53.0,49.0,-4.0,8,ordinary public split,False
+pbk_fe0fd87516cf074b2849,2026-12-05T00:00:00Z,Duke Blue Devils,Harvard Crimson,Playbook API aggregate splits,total,under,47.0,51.0,4.0,8,ordinary public split,False
 pbk_41c4a25835fe56c42ca4,2026-12-05T00:00:00Z,Fairfield Stags,Manhattan Jaspers,Playbook API aggregate splits,spread,away,41.0,36.0,-5.0,7,ordinary public split,False
 pbk_41c4a25835fe56c42ca4,2026-12-05T00:00:00Z,Fairfield Stags,Manhattan Jaspers,Playbook API aggregate splits,spread,home,59.0,64.0,5.0,7,ordinary public split,False
 pbk_41c4a25835fe56c42ca4,2026-12-05T00:00:00Z,Fairfield Stags,Manhattan Jaspers,Playbook API aggregate splits,moneyline,away,27.0,31.0,4.0,6,ordinary public split,False
