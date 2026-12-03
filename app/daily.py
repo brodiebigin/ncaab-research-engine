@@ -215,6 +215,11 @@ def main():
                 odds_rows = []
                 status.append({"feed":"HoopsAPI odds","status":"ERROR","rows":0,"detail":str(exc)[:220]})
 
+    # HoopsAPI prices are decimal. Older same-day CSV caches predate the
+    # explicit odds_format column, so normalize them before EV calculations.
+    for odds_row in odds_rows:
+        odds_row.setdefault("odds_format", "decimal")
+
     playbook_key = os.getenv("PLAYBOOK_API_KEY", "")
     if playbook_key:
         try:
