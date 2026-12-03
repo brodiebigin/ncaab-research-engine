@@ -62,7 +62,9 @@ def settle_file(path: Path, scores: dict, default_units: float = 0.0):
     return updates
 
 def settle_all():
-    schedule = DATA / "schedule.csv"
+    schedule = DATA / "schedule_history.csv"
+    if not schedule.exists():
+        schedule = DATA / "schedule.csv"
     if not schedule.exists():
         return []
     games = pd.read_csv(schedule)
