@@ -8,7 +8,10 @@ def get_json(url, *, params=None, headers=None, timeout=25):
     response.raise_for_status()
     return response.json()
 
-def get_text(url, *, timeout=30):
-    response = SESSION.get(url, timeout=timeout)
+def get_text(url, *, headers=None, timeout=30):
+    request_headers = dict(SESSION.headers)
+    if headers:
+        request_headers.update(headers)
+    response = SESSION.get(url, headers=request_headers, timeout=timeout)
     response.raise_for_status()
     return response.text
