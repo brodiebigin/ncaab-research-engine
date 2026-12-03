@@ -202,9 +202,9 @@ def grade_market_rows(projection: dict, odds_rows: list[dict]) -> list[dict]:
         except (ValueError, ZeroDivisionError):
             continue
         out.append({
-            **row, "selection": market_label, "model_probability": round(prob,4), "odds_format": odds_format,
-            "break_even_probability": round(implied,4), "edge_probability": round(prob-implied,4),
-            "expected_value_per_unit": round(ev,4),
+            **row, "selection": market_label, "model_probability": round(prob,6), "odds_format": odds_format,
+            "break_even_probability": round(implied,6), "edge_probability": round(prob-implied,6),
+            "expected_value_per_unit": round(ev,6),
             "classification": "research candidate" if ev >= 0.03 else "pass",
         })
     return out
