@@ -145,8 +145,12 @@ def project_game_v2(home: str, away: str, lookup: dict, neutral_site: bool = Fal
     except (TypeError, ValueError, KeyError):
         return None
     pace = (h_t + a_t) / 2.0
-    h_eff = h_o * a_d / 100.0
-    a_eff = a_o * h_d / 100.0
+    # Retain the standard offense-vs-opponent-defense midpoint, then
+    # add a small, explicitly experimental interaction term. Multiplying
+    # the full ratings directly exaggerates mismatches because AdjDE is an
+    # opponent-points-allowed index, not a pure multiplicative factor.
+    h_eff = (h_o + a_d) / 2.0 + 0.15 * ((h_o - 100.0) * (a_d - 100.0) / 100.0)
+    a_eff = (a_o + h_d) / 2.0 + 0.15 * ((a_o - 100.0) * (h_d - 100.0) / 100.0)
     hca = 0.0 if neutral_site else HOME_COURT_POINTS
     # Home-court advantage shifts the expected margin, not the game's total.
     home_pts = pace * h_eff / 100.0 + hca / 2.0
@@ -157,7 +161,7 @@ def project_game_v2(home: str, away: str, lookup: dict, neutral_site: bool = Fal
         "v2_projected_margin_home": round(home_pts-away_pts, 2),
         "v2_projected_total": round(home_pts+away_pts, 2),
         "v2_projected_pace": round(pace, 2),
-        "v2_model": "Torvik multiplicative offense-defense interaction; neutral-site aware",
+        "v2_model": "Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware",
     }
 
 def normal_cdf(x: float, mean: float, sd: float) -> float:
