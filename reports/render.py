@@ -45,7 +45,7 @@ def render_report(path: Path, games, odds, projections, evaluations, splits, div
             "V2 minus V1 total": (round(float(p.get("v2_projected_total")) - float(p.get("projected_total")), 2)
                                   if p.get("v2_projected_total") is not None else None),
             "pregame eligible": p.get("pregame_eligible"),
-        } for p in projections]),
+        } for p in projections if str(p.get("pregame_eligible", True)).lower() in ("true", "1", "yes")]),
         "Full market-by-market V1/V2 evaluations are archived separately; these are projections, not official betting picks.", "",
         "## Performance tracker (separate buckets)", _table(performance), "",
         "## Historical tracker baseline (user-reported aggregates; not pick-level verified)",
