@@ -253,6 +253,25 @@ def is_pregame_game(game: dict, now_utc: datetime) -> bool:
         return False
 
 
+def filter_split_rows_to_date(rows, target_date, timezone_name="America/New_York"):
+    """Keep aggregate betting splits only for the requested local slate date."""
+    zone = ZoneInfo(timezone_name)
+    filtered = []
+    for row in rows:
+        raw = row.get("date")
+        if raw is None or pd.isna(raw) or not str(raw).strip():
+            continue
+        try:
+            parsed = datetime.fromisoformat(str(raw).strip().replace("Z", "+00:00"))
+            if parsed.tzinfo is None:
+                parsed = parsed.replace(tzinfo=zone)
+            if parsed.astimezone(zone).date() == target_date:
+                filtered.append(row)
+        except (TypeError, ValueError, OverflowError):
+            continue
+    return filtered
+
+
 def main():
     DATA.mkdir(parents=True, exist_ok=True)
     now = datetime.now(timezone.utc)
@@ -447,10 +466,16 @@ def main():
     if playbook_key:
         try:
             splits = fetch_splits(playbook_key)
-            split_rows = unwrap_splits(splits)
+            all_split_rows = unwrap_splits(splits)
+            split_rows = filter_split_rows_to_date(all_split_rows, slate_date)
             save_json(DATA / "raw" / "playbook_splits.json", splits)
             save_csv(DATA / "market_signals.csv", split_rows)
-            status.append({"feed":"Playbook aggregate splits","status":"OK","rows":len(split_rows),"detail":"Free-tier aggregate ticket and money percentages; no individual wager-size data"})
+            split_status = "OK" if split_rows else "CHECK"
+            status.append({
+                "feed":"Playbook aggregate splits", "status":split_status,
+                "rows":len(split_rows),
+                "detail":f"Free-tier aggregate ticket and money percentages; filtered to {slate_date.isoformat()} Eastern slate date ({len(all_split_rows)} source rows, {len(split_rows)} retained); no individual wager-size data.",
+            })
         except Exception as exc:
             status.append({"feed":"Playbook aggregate splits","status":"ERROR","rows":0,"detail":str(exc)[:220]})
     else:
