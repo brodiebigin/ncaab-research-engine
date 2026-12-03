@@ -93,6 +93,7 @@ class ModelTests(unittest.TestCase):
             ("Long Beach St.", "Long Beach State"),
             ("Sacramento St.", "Sacramento State"),
             ("Grambling", "Grambling St."),
+            ("W Illinois", "Western Illinois"),
         ]
         for scoreboard_name, ratings_name in pairs:
             with self.subTest(scoreboard_name=scoreboard_name):
