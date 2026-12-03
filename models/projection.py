@@ -132,9 +132,9 @@ def project_game(home: str, away: str, lookup: dict, neutral_site: bool = False)
 def project_game_v2(home: str, away: str, lookup: dict, neutral_site: bool = False) -> dict | None:
     """Experimental interaction model; kept separate from the original baseline.
 
-    Torvik adjusted offense/defense are indexed around 100. The matchup
-    expectation therefore uses offense * opponent defense / 100 rather than
-    the baseline's arithmetic average. Neutral sites remove home-court points.
+    Torvik adjusted offense/defense are indexed around 100. The model starts
+    with the baseline offense/opponent-defense midpoint and adds a small,
+    shrunken interaction term. Neutral sites remove home-court advantage.
     """
     h, a = lookup.get(_norm_team(home)), lookup.get(_norm_team(away))
     if not h or not a:
