@@ -132,11 +132,24 @@ def main():
     divergence = [r for r in split_rows if isinstance(r.get("money_minus_ticket_pct"), (int,float)) and abs(r["money_minus_ticket_pct"]) >= 15]
     save_csv(REPORTS / "split_divergence_watch.csv", divergence)
 
+    coverage_rows = []
     if lookup:
         for g in schedule_rows:
             p = project_game(g.get("home_team",""), g.get("away_team",""), lookup)
             if not p:
+                coverage_rows.append({
+                    "game_id": g.get("game_id"), "date": g.get("date"),
+                    "tip_time": g.get("tip_time"), "home_team": g.get("home_team"),
+                    "away_team": g.get("away_team"), "projection_status": "MISSING_TEAM_RATING",
+                    "reason": "One or both team names did not match the ratings lookup; verify alias or non-D-I opponent",
+                })
                 continue
+            coverage_rows.append({
+                "game_id": g.get("game_id"), "date": g.get("date"),
+                "tip_time": g.get("tip_time"), "home_team": g.get("home_team"),
+                "away_team": g.get("away_team"), "projection_status": "PROJECTED",
+                "reason": "Both teams matched the ratings lookup",
+            })
             p.update({"game_id":g.get("game_id"),"date":g.get("date"),"tip_time":g.get("tip_time")})
             projections.append(p)
             for ev in grade_market_rows(p, odds_rows):
@@ -144,6 +157,14 @@ def main():
                     evaluations.append(ev)
 
     save_csv(REPORTS / "projections.csv", projections)
+    save_csv(REPORTS / "coverage_reconciliation.csv", coverage_rows)
+    missing_count = sum(1 for r in coverage_rows if r["projection_status"] != "PROJECTED")
+    status.append({
+        "feed": "Projection coverage reconciliation",
+        "status": "OK" if missing_count == 0 else "CHECK",
+        "rows": len(coverage_rows),
+        "detail": f"{len(projections)} projected; {missing_count} missing team-rating matches. See coverage_reconciliation.csv; missing does not automatically mean Division I.",
+    })
     save_csv(REPORTS / "evaluations.csv", evaluations)
     save_csv(DATA / "availability.csv", [])
     settled = settle_all()
