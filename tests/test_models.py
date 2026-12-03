@@ -183,7 +183,7 @@ class ModelTests(unittest.TestCase):
             ("Illinois St", "Illinois State"),
             ("Hou Christian", "Houston Christian"),
             ("AR-Pine Bluff", "Arkansas-Pine Bluff"),
-            ("E Oregon", "Eastern Oregon"),
+            ("Eastern Ore.", "Eastern Oregon"),
             ("Coastal", "Coastal Carolina"),
             ("SC State", "South Carolina State"),
             ("Fla Atlantic", "Florida Atlantic"),
