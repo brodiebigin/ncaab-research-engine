@@ -15,7 +15,7 @@ from collectors.odds_cache import load_same_day_odds
 from collectors.playbook import fetch_splits
 from collectors.ncaa import fetch_day, normalize_scoreboard
 from collectors.market_history import append_and_compare
-from models.projection import build_team_lookup, project_game, grade_market_rows, _norm_team
+from models.projection import build_team_lookup, project_game, project_game_v2, grade_market_rows, _norm_team
 from reports.render import render_report
 from .settle import settle_all, performance_summary
 from .backtest import update_projection_history, evaluate_backtest
@@ -208,7 +208,12 @@ def main():
             "away_team": g.get("away_team"), "projection_status": "PROJECTED",
             "reason": "Both teams matched the ratings lookup",
         })
-        p.update({"game_id":g.get("game_id"),"date":g.get("date"),"tip_time":g.get("tip_time")})
+        neutral_raw = g.get("neutral_site")
+        neutral_site = str(neutral_raw).strip().lower() in ("true", "1", "yes", "y")
+        v2 = project_game_v2(g.get("home_team",""), g.get("away_team",""), lookup, neutral_site=neutral_site)
+        if v2:
+            p.update(v2)
+        p.update({"game_id":g.get("game_id"),"date":g.get("date"),"tip_time":g.get("tip_time"),"neutral_site":neutral_site})
         projections.append(p)
         for ev in grade_market_rows(p, odds_rows):
             if str(ev.get("home_team","")).lower() == str(g.get("home_team","")).lower() and str(ev.get("away_team","")).lower() == str(g.get("away_team","")).lower():
