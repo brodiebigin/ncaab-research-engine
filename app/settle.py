@@ -3,6 +3,19 @@ from pathlib import Path
 import pandas as pd
 from .config import DATA, TRACKER
 
+def _game_key(value):
+    if pd.isna(value):
+        return ""
+    text = str(value).strip()
+    try:
+        number = float(text)
+        if number.is_integer():
+            return str(int(number))
+    except (TypeError, ValueError):
+        pass
+    return text
+
+
 def _profit(units, odds, result, odds_format="american"):
     if result == "push":
         return 0.0
@@ -44,7 +57,7 @@ def settle_file(path: Path, scores: dict, default_units: float = 0.0):
     for idx, row in df.iterrows():
         if str(row.get("result", "")).lower() not in ("", "nan", "pending"):
             continue
-        game_id = str(row.get("game_id", ""))
+        game_id = _game_key(row.get("game_id", ""))
         score = scores.get(game_id)
         if not score:
             continue
@@ -78,7 +91,7 @@ def settle_all():
         status = str(g.get("status", "")).lower()
         if "final" not in status or pd.isna(g.get("home_score")) or pd.isna(g.get("away_score")):
             continue
-        scores[str(g.get("game_id"))] = {"home_score":g["home_score"],"away_score":g["away_score"]}
+        scores[_game_key(g.get("game_id"))] = {"home_score":g["home_score"],"away_score":g["away_score"]}
     results = []
     for name in ("official_picks.csv","b_tier_picks.csv","user_placed_bets.csv"):
         results.extend(settle_file(TRACKER / name, scores))
