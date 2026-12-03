@@ -1,4 +1,6 @@
-"""Daily orchestration using free-tier sources only; no paid wager feed."""
+"""Daily orchestration using free-tier sources only; no paid wager feed.
+Uses a same-season ratings cache for up to 24 hours if Torvik temporarily blocks collection.
+"""
 from datetime import datetime, timezone
 from pathlib import Path
 import json
