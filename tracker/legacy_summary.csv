@@ -1,0 +1,6 @@
+period,bucket,wins,losses,pushes,net_units,source,notes
+2026-11-24,Official,3,1,0,0.66,user-reported aggregate,Individual wagers and stakes were not fully available for import
+2026-11-25,Official,2,0,0,0.67,user-reported aggregate,Xavier +5.5 and Wake Forest +4.5; 0.50u and 0.25u
+2026-11-26,Official,2,0,0,0.90,user-reported aggregate,Tennessee-Iowa State Under 139.5 0.75u and Cincinnati moneyline; Cincinnati -2.5 was not a confirmed user ticket
+Through 2026-11-26,Official,7,1,0,2.23,user-reported cumulative,Aggregate only; do not reconstruct individual bets or stakes from this summary
+Through 2026-11-26,B-tier,12,7,0,0.00,user-reported cumulative,Tracked separately at zero official units unless user confirms a wager was placed
