@@ -59,6 +59,17 @@ TEAM_ALIASES = {
     "grambling": "grambling st",
     "grambling state": "grambling st",
     "grambling st": "grambling st",
+    # HoopsAPI abbreviations and regional school-name variants.
+    "coppin state": "coppin st",
+    "wisc green bay": "green bay",
+    "wisc milwaukee": "milwaukee",
+    "arkansas state": "arkansas st",
+    "missouri state": "missouri st",
+    "cal irvine": "uc irvine",
+    "cal riverside": "uc riverside",
+    "cal state northridge": "cal st northridge",
+    "cal poly slo": "cal poly",
+    "cs fullerton": "cal st fullerton",
 }
 
 def _norm_team(name: str) -> str:
