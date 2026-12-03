@@ -121,7 +121,14 @@ def settle_all():
         status = str(g.get("status", "")).lower()
         if "final" not in status or pd.isna(g.get("home_score")) or pd.isna(g.get("away_score")):
             continue
-        scores[_game_key(g.get("game_id"))] = {"home_score":g["home_score"],"away_score":g["away_score"]}
+        score = {"home_score":g["home_score"],"away_score":g["away_score"]}
+        keys = [_game_key(g.get("game_id"))]
+        aliases = g.get("alternate_game_ids", "")
+        if pd.notna(aliases):
+            keys.extend(_game_key(value) for value in str(aliases).split(";") if value.strip())
+        for key in keys:
+            if key:
+                scores[key] = score
     # Odds-provider game IDs differ from NCAA IDs. Build a conservative
     # fallback by normalized, directed matchup; ambiguous repeat matchups are
     # excluded rather than guessed.
