@@ -23,6 +23,8 @@ class ModelTests(unittest.TestCase):
         self.assertEqual(len(result), 1)
         self.assertAlmostEqual(result[0]["break_even_probability"], 1/2.2, places=4)
         self.assertAlmostEqual(result[0]["expected_value_per_unit"], 0.1, places=6)
+        self.assertAlmostEqual(result[0]["minimum_decimal_odds_3pct_ev"], 2.06, places=4)
+        self.assertAlmostEqual(result[0]["minimum_american_odds_3pct_ev"], 106.0, places=1)
 
     def test_decimal_odds_implied_and_ev(self):
         self.assertAlmostEqual(decimal_to_implied(2.0), 0.5, places=6)
