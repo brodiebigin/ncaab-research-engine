@@ -57,8 +57,7 @@ class DailyScheduleTests(unittest.TestCase):
 
     def test_reversed_source_home_away_scores_are_reoriented(self):
         ncaa = {"game_id":"1", "date":"12/03/2026", "home_team":"Radford",
-                "away_team":"Virginia-Lynchburg", "status":"STATUS_FINAL",
-                "home_score":80, "away_score":70}
+                "away_team":"Virginia-Lynchburg", "status":"STATUS_SCHEDULED"}
         espn = {"game_id":"espn:2", "date":"2026-12-03", "home_team":"VA Lynchburg",
                 "away_team":"Radford", "status":"STATUS_FINAL",
                 "home_score":70, "away_score":80}
