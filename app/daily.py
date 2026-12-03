@@ -75,7 +75,7 @@ def merge_schedule_sources(ncaa_rows, espn_rows):
             continue
         merged.append({
             "game_id": f"espn:{g.get('espn_event_id')}",
-            "date": g.get("date"), "tip_time": g.get("date"),
+            "date": g.get("date"), "tip_time": g.get("tip_time") or g.get("date"),
             "home_team": g.get("home_team"), "away_team": g.get("away_team"),
             "venue": g.get("venue"), "neutral_site": g.get("neutral_site"),
             "status": g.get("status"), "home_score": g.get("home_score"),
