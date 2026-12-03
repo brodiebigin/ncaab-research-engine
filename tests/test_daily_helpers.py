@@ -1,6 +1,6 @@
 import unittest
 from datetime import datetime, timezone
-from app.daily import merge_schedule_sources, merge_schedule_history, is_pregame_game, align_odds_rows_to_game
+from app.daily import merge_schedule_sources, merge_schedule_history, is_pregame_game, align_odds_rows_to_game, filter_split_rows_to_date
 
 
 class DailyScheduleTests(unittest.TestCase):
@@ -15,6 +15,15 @@ class DailyScheduleTests(unittest.TestCase):
         self.assertEqual(len(merged), 2)
         self.assertEqual(merged[0]["game_id"], "n1")
         self.assertEqual(merged[1]["game_id"], "espn:e2")
+
+    def test_aggregate_splits_are_filtered_to_eastern_slate_date(self):
+        rows = [
+            {"game_id":"today-late-utc","date":"2026-12-04T00:30:00Z"},
+            {"game_id":"tomorrow","date":"2026-12-05T00:30:00Z"},
+            {"game_id":"yesterday","date":"2026-12-03T03:30:00Z"},
+        ]
+        filtered = filter_split_rows_to_date(rows, __import__("datetime").date(2026, 12, 3))
+        self.assertEqual([r["game_id"] for r in filtered], ["today-late-utc"])
 
     def test_started_games_are_excluded_from_pregame_samples(self):
         before_tip = datetime(2026, 12, 3, 22, 30, tzinfo=timezone.utc)
