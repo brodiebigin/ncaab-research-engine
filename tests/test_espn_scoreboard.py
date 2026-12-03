@@ -24,6 +24,8 @@ class ESPNScoreboardTests(unittest.TestCase):
         self.assertEqual(rows[0]["home_team"], "Home U")
         self.assertEqual(rows[0]["away_team"], "Away U")
         self.assertEqual(rows[0]["home_score"], "78")
+        self.assertEqual(rows[0]["date"], "2026-12-03")
+        self.assertEqual(rows[0]["tip_time"], "2:00 PM ET")
         self.assertTrue(rows[0]["neutral_site"])
 
     def test_partial_secondary_feed_cannot_expand_primary_slate(self):
