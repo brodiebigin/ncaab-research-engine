@@ -203,6 +203,7 @@ def grade_market_rows(projection: dict, odds_rows: list[dict]) -> list[dict]:
             price = float(row["odds"])
         except (TypeError, ValueError, KeyError):
             continue
+        selection_line = None
         if market == "spread":
             home_handicap = float(row["line"])
             home_margin_threshold = -home_handicap
@@ -210,7 +211,8 @@ def grade_market_rows(projection: dict, odds_rows: list[dict]) -> list[dict]:
             sd = 8.2 if half else 11.5
             home_cover = 1-normal_cdf(home_margin_threshold, mean, sd)
             prob = home_cover if side == "home" else 1-home_cover
-            market_label = f"{side} spread {home_handicap:+g}"
+            selection_line = home_handicap if side == "home" else -home_handicap
+            market_label = f"{side} spread {selection_line:+g}"
         elif market == "total":
             line = float(row["line"])
             mean = projection["projected_total"] * (0.49 if half else 1.0)
@@ -243,7 +245,7 @@ def grade_market_rows(projection: dict, odds_rows: list[dict]) -> list[dict]:
         except (ValueError, ZeroDivisionError):
             continue
         out.append({
-            **row, "selection": market_label, "model_probability": round(prob,6), "odds_format": odds_format,
+            **row, "selection": market_label, "selection_line": selection_line, "model_probability": round(prob,6), "odds_format": odds_format,
             "break_even_probability": round(implied,6), "edge_probability": round(prob-implied,6),
             "expected_value_per_unit": round(ev,6),
             "classification": "research candidate" if ev >= 0.03 else "pass",
