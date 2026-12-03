@@ -191,6 +191,15 @@ def grade_market_rows(projection: dict, odds_rows: list[dict]) -> list[dict]:
             sd = 10.5 if half else 14.5
             prob = 1-normal_cdf(line, mean, sd) if side == "over" else normal_cdf(line, mean, sd)
             market_label = f"{side} {line:g}"
+        elif market in ("team_total_home", "team_total_away"):
+            team_key = "projected_home" if market == "team_total_home" else "projected_away"
+            if team_key not in projection:
+                continue
+            line = float(row["line"])
+            mean = float(projection[team_key]) * (0.49 if half else 1.0)
+            sd = 7.0 if half else 9.8
+            prob = 1-normal_cdf(line, mean, sd) if side == "over" else normal_cdf(line, mean, sd)
+            market_label = f"{'home' if market == 'team_total_home' else 'away'} team {side} {line:g}"
         elif market == "moneyline" and not half:
             mean = projection["projected_margin_home"]
             home_prob = 1/(1+math.exp(-mean/8.8))
