@@ -10,6 +10,8 @@ def load_same_day_odds(path: Path, now, max_age_hours: float = 4.0):
         frame = pd.read_csv(path)
         if frame.empty or "captured_at" not in frame.columns:
             return None
+        if "odds_format" not in frame.columns:
+            frame["odds_format"] = "decimal"
         captured = pd.to_datetime(frame["captured_at"], utc=True, errors="coerce").dropna()
         if captured.empty:
             return None
