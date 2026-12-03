@@ -466,11 +466,14 @@ def main():
     save_csv(REPORTS / "projections.csv", projections)
     save_csv(REPORTS / "coverage_reconciliation.csv", coverage_rows)
     missing_count = sum(1 for r in coverage_rows if r["projection_status"] in ("MISSING_TEAM_RATING", "RATINGS_UNAVAILABLE"))
+    started_count = sum(1 for r in coverage_rows if r["projection_status"] == "PROJECTION_ONLY_STARTED_GAME")
+    pregame_count = sum(1 for r in coverage_rows if r["projection_status"] == "PROJECTED")
+    ratings_match_count = sum(1 for r in coverage_rows if r.get("home_rating_found") and r.get("away_rating_found"))
     status.append({
         "feed": "Projection coverage reconciliation",
         "status": "OK" if missing_count == 0 else "CHECK",
         "rows": len(coverage_rows),
-        "detail": f"{len(projections)} projected; {missing_count} missing team-rating matches. See coverage_reconciliation.csv; missing does not automatically mean Division I.",
+        "detail": f"{ratings_match_count} games have both team ratings; {pregame_count} are pregame-eligible; {started_count} already started and are excluded from EV/backtesting; {missing_count} missing team-rating matches. See coverage_reconciliation.csv.",
     })
     save_csv(REPORTS / "evaluations.csv", evaluations)
     try:
