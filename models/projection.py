@@ -6,12 +6,14 @@ import pandas as pd
 HOME_COURT_POINTS = 2.5
 TEAM_ALIASES = {
     "western ill": "western illinois",
+    "w illinois": "western illinois",
     "coppin st": "coppin st",
     "central conn st": "central connecticut",
     "southeast mo st": "southeast missouri st",
     "northern ariz": "northern arizona",
     "niu": "northern illinois",
     "csu bakersfield": "cal st bakersfield",
+    "cal state bakersfield": "cal st bakersfield",
     "cal st fullerton": "cal st fullerton",
     "csun": "cal st northridge",
     # NCAA scoreboard / Torvik naming differences observed in real slates.
