@@ -21,7 +21,8 @@ from collectors.market_history import append_and_compare
 from models.projection import build_team_lookup, project_game, project_game_v2, grade_market_rows, _norm_team
 from reports.render import render_report
 from .settle import settle_all, performance_summary
-from .backtest import (update_projection_history, evaluate_backtest,\n                       append_model_market_history, build_model_comparison)
+from .backtest import (update_projection_history, evaluate_backtest,
+                       append_model_market_history, build_model_comparison)
 from .clv import update_clv_all
 
 # Opponents verified not to be NCAA Division I. Their ratings are intentionally
