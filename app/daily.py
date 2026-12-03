@@ -163,6 +163,39 @@ def main():
             if str(ev.get("home_team","")).lower() == str(g.get("home_team","")).lower() and str(ev.get("away_team","")).lower() == str(g.get("away_team","")).lower():
                 evaluations.append(ev)
 
+    # Reconcile schedule games against odds-provider games by normalized team pair.
+    odds_pairs = {}
+    for row in odds_rows:
+        home, away = _norm_team(row.get("home_team","")), _norm_team(row.get("away_team",""))
+        if home and away:
+            odds_pairs[frozenset((home, away))] = row.get("game_id")
+    schedule_pairs = set()
+    odds_coverage_rows = []
+    for g in schedule_rows:
+        pair = frozenset((_norm_team(g.get("home_team","")), _norm_team(g.get("away_team",""))))
+        schedule_pairs.add(pair)
+        odds_id = odds_pairs.get(pair)
+        odds_coverage_rows.append({
+            "schedule_game_id": g.get("game_id"), "home_team": g.get("home_team"),
+            "away_team": g.get("away_team"), "odds_game_found": bool(odds_id),
+            "odds_game_id": odds_id,
+            "status": "MATCHED" if odds_id else "NO_ODDS_GAME_MATCH",
+        })
+    odds_only_rows = [
+        {"odds_game_id": game_id, "home_team": next((r.get("home_team") for r in odds_rows if r.get("game_id") == game_id), ""),
+         "away_team": next((r.get("away_team") for r in odds_rows if r.get("game_id") == game_id), ""),
+         "status": "ODDS_GAME_NOT_ON_NCAA_DAILY_SCHEDULE"}
+        for pair, game_id in odds_pairs.items() if pair not in schedule_pairs
+    ]
+    save_csv(REPORTS / "schedule_odds_reconciliation.csv", odds_coverage_rows)
+    save_csv(REPORTS / "odds_only_games.csv", odds_only_rows)
+    unmatched_schedule = sum(1 for r in odds_coverage_rows if not r["odds_game_found"])
+    status.append({
+        "feed": "NCAA schedule vs odds reconciliation",
+        "status": "OK" if unmatched_schedule == 0 and not odds_only_rows else "CHECK",
+        "rows": len(odds_coverage_rows),
+        "detail": f"{len(odds_coverage_rows)-unmatched_schedule} schedule games matched to odds; {unmatched_schedule} without odds; {len(odds_only_rows)} odds-only games. See reconciliation CSVs.",
+    })
     save_csv(REPORTS / "projections.csv", projections)
     save_csv(REPORTS / "coverage_reconciliation.csv", coverage_rows)
     missing_count = sum(1 for r in coverage_rows if r["projection_status"] != "PROJECTED")
