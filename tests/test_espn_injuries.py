@@ -1,0 +1,36 @@
+import unittest
+from unittest.mock import patch
+
+from collectors.espn_injuries import fetch_injuries
+
+
+class ESPNInjuryTests(unittest.TestCase):
+    @patch("collectors.espn_injuries.get_json")
+    def test_empty_feed_is_valid_empty_result(self, get_json):
+        get_json.return_value = {"injuries": []}
+        rows, payload = fetch_injuries()
+        self.assertEqual(rows, [])
+        self.assertEqual(payload, {"injuries": []})
+
+    @patch("collectors.espn_injuries.get_json")
+    def test_normalizes_reported_injury_without_claiming_available(self, get_json):
+        get_json.return_value = {
+            "injuries": [{
+                "athlete": {"displayName": "Example Player"},
+                "team": {"displayName": "Example University"},
+                "status": "Out",
+                "type": "Ankle",
+                "shortComment": "Unavailable",
+                "date": "2026-12-03",
+            }]
+        }
+        rows, _ = fetch_injuries()
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["team"], "Example University")
+        self.assertEqual(rows[0]["player"], "Example Player")
+        self.assertEqual(rows[0]["status"], "Out")
+        self.assertFalse(rows[0]["confirmed_available"])
+
+
+if __name__ == "__main__":
+    unittest.main()
