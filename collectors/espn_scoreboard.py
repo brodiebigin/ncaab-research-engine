@@ -1,0 +1,38 @@
+"""Independent public ESPN scoreboard cross-check for men's Division I basketball."""
+from collectors.http import get_json
+
+URL = "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard"
+
+
+def fetch_scoreboard(year: int, month: int, day: int):
+    return get_json(URL, params={"dates": f"{year}{month:02d}{day:02d}", "limit": 500})
+
+
+def normalize_espn_scoreboard(payload):
+    rows = []
+    for event in payload.get("events", []) if isinstance(payload, dict) else []:
+        competitions = event.get("competitions") or []
+        if not competitions:
+            continue
+        competition = competitions[0]
+        competitors = competition.get("competitors") or []
+        home = next((x for x in competitors if x.get("homeAway") == "home"), {})
+        away = next((x for x in competitors if x.get("homeAway") == "away"), {})
+        hteam, ateam = home.get("team") or {}, away.get("team") or {}
+        if not hteam.get("displayName") or not ateam.get("displayName"):
+            continue
+        status = (event.get("status") or {}).get("type") or {}
+        venue = competition.get("venue") or {}
+        rows.append({
+            "espn_event_id": event.get("id"),
+            "date": event.get("date"),
+            "home_team": hteam.get("displayName"),
+            "away_team": ateam.get("displayName"),
+            "home_score": home.get("score"),
+            "away_score": away.get("score"),
+            "status": status.get("name") or status.get("detail"),
+            "neutral_site": competition.get("neutralSite"),
+            "venue": venue.get("fullName"),
+            "source": "ESPN public scoreboard",
+        })
+    return rows
