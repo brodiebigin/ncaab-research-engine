@@ -20,6 +20,12 @@ class HistoricalSettlementTests(unittest.TestCase):
         self.assertEqual(_settle({"market":"spread","side":"away","line":-3.5,
                                   "line_convention":"home_handicap"}, score), "win")
 
+    def test_missing_spread_or_total_line_is_not_settled_as_loss(self):
+        score = {"home_score": 80, "away_score": 70}
+        self.assertIsNone(_settle({"market":"spread","side":"home","line":None}, score))
+        self.assertIsNone(_settle({"market":"total","side":"over","line":None}, score))
+        self.assertIsNone(_settle({"market":"total","side":"invalid","line":145.5}, score))
+
     def test_decimal_odds_profit(self):
         self.assertAlmostEqual(_profit(0.5, 1.91, "win", "decimal"), 0.455, places=6)
         self.assertAlmostEqual(_profit(0.5, 1.91, "loss", "decimal"), -0.5, places=6)
