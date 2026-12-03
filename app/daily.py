@@ -64,6 +64,29 @@ def unwrap_splits(rows):
                 })
     return normalized
 
+def merge_schedule_sources(ncaa_rows, espn_rows):
+    """Union schedule sources while preserving NCAA IDs where both feeds match."""
+    merged = list(ncaa_rows)
+    existing = {frozenset((_norm_team(g.get("home_team","")), _norm_team(g.get("away_team","")))) for g in merged}
+    added = 0
+    for g in espn_rows:
+        pair = frozenset((_norm_team(g.get("home_team","")), _norm_team(g.get("away_team",""))))
+        if pair in existing:
+            continue
+        merged.append({
+            "game_id": f"espn:{g.get('espn_event_id')}",
+            "date": g.get("date"), "tip_time": g.get("date"),
+            "home_team": g.get("home_team"), "away_team": g.get("away_team"),
+            "venue": g.get("venue"), "neutral_site": g.get("neutral_site"),
+            "status": g.get("status"), "home_score": g.get("home_score"),
+            "away_score": g.get("away_score"),
+            "source": "ESPN public scoreboard; absent from NCAA daily feed",
+        })
+        existing.add(pair)
+        added += 1
+    return merged, added
+
+
 def main():
     DATA.mkdir(parents=True, exist_ok=True)
     now = datetime.now(timezone.utc)
@@ -122,33 +145,9 @@ def main():
     except Exception as exc:
         status.append({"feed":"ESPN independent schedule cross-check","status":"ERROR","rows":0,"detail":f"Independent schedule cross-check unavailable: {str(exc)[:180]}"})
 
-    # Use the union of NCAA and ESPN schedule feeds so a missing NCAA
-    # scoreboard listing does not silently drop a Division I matchup.
+    # Merge the two independent feeds; preserve NCAA IDs where available.
     if espn_schedule_rows:
-        existing_pairs = {
-            frozenset((_norm_team(g.get("home_team","")), _norm_team(g.get("away_team",""))))
-            for g in schedule_rows
-        }
-        espn_only_added = 0
-        for g in espn_schedule_rows:
-            pair = frozenset((_norm_team(g.get("home_team","")), _norm_team(g.get("away_team",""))))
-            if pair in existing_pairs:
-                continue
-            schedule_rows.append({
-                "game_id": f"espn:{g.get('espn_event_id')}",
-                "date": g.get("date"),
-                "tip_time": g.get("date"),
-                "home_team": g.get("home_team"),
-                "away_team": g.get("away_team"),
-                "venue": g.get("venue"),
-                "neutral_site": g.get("neutral_site"),
-                "status": g.get("status"),
-                "home_score": g.get("home_score"),
-                "away_score": g.get("away_score"),
-                "source": "ESPN public scoreboard; absent from NCAA daily feed",
-            })
-            existing_pairs.add(pair)
-            espn_only_added += 1
+        schedule_rows, espn_only_added = merge_schedule_sources(ncaa_schedule_rows, espn_schedule_rows)
         save_csv(DATA / "schedule.csv", schedule_rows)
         status.append({
             "feed":"Merged NCAA + ESPN schedule",
@@ -175,6 +174,14 @@ def main():
         status.append({"feed":"NCAA prior-day results archive","status":"OK" if historical_rows else "CHECK","rows":len(historical_rows),"detail":f"Fetched previous calendar day's scoreboard ({yesterday.isoformat()}) for delayed wager settlement."})
     except Exception as exc:
         status.append({"feed":"NCAA prior-day results archive","status":"ERROR","rows":0,"detail":f"Prior-day scores unavailable; current slate will still be archived: {str(exc)[:180]}"})
+    # Backfill prior-day ESPN-only finals as well as NCAA results.
+    try:
+        prior_espn_payload = fetch_scoreboard(yesterday.year, yesterday.month, yesterday.day)
+        prior_espn_rows = normalize_espn_scoreboard(prior_espn_payload)
+        historical_rows, prior_espn_added = merge_schedule_sources(historical_rows, prior_espn_rows)
+        status.append({"feed":"ESPN prior-day results archive","status":"OK" if prior_espn_rows else "CHECK","rows":len(prior_espn_rows),"detail":f"Fetched prior-day ESPN results; added {prior_espn_added} ESPN-only games to the results archive."})
+    except Exception as exc:
+        status.append({"feed":"ESPN prior-day results archive","status":"ERROR","rows":0,"detail":f"Prior-day ESPN results unavailable: {str(exc)[:160]}"})
     combined = prior_history + historical_rows + schedule_rows
     history_df = pd.DataFrame(combined)
     if not history_df.empty and "game_id" in history_df:
