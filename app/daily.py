@@ -203,7 +203,8 @@ def merge_schedule_history(*row_groups):
                 if field not in merged_row or pd.isna(merged_row.get(field)) or merged_row.get(field) == "":
                     merged_row[field] = value
         if final_rows:
-            final_row = final_rows[-1]
+            ncaa_final_rows = [r for r in final_rows if not str(r.get("game_id", "")).startswith("espn:")]
+            final_row = (ncaa_final_rows or final_rows)[-1]
             merged_row["status"] = final_row.get("status")
             if _norm_team(final_row.get("home_team", "")) == _norm_team(merged_row.get("home_team", "")):
                 merged_row["home_score"] = final_row.get("home_score")
