@@ -33,14 +33,28 @@ def unwrap_splits(rows):
                 "source": "Playbook API aggregate splits"}
         for market, values in (game.get("splits") or {}).items():
             bets, money = values.get("bets") or {}, values.get("money") or {}
-            for side in set(bets) | set(money):
-                ticket, cash = bets.get(side + "Percent"), money.get(side + "Percent")
+            # Playbook keys are already named homePercent/awayPercent/overPercent/
+            # underPercent. Strip the suffix before looking up each side.
+            side_keys = set(bets) | set(money)
+            for key in sorted(side_keys):
+                if not isinstance(key, str) or not key.endswith("Percent"):
+                    continue
+                side = key[:-7]
+                ticket = bets.get(key)
+                cash = money.get(key)
+                try:
+                    ticket = float(ticket) if ticket is not None else None
+                    cash = float(cash) if cash is not None else None
+                except (TypeError, ValueError):
+                    ticket, cash = None, None
                 gap = (cash-ticket) if cash is not None and ticket is not None else None
                 normalized.append({
                     **base, "market": market, "side": side, "ticket_pct": ticket,
                     "money_pct": cash, "money_minus_ticket_pct": gap,
                     "books_used": (values.get("source") or {}).get("booksUsed"),
-                    "signal_type": "aggregate money/ticket divergence" if gap is not None and gap >= 15 else "public split",
+                    "signal_type": ("aggregate money-share lead" if gap >= 15 else
+                                    "aggregate ticket-share lead" if gap <= -15 else "ordinary public split")
+                                    if gap is not None else "split percentages unavailable",
                     "individual_large_wager_verified": False,
                 })
     return normalized
@@ -113,7 +127,9 @@ def main():
     else:
         status.append({"feed":"Playbook aggregate splits","status":"MISSING KEY","rows":0,"detail":"Optional free-tier API key not configured"})
 
-    divergence = [r for r in split_rows if isinstance(r.get("money_minus_ticket_pct"), (int,float)) and r["money_minus_ticket_pct"] >= 15]
+    # Flag material divergence in either direction; this is aggregate market
+    # share data, never evidence of an individual whale ticket.
+    divergence = [r for r in split_rows if isinstance(r.get("money_minus_ticket_pct"), (int,float)) and abs(r["money_minus_ticket_pct"]) >= 15]
     save_csv(REPORTS / "split_divergence_watch.csv", divergence)
 
     if lookup:
