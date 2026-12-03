@@ -14,13 +14,18 @@ HEADERS = {
 
 
 def fetch_scoreboard(year: int, month: int, day: int):
-    params = {"dates": f"{year}{month:02d}{day:02d}", "groups": 50, "limit": 500}
+    date_value = f"{year}{month:02d}{day:02d}"
     last_error = None
+    # Ask ESPN for the full event list first. A single group filter can
+    # silently omit conferences or tournament games, so it is fallback-only.
     for url in URLS:
-        try:
-            return get_json(url, params=params, headers=HEADERS)
-        except Exception as exc:
-            last_error = exc
+        for params in ({"dates": date_value, "limit": 500}, {"dates": date_value, "groups": 50, "limit": 500}):
+            try:
+                payload = get_json(url, params=params, headers=HEADERS)
+                if isinstance(payload, dict) and payload.get("events"):
+                    return payload
+            except Exception as exc:
+                last_error = exc
     raise RuntimeError(f"All ESPN scoreboard endpoints failed: {last_error}")
 
 
