@@ -42,11 +42,18 @@ jobs:
           HOOPSAPI_API_KEY: ${{ secrets.HOOPSAPI_API_KEY }}
           PLAYBOOK_API_KEY: ${{ secrets.PLAYBOOK_API_KEY }}
         run: python -m app.daily
+      - name: Publish report artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ncaab-daily-research-report
+          path: reports/generated/
+          if-no-files-found: error
+          retention-days: 14
       - name: Commit data snapshots, trackers and report
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git pull --rebase origin main
           git add data reports/generated tracker
           git diff --cached --quiet || git commit -m "Update daily NCAAB research"
-          git pull --rebase origin main
           git push
