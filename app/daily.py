@@ -310,7 +310,7 @@ def main():
         if v2:
             v2_for_markets = {**p, "projected_margin_home": v2["v2_projected_margin_home"], "projected_total": v2["v2_projected_total"]}
             for ev in grade_market_rows(v2_for_markets, odds_rows):
-                if str(ev.get("home_team","")).lower() == str(g.get("home_team","")).lower() and str(ev.get("away_team","")).lower() == str(g.get("away_team","")).lower():
+                if _norm_team(ev.get("home_team","")) == _norm_team(g.get("home_team","")) and _norm_team(ev.get("away_team","")) == _norm_team(g.get("away_team","")):
                     ev["model_version"] = "experimental_interaction_v2"
                     evaluations.append(ev)
 
