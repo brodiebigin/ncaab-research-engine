@@ -26,6 +26,39 @@ class HistoricalSettlementTests(unittest.TestCase):
         self.assertIsNone(_settle({"market":"total","side":"over","line":None}, score))
         self.assertIsNone(_settle({"market":"total","side":"invalid","line":145.5}, score))
 
+    def test_team_total_settlement(self):
+        score = {"home_score": 82, "away_score": 61}
+        self.assertEqual(_settle({"market":"team_total_home","side":"over","line":80.5}, score), "win")
+        self.assertEqual(_settle({"market":"team_total_away","side":"under","line":62.5}, score), "win")
+        self.assertEqual(_settle({"market":"team_total_away","side":"over","line":61.0}, score), "push")
+
+    def test_settlement_falls_back_to_verified_matchup_when_provider_id_differs(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            data, tracker = root / "data", root / "tracker"
+            data.mkdir()
+            tracker.mkdir()
+            pd.DataFrame([{
+                "game_id": 999, "status": "final", "home_team": "VCU",
+                "away_team": "Coppin St.", "home_score": 80, "away_score": 55,
+            }]).to_csv(data / "schedule_history.csv", index=False)
+            pd.DataFrame([{
+                "date": "2026-12-03", "game_id": 1641409811,
+                "home_team": "VCU", "away_team": "Coppin State",
+                "market": "spread", "side": "home", "line": -20.5,
+                "odds": 1.91, "odds_format": "decimal", "stake_units": 1.0,
+                "result": "pending", "profit_units": 0.0,
+            }]).to_csv(tracker / "official_picks.csv", index=False)
+            for name, headers in [
+                ("b_tier_picks.csv", ["game_id", "result", "placed_by_user"]),
+                ("user_placed_bets.csv", ["game_id", "result"]),
+            ]:
+                pd.DataFrame(columns=headers).to_csv(tracker / name, index=False)
+            with patch("app.settle.DATA", data), patch("app.settle.TRACKER", tracker):
+                updates = settle_all()
+            self.assertEqual(len(updates), 1)
+            self.assertEqual(updates[0]["result"], "win")
+
     def test_decimal_odds_profit(self):
         self.assertAlmostEqual(_profit(0.5, 1.91, "win", "decimal"), 0.455, places=6)
         self.assertAlmostEqual(_profit(0.5, 1.91, "loss", "decimal"), -0.5, places=6)
