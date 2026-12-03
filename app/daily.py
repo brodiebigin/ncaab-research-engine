@@ -9,6 +9,7 @@ import pandas as pd
 
 from .config import DATA, REPORTS
 from collectors.torvik import fetch_ratings
+from collectors.espn_injuries import fetch_injuries
 from collectors.hoopsapi import fetch_games, normalize_odds
 from collectors.playbook import fetch_splits
 from collectors.ncaa import fetch_day, normalize_scoreboard
@@ -65,6 +66,7 @@ def main():
     season = now.year + (1 if now.month >= 7 else 0)
     status, projections, evaluations = [], [], []
     schedule_rows, odds_rows, split_rows, movement = [], [], [], []
+    availability_rows = []
 
     try:
         ratings = fetch_ratings(season)
@@ -206,12 +208,22 @@ def main():
         "detail": f"{len(projections)} projected; {missing_count} missing team-rating matches. See coverage_reconciliation.csv; missing does not automatically mean Division I.",
     })
     save_csv(REPORTS / "evaluations.csv", evaluations)
-    save_csv(DATA / "availability.csv", [])
+    try:
+        availability_rows, injury_payload = fetch_injuries()
+        save_json(DATA / "raw" / "espn_injuries.json", injury_payload)
+        save_csv(DATA / "availability.csv", availability_rows)
+        injury_status = "OK_WITH_ENTRIES" if availability_rows else "OK_EMPTY"
+        injury_detail = (f"{len(availability_rows)} reported injury entries; ESPN MBB coverage is sparse and empty does not mean all players are available."
+                         if availability_rows else "ESPN returned no listed injuries; MBB coverage is sparse, so this does not confirm player availability.")
+        status.append({"feed":"ESPN MBB injuries","status":injury_status,"rows":len(availability_rows),"detail":injury_detail})
+    except Exception as exc:
+        save_csv(DATA / "availability.csv", [])
+        status.append({"feed":"ESPN MBB injuries","status":"ERROR","rows":0,"detail":f"Availability unknown; ESPN feed failed: {str(exc)[:180]}"})
     settled = settle_all()
     performance = performance_summary()
     save_csv(REPORTS / "performance.csv", performance)
     status.append({"feed":"Tracker settlement","status":"OK","rows":len(settled),"detail":"Only settled picks with verified final scores; B-tier remains 0u unless marked placed_by_user"})
-    render_report(REPORTS / "daily_report.md", games, odds_rows, projections, evaluations, split_rows, divergence, movement, status, performance)
+    render_report(REPORTS / "daily_report.md", games, odds_rows, projections, evaluations, split_rows, divergence, movement, status, performance, availability_rows)
     print(f"Settled picks this run: {len(settled)}")
     print(f"Generated report: {REPORTS / 'daily_report.md'}")
 
