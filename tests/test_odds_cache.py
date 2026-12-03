@@ -1,0 +1,37 @@
+import tempfile
+import unittest
+from datetime import datetime, timezone, timedelta
+from pathlib import Path
+
+import pandas as pd
+
+from collectors.odds_cache import load_same_day_odds
+
+
+class OddsCacheTests(unittest.TestCase):
+    def test_accepts_recent_same_day_prices(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "odds.csv"
+            now = datetime(2026, 12, 3, 22, 0, tzinfo=timezone.utc)
+            pd.DataFrame([{
+                "game_id": 1, "captured_at": "2026-12-03T21:30:00Z",
+                "home_team": "A", "away_team": "B", "odds": 1.9,
+            }]).to_csv(path, index=False)
+            cached = load_same_day_odds(path, now, max_age_hours=2)
+            self.assertIsNotNone(cached)
+            self.assertEqual(len(cached["rows"]), 1)
+            self.assertAlmostEqual(cached["age_hours"], 0.5)
+
+    def test_rejects_previous_day_prices(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "odds.csv"
+            now = datetime(2026, 12, 3, 22, 0, tzinfo=timezone.utc)
+            pd.DataFrame([{
+                "game_id": 1, "captured_at": "2026-12-02T23:59:00Z",
+                "home_team": "A", "away_team": "B", "odds": 1.9,
+            }]).to_csv(path, index=False)
+            self.assertIsNone(load_same_day_odds(path, now, max_age_hours=24))
+
+
+if __name__ == "__main__":
+    unittest.main()
