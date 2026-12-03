@@ -94,6 +94,17 @@ class ModelTests(unittest.TestCase):
         self.assertTrue(result[0]["market_gap_review"])
         self.assertAlmostEqual(result[0]["model_market_gap_points"], 17.36, places=2)
 
+    def test_extreme_moneyline_probability_gap_is_manual_review(self):
+        projection = {"projected_margin_home":13.14, "projected_total":146.0}
+        rows = [{
+            "period":"ft", "market":"moneyline", "side":"away",
+            "odds":14.0, "odds_format":"decimal",
+        }]
+        result = grade_market_rows(projection, rows)
+        self.assertEqual(len(result), 1)
+        self.assertEqual(result[0]["classification"], "REVIEW_MODEL_MARKET_GAP")
+        self.assertGreaterEqual(result[0]["model_market_gap_probability"], 0.10)
+
     def test_team_total_market_uses_team_points(self):
         projection = {
             "projected_margin_home": 4.0, "projected_total": 145.0,
