@@ -21,6 +21,7 @@ from models.projection import build_team_lookup, project_game, project_game_v2, 
 from reports.render import render_report
 from .settle import settle_all, performance_summary
 from .backtest import update_projection_history, evaluate_backtest
+from .clv import update_clv_all
 
 def save_json(path: Path, obj):
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -606,6 +607,13 @@ def main():
         "status": backtest_summary.get("status", "NO_DATA"),
         "rows": backtest_summary.get("games", 0),
         "detail": "First pregame projection per game is preserved; report includes margin/total errors. No model parameter fitting occurs. Minimum 100 settled games before calibration review.",
+    })
+    clv_updates = update_clv_all(now)
+    status.append({
+        "feed":"Pre-tip CLV tracking",
+        "status":"UPDATED" if clv_updates else "WAITING",
+        "rows":clv_updates,
+        "detail":"Uses the latest available pre-tip snapshot, not a guaranteed true close; records snapshot time and CLV units in tracker rows.",
     })
     settled = settle_all()
     performance = performance_summary()
