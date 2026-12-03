@@ -206,7 +206,7 @@ def update_clv_file(path: Path, history_path: Path, now_utc=None):
             ticket_prob = _implied_probability(ticket.get("odds"), ticket.get("odds_format", "american"))
             close_prob = _implied_probability(snapshot["closing_odds"], "decimal")
             if ticket_prob is not None and close_prob is not None:
-                clv, clv_type = close_prob - ticket_prob, "implied_probability"
+                clv, clv_type = close_prob - ticket_prob, "raw_implied_probability"
         if clv is None:
             continue
         for col, value in snapshot.items():
