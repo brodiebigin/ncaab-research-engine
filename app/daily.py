@@ -9,7 +9,7 @@ from .config import DATA, REPORTS
 from collectors.torvik import fetch_ratings
 from collectors.hoopsapi import fetch_games, normalize_odds
 from collectors.playbook import fetch_splits
-from collectors.ncaa import fetch_month, normalize_month
+from collectors.ncaa import fetch_day, normalize_scoreboard
 from collectors.market_history import append_and_compare
 from models.projection import build_team_lookup, project_game, grade_market_rows
 from reports.render import render_report
@@ -60,14 +60,11 @@ def main():
         status.append({"feed":"Bart Torvik ratings","status":"ERROR","rows":0,"detail":str(exc)[:220]})
 
     try:
-        payload = fetch_month(now.year, now.month)
-        save_json(DATA / "raw" / "ncaa_schedule.json", payload)
-        schedule_rows = normalize_month(payload)
-        today = now.date().isoformat()
-        todays = [g for g in schedule_rows if str(g.get("date") or "").startswith(today)]
-        schedule_rows = todays or schedule_rows
+        payload = fetch_day(now.year, now.month, now.day)
+        save_json(DATA / "raw" / "ncaa_scoreboard.json", payload)
+        schedule_rows = normalize_scoreboard(payload)
         save_csv(DATA / "schedule.csv", schedule_rows)
-        status.append({"feed":"NCAA D-I schedule","status":"OK" if schedule_rows else "CHECK","rows":len(schedule_rows),"detail":"NCAA.com proxy; today's slate preferred; cross-check against odds coverage"})
+        status.append({"feed":"NCAA D-I schedule","status":"OK" if schedule_rows else "CHECK","rows":len(schedule_rows),"detail":"NCAA.com daily scoreboard; cross-check against sportsbook odds coverage"})
     except Exception as exc:
         status.append({"feed":"NCAA D-I schedule","status":"ERROR","rows":0,"detail":str(exc)[:220]})
 
