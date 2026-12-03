@@ -235,6 +235,7 @@ def grade_market_rows(projection: dict, odds_rows: list[dict]) -> list[dict]:
                 market_label = f"{side} spread {selected_line:+g}"
                 output_row.update({
                     "line": selected_line,
+                    "selection_line": selected_line,
                     "line_convention": "selected_side",
                     "home_handicap_line": home_handicap_line,
                 })
