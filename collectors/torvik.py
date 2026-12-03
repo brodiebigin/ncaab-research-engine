@@ -10,6 +10,25 @@ BROWSER_HEADERS = {
     "Referer": "https://barttorvik.com/",
 }
 
+def validate_ratings(frame: pd.DataFrame, minimum_rows: int = 300) -> pd.DataFrame:
+    required = {"team", "adjoe", "adjde", "adjt"}
+    missing = required - set(frame.columns)
+    if missing:
+        raise ValueError(f"Torvik ratings missing required fields: {sorted(missing)}")
+    clean = frame.copy()
+    clean["team"] = clean["team"].astype(str).str.strip()
+    for col in ("adjoe", "adjde", "adjt"):
+        clean[col] = pd.to_numeric(clean[col], errors="coerce")
+    clean = clean[clean["team"].ne("") & clean["team"].ne("nan")]
+    clean = clean.dropna(subset=["adjoe", "adjde", "adjt"])
+    if len(clean) < minimum_rows:
+        raise ValueError(f"Torvik ratings incomplete: {len(clean)} valid teams; expected at least {minimum_rows}")
+    duplicates = clean["team"].str.lower().duplicated().sum()
+    if duplicates:
+        raise ValueError(f"Torvik ratings contain {duplicates} duplicate team names")
+    return clean.reset_index(drop=True)
+
+
 def fetch_ratings(season: int) -> pd.DataFrame:
     url = f"{BASE}/{season}_team_results.csv"
     raw = get_text(url, headers=BROWSER_HEADERS)
@@ -38,4 +57,4 @@ def fetch_ratings(season: int) -> pd.DataFrame:
         if col in frame:
             frame[col] = pd.to_numeric(frame[col], errors="coerce")
     frame["source"] = url
-    return frame
+    return validate_ratings(frame)
