@@ -90,6 +90,37 @@ def project_game(home: str, away: str, lookup: dict) -> dict | None:
         "uncertainty_note": "Uncalibrated baseline; no availability or matchup-specific adjustment",
     }
 
+
+def project_game_v2(home: str, away: str, lookup: dict, neutral_site: bool = False) -> dict | None:
+    """Experimental interaction model; kept separate from the original baseline.
+
+    Torvik adjusted offense/defense are indexed around 100. The matchup
+    expectation therefore uses offense * opponent defense / 100 rather than
+    the baseline's arithmetic average. Neutral sites remove home-court points.
+    """
+    h, a = lookup.get(_norm_team(home)), lookup.get(_norm_team(away))
+    if not h or not a:
+        return None
+    try:
+        h_o, h_d, h_t = float(h["adjoe"]), float(h["adjde"]), float(h["adjt"])
+        a_o, a_d, a_t = float(a["adjoe"]), float(a["adjde"]), float(a["adjt"])
+    except (TypeError, ValueError, KeyError):
+        return None
+    pace = (h_t + a_t) / 2.0
+    h_eff = h_o * a_d / 100.0
+    a_eff = a_o * h_d / 100.0
+    hca = 0.0 if neutral_site else HOME_COURT_POINTS
+    home_pts = pace * h_eff / 100.0 + hca
+    away_pts = pace * a_eff / 100.0
+    return {
+        "v2_projected_home": round(home_pts, 2),
+        "v2_projected_away": round(away_pts, 2),
+        "v2_projected_margin_home": round(home_pts-away_pts, 2),
+        "v2_projected_total": round(home_pts+away_pts, 2),
+        "v2_projected_pace": round(pace, 2),
+        "v2_model": "Torvik multiplicative offense-defense interaction; neutral-site aware",
+    }
+
 def normal_cdf(x: float, mean: float, sd: float) -> float:
     return 0.5 * (1.0 + math.erf((x-mean)/(sd*math.sqrt(2.0))))
 
