@@ -39,8 +39,6 @@ jobs:
         env:
           HOOPSAPI_API_KEY: ${{ secrets.HOOPSAPI_API_KEY }}
           PLAYBOOK_API_KEY: ${{ secrets.PLAYBOOK_API_KEY }}
-          PLAYBOOK_LARGE_WAGERS_ENABLED: ${{ secrets.PLAYBOOK_LARGE_WAGERS_ENABLED }}
-          WHALE_MIN_USD: ${{ secrets.WHALE_MIN_USD }}
         run: python -m app.daily
       - name: Commit data snapshots, trackers and report
         run: |
