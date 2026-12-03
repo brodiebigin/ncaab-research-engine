@@ -1,11 +1,14 @@
 import unittest
-from models.projection import american_to_implied, ev_per_unit, project_game, build_team_lookup, _norm_team
+from models.projection import american_to_implied, ev_per_unit, decimal_to_implied, ev_per_unit_decimal, project_game, build_team_lookup, _norm_team
 
 class ModelTests(unittest.TestCase):
     def test_implied_probability(self):
         self.assertAlmostEqual(american_to_implied(-110), 110/210, places=6)
     def test_ev_even_money(self):
         self.assertAlmostEqual(ev_per_unit(0.5, 100), 0.0, places=6)
+    def test_decimal_price_math(self):
+        self.assertAlmostEqual(decimal_to_implied(1.909), 1/1.909, places=6)
+        self.assertAlmostEqual(ev_per_unit_decimal(0.55, 1.909), 0.55*0.909-0.45, places=6)
     def test_team_aliases(self):
         self.assertEqual(_norm_team('Western Ill.'), _norm_team('Western Illinois'))
         self.assertEqual(_norm_team('CSU Bakersfield'), _norm_team('Cal St. Bakersfield'))
