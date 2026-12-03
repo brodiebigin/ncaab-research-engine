@@ -32,6 +32,18 @@ class OddsCacheTests(unittest.TestCase):
             }]).to_csv(path, index=False)
             self.assertIsNone(load_same_day_odds(path, now, max_age_hours=24))
 
+    def test_accepts_fresh_cache_across_utc_midnight(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "odds.csv"
+            now = datetime(2026, 12, 4, 0, 30, tzinfo=timezone.utc)
+            pd.DataFrame([{
+                "game_id": 1, "captured_at": "2026-12-03T23:59:00Z",
+                "home_team": "A", "away_team": "B", "odds": 1.9,
+            }]).to_csv(path, index=False)
+            cached = load_same_day_odds(path, now, max_age_hours=2)
+            self.assertIsNotNone(cached)
+            self.assertEqual(cached["rows"][0]["odds_format"], "decimal")
+
 
 if __name__ == "__main__":
     unittest.main()
