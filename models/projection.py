@@ -127,8 +127,9 @@ def project_game_v2(home: str, away: str, lookup: dict, neutral_site: bool = Fal
     h_eff = h_o * a_d / 100.0
     a_eff = a_o * h_d / 100.0
     hca = 0.0 if neutral_site else HOME_COURT_POINTS
-    home_pts = pace * h_eff / 100.0 + hca
-    away_pts = pace * a_eff / 100.0
+    # Home-court advantage shifts the expected margin, not the game's total.
+    home_pts = pace * h_eff / 100.0 + hca / 2.0
+    away_pts = pace * a_eff / 100.0 - hca / 2.0
     return {
         "v2_projected_home": round(home_pts, 2),
         "v2_projected_away": round(away_pts, 2),
