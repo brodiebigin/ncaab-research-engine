@@ -96,6 +96,8 @@ TEAM_ALIASES = {
     "w illinois": "western illinois",
     "western ill": "western illinois",
     "w ill": "western illinois",
+    "va lynchburg": "virginia lynchburg",
+    "virginia lynchburg": "virginia lynchburg",
 }
 
 def _norm_team(name: str) -> str:
