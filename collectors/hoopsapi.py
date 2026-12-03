@@ -1,4 +1,6 @@
 """HoopsAPI NCAAB odds collector. Requires HOOPSAPI_API_KEY."""
+from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
 from .http import get_json
 
 BASE = "https://hoopsapi.com/api/v1"
@@ -50,3 +52,23 @@ def normalize_odds(games: list[dict]) -> list[dict]:
                             if values.get(side) is not None:
                                 rows.append({**base, "side": side, "line": values.get("line"), "odds": values[side]})
     return rows
+
+
+
+def filter_odds_rows_to_date(rows: list[dict], target_date, timezone_name: str = "America/New_York") -> list[dict]:
+    """Keep only markets for games scheduled on the target local calendar date."""
+    zone = ZoneInfo(timezone_name)
+    filtered = []
+    for row in rows:
+        value = row.get("date")
+        if not value:
+            continue
+        try:
+            parsed = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+            if parsed.tzinfo is None:
+                parsed = parsed.replace(tzinfo=timezone.utc)
+            if parsed.astimezone(zone).date() == target_date:
+                filtered.append(row)
+        except (TypeError, ValueError, OverflowError):
+            continue
+    return filtered
