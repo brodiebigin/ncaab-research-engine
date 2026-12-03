@@ -7,10 +7,24 @@ def _table(rows):
         return "_No verified rows available._"
     return pd.DataFrame(rows).to_markdown(index=False)
 
+def _number(value, default=0.0):
+    try:
+        number = float(value)
+        return number if pd.notna(number) else default
+    except (TypeError, ValueError):
+        return default
+
+
 def render_report(path: Path, games, odds, projections, evaluations, splits, divergence, movement, status, performance, availability=None, backtest_summary=None, legacy_summary=None):
     now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     pregame_count = sum(1 for p in projections if str(p.get("pregame_eligible", True)).lower() in ("true", "1", "yes"))
     started_count = len(projections) - pregame_count
+    candidates = [x for x in evaluations if x.get("classification") == "research candidate"]
+    candidates.sort(key=lambda x: _number(x.get("expected_value_per_unit")), reverse=True)
+    review_rows = [x for x in evaluations if x.get("classification") == "REVIEW_MODEL_MARKET_GAP"]
+    review_rows.sort(key=lambda x: (_number(x.get("model_market_gap_points")), _number(x.get("model_market_gap_probability"))), reverse=True)
+    other_rows = [x for x in evaluations if x.get("classification") not in ("research candidate", "REVIEW_MODEL_MARKET_GAP")]
+    report_limit = 30
     parts = [
         "# NCAA Division I Men's Basketball — Research Report", "",
         f"Generated: {now}", "",
@@ -29,9 +43,14 @@ def render_report(path: Path, games, odds, projections, evaluations, splits, div
         (_table([backtest_summary]) if backtest_summary else "No backtest summary available. Predictions are preserved before tip and graded against later final scores."), "",
 
         "## Market movement since previous engine snapshot", _table(movement), "",
-        "## Positive-EV research candidates (NOT official picks)", _table([x for x in evaluations if x.get("classification") == "research candidate"]), "",
-        "## Large model-market disagreements — manual review required", _table([x for x in evaluations if x.get("classification") == "REVIEW_MODEL_MARKET_GAP"]), "",
-        "## Other evaluated markets", _table([x for x in evaluations if x.get("classification") not in ("research candidate", "REVIEW_MODEL_MARKET_GAP")]), "",
+        "## Positive-EV research candidates (NOT official picks)",
+        f"Showing the top {min(report_limit, len(candidates))} of {len(candidates)} rows; complete evaluations are in reports/generated/evaluations.csv.",
+        _table(candidates[:report_limit]), "",
+        "## Large model-market disagreements — manual review required",
+        f"Showing the top {min(report_limit, len(review_rows))} of {len(review_rows)} rows; these are review flags, not automatic bets.",
+        _table(review_rows[:report_limit]), "",
+        "## Other evaluated markets",
+        f"{len(other_rows)} additional market evaluations are retained in reports/generated/evaluations.csv.", "",
         "## Aggregate betting splits", _table(splits), "",
         "## Money-share divergence watch (aggregate splits only)", _table(divergence), "",
         "## Availability / injuries",
