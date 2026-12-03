@@ -129,7 +129,11 @@ def is_pregame_game(game: dict, now_utc: datetime) -> bool:
         # NCAA feed convention: MM/DD/YYYY and '6:00 PM ET'.
         if " ET" in tip_value.upper():
             clock = tip_value.upper().replace(" ET", "")
-            local_naive = datetime.strptime(f"{date_value} {clock}", "%m/%d/%Y %I:%M %p")
+            try:
+                slate_day = datetime.strptime(date_value, "%m/%d/%Y").date()
+            except ValueError:
+                slate_day = datetime.fromisoformat(date_value[:10]).date()
+            local_naive = datetime.strptime(f"{slate_day.isoformat()} {clock}", "%Y-%m-%d %I:%M %p")
             tip_utc = local_naive.replace(tzinfo=ZoneInfo("America/New_York")).astimezone(timezone.utc)
         else:
             # ESPN fallback may provide an ISO timestamp.
