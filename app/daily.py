@@ -72,6 +72,7 @@ def main():
     status, projections, evaluations = [], [], []
     schedule_rows, odds_rows, split_rows, movement = [], [], [], []
     espn_schedule_rows = []
+    ncaa_schedule_rows = []
     availability_rows = []
 
     try:
@@ -106,6 +107,7 @@ def main():
         payload = fetch_day(slate_date.year, slate_date.month, slate_date.day)
         save_json(DATA / "raw" / "ncaa_scoreboard.json", payload)
         schedule_rows = normalize_scoreboard(payload)
+        ncaa_schedule_rows = list(schedule_rows)
         save_csv(DATA / "schedule.csv", schedule_rows)
         status.append({"feed":"NCAA D-I schedule","status":"OK" if schedule_rows else "CHECK","rows":len(schedule_rows),"detail":"NCAA.com daily scoreboard; cross-check against sportsbook odds coverage"})
     except Exception as exc:
@@ -119,6 +121,41 @@ def main():
         status.append({"feed":"ESPN independent schedule cross-check","status":"OK" if espn_schedule_rows else "CHECK","rows":len(espn_schedule_rows),"detail":"Independent public scoreboard; compare event pairs with NCAA schedule, not treated as a replacement source."})
     except Exception as exc:
         status.append({"feed":"ESPN independent schedule cross-check","status":"ERROR","rows":0,"detail":f"Independent schedule cross-check unavailable: {str(exc)[:180]}"})
+
+    # Use the union of NCAA and ESPN schedule feeds so a missing NCAA
+    # scoreboard listing does not silently drop a Division I matchup.
+    if espn_schedule_rows:
+        existing_pairs = {
+            frozenset((_norm_team(g.get("home_team","")), _norm_team(g.get("away_team",""))))
+            for g in schedule_rows
+        }
+        espn_only_added = 0
+        for g in espn_schedule_rows:
+            pair = frozenset((_norm_team(g.get("home_team","")), _norm_team(g.get("away_team",""))))
+            if pair in existing_pairs:
+                continue
+            schedule_rows.append({
+                "game_id": f"espn:{g.get('espn_event_id')}",
+                "date": g.get("date"),
+                "tip_time": g.get("date"),
+                "home_team": g.get("home_team"),
+                "away_team": g.get("away_team"),
+                "venue": g.get("venue"),
+                "neutral_site": g.get("neutral_site"),
+                "status": g.get("status"),
+                "home_score": g.get("home_score"),
+                "away_score": g.get("away_score"),
+                "source": "ESPN public scoreboard; absent from NCAA daily feed",
+            })
+            existing_pairs.add(pair)
+            espn_only_added += 1
+        save_csv(DATA / "schedule.csv", schedule_rows)
+        status.append({
+            "feed":"Merged NCAA + ESPN schedule",
+            "status":"OK" if espn_only_added == 0 else "CHECK",
+            "rows":len(schedule_rows),
+            "detail":f"Canonical schedule retains all NCAA rows and adds {espn_only_added} ESPN-only matchups; review source reconciliation for discrepancies.",
+        })
 
     # Always preserve today's schedule, even if yesterday's scoreboard request fails.
     history_path = DATA / "schedule_history.csv"
@@ -144,7 +181,7 @@ def main():
         history_df = history_df.dropna(subset=["game_id"]).drop_duplicates(subset=["game_id"], keep="last")
         history_df.to_csv(history_path, index=False)
     # Independent NCAA-vs-ESPN schedule reconciliation.
-    ncaa_pairs = {frozenset((_norm_team(g.get("home_team","")), _norm_team(g.get("away_team","")))): g for g in schedule_rows}
+    ncaa_pairs = {frozenset((_norm_team(g.get("home_team","")), _norm_team(g.get("away_team","")))): g for g in ncaa_schedule_rows}
     espn_pairs = {frozenset((_norm_team(g.get("home_team","")), _norm_team(g.get("away_team","")))): g for g in espn_schedule_rows}
     schedule_reconciliation = []
     for pair, game in ncaa_pairs.items():
