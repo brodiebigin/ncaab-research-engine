@@ -74,6 +74,7 @@ def evaluate_backtest(schedule_path: Path, projection_path: Path):
         joined["v2_margin_error_home"] = pd.to_numeric(joined["v2_projected_margin_home"], errors="coerce") - joined["actual_margin_home"]
         joined["v2_total_error"] = pd.to_numeric(joined["v2_projected_total"], errors="coerce") - joined["actual_total"]
         summary.update({
+            "experimental_v2_games": int(joined["v2_margin_error_home"].notna().sum()),
             "experimental_v2_margin_mae": round(float(joined["v2_margin_error_home"].abs().mean()), 3),
             "experimental_v2_margin_bias": round(float(joined["v2_margin_error_home"].mean()), 3),
             "experimental_v2_total_mae": round(float(joined["v2_total_error"].abs().mean()), 3),
