@@ -5,7 +5,15 @@ listed by this endpoint, not that every player is confirmed available.
 """
 from collectors.http import get_json
 
-URL = "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/injuries"
+URLS = (
+    "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/injuries",
+    "https://site.web.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/injuries",
+)
+URL = URLS[0]
+HEADERS = {
+    "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36",
+    "Accept": "application/json,text/plain,*/*",
+}
 
 
 def _label(value):
@@ -17,7 +25,16 @@ def _label(value):
 
 
 def fetch_injuries():
-    payload = get_json(URL)
+    payload = None
+    last_error = None
+    for url in URLS:
+        try:
+            payload = get_json(url, headers=HEADERS)
+            break
+        except Exception as exc:
+            last_error = exc
+    if payload is None:
+        raise RuntimeError(f"All ESPN injury endpoints failed: {last_error}")
     if not isinstance(payload, dict):
         raise ValueError("ESPN injury endpoint returned a non-object response")
     entries = payload.get("injuries") or []
