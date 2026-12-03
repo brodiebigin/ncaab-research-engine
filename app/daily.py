@@ -64,9 +64,9 @@ def unwrap_splits(rows):
                 })
     return normalized
 
-def merge_schedule_sources(ncaa_rows, espn_rows):
-    """Union only when the secondary source has sufficient slate coverage."""
-    if not is_complete_schedule_crosscheck(len(ncaa_rows), len(espn_rows)):
+def merge_schedule_sources(ncaa_rows, espn_rows, require_complete=True):
+    """Union schedule sources; historical archives may accept partial supplements."""
+    if require_complete and not is_complete_schedule_crosscheck(len(ncaa_rows), len(espn_rows)):
         return list(ncaa_rows), 0
     merged = list(ncaa_rows)
     existing = {frozenset((_norm_team(g.get("home_team","")), _norm_team(g.get("away_team","")))) for g in merged}
@@ -281,7 +281,7 @@ def main():
     try:
         prior_espn_payload = fetch_scoreboard(yesterday.year, yesterday.month, yesterday.day)
         prior_espn_rows = normalize_espn_scoreboard(prior_espn_payload)
-        historical_rows, prior_espn_added = merge_schedule_sources(historical_rows, prior_espn_rows)
+        historical_rows, prior_espn_added = merge_schedule_sources(historical_rows, prior_espn_rows, require_complete=False)
         status.append({"feed":"ESPN prior-day results archive","status":"OK" if is_complete_schedule_crosscheck(len(historical_rows), len(prior_espn_rows)) else ("PARTIAL" if prior_espn_rows else "CHECK"),"rows":len(prior_espn_rows),"detail":f"Fetched prior-day ESPN results; added {prior_espn_added} ESPN-only games to the results archive."})
     except Exception as exc:
         status.append({"feed":"ESPN prior-day results archive","status":"ERROR","rows":0,"detail":f"Prior-day ESPN results unavailable: {str(exc)[:160]}"})
