@@ -7,7 +7,7 @@ def _table(rows):
         return "_No verified rows available._"
     return pd.DataFrame(rows).to_markdown(index=False)
 
-def render_report(path: Path, games, odds, projections, evaluations, splits, divergence, movement, status, performance):
+def render_report(path: Path, games, odds, projections, evaluations, splits, divergence, movement, status, performance, availability=None):
     now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     parts = [
         "# NCAA Division I Men's Basketball — Research Report", "",
@@ -24,7 +24,8 @@ def render_report(path: Path, games, odds, projections, evaluations, splits, div
         "## Aggregate betting splits", _table(splits), "",
         "## Money-share divergence watch (aggregate splits only)", _table(divergence), "",
         "## Availability / injuries",
-        "No validated NCAAB injury/availability feed is connected. Do not assume players are available; verify before staking.", "",
+        (_table(availability) if availability else
+         "No injuries were listed by the connected ESPN feed. ESPN men's college basketball injury coverage is sparse; an empty feed does not confirm players are available. Verify key rotation players before staking."), "",
         "## Official betting card",
         "**No official recommendations are issued by this uncalibrated starter model.** Candidates require backtesting, price/freshness checks, and availability review first.", "",
         "## Signal interpretation",
