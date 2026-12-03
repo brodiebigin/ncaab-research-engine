@@ -204,8 +204,13 @@ def merge_schedule_history(*row_groups):
                     merged_row[field] = value
         if final_rows:
             final_row = final_rows[-1]
-            for field in ("status", "home_score", "away_score"):
-                merged_row[field] = final_row.get(field)
+            merged_row["status"] = final_row.get("status")
+            if _norm_team(final_row.get("home_team", "")) == _norm_team(merged_row.get("home_team", "")):
+                merged_row["home_score"] = final_row.get("home_score")
+                merged_row["away_score"] = final_row.get("away_score")
+            else:
+                merged_row["home_score"] = final_row.get("away_score")
+                merged_row["away_score"] = final_row.get("home_score")
         ids = []
         for row in rows:
             value = str(row.get("game_id", "")).strip()
