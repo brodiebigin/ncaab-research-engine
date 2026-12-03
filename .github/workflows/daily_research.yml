@@ -1,6 +1,11 @@
 name: Daily NCAAB Research
 
 on:
+  push:
+    paths:
+      - '.github/workflows/**'
+      - 'app/**'
+      - 'requirements.txt'
   workflow_dispatch:
   schedule:
     - cron: "0 13 * * *"
