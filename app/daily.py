@@ -107,6 +107,8 @@ def merge_schedule_history(*row_groups):
             new_final = "final" in str(row.get("status", "")).lower()
             old_scores = pd.notna(previous.get("home_score")) and pd.notna(previous.get("away_score"))
             new_scores = pd.notna(row.get("home_score")) and pd.notna(row.get("away_score"))
+            if old_final and old_scores and not (new_final and new_scores):
+                continue
             if (new_final and new_scores) or (new_scores and not old_scores) or (not old_final and not new_final):
                 by_id[key] = row
     return list(by_id.values())
