@@ -30,7 +30,8 @@ def render_report(path: Path, games, odds, projections, evaluations, splits, div
 
         "## Market movement since previous engine snapshot", _table(movement), "",
         "## Positive-EV research candidates (NOT official picks)", _table([x for x in evaluations if x.get("classification") == "research candidate"]), "",
-        "## Other evaluated markets", _table([x for x in evaluations if x.get("classification") != "research candidate"]), "",
+        "## Large model-market disagreements — manual review required", _table([x for x in evaluations if x.get("classification") == "REVIEW_MODEL_MARKET_GAP"]), "",
+        "## Other evaluated markets", _table([x for x in evaluations if x.get("classification") not in ("research candidate", "REVIEW_MODEL_MARKET_GAP")]), "",
         "## Aggregate betting splits", _table(splits), "",
         "## Money-share divergence watch (aggregate splits only)", _table(divergence), "",
         "## Availability / injuries",
