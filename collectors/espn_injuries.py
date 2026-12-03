@@ -1,0 +1,43 @@
+"""Free public ESPN men's college basketball injury feed.
+
+ESPN MBB injury coverage is sparse. An empty response means no injuries were
+listed by this endpoint, not that every player is confirmed available.
+"""
+from collectors.http import get_json
+
+URL = "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/injuries"
+
+
+def _label(value):
+    if isinstance(value, str):
+        return value
+    if isinstance(value, dict):
+        return value.get("displayName") or value.get("fullName") or value.get("name") or value.get("shortName") or ""
+    return ""
+
+
+def fetch_injuries():
+    payload = get_json(URL)
+    if not isinstance(payload, dict):
+        raise ValueError("ESPN injury endpoint returned a non-object response")
+    entries = payload.get("injuries") or []
+    if not isinstance(entries, list):
+        raise ValueError("ESPN injury endpoint returned an unexpected injuries field")
+    rows = []
+    for item in entries:
+        if not isinstance(item, dict):
+            continue
+        athlete = item.get("athlete") or item.get("player") or {}
+        team = item.get("team") or {}
+        rows.append({
+            "team": _label(team),
+            "player": _label(athlete),
+            "status": item.get("status") or item.get("availability") or "",
+            "injury_type": item.get("type") or item.get("injuryType") or "",
+            "date": item.get("date") or item.get("updated") or "",
+            "details": item.get("longComment") or item.get("shortComment") or item.get("details") or "",
+            "source": "ESPN public men's college basketball injury feed",
+            "source_url": URL,
+            "confirmed_available": False,
+        })
+    return rows, payload
