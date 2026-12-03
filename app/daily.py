@@ -13,7 +13,7 @@ from collectors.hoopsapi import fetch_games, normalize_odds
 from collectors.playbook import fetch_splits
 from collectors.ncaa import fetch_day, normalize_scoreboard
 from collectors.market_history import append_and_compare
-from models.projection import build_team_lookup, project_game, grade_market_rows
+from models.projection import build_team_lookup, project_game, grade_market_rows, _norm_team
 from reports.render import render_report
 from .settle import settle_all, performance_summary
 
@@ -145,7 +145,10 @@ def main():
                 "tip_time": g.get("tip_time"), "home_team": g.get("home_team"),
                 "away_team": g.get("away_team"),
                 "projection_status": "RATINGS_UNAVAILABLE" if not lookup else "MISSING_TEAM_RATING",
-                "reason": "No valid ratings dataset available" if not lookup else "One or both team names did not match ratings; verify alias or non-D-I opponent",
+                "home_rating_found": bool(lookup.get(_norm_team(g.get("home_team","")))) if lookup else False,
+                "away_rating_found": bool(lookup.get(_norm_team(g.get("away_team","")))) if lookup else False,
+                "missing_team_names": "; ".join(name for name in (g.get("home_team",""), g.get("away_team","")) if not lookup.get(_norm_team(name))) if lookup else "all teams; ratings unavailable",
+                "reason": "No valid ratings dataset available" if not lookup else "Named missing team(s) require alias or non-D-I classification",
             })
             continue
         coverage_rows.append({
