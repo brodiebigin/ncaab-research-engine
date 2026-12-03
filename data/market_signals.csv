@@ -1,217 +1,217 @@
 game_id,date,home_team,away_team,source,market,side,ticket_pct,money_pct,money_minus_ticket_pct,books_used,signal_type,individual_large_wager_verified
-pbk_413882f2366dd4bf77a6,2026-12-03T23:00:00Z,Indiana Hoosiers,Western Illinois Leathernecks,Playbook API aggregate splits,spread,awayPercent,,,,10,public split,False
-pbk_413882f2366dd4bf77a6,2026-12-03T23:00:00Z,Indiana Hoosiers,Western Illinois Leathernecks,Playbook API aggregate splits,spread,homePercent,,,,10,public split,False
-pbk_413882f2366dd4bf77a6,2026-12-03T23:00:00Z,Indiana Hoosiers,Western Illinois Leathernecks,Playbook API aggregate splits,moneyline,awayPercent,,,,2,public split,False
-pbk_413882f2366dd4bf77a6,2026-12-03T23:00:00Z,Indiana Hoosiers,Western Illinois Leathernecks,Playbook API aggregate splits,moneyline,homePercent,,,,2,public split,False
-pbk_413882f2366dd4bf77a6,2026-12-03T23:00:00Z,Indiana Hoosiers,Western Illinois Leathernecks,Playbook API aggregate splits,total,overPercent,,,,10,public split,False
-pbk_413882f2366dd4bf77a6,2026-12-03T23:00:00Z,Indiana Hoosiers,Western Illinois Leathernecks,Playbook API aggregate splits,total,underPercent,,,,10,public split,False
-pbk_b311b1ee728cae64cf7c,2026-12-03T23:00:00Z,Vermont Catamounts,Princeton Tigers,Playbook API aggregate splits,spread,awayPercent,,,,10,public split,False
-pbk_b311b1ee728cae64cf7c,2026-12-03T23:00:00Z,Vermont Catamounts,Princeton Tigers,Playbook API aggregate splits,spread,homePercent,,,,10,public split,False
-pbk_b311b1ee728cae64cf7c,2026-12-03T23:00:00Z,Vermont Catamounts,Princeton Tigers,Playbook API aggregate splits,moneyline,awayPercent,,,,11,public split,False
-pbk_b311b1ee728cae64cf7c,2026-12-03T23:00:00Z,Vermont Catamounts,Princeton Tigers,Playbook API aggregate splits,moneyline,homePercent,,,,11,public split,False
-pbk_b311b1ee728cae64cf7c,2026-12-03T23:00:00Z,Vermont Catamounts,Princeton Tigers,Playbook API aggregate splits,total,overPercent,,,,10,public split,False
-pbk_b311b1ee728cae64cf7c,2026-12-03T23:00:00Z,Vermont Catamounts,Princeton Tigers,Playbook API aggregate splits,total,underPercent,,,,10,public split,False
-pbk_8cae6dd5dfa3627c214a,2026-12-04T00:00:00Z,Le Moyne Dolphins,Binghamton Bearcats,Playbook API aggregate splits,spread,awayPercent,,,,10,public split,False
-pbk_8cae6dd5dfa3627c214a,2026-12-04T00:00:00Z,Le Moyne Dolphins,Binghamton Bearcats,Playbook API aggregate splits,spread,homePercent,,,,10,public split,False
-pbk_8cae6dd5dfa3627c214a,2026-12-04T00:00:00Z,Le Moyne Dolphins,Binghamton Bearcats,Playbook API aggregate splits,moneyline,awayPercent,,,,11,public split,False
-pbk_8cae6dd5dfa3627c214a,2026-12-04T00:00:00Z,Le Moyne Dolphins,Binghamton Bearcats,Playbook API aggregate splits,moneyline,homePercent,,,,11,public split,False
-pbk_8cae6dd5dfa3627c214a,2026-12-04T00:00:00Z,Le Moyne Dolphins,Binghamton Bearcats,Playbook API aggregate splits,total,overPercent,,,,10,public split,False
-pbk_8cae6dd5dfa3627c214a,2026-12-04T00:00:00Z,Le Moyne Dolphins,Binghamton Bearcats,Playbook API aggregate splits,total,underPercent,,,,10,public split,False
-pbk_c337705e4de63549db0a,2026-12-04T00:00:00Z,VCU Rams,Coppin St Eagles,Playbook API aggregate splits,spread,awayPercent,,,,10,public split,False
-pbk_c337705e4de63549db0a,2026-12-04T00:00:00Z,VCU Rams,Coppin St Eagles,Playbook API aggregate splits,spread,homePercent,,,,10,public split,False
-pbk_c337705e4de63549db0a,2026-12-04T00:00:00Z,VCU Rams,Coppin St Eagles,Playbook API aggregate splits,moneyline,awayPercent,,,,2,public split,False
-pbk_c337705e4de63549db0a,2026-12-04T00:00:00Z,VCU Rams,Coppin St Eagles,Playbook API aggregate splits,moneyline,homePercent,,,,2,public split,False
-pbk_c337705e4de63549db0a,2026-12-04T00:00:00Z,VCU Rams,Coppin St Eagles,Playbook API aggregate splits,total,overPercent,,,,10,public split,False
-pbk_c337705e4de63549db0a,2026-12-04T00:00:00Z,VCU Rams,Coppin St Eagles,Playbook API aggregate splits,total,underPercent,,,,10,public split,False
-pbk_fd4645de5931ff6adc18,2026-12-04T00:00:00Z,Elon Phoenix,James Madison Dukes,Playbook API aggregate splits,spread,awayPercent,,,,12,public split,False
-pbk_fd4645de5931ff6adc18,2026-12-04T00:00:00Z,Elon Phoenix,James Madison Dukes,Playbook API aggregate splits,spread,homePercent,,,,12,public split,False
-pbk_fd4645de5931ff6adc18,2026-12-04T00:00:00Z,Elon Phoenix,James Madison Dukes,Playbook API aggregate splits,moneyline,awayPercent,,,,13,public split,False
-pbk_fd4645de5931ff6adc18,2026-12-04T00:00:00Z,Elon Phoenix,James Madison Dukes,Playbook API aggregate splits,moneyline,homePercent,,,,13,public split,False
-pbk_fd4645de5931ff6adc18,2026-12-04T00:00:00Z,Elon Phoenix,James Madison Dukes,Playbook API aggregate splits,total,overPercent,,,,12,public split,False
-pbk_fd4645de5931ff6adc18,2026-12-04T00:00:00Z,Elon Phoenix,James Madison Dukes,Playbook API aggregate splits,total,underPercent,,,,12,public split,False
-pbk_fd527eae6f14635b31bf,2026-12-04T00:00:00Z,North Florida Ospreys,South Dakota Coyotes,Playbook API aggregate splits,spread,awayPercent,,,,10,public split,False
-pbk_fd527eae6f14635b31bf,2026-12-04T00:00:00Z,North Florida Ospreys,South Dakota Coyotes,Playbook API aggregate splits,spread,homePercent,,,,10,public split,False
-pbk_fd527eae6f14635b31bf,2026-12-04T00:00:00Z,North Florida Ospreys,South Dakota Coyotes,Playbook API aggregate splits,moneyline,awayPercent,,,,11,public split,False
-pbk_fd527eae6f14635b31bf,2026-12-04T00:00:00Z,North Florida Ospreys,South Dakota Coyotes,Playbook API aggregate splits,moneyline,homePercent,,,,11,public split,False
-pbk_fd527eae6f14635b31bf,2026-12-04T00:00:00Z,North Florida Ospreys,South Dakota Coyotes,Playbook API aggregate splits,total,overPercent,,,,10,public split,False
-pbk_fd527eae6f14635b31bf,2026-12-04T00:00:00Z,North Florida Ospreys,South Dakota Coyotes,Playbook API aggregate splits,total,underPercent,,,,10,public split,False
-pbk_c449c1873d9236c1c470,2026-12-04T00:30:00Z,Green Bay Phoenix,Northern Illinois Huskies,Playbook API aggregate splits,spread,awayPercent,,,,10,public split,False
-pbk_c449c1873d9236c1c470,2026-12-04T00:30:00Z,Green Bay Phoenix,Northern Illinois Huskies,Playbook API aggregate splits,spread,homePercent,,,,10,public split,False
-pbk_c449c1873d9236c1c470,2026-12-04T00:30:00Z,Green Bay Phoenix,Northern Illinois Huskies,Playbook API aggregate splits,moneyline,awayPercent,,,,12,public split,False
-pbk_c449c1873d9236c1c470,2026-12-04T00:30:00Z,Green Bay Phoenix,Northern Illinois Huskies,Playbook API aggregate splits,moneyline,homePercent,,,,12,public split,False
-pbk_c449c1873d9236c1c470,2026-12-04T00:30:00Z,Green Bay Phoenix,Northern Illinois Huskies,Playbook API aggregate splits,total,overPercent,,,,11,public split,False
-pbk_c449c1873d9236c1c470,2026-12-04T00:30:00Z,Green Bay Phoenix,Northern Illinois Huskies,Playbook API aggregate splits,total,underPercent,,,,11,public split,False
-pbk_dab39203cc90386eaed8,2026-12-04T01:00:00Z,Arkansas St Red Wolves,Missouri St Bears,Playbook API aggregate splits,spread,awayPercent,,,,12,public split,False
-pbk_dab39203cc90386eaed8,2026-12-04T01:00:00Z,Arkansas St Red Wolves,Missouri St Bears,Playbook API aggregate splits,spread,homePercent,,,,12,public split,False
-pbk_dab39203cc90386eaed8,2026-12-04T01:00:00Z,Arkansas St Red Wolves,Missouri St Bears,Playbook API aggregate splits,moneyline,awayPercent,,,,13,public split,False
-pbk_dab39203cc90386eaed8,2026-12-04T01:00:00Z,Arkansas St Red Wolves,Missouri St Bears,Playbook API aggregate splits,moneyline,homePercent,,,,13,public split,False
-pbk_dab39203cc90386eaed8,2026-12-04T01:00:00Z,Arkansas St Red Wolves,Missouri St Bears,Playbook API aggregate splits,total,overPercent,,,,12,public split,False
-pbk_dab39203cc90386eaed8,2026-12-04T01:00:00Z,Arkansas St Red Wolves,Missouri St Bears,Playbook API aggregate splits,total,underPercent,,,,12,public split,False
-pbk_c29007e613ed3e046b82,2026-12-04T01:00:00Z,Howard Bison,Grambling St Tigers,Playbook API aggregate splits,spread,awayPercent,,,,10,public split,False
-pbk_c29007e613ed3e046b82,2026-12-04T01:00:00Z,Howard Bison,Grambling St Tigers,Playbook API aggregate splits,spread,homePercent,,,,10,public split,False
-pbk_c29007e613ed3e046b82,2026-12-04T01:00:00Z,Howard Bison,Grambling St Tigers,Playbook API aggregate splits,moneyline,awayPercent,,,,11,public split,False
-pbk_c29007e613ed3e046b82,2026-12-04T01:00:00Z,Howard Bison,Grambling St Tigers,Playbook API aggregate splits,moneyline,homePercent,,,,11,public split,False
-pbk_c29007e613ed3e046b82,2026-12-04T01:00:00Z,Howard Bison,Grambling St Tigers,Playbook API aggregate splits,total,overPercent,,,,10,public split,False
-pbk_c29007e613ed3e046b82,2026-12-04T01:00:00Z,Howard Bison,Grambling St Tigers,Playbook API aggregate splits,total,underPercent,,,,10,public split,False
-pbk_6332e66d1998c5470685,2026-12-04T01:00:00Z,N Colorado Bears,Idaho Vandals,Playbook API aggregate splits,spread,awayPercent,,,,12,public split,False
-pbk_6332e66d1998c5470685,2026-12-04T01:00:00Z,N Colorado Bears,Idaho Vandals,Playbook API aggregate splits,spread,homePercent,,,,12,public split,False
-pbk_6332e66d1998c5470685,2026-12-04T01:00:00Z,N Colorado Bears,Idaho Vandals,Playbook API aggregate splits,moneyline,awayPercent,,,,10,public split,False
-pbk_6332e66d1998c5470685,2026-12-04T01:00:00Z,N Colorado Bears,Idaho Vandals,Playbook API aggregate splits,moneyline,homePercent,,,,10,public split,False
-pbk_6332e66d1998c5470685,2026-12-04T01:00:00Z,N Colorado Bears,Idaho Vandals,Playbook API aggregate splits,total,overPercent,,,,12,public split,False
-pbk_6332e66d1998c5470685,2026-12-04T01:00:00Z,N Colorado Bears,Idaho Vandals,Playbook API aggregate splits,total,underPercent,,,,12,public split,False
-pbk_b6060f6feb0b89b43272,2026-12-04T01:00:00Z,Milwaukee Panthers,Wright St Raiders,Playbook API aggregate splits,spread,awayPercent,,,,12,public split,False
-pbk_b6060f6feb0b89b43272,2026-12-04T01:00:00Z,Milwaukee Panthers,Wright St Raiders,Playbook API aggregate splits,spread,homePercent,,,,12,public split,False
-pbk_b6060f6feb0b89b43272,2026-12-04T01:00:00Z,Milwaukee Panthers,Wright St Raiders,Playbook API aggregate splits,moneyline,awayPercent,,,,13,public split,False
-pbk_b6060f6feb0b89b43272,2026-12-04T01:00:00Z,Milwaukee Panthers,Wright St Raiders,Playbook API aggregate splits,moneyline,homePercent,,,,13,public split,False
-pbk_b6060f6feb0b89b43272,2026-12-04T01:00:00Z,Milwaukee Panthers,Wright St Raiders,Playbook API aggregate splits,total,overPercent,,,,12,public split,False
-pbk_b6060f6feb0b89b43272,2026-12-04T01:00:00Z,Milwaukee Panthers,Wright St Raiders,Playbook API aggregate splits,total,underPercent,,,,12,public split,False
-pbk_055fe3d0efd2a70b0078,2026-12-04T01:00:00Z,Northern Arizona Lumberjacks,Montana Grizzlies,Playbook API aggregate splits,spread,awayPercent,,,,12,public split,False
-pbk_055fe3d0efd2a70b0078,2026-12-04T01:00:00Z,Northern Arizona Lumberjacks,Montana Grizzlies,Playbook API aggregate splits,spread,homePercent,,,,12,public split,False
-pbk_055fe3d0efd2a70b0078,2026-12-04T01:00:00Z,Northern Arizona Lumberjacks,Montana Grizzlies,Playbook API aggregate splits,moneyline,awayPercent,,,,13,public split,False
-pbk_055fe3d0efd2a70b0078,2026-12-04T01:00:00Z,Northern Arizona Lumberjacks,Montana Grizzlies,Playbook API aggregate splits,moneyline,homePercent,,,,13,public split,False
-pbk_055fe3d0efd2a70b0078,2026-12-04T01:00:00Z,Northern Arizona Lumberjacks,Montana Grizzlies,Playbook API aggregate splits,total,overPercent,,,,12,public split,False
-pbk_055fe3d0efd2a70b0078,2026-12-04T01:00:00Z,Northern Arizona Lumberjacks,Montana Grizzlies,Playbook API aggregate splits,total,underPercent,,,,12,public split,False
-pbk_5dac07c86f37285358ec,2026-12-04T01:00:00Z,Nicholls St Colonels,UT Rio Grande Valley Vaqueros,Playbook API aggregate splits,spread,awayPercent,,,,10,public split,False
-pbk_5dac07c86f37285358ec,2026-12-04T01:00:00Z,Nicholls St Colonels,UT Rio Grande Valley Vaqueros,Playbook API aggregate splits,spread,homePercent,,,,10,public split,False
-pbk_5dac07c86f37285358ec,2026-12-04T01:00:00Z,Nicholls St Colonels,UT Rio Grande Valley Vaqueros,Playbook API aggregate splits,moneyline,awayPercent,,,,11,public split,False
-pbk_5dac07c86f37285358ec,2026-12-04T01:00:00Z,Nicholls St Colonels,UT Rio Grande Valley Vaqueros,Playbook API aggregate splits,moneyline,homePercent,,,,11,public split,False
-pbk_5dac07c86f37285358ec,2026-12-04T01:00:00Z,Nicholls St Colonels,UT Rio Grande Valley Vaqueros,Playbook API aggregate splits,total,overPercent,,,,10,public split,False
-pbk_5dac07c86f37285358ec,2026-12-04T01:00:00Z,Nicholls St Colonels,UT Rio Grande Valley Vaqueros,Playbook API aggregate splits,total,underPercent,,,,10,public split,False
-pbk_4984ab4ffc41f2551504,2026-12-04T01:00:00Z,North Dakota St Bison,UC Davis Aggies,Playbook API aggregate splits,spread,awayPercent,,,,12,public split,False
-pbk_4984ab4ffc41f2551504,2026-12-04T01:00:00Z,North Dakota St Bison,UC Davis Aggies,Playbook API aggregate splits,spread,homePercent,,,,12,public split,False
-pbk_4984ab4ffc41f2551504,2026-12-04T01:00:00Z,North Dakota St Bison,UC Davis Aggies,Playbook API aggregate splits,moneyline,awayPercent,,,,13,public split,False
-pbk_4984ab4ffc41f2551504,2026-12-04T01:00:00Z,North Dakota St Bison,UC Davis Aggies,Playbook API aggregate splits,moneyline,homePercent,,,,13,public split,False
-pbk_4984ab4ffc41f2551504,2026-12-04T01:00:00Z,North Dakota St Bison,UC Davis Aggies,Playbook API aggregate splits,total,overPercent,,,,12,public split,False
-pbk_4984ab4ffc41f2551504,2026-12-04T01:00:00Z,North Dakota St Bison,UC Davis Aggies,Playbook API aggregate splits,total,underPercent,,,,12,public split,False
-pbk_476c795893d8a9975f0b,2026-12-04T01:00:00Z,Southern Illinois Salukis,Washington St Cougars,Playbook API aggregate splits,spread,awayPercent,,,,11,public split,False
-pbk_476c795893d8a9975f0b,2026-12-04T01:00:00Z,Southern Illinois Salukis,Washington St Cougars,Playbook API aggregate splits,spread,homePercent,,,,11,public split,False
-pbk_476c795893d8a9975f0b,2026-12-04T01:00:00Z,Southern Illinois Salukis,Washington St Cougars,Playbook API aggregate splits,moneyline,awayPercent,,,,12,public split,False
-pbk_476c795893d8a9975f0b,2026-12-04T01:00:00Z,Southern Illinois Salukis,Washington St Cougars,Playbook API aggregate splits,moneyline,homePercent,,,,12,public split,False
-pbk_476c795893d8a9975f0b,2026-12-04T01:00:00Z,Southern Illinois Salukis,Washington St Cougars,Playbook API aggregate splits,total,overPercent,,,,11,public split,False
-pbk_476c795893d8a9975f0b,2026-12-04T01:00:00Z,Southern Illinois Salukis,Washington St Cougars,Playbook API aggregate splits,total,underPercent,,,,11,public split,False
-pbk_11e82537c8585eb35428,2026-12-04T01:30:00Z,Southern Utah Thunderbirds,Idaho State Bengals,Playbook API aggregate splits,spread,awayPercent,,,,12,public split,False
-pbk_11e82537c8585eb35428,2026-12-04T01:30:00Z,Southern Utah Thunderbirds,Idaho State Bengals,Playbook API aggregate splits,spread,homePercent,,,,12,public split,False
-pbk_11e82537c8585eb35428,2026-12-04T01:30:00Z,Southern Utah Thunderbirds,Idaho State Bengals,Playbook API aggregate splits,moneyline,awayPercent,,,,13,public split,False
-pbk_11e82537c8585eb35428,2026-12-04T01:30:00Z,Southern Utah Thunderbirds,Idaho State Bengals,Playbook API aggregate splits,moneyline,homePercent,,,,13,public split,False
-pbk_11e82537c8585eb35428,2026-12-04T01:30:00Z,Southern Utah Thunderbirds,Idaho State Bengals,Playbook API aggregate splits,total,overPercent,,,,12,public split,False
-pbk_11e82537c8585eb35428,2026-12-04T01:30:00Z,Southern Utah Thunderbirds,Idaho State Bengals,Playbook API aggregate splits,total,underPercent,,,,12,public split,False
-pbk_f7edcbd63bd03c333ea7,2026-12-04T02:00:00Z,Utah Tech Trailblazers,Weber State Wildcats,Playbook API aggregate splits,spread,awayPercent,,,,12,public split,False
-pbk_f7edcbd63bd03c333ea7,2026-12-04T02:00:00Z,Utah Tech Trailblazers,Weber State Wildcats,Playbook API aggregate splits,spread,homePercent,,,,12,public split,False
-pbk_f7edcbd63bd03c333ea7,2026-12-04T02:00:00Z,Utah Tech Trailblazers,Weber State Wildcats,Playbook API aggregate splits,moneyline,awayPercent,,,,13,public split,False
-pbk_f7edcbd63bd03c333ea7,2026-12-04T02:00:00Z,Utah Tech Trailblazers,Weber State Wildcats,Playbook API aggregate splits,moneyline,homePercent,,,,13,public split,False
-pbk_f7edcbd63bd03c333ea7,2026-12-04T02:00:00Z,Utah Tech Trailblazers,Weber State Wildcats,Playbook API aggregate splits,total,overPercent,,,,12,public split,False
-pbk_f7edcbd63bd03c333ea7,2026-12-04T02:00:00Z,Utah Tech Trailblazers,Weber State Wildcats,Playbook API aggregate splits,total,underPercent,,,,12,public split,False
-pbk_8b2a6f4db51bf8513f10,2026-12-04T02:30:00Z,CSU Bakersfield Roadrunners,UC Santa Barbara Gauchos,Playbook API aggregate splits,spread,awayPercent,,,,12,public split,False
-pbk_8b2a6f4db51bf8513f10,2026-12-04T02:30:00Z,CSU Bakersfield Roadrunners,UC Santa Barbara Gauchos,Playbook API aggregate splits,spread,homePercent,,,,12,public split,False
-pbk_8b2a6f4db51bf8513f10,2026-12-04T02:30:00Z,CSU Bakersfield Roadrunners,UC Santa Barbara Gauchos,Playbook API aggregate splits,moneyline,awayPercent,,,,13,public split,False
-pbk_8b2a6f4db51bf8513f10,2026-12-04T02:30:00Z,CSU Bakersfield Roadrunners,UC Santa Barbara Gauchos,Playbook API aggregate splits,moneyline,homePercent,,,,13,public split,False
-pbk_8b2a6f4db51bf8513f10,2026-12-04T02:30:00Z,CSU Bakersfield Roadrunners,UC Santa Barbara Gauchos,Playbook API aggregate splits,total,overPercent,,,,12,public split,False
-pbk_8b2a6f4db51bf8513f10,2026-12-04T02:30:00Z,CSU Bakersfield Roadrunners,UC Santa Barbara Gauchos,Playbook API aggregate splits,total,underPercent,,,,12,public split,False
-pbk_76fa2748d3ec748fd73d,2026-12-04T03:00:00Z,CSU Fullerton Titans,Sacramento St Hornets,Playbook API aggregate splits,spread,awayPercent,,,,12,public split,False
-pbk_76fa2748d3ec748fd73d,2026-12-04T03:00:00Z,CSU Fullerton Titans,Sacramento St Hornets,Playbook API aggregate splits,spread,homePercent,,,,12,public split,False
-pbk_76fa2748d3ec748fd73d,2026-12-04T03:00:00Z,CSU Fullerton Titans,Sacramento St Hornets,Playbook API aggregate splits,moneyline,awayPercent,,,,13,public split,False
-pbk_76fa2748d3ec748fd73d,2026-12-04T03:00:00Z,CSU Fullerton Titans,Sacramento St Hornets,Playbook API aggregate splits,moneyline,homePercent,,,,13,public split,False
-pbk_76fa2748d3ec748fd73d,2026-12-04T03:00:00Z,CSU Fullerton Titans,Sacramento St Hornets,Playbook API aggregate splits,total,overPercent,,,,12,public split,False
-pbk_76fa2748d3ec748fd73d,2026-12-04T03:00:00Z,CSU Fullerton Titans,Sacramento St Hornets,Playbook API aggregate splits,total,underPercent,,,,12,public split,False
-pbk_96b92583d270007d554e,2026-12-04T03:00:00Z,CSU Northridge Matadors,Cal Poly Mustangs,Playbook API aggregate splits,spread,awayPercent,,,,11,public split,False
-pbk_96b92583d270007d554e,2026-12-04T03:00:00Z,CSU Northridge Matadors,Cal Poly Mustangs,Playbook API aggregate splits,spread,homePercent,,,,11,public split,False
-pbk_96b92583d270007d554e,2026-12-04T03:00:00Z,CSU Northridge Matadors,Cal Poly Mustangs,Playbook API aggregate splits,moneyline,awayPercent,,,,13,public split,False
-pbk_96b92583d270007d554e,2026-12-04T03:00:00Z,CSU Northridge Matadors,Cal Poly Mustangs,Playbook API aggregate splits,moneyline,homePercent,,,,13,public split,False
-pbk_96b92583d270007d554e,2026-12-04T03:00:00Z,CSU Northridge Matadors,Cal Poly Mustangs,Playbook API aggregate splits,total,overPercent,,,,12,public split,False
-pbk_96b92583d270007d554e,2026-12-04T03:00:00Z,CSU Northridge Matadors,Cal Poly Mustangs,Playbook API aggregate splits,total,underPercent,,,,12,public split,False
-pbk_7fee7c19b41b232f8b4f,2026-12-04T03:00:00Z,Portland St Vikings,Eastern Washington Eagles,Playbook API aggregate splits,spread,awayPercent,,,,12,public split,False
-pbk_7fee7c19b41b232f8b4f,2026-12-04T03:00:00Z,Portland St Vikings,Eastern Washington Eagles,Playbook API aggregate splits,spread,homePercent,,,,12,public split,False
-pbk_7fee7c19b41b232f8b4f,2026-12-04T03:00:00Z,Portland St Vikings,Eastern Washington Eagles,Playbook API aggregate splits,moneyline,awayPercent,,,,13,public split,False
-pbk_7fee7c19b41b232f8b4f,2026-12-04T03:00:00Z,Portland St Vikings,Eastern Washington Eagles,Playbook API aggregate splits,moneyline,homePercent,,,,13,public split,False
-pbk_7fee7c19b41b232f8b4f,2026-12-04T03:00:00Z,Portland St Vikings,Eastern Washington Eagles,Playbook API aggregate splits,total,overPercent,,,,12,public split,False
-pbk_7fee7c19b41b232f8b4f,2026-12-04T03:00:00Z,Portland St Vikings,Eastern Washington Eagles,Playbook API aggregate splits,total,underPercent,,,,12,public split,False
-pbk_92e028849dab7f172c06,2026-12-04T03:00:00Z,Long Beach St 49ers,Utah Valley Wolverines,Playbook API aggregate splits,spread,awayPercent,,,,12,public split,False
-pbk_92e028849dab7f172c06,2026-12-04T03:00:00Z,Long Beach St 49ers,Utah Valley Wolverines,Playbook API aggregate splits,spread,homePercent,,,,12,public split,False
-pbk_92e028849dab7f172c06,2026-12-04T03:00:00Z,Long Beach St 49ers,Utah Valley Wolverines,Playbook API aggregate splits,moneyline,awayPercent,,,,13,public split,False
-pbk_92e028849dab7f172c06,2026-12-04T03:00:00Z,Long Beach St 49ers,Utah Valley Wolverines,Playbook API aggregate splits,moneyline,homePercent,,,,13,public split,False
-pbk_92e028849dab7f172c06,2026-12-04T03:00:00Z,Long Beach St 49ers,Utah Valley Wolverines,Playbook API aggregate splits,total,overPercent,,,,12,public split,False
-pbk_92e028849dab7f172c06,2026-12-04T03:00:00Z,Long Beach St 49ers,Utah Valley Wolverines,Playbook API aggregate splits,total,underPercent,,,,12,public split,False
-pbk_30d67cc6f62ebf0156fc,2026-12-04T03:00:00Z,UC Irvine Anteaters,UC Riverside Highlanders,Playbook API aggregate splits,spread,awayPercent,,,,12,public split,False
-pbk_30d67cc6f62ebf0156fc,2026-12-04T03:00:00Z,UC Irvine Anteaters,UC Riverside Highlanders,Playbook API aggregate splits,spread,homePercent,,,,12,public split,False
-pbk_30d67cc6f62ebf0156fc,2026-12-04T03:00:00Z,UC Irvine Anteaters,UC Riverside Highlanders,Playbook API aggregate splits,moneyline,awayPercent,,,,13,public split,False
-pbk_30d67cc6f62ebf0156fc,2026-12-04T03:00:00Z,UC Irvine Anteaters,UC Riverside Highlanders,Playbook API aggregate splits,moneyline,homePercent,,,,13,public split,False
-pbk_30d67cc6f62ebf0156fc,2026-12-04T03:00:00Z,UC Irvine Anteaters,UC Riverside Highlanders,Playbook API aggregate splits,total,overPercent,,,,12,public split,False
-pbk_30d67cc6f62ebf0156fc,2026-12-04T03:00:00Z,UC Irvine Anteaters,UC Riverside Highlanders,Playbook API aggregate splits,total,underPercent,,,,12,public split,False
-pbk_a7b1dabb8ff8dbd7245b,2026-12-04T03:30:00Z,UC San Diego Tritons,Cal Baptist Lancers,Playbook API aggregate splits,spread,awayPercent,,,,12,public split,False
-pbk_a7b1dabb8ff8dbd7245b,2026-12-04T03:30:00Z,UC San Diego Tritons,Cal Baptist Lancers,Playbook API aggregate splits,spread,homePercent,,,,12,public split,False
-pbk_a7b1dabb8ff8dbd7245b,2026-12-04T03:30:00Z,UC San Diego Tritons,Cal Baptist Lancers,Playbook API aggregate splits,moneyline,awayPercent,,,,13,public split,False
-pbk_a7b1dabb8ff8dbd7245b,2026-12-04T03:30:00Z,UC San Diego Tritons,Cal Baptist Lancers,Playbook API aggregate splits,moneyline,homePercent,,,,13,public split,False
-pbk_a7b1dabb8ff8dbd7245b,2026-12-04T03:30:00Z,UC San Diego Tritons,Cal Baptist Lancers,Playbook API aggregate splits,total,overPercent,,,,12,public split,False
-pbk_a7b1dabb8ff8dbd7245b,2026-12-04T03:30:00Z,UC San Diego Tritons,Cal Baptist Lancers,Playbook API aggregate splits,total,underPercent,,,,12,public split,False
-pbk_96d4937cd29b9dee2d36,2026-12-04T23:30:00Z,Niagara Purple Eagles,Mt. St. Mary's Mountaineers,Playbook API aggregate splits,spread,awayPercent,,,,5,public split,False
-pbk_96d4937cd29b9dee2d36,2026-12-04T23:30:00Z,Niagara Purple Eagles,Mt. St. Mary's Mountaineers,Playbook API aggregate splits,spread,homePercent,,,,5,public split,False
-pbk_96d4937cd29b9dee2d36,2026-12-04T23:30:00Z,Niagara Purple Eagles,Mt. St. Mary's Mountaineers,Playbook API aggregate splits,moneyline,awayPercent,,,,3,public split,False
-pbk_96d4937cd29b9dee2d36,2026-12-04T23:30:00Z,Niagara Purple Eagles,Mt. St. Mary's Mountaineers,Playbook API aggregate splits,moneyline,homePercent,,,,3,public split,False
-pbk_96d4937cd29b9dee2d36,2026-12-04T23:30:00Z,Niagara Purple Eagles,Mt. St. Mary's Mountaineers,Playbook API aggregate splits,total,overPercent,,,,4,public split,False
-pbk_96d4937cd29b9dee2d36,2026-12-04T23:30:00Z,Niagara Purple Eagles,Mt. St. Mary's Mountaineers,Playbook API aggregate splits,total,underPercent,,,,4,public split,False
-pbk_09e0c352b531c2d91915,2026-12-05T00:00:00Z,Canisius Golden Griffins,Rider Broncs,Playbook API aggregate splits,spread,awayPercent,,,,4,public split,False
-pbk_09e0c352b531c2d91915,2026-12-05T00:00:00Z,Canisius Golden Griffins,Rider Broncs,Playbook API aggregate splits,spread,homePercent,,,,4,public split,False
-pbk_09e0c352b531c2d91915,2026-12-05T00:00:00Z,Canisius Golden Griffins,Rider Broncs,Playbook API aggregate splits,moneyline,awayPercent,,,,3,public split,False
-pbk_09e0c352b531c2d91915,2026-12-05T00:00:00Z,Canisius Golden Griffins,Rider Broncs,Playbook API aggregate splits,moneyline,homePercent,,,,3,public split,False
-pbk_09e0c352b531c2d91915,2026-12-05T00:00:00Z,Canisius Golden Griffins,Rider Broncs,Playbook API aggregate splits,total,overPercent,,,,4,public split,False
-pbk_09e0c352b531c2d91915,2026-12-05T00:00:00Z,Canisius Golden Griffins,Rider Broncs,Playbook API aggregate splits,total,underPercent,,,,4,public split,False
-pbk_fe0fd87516cf074b2849,2026-12-05T00:00:00Z,Duke Blue Devils,Harvard Crimson,Playbook API aggregate splits,spread,awayPercent,,,,5,public split,False
-pbk_fe0fd87516cf074b2849,2026-12-05T00:00:00Z,Duke Blue Devils,Harvard Crimson,Playbook API aggregate splits,spread,homePercent,,,,5,public split,False
-pbk_fe0fd87516cf074b2849,2026-12-05T00:00:00Z,Duke Blue Devils,Harvard Crimson,Playbook API aggregate splits,moneyline,awayPercent,,,,1,public split,False
-pbk_fe0fd87516cf074b2849,2026-12-05T00:00:00Z,Duke Blue Devils,Harvard Crimson,Playbook API aggregate splits,moneyline,homePercent,,,,1,public split,False
-pbk_fe0fd87516cf074b2849,2026-12-05T00:00:00Z,Duke Blue Devils,Harvard Crimson,Playbook API aggregate splits,total,overPercent,,,,4,public split,False
-pbk_fe0fd87516cf074b2849,2026-12-05T00:00:00Z,Duke Blue Devils,Harvard Crimson,Playbook API aggregate splits,total,underPercent,,,,4,public split,False
-pbk_41c4a25835fe56c42ca4,2026-12-05T00:00:00Z,Fairfield Stags,Manhattan Jaspers,Playbook API aggregate splits,spread,awayPercent,,,,5,public split,False
-pbk_41c4a25835fe56c42ca4,2026-12-05T00:00:00Z,Fairfield Stags,Manhattan Jaspers,Playbook API aggregate splits,spread,homePercent,,,,5,public split,False
-pbk_41c4a25835fe56c42ca4,2026-12-05T00:00:00Z,Fairfield Stags,Manhattan Jaspers,Playbook API aggregate splits,moneyline,awayPercent,,,,3,public split,False
-pbk_41c4a25835fe56c42ca4,2026-12-05T00:00:00Z,Fairfield Stags,Manhattan Jaspers,Playbook API aggregate splits,moneyline,homePercent,,,,3,public split,False
-pbk_41c4a25835fe56c42ca4,2026-12-05T00:00:00Z,Fairfield Stags,Manhattan Jaspers,Playbook API aggregate splits,total,overPercent,,,,5,public split,False
-pbk_41c4a25835fe56c42ca4,2026-12-05T00:00:00Z,Fairfield Stags,Manhattan Jaspers,Playbook API aggregate splits,total,underPercent,,,,5,public split,False
-pbk_2e0bd31b9491910446c8,2026-12-05T00:00:00Z,Illinois Fighting Illini,UConn Huskies,Playbook API aggregate splits,spread,awayPercent,,,,5,public split,False
-pbk_2e0bd31b9491910446c8,2026-12-05T00:00:00Z,Illinois Fighting Illini,UConn Huskies,Playbook API aggregate splits,spread,homePercent,,,,5,public split,False
-pbk_2e0bd31b9491910446c8,2026-12-05T00:00:00Z,Illinois Fighting Illini,UConn Huskies,Playbook API aggregate splits,moneyline,awayPercent,,,,4,public split,False
-pbk_2e0bd31b9491910446c8,2026-12-05T00:00:00Z,Illinois Fighting Illini,UConn Huskies,Playbook API aggregate splits,moneyline,homePercent,,,,4,public split,False
-pbk_2e0bd31b9491910446c8,2026-12-05T00:00:00Z,Illinois Fighting Illini,UConn Huskies,Playbook API aggregate splits,total,overPercent,,,,5,public split,False
-pbk_2e0bd31b9491910446c8,2026-12-05T00:00:00Z,Illinois Fighting Illini,UConn Huskies,Playbook API aggregate splits,total,underPercent,,,,5,public split,False
-pbk_44538635ebc3a7c5f199,2026-12-05T00:00:00Z,Iona Gaels,Quinnipiac Bobcats,Playbook API aggregate splits,spread,awayPercent,,,,4,public split,False
-pbk_44538635ebc3a7c5f199,2026-12-05T00:00:00Z,Iona Gaels,Quinnipiac Bobcats,Playbook API aggregate splits,spread,homePercent,,,,4,public split,False
-pbk_44538635ebc3a7c5f199,2026-12-05T00:00:00Z,Iona Gaels,Quinnipiac Bobcats,Playbook API aggregate splits,moneyline,awayPercent,,,,3,public split,False
-pbk_44538635ebc3a7c5f199,2026-12-05T00:00:00Z,Iona Gaels,Quinnipiac Bobcats,Playbook API aggregate splits,moneyline,homePercent,,,,3,public split,False
-pbk_44538635ebc3a7c5f199,2026-12-05T00:00:00Z,Iona Gaels,Quinnipiac Bobcats,Playbook API aggregate splits,total,overPercent,,,,4,public split,False
-pbk_44538635ebc3a7c5f199,2026-12-05T00:00:00Z,Iona Gaels,Quinnipiac Bobcats,Playbook API aggregate splits,total,underPercent,,,,4,public split,False
-pbk_45f925e66ed50205843f,2026-12-05T00:00:00Z,Seton Hall Pirates,Kansas St Wildcats,Playbook API aggregate splits,spread,awayPercent,,,,5,public split,False
-pbk_45f925e66ed50205843f,2026-12-05T00:00:00Z,Seton Hall Pirates,Kansas St Wildcats,Playbook API aggregate splits,spread,homePercent,,,,5,public split,False
-pbk_45f925e66ed50205843f,2026-12-05T00:00:00Z,Seton Hall Pirates,Kansas St Wildcats,Playbook API aggregate splits,moneyline,awayPercent,,,,3,public split,False
-pbk_45f925e66ed50205843f,2026-12-05T00:00:00Z,Seton Hall Pirates,Kansas St Wildcats,Playbook API aggregate splits,moneyline,homePercent,,,,3,public split,False
-pbk_45f925e66ed50205843f,2026-12-05T00:00:00Z,Seton Hall Pirates,Kansas St Wildcats,Playbook API aggregate splits,total,overPercent,,,,5,public split,False
-pbk_45f925e66ed50205843f,2026-12-05T00:00:00Z,Seton Hall Pirates,Kansas St Wildcats,Playbook API aggregate splits,total,underPercent,,,,5,public split,False
-pbk_244a39ebb89abf94693c,2026-12-05T00:00:00Z,Marist Red Foxes,Sacred Heart Pioneers,Playbook API aggregate splits,spread,awayPercent,,,,5,public split,False
-pbk_244a39ebb89abf94693c,2026-12-05T00:00:00Z,Marist Red Foxes,Sacred Heart Pioneers,Playbook API aggregate splits,spread,homePercent,,,,5,public split,False
-pbk_244a39ebb89abf94693c,2026-12-05T00:00:00Z,Marist Red Foxes,Sacred Heart Pioneers,Playbook API aggregate splits,moneyline,awayPercent,,,,3,public split,False
-pbk_244a39ebb89abf94693c,2026-12-05T00:00:00Z,Marist Red Foxes,Sacred Heart Pioneers,Playbook API aggregate splits,moneyline,homePercent,,,,3,public split,False
-pbk_244a39ebb89abf94693c,2026-12-05T00:00:00Z,Marist Red Foxes,Sacred Heart Pioneers,Playbook API aggregate splits,total,overPercent,,,,4,public split,False
-pbk_244a39ebb89abf94693c,2026-12-05T00:00:00Z,Marist Red Foxes,Sacred Heart Pioneers,Playbook API aggregate splits,total,underPercent,,,,4,public split,False
-pbk_ce30e2c80419aed78b15,2026-12-05T00:00:00Z,Siena Saints,Merrimack Warriors,Playbook API aggregate splits,spread,awayPercent,,,,4,public split,False
-pbk_ce30e2c80419aed78b15,2026-12-05T00:00:00Z,Siena Saints,Merrimack Warriors,Playbook API aggregate splits,spread,homePercent,,,,4,public split,False
-pbk_ce30e2c80419aed78b15,2026-12-05T00:00:00Z,Siena Saints,Merrimack Warriors,Playbook API aggregate splits,moneyline,awayPercent,,,,3,public split,False
-pbk_ce30e2c80419aed78b15,2026-12-05T00:00:00Z,Siena Saints,Merrimack Warriors,Playbook API aggregate splits,moneyline,homePercent,,,,3,public split,False
-pbk_ce30e2c80419aed78b15,2026-12-05T00:00:00Z,Siena Saints,Merrimack Warriors,Playbook API aggregate splits,total,overPercent,,,,4,public split,False
-pbk_ce30e2c80419aed78b15,2026-12-05T00:00:00Z,Siena Saints,Merrimack Warriors,Playbook API aggregate splits,total,underPercent,,,,4,public split,False
-pbk_fc1f7a28b40eb09500e6,2026-12-05T01:00:00Z,North Texas Mean Green,Bradley Braves,Playbook API aggregate splits,spread,awayPercent,,,,4,public split,False
-pbk_fc1f7a28b40eb09500e6,2026-12-05T01:00:00Z,North Texas Mean Green,Bradley Braves,Playbook API aggregate splits,spread,homePercent,,,,4,public split,False
-pbk_fc1f7a28b40eb09500e6,2026-12-05T01:00:00Z,North Texas Mean Green,Bradley Braves,Playbook API aggregate splits,moneyline,awayPercent,,,,3,public split,False
-pbk_fc1f7a28b40eb09500e6,2026-12-05T01:00:00Z,North Texas Mean Green,Bradley Braves,Playbook API aggregate splits,moneyline,homePercent,,,,3,public split,False
-pbk_fc1f7a28b40eb09500e6,2026-12-05T01:00:00Z,North Texas Mean Green,Bradley Braves,Playbook API aggregate splits,total,overPercent,,,,4,public split,False
-pbk_fc1f7a28b40eb09500e6,2026-12-05T01:00:00Z,North Texas Mean Green,Bradley Braves,Playbook API aggregate splits,total,underPercent,,,,4,public split,False
-pbk_c671a3128cd2131c9db6,2026-12-05T01:00:00Z,Rice Owls,Sam Houston St Bearkats,Playbook API aggregate splits,spread,awayPercent,,,,5,public split,False
-pbk_c671a3128cd2131c9db6,2026-12-05T01:00:00Z,Rice Owls,Sam Houston St Bearkats,Playbook API aggregate splits,spread,homePercent,,,,5,public split,False
-pbk_c671a3128cd2131c9db6,2026-12-05T01:00:00Z,Rice Owls,Sam Houston St Bearkats,Playbook API aggregate splits,moneyline,awayPercent,,,,3,public split,False
-pbk_c671a3128cd2131c9db6,2026-12-05T01:00:00Z,Rice Owls,Sam Houston St Bearkats,Playbook API aggregate splits,moneyline,homePercent,,,,3,public split,False
-pbk_c671a3128cd2131c9db6,2026-12-05T01:00:00Z,Rice Owls,Sam Houston St Bearkats,Playbook API aggregate splits,total,overPercent,,,,4,public split,False
-pbk_c671a3128cd2131c9db6,2026-12-05T01:00:00Z,Rice Owls,Sam Houston St Bearkats,Playbook API aggregate splits,total,underPercent,,,,4,public split,False
-pbk_0831161327f9de7a453e,2026-12-05T03:00:00Z,Loyola Marymount Lions,Hawai'i Rainbow Warriors,Playbook API aggregate splits,spread,awayPercent,,,,4,public split,False
-pbk_0831161327f9de7a453e,2026-12-05T03:00:00Z,Loyola Marymount Lions,Hawai'i Rainbow Warriors,Playbook API aggregate splits,spread,homePercent,,,,4,public split,False
-pbk_0831161327f9de7a453e,2026-12-05T03:00:00Z,Loyola Marymount Lions,Hawai'i Rainbow Warriors,Playbook API aggregate splits,moneyline,awayPercent,,,,3,public split,False
-pbk_0831161327f9de7a453e,2026-12-05T03:00:00Z,Loyola Marymount Lions,Hawai'i Rainbow Warriors,Playbook API aggregate splits,moneyline,homePercent,,,,3,public split,False
-pbk_0831161327f9de7a453e,2026-12-05T03:00:00Z,Loyola Marymount Lions,Hawai'i Rainbow Warriors,Playbook API aggregate splits,total,overPercent,,,,4,public split,False
-pbk_0831161327f9de7a453e,2026-12-05T03:00:00Z,Loyola Marymount Lions,Hawai'i Rainbow Warriors,Playbook API aggregate splits,total,underPercent,,,,4,public split,False
+pbk_413882f2366dd4bf77a6,2026-12-03T23:00:00Z,Indiana Hoosiers,Western Illinois Leathernecks,Playbook API aggregate splits,spread,away,55.0,39.0,-16.0,10,aggregate ticket-share lead,False
+pbk_413882f2366dd4bf77a6,2026-12-03T23:00:00Z,Indiana Hoosiers,Western Illinois Leathernecks,Playbook API aggregate splits,spread,home,45.0,61.0,16.0,10,aggregate money-share lead,False
+pbk_413882f2366dd4bf77a6,2026-12-03T23:00:00Z,Indiana Hoosiers,Western Illinois Leathernecks,Playbook API aggregate splits,moneyline,away,18.0,12.0,-6.0,2,ordinary public split,False
+pbk_413882f2366dd4bf77a6,2026-12-03T23:00:00Z,Indiana Hoosiers,Western Illinois Leathernecks,Playbook API aggregate splits,moneyline,home,82.0,88.0,6.0,2,ordinary public split,False
+pbk_413882f2366dd4bf77a6,2026-12-03T23:00:00Z,Indiana Hoosiers,Western Illinois Leathernecks,Playbook API aggregate splits,total,over,66.0,79.0,13.0,10,ordinary public split,False
+pbk_413882f2366dd4bf77a6,2026-12-03T23:00:00Z,Indiana Hoosiers,Western Illinois Leathernecks,Playbook API aggregate splits,total,under,34.0,21.0,-13.0,10,ordinary public split,False
+pbk_b311b1ee728cae64cf7c,2026-12-03T23:00:00Z,Vermont Catamounts,Princeton Tigers,Playbook API aggregate splits,spread,away,54.0,71.0,17.0,10,aggregate money-share lead,False
+pbk_b311b1ee728cae64cf7c,2026-12-03T23:00:00Z,Vermont Catamounts,Princeton Tigers,Playbook API aggregate splits,spread,home,46.0,29.0,-17.0,10,aggregate ticket-share lead,False
+pbk_b311b1ee728cae64cf7c,2026-12-03T23:00:00Z,Vermont Catamounts,Princeton Tigers,Playbook API aggregate splits,moneyline,away,76.0,81.0,5.0,11,ordinary public split,False
+pbk_b311b1ee728cae64cf7c,2026-12-03T23:00:00Z,Vermont Catamounts,Princeton Tigers,Playbook API aggregate splits,moneyline,home,24.0,19.0,-5.0,11,ordinary public split,False
+pbk_b311b1ee728cae64cf7c,2026-12-03T23:00:00Z,Vermont Catamounts,Princeton Tigers,Playbook API aggregate splits,total,over,55.0,61.0,6.0,10,ordinary public split,False
+pbk_b311b1ee728cae64cf7c,2026-12-03T23:00:00Z,Vermont Catamounts,Princeton Tigers,Playbook API aggregate splits,total,under,45.0,39.0,-6.0,10,ordinary public split,False
+pbk_8cae6dd5dfa3627c214a,2026-12-04T00:00:00Z,Le Moyne Dolphins,Binghamton Bearcats,Playbook API aggregate splits,spread,away,46.0,64.0,18.0,10,aggregate money-share lead,False
+pbk_8cae6dd5dfa3627c214a,2026-12-04T00:00:00Z,Le Moyne Dolphins,Binghamton Bearcats,Playbook API aggregate splits,spread,home,54.0,36.0,-18.0,10,aggregate ticket-share lead,False
+pbk_8cae6dd5dfa3627c214a,2026-12-04T00:00:00Z,Le Moyne Dolphins,Binghamton Bearcats,Playbook API aggregate splits,moneyline,away,41.0,55.0,14.0,11,ordinary public split,False
+pbk_8cae6dd5dfa3627c214a,2026-12-04T00:00:00Z,Le Moyne Dolphins,Binghamton Bearcats,Playbook API aggregate splits,moneyline,home,59.0,45.0,-14.0,11,ordinary public split,False
+pbk_8cae6dd5dfa3627c214a,2026-12-04T00:00:00Z,Le Moyne Dolphins,Binghamton Bearcats,Playbook API aggregate splits,total,over,48.0,72.0,24.0,10,aggregate money-share lead,False
+pbk_8cae6dd5dfa3627c214a,2026-12-04T00:00:00Z,Le Moyne Dolphins,Binghamton Bearcats,Playbook API aggregate splits,total,under,52.0,28.0,-24.0,10,aggregate ticket-share lead,False
+pbk_c337705e4de63549db0a,2026-12-04T00:00:00Z,VCU Rams,Coppin St Eagles,Playbook API aggregate splits,spread,away,67.0,70.0,3.0,10,ordinary public split,False
+pbk_c337705e4de63549db0a,2026-12-04T00:00:00Z,VCU Rams,Coppin St Eagles,Playbook API aggregate splits,spread,home,33.0,30.0,-3.0,10,ordinary public split,False
+pbk_c337705e4de63549db0a,2026-12-04T00:00:00Z,VCU Rams,Coppin St Eagles,Playbook API aggregate splits,moneyline,away,25.0,12.0,-13.0,2,ordinary public split,False
+pbk_c337705e4de63549db0a,2026-12-04T00:00:00Z,VCU Rams,Coppin St Eagles,Playbook API aggregate splits,moneyline,home,75.0,88.0,13.0,2,ordinary public split,False
+pbk_c337705e4de63549db0a,2026-12-04T00:00:00Z,VCU Rams,Coppin St Eagles,Playbook API aggregate splits,total,over,37.0,24.0,-13.0,10,ordinary public split,False
+pbk_c337705e4de63549db0a,2026-12-04T00:00:00Z,VCU Rams,Coppin St Eagles,Playbook API aggregate splits,total,under,63.0,76.0,13.0,10,ordinary public split,False
+pbk_fd4645de5931ff6adc18,2026-12-04T00:00:00Z,Elon Phoenix,James Madison Dukes,Playbook API aggregate splits,spread,away,76.0,79.0,3.0,12,ordinary public split,False
+pbk_fd4645de5931ff6adc18,2026-12-04T00:00:00Z,Elon Phoenix,James Madison Dukes,Playbook API aggregate splits,spread,home,24.0,21.0,-3.0,12,ordinary public split,False
+pbk_fd4645de5931ff6adc18,2026-12-04T00:00:00Z,Elon Phoenix,James Madison Dukes,Playbook API aggregate splits,moneyline,away,79.0,88.0,9.0,13,ordinary public split,False
+pbk_fd4645de5931ff6adc18,2026-12-04T00:00:00Z,Elon Phoenix,James Madison Dukes,Playbook API aggregate splits,moneyline,home,21.0,12.0,-9.0,13,ordinary public split,False
+pbk_fd4645de5931ff6adc18,2026-12-04T00:00:00Z,Elon Phoenix,James Madison Dukes,Playbook API aggregate splits,total,over,60.0,76.0,16.0,12,aggregate money-share lead,False
+pbk_fd4645de5931ff6adc18,2026-12-04T00:00:00Z,Elon Phoenix,James Madison Dukes,Playbook API aggregate splits,total,under,40.0,24.0,-16.0,12,aggregate ticket-share lead,False
+pbk_fd527eae6f14635b31bf,2026-12-04T00:00:00Z,North Florida Ospreys,South Dakota Coyotes,Playbook API aggregate splits,spread,away,48.0,66.0,18.0,10,aggregate money-share lead,False
+pbk_fd527eae6f14635b31bf,2026-12-04T00:00:00Z,North Florida Ospreys,South Dakota Coyotes,Playbook API aggregate splits,spread,home,52.0,34.0,-18.0,10,aggregate ticket-share lead,False
+pbk_fd527eae6f14635b31bf,2026-12-04T00:00:00Z,North Florida Ospreys,South Dakota Coyotes,Playbook API aggregate splits,moneyline,away,34.0,31.0,-3.0,11,ordinary public split,False
+pbk_fd527eae6f14635b31bf,2026-12-04T00:00:00Z,North Florida Ospreys,South Dakota Coyotes,Playbook API aggregate splits,moneyline,home,66.0,69.0,3.0,11,ordinary public split,False
+pbk_fd527eae6f14635b31bf,2026-12-04T00:00:00Z,North Florida Ospreys,South Dakota Coyotes,Playbook API aggregate splits,total,over,72.0,81.0,9.0,10,ordinary public split,False
+pbk_fd527eae6f14635b31bf,2026-12-04T00:00:00Z,North Florida Ospreys,South Dakota Coyotes,Playbook API aggregate splits,total,under,28.0,19.0,-9.0,10,ordinary public split,False
+pbk_c449c1873d9236c1c470,2026-12-04T00:30:00Z,Green Bay Phoenix,Northern Illinois Huskies,Playbook API aggregate splits,spread,away,52.0,67.0,15.0,10,aggregate money-share lead,False
+pbk_c449c1873d9236c1c470,2026-12-04T00:30:00Z,Green Bay Phoenix,Northern Illinois Huskies,Playbook API aggregate splits,spread,home,48.0,33.0,-15.0,10,aggregate ticket-share lead,False
+pbk_c449c1873d9236c1c470,2026-12-04T00:30:00Z,Green Bay Phoenix,Northern Illinois Huskies,Playbook API aggregate splits,moneyline,away,69.0,61.0,-8.0,12,ordinary public split,False
+pbk_c449c1873d9236c1c470,2026-12-04T00:30:00Z,Green Bay Phoenix,Northern Illinois Huskies,Playbook API aggregate splits,moneyline,home,31.0,39.0,8.0,12,ordinary public split,False
+pbk_c449c1873d9236c1c470,2026-12-04T00:30:00Z,Green Bay Phoenix,Northern Illinois Huskies,Playbook API aggregate splits,total,over,74.0,83.0,9.0,11,ordinary public split,False
+pbk_c449c1873d9236c1c470,2026-12-04T00:30:00Z,Green Bay Phoenix,Northern Illinois Huskies,Playbook API aggregate splits,total,under,26.0,17.0,-9.0,11,ordinary public split,False
+pbk_dab39203cc90386eaed8,2026-12-04T01:00:00Z,Arkansas St Red Wolves,Missouri St Bears,Playbook API aggregate splits,spread,away,58.0,60.0,2.0,12,ordinary public split,False
+pbk_dab39203cc90386eaed8,2026-12-04T01:00:00Z,Arkansas St Red Wolves,Missouri St Bears,Playbook API aggregate splits,spread,home,42.0,40.0,-2.0,12,ordinary public split,False
+pbk_dab39203cc90386eaed8,2026-12-04T01:00:00Z,Arkansas St Red Wolves,Missouri St Bears,Playbook API aggregate splits,moneyline,away,21.0,12.0,-9.0,13,ordinary public split,False
+pbk_dab39203cc90386eaed8,2026-12-04T01:00:00Z,Arkansas St Red Wolves,Missouri St Bears,Playbook API aggregate splits,moneyline,home,79.0,88.0,9.0,13,ordinary public split,False
+pbk_dab39203cc90386eaed8,2026-12-04T01:00:00Z,Arkansas St Red Wolves,Missouri St Bears,Playbook API aggregate splits,total,over,33.0,53.0,20.0,12,aggregate money-share lead,False
+pbk_dab39203cc90386eaed8,2026-12-04T01:00:00Z,Arkansas St Red Wolves,Missouri St Bears,Playbook API aggregate splits,total,under,67.0,47.0,-20.0,12,aggregate ticket-share lead,False
+pbk_c29007e613ed3e046b82,2026-12-04T01:00:00Z,Howard Bison,Grambling St Tigers,Playbook API aggregate splits,spread,away,73.0,79.0,6.0,10,ordinary public split,False
+pbk_c29007e613ed3e046b82,2026-12-04T01:00:00Z,Howard Bison,Grambling St Tigers,Playbook API aggregate splits,spread,home,27.0,21.0,-6.0,10,ordinary public split,False
+pbk_c29007e613ed3e046b82,2026-12-04T01:00:00Z,Howard Bison,Grambling St Tigers,Playbook API aggregate splits,moneyline,away,25.0,20.0,-5.0,11,ordinary public split,False
+pbk_c29007e613ed3e046b82,2026-12-04T01:00:00Z,Howard Bison,Grambling St Tigers,Playbook API aggregate splits,moneyline,home,75.0,80.0,5.0,11,ordinary public split,False
+pbk_c29007e613ed3e046b82,2026-12-04T01:00:00Z,Howard Bison,Grambling St Tigers,Playbook API aggregate splits,total,over,60.0,63.0,3.0,10,ordinary public split,False
+pbk_c29007e613ed3e046b82,2026-12-04T01:00:00Z,Howard Bison,Grambling St Tigers,Playbook API aggregate splits,total,under,40.0,37.0,-3.0,10,ordinary public split,False
+pbk_6332e66d1998c5470685,2026-12-04T01:00:00Z,N Colorado Bears,Idaho Vandals,Playbook API aggregate splits,spread,away,55.0,39.0,-16.0,12,aggregate ticket-share lead,False
+pbk_6332e66d1998c5470685,2026-12-04T01:00:00Z,N Colorado Bears,Idaho Vandals,Playbook API aggregate splits,spread,home,45.0,61.0,16.0,12,aggregate money-share lead,False
+pbk_6332e66d1998c5470685,2026-12-04T01:00:00Z,N Colorado Bears,Idaho Vandals,Playbook API aggregate splits,moneyline,away,52.0,31.0,-21.0,10,aggregate ticket-share lead,False
+pbk_6332e66d1998c5470685,2026-12-04T01:00:00Z,N Colorado Bears,Idaho Vandals,Playbook API aggregate splits,moneyline,home,48.0,69.0,21.0,10,aggregate money-share lead,False
+pbk_6332e66d1998c5470685,2026-12-04T01:00:00Z,N Colorado Bears,Idaho Vandals,Playbook API aggregate splits,total,over,64.0,73.0,9.0,12,ordinary public split,False
+pbk_6332e66d1998c5470685,2026-12-04T01:00:00Z,N Colorado Bears,Idaho Vandals,Playbook API aggregate splits,total,under,36.0,27.0,-9.0,12,ordinary public split,False
+pbk_b6060f6feb0b89b43272,2026-12-04T01:00:00Z,Milwaukee Panthers,Wright St Raiders,Playbook API aggregate splits,spread,away,63.0,63.0,0.0,12,ordinary public split,False
+pbk_b6060f6feb0b89b43272,2026-12-04T01:00:00Z,Milwaukee Panthers,Wright St Raiders,Playbook API aggregate splits,spread,home,37.0,37.0,0.0,12,ordinary public split,False
+pbk_b6060f6feb0b89b43272,2026-12-04T01:00:00Z,Milwaukee Panthers,Wright St Raiders,Playbook API aggregate splits,moneyline,away,71.0,82.0,11.0,13,ordinary public split,False
+pbk_b6060f6feb0b89b43272,2026-12-04T01:00:00Z,Milwaukee Panthers,Wright St Raiders,Playbook API aggregate splits,moneyline,home,29.0,18.0,-11.0,13,ordinary public split,False
+pbk_b6060f6feb0b89b43272,2026-12-04T01:00:00Z,Milwaukee Panthers,Wright St Raiders,Playbook API aggregate splits,total,over,31.0,25.0,-6.0,12,ordinary public split,False
+pbk_b6060f6feb0b89b43272,2026-12-04T01:00:00Z,Milwaukee Panthers,Wright St Raiders,Playbook API aggregate splits,total,under,69.0,75.0,6.0,12,ordinary public split,False
+pbk_055fe3d0efd2a70b0078,2026-12-04T01:00:00Z,Northern Arizona Lumberjacks,Montana Grizzlies,Playbook API aggregate splits,spread,away,65.0,65.0,0.0,12,ordinary public split,False
+pbk_055fe3d0efd2a70b0078,2026-12-04T01:00:00Z,Northern Arizona Lumberjacks,Montana Grizzlies,Playbook API aggregate splits,spread,home,35.0,35.0,0.0,12,ordinary public split,False
+pbk_055fe3d0efd2a70b0078,2026-12-04T01:00:00Z,Northern Arizona Lumberjacks,Montana Grizzlies,Playbook API aggregate splits,moneyline,away,69.0,77.0,8.0,13,ordinary public split,False
+pbk_055fe3d0efd2a70b0078,2026-12-04T01:00:00Z,Northern Arizona Lumberjacks,Montana Grizzlies,Playbook API aggregate splits,moneyline,home,31.0,23.0,-8.0,13,ordinary public split,False
+pbk_055fe3d0efd2a70b0078,2026-12-04T01:00:00Z,Northern Arizona Lumberjacks,Montana Grizzlies,Playbook API aggregate splits,total,over,40.0,37.0,-3.0,12,ordinary public split,False
+pbk_055fe3d0efd2a70b0078,2026-12-04T01:00:00Z,Northern Arizona Lumberjacks,Montana Grizzlies,Playbook API aggregate splits,total,under,60.0,63.0,3.0,12,ordinary public split,False
+pbk_5dac07c86f37285358ec,2026-12-04T01:00:00Z,Nicholls St Colonels,UT Rio Grande Valley Vaqueros,Playbook API aggregate splits,spread,away,50.0,46.0,-4.0,10,ordinary public split,False
+pbk_5dac07c86f37285358ec,2026-12-04T01:00:00Z,Nicholls St Colonels,UT Rio Grande Valley Vaqueros,Playbook API aggregate splits,spread,home,50.0,54.0,4.0,10,ordinary public split,False
+pbk_5dac07c86f37285358ec,2026-12-04T01:00:00Z,Nicholls St Colonels,UT Rio Grande Valley Vaqueros,Playbook API aggregate splits,moneyline,away,58.0,63.0,5.0,11,ordinary public split,False
+pbk_5dac07c86f37285358ec,2026-12-04T01:00:00Z,Nicholls St Colonels,UT Rio Grande Valley Vaqueros,Playbook API aggregate splits,moneyline,home,42.0,37.0,-5.0,11,ordinary public split,False
+pbk_5dac07c86f37285358ec,2026-12-04T01:00:00Z,Nicholls St Colonels,UT Rio Grande Valley Vaqueros,Playbook API aggregate splits,total,over,57.0,61.0,4.0,10,ordinary public split,False
+pbk_5dac07c86f37285358ec,2026-12-04T01:00:00Z,Nicholls St Colonels,UT Rio Grande Valley Vaqueros,Playbook API aggregate splits,total,under,43.0,39.0,-4.0,10,ordinary public split,False
+pbk_4984ab4ffc41f2551504,2026-12-04T01:00:00Z,North Dakota St Bison,UC Davis Aggies,Playbook API aggregate splits,spread,away,25.0,27.0,2.0,12,ordinary public split,False
+pbk_4984ab4ffc41f2551504,2026-12-04T01:00:00Z,North Dakota St Bison,UC Davis Aggies,Playbook API aggregate splits,spread,home,75.0,73.0,-2.0,12,ordinary public split,False
+pbk_4984ab4ffc41f2551504,2026-12-04T01:00:00Z,North Dakota St Bison,UC Davis Aggies,Playbook API aggregate splits,moneyline,away,19.0,12.0,-7.0,13,ordinary public split,False
+pbk_4984ab4ffc41f2551504,2026-12-04T01:00:00Z,North Dakota St Bison,UC Davis Aggies,Playbook API aggregate splits,moneyline,home,81.0,88.0,7.0,13,ordinary public split,False
+pbk_4984ab4ffc41f2551504,2026-12-04T01:00:00Z,North Dakota St Bison,UC Davis Aggies,Playbook API aggregate splits,total,over,64.0,61.0,-3.0,12,ordinary public split,False
+pbk_4984ab4ffc41f2551504,2026-12-04T01:00:00Z,North Dakota St Bison,UC Davis Aggies,Playbook API aggregate splits,total,under,36.0,39.0,3.0,12,ordinary public split,False
+pbk_476c795893d8a9975f0b,2026-12-04T01:00:00Z,Southern Illinois Salukis,Washington St Cougars,Playbook API aggregate splits,spread,away,42.0,31.0,-11.0,11,ordinary public split,False
+pbk_476c795893d8a9975f0b,2026-12-04T01:00:00Z,Southern Illinois Salukis,Washington St Cougars,Playbook API aggregate splits,spread,home,58.0,69.0,11.0,11,ordinary public split,False
+pbk_476c795893d8a9975f0b,2026-12-04T01:00:00Z,Southern Illinois Salukis,Washington St Cougars,Playbook API aggregate splits,moneyline,away,57.0,74.0,17.0,12,aggregate money-share lead,False
+pbk_476c795893d8a9975f0b,2026-12-04T01:00:00Z,Southern Illinois Salukis,Washington St Cougars,Playbook API aggregate splits,moneyline,home,43.0,26.0,-17.0,12,aggregate ticket-share lead,False
+pbk_476c795893d8a9975f0b,2026-12-04T01:00:00Z,Southern Illinois Salukis,Washington St Cougars,Playbook API aggregate splits,total,over,76.0,79.0,3.0,11,ordinary public split,False
+pbk_476c795893d8a9975f0b,2026-12-04T01:00:00Z,Southern Illinois Salukis,Washington St Cougars,Playbook API aggregate splits,total,under,24.0,21.0,-3.0,11,ordinary public split,False
+pbk_11e82537c8585eb35428,2026-12-04T01:30:00Z,Southern Utah Thunderbirds,Idaho State Bengals,Playbook API aggregate splits,spread,away,52.0,57.0,5.0,12,ordinary public split,False
+pbk_11e82537c8585eb35428,2026-12-04T01:30:00Z,Southern Utah Thunderbirds,Idaho State Bengals,Playbook API aggregate splits,spread,home,48.0,43.0,-5.0,12,ordinary public split,False
+pbk_11e82537c8585eb35428,2026-12-04T01:30:00Z,Southern Utah Thunderbirds,Idaho State Bengals,Playbook API aggregate splits,moneyline,away,61.0,61.0,0.0,13,ordinary public split,False
+pbk_11e82537c8585eb35428,2026-12-04T01:30:00Z,Southern Utah Thunderbirds,Idaho State Bengals,Playbook API aggregate splits,moneyline,home,39.0,39.0,0.0,13,ordinary public split,False
+pbk_11e82537c8585eb35428,2026-12-04T01:30:00Z,Southern Utah Thunderbirds,Idaho State Bengals,Playbook API aggregate splits,total,over,40.0,36.0,-4.0,12,ordinary public split,False
+pbk_11e82537c8585eb35428,2026-12-04T01:30:00Z,Southern Utah Thunderbirds,Idaho State Bengals,Playbook API aggregate splits,total,under,60.0,64.0,4.0,12,ordinary public split,False
+pbk_f7edcbd63bd03c333ea7,2026-12-04T02:00:00Z,Utah Tech Trailblazers,Weber State Wildcats,Playbook API aggregate splits,spread,away,35.0,24.0,-11.0,12,ordinary public split,False
+pbk_f7edcbd63bd03c333ea7,2026-12-04T02:00:00Z,Utah Tech Trailblazers,Weber State Wildcats,Playbook API aggregate splits,spread,home,65.0,76.0,11.0,12,ordinary public split,False
+pbk_f7edcbd63bd03c333ea7,2026-12-04T02:00:00Z,Utah Tech Trailblazers,Weber State Wildcats,Playbook API aggregate splits,moneyline,away,18.0,14.0,-4.0,13,ordinary public split,False
+pbk_f7edcbd63bd03c333ea7,2026-12-04T02:00:00Z,Utah Tech Trailblazers,Weber State Wildcats,Playbook API aggregate splits,moneyline,home,82.0,86.0,4.0,13,ordinary public split,False
+pbk_f7edcbd63bd03c333ea7,2026-12-04T02:00:00Z,Utah Tech Trailblazers,Weber State Wildcats,Playbook API aggregate splits,total,over,36.0,41.0,5.0,12,ordinary public split,False
+pbk_f7edcbd63bd03c333ea7,2026-12-04T02:00:00Z,Utah Tech Trailblazers,Weber State Wildcats,Playbook API aggregate splits,total,under,64.0,59.0,-5.0,12,ordinary public split,False
+pbk_8b2a6f4db51bf8513f10,2026-12-04T02:30:00Z,CSU Bakersfield Roadrunners,UC Santa Barbara Gauchos,Playbook API aggregate splits,spread,away,48.0,56.0,8.0,12,ordinary public split,False
+pbk_8b2a6f4db51bf8513f10,2026-12-04T02:30:00Z,CSU Bakersfield Roadrunners,UC Santa Barbara Gauchos,Playbook API aggregate splits,spread,home,52.0,44.0,-8.0,12,ordinary public split,False
+pbk_8b2a6f4db51bf8513f10,2026-12-04T02:30:00Z,CSU Bakersfield Roadrunners,UC Santa Barbara Gauchos,Playbook API aggregate splits,moneyline,away,67.0,65.0,-2.0,13,ordinary public split,False
+pbk_8b2a6f4db51bf8513f10,2026-12-04T02:30:00Z,CSU Bakersfield Roadrunners,UC Santa Barbara Gauchos,Playbook API aggregate splits,moneyline,home,33.0,35.0,2.0,13,ordinary public split,False
+pbk_8b2a6f4db51bf8513f10,2026-12-04T02:30:00Z,CSU Bakersfield Roadrunners,UC Santa Barbara Gauchos,Playbook API aggregate splits,total,over,68.0,77.0,9.0,12,ordinary public split,False
+pbk_8b2a6f4db51bf8513f10,2026-12-04T02:30:00Z,CSU Bakersfield Roadrunners,UC Santa Barbara Gauchos,Playbook API aggregate splits,total,under,32.0,23.0,-9.0,12,ordinary public split,False
+pbk_76fa2748d3ec748fd73d,2026-12-04T03:00:00Z,CSU Fullerton Titans,Sacramento St Hornets,Playbook API aggregate splits,spread,away,52.0,53.0,1.0,12,ordinary public split,False
+pbk_76fa2748d3ec748fd73d,2026-12-04T03:00:00Z,CSU Fullerton Titans,Sacramento St Hornets,Playbook API aggregate splits,spread,home,48.0,47.0,-1.0,12,ordinary public split,False
+pbk_76fa2748d3ec748fd73d,2026-12-04T03:00:00Z,CSU Fullerton Titans,Sacramento St Hornets,Playbook API aggregate splits,moneyline,away,27.0,26.0,-1.0,13,ordinary public split,False
+pbk_76fa2748d3ec748fd73d,2026-12-04T03:00:00Z,CSU Fullerton Titans,Sacramento St Hornets,Playbook API aggregate splits,moneyline,home,73.0,74.0,1.0,13,ordinary public split,False
+pbk_76fa2748d3ec748fd73d,2026-12-04T03:00:00Z,CSU Fullerton Titans,Sacramento St Hornets,Playbook API aggregate splits,total,over,56.0,59.0,3.0,12,ordinary public split,False
+pbk_76fa2748d3ec748fd73d,2026-12-04T03:00:00Z,CSU Fullerton Titans,Sacramento St Hornets,Playbook API aggregate splits,total,under,44.0,41.0,-3.0,12,ordinary public split,False
+pbk_96b92583d270007d554e,2026-12-04T03:00:00Z,CSU Northridge Matadors,Cal Poly Mustangs,Playbook API aggregate splits,spread,away,37.0,46.0,9.0,11,ordinary public split,False
+pbk_96b92583d270007d554e,2026-12-04T03:00:00Z,CSU Northridge Matadors,Cal Poly Mustangs,Playbook API aggregate splits,spread,home,63.0,54.0,-9.0,11,ordinary public split,False
+pbk_96b92583d270007d554e,2026-12-04T03:00:00Z,CSU Northridge Matadors,Cal Poly Mustangs,Playbook API aggregate splits,moneyline,away,16.0,11.0,-5.0,13,ordinary public split,False
+pbk_96b92583d270007d554e,2026-12-04T03:00:00Z,CSU Northridge Matadors,Cal Poly Mustangs,Playbook API aggregate splits,moneyline,home,84.0,89.0,5.0,13,ordinary public split,False
+pbk_96b92583d270007d554e,2026-12-04T03:00:00Z,CSU Northridge Matadors,Cal Poly Mustangs,Playbook API aggregate splits,total,over,45.0,48.0,3.0,12,ordinary public split,False
+pbk_96b92583d270007d554e,2026-12-04T03:00:00Z,CSU Northridge Matadors,Cal Poly Mustangs,Playbook API aggregate splits,total,under,55.0,52.0,-3.0,12,ordinary public split,False
+pbk_7fee7c19b41b232f8b4f,2026-12-04T03:00:00Z,Portland St Vikings,Eastern Washington Eagles,Playbook API aggregate splits,spread,away,63.0,69.0,6.0,12,ordinary public split,False
+pbk_7fee7c19b41b232f8b4f,2026-12-04T03:00:00Z,Portland St Vikings,Eastern Washington Eagles,Playbook API aggregate splits,spread,home,37.0,31.0,-6.0,12,ordinary public split,False
+pbk_7fee7c19b41b232f8b4f,2026-12-04T03:00:00Z,Portland St Vikings,Eastern Washington Eagles,Playbook API aggregate splits,moneyline,away,36.0,28.0,-8.0,13,ordinary public split,False
+pbk_7fee7c19b41b232f8b4f,2026-12-04T03:00:00Z,Portland St Vikings,Eastern Washington Eagles,Playbook API aggregate splits,moneyline,home,64.0,72.0,8.0,13,ordinary public split,False
+pbk_7fee7c19b41b232f8b4f,2026-12-04T03:00:00Z,Portland St Vikings,Eastern Washington Eagles,Playbook API aggregate splits,total,over,44.0,23.0,-21.0,12,aggregate ticket-share lead,False
+pbk_7fee7c19b41b232f8b4f,2026-12-04T03:00:00Z,Portland St Vikings,Eastern Washington Eagles,Playbook API aggregate splits,total,under,56.0,77.0,21.0,12,aggregate money-share lead,False
+pbk_92e028849dab7f172c06,2026-12-04T03:00:00Z,Long Beach St 49ers,Utah Valley Wolverines,Playbook API aggregate splits,spread,away,56.0,46.0,-10.0,12,ordinary public split,False
+pbk_92e028849dab7f172c06,2026-12-04T03:00:00Z,Long Beach St 49ers,Utah Valley Wolverines,Playbook API aggregate splits,spread,home,44.0,54.0,10.0,12,ordinary public split,False
+pbk_92e028849dab7f172c06,2026-12-04T03:00:00Z,Long Beach St 49ers,Utah Valley Wolverines,Playbook API aggregate splits,moneyline,away,79.0,85.0,6.0,13,ordinary public split,False
+pbk_92e028849dab7f172c06,2026-12-04T03:00:00Z,Long Beach St 49ers,Utah Valley Wolverines,Playbook API aggregate splits,moneyline,home,21.0,15.0,-6.0,13,ordinary public split,False
+pbk_92e028849dab7f172c06,2026-12-04T03:00:00Z,Long Beach St 49ers,Utah Valley Wolverines,Playbook API aggregate splits,total,over,78.0,73.0,-5.0,12,ordinary public split,False
+pbk_92e028849dab7f172c06,2026-12-04T03:00:00Z,Long Beach St 49ers,Utah Valley Wolverines,Playbook API aggregate splits,total,under,22.0,27.0,5.0,12,ordinary public split,False
+pbk_30d67cc6f62ebf0156fc,2026-12-04T03:00:00Z,UC Irvine Anteaters,UC Riverside Highlanders,Playbook API aggregate splits,spread,away,57.0,63.0,6.0,12,ordinary public split,False
+pbk_30d67cc6f62ebf0156fc,2026-12-04T03:00:00Z,UC Irvine Anteaters,UC Riverside Highlanders,Playbook API aggregate splits,spread,home,43.0,37.0,-6.0,12,ordinary public split,False
+pbk_30d67cc6f62ebf0156fc,2026-12-04T03:00:00Z,UC Irvine Anteaters,UC Riverside Highlanders,Playbook API aggregate splits,moneyline,away,21.0,20.0,-1.0,13,ordinary public split,False
+pbk_30d67cc6f62ebf0156fc,2026-12-04T03:00:00Z,UC Irvine Anteaters,UC Riverside Highlanders,Playbook API aggregate splits,moneyline,home,79.0,80.0,1.0,13,ordinary public split,False
+pbk_30d67cc6f62ebf0156fc,2026-12-04T03:00:00Z,UC Irvine Anteaters,UC Riverside Highlanders,Playbook API aggregate splits,total,over,28.0,32.0,4.0,12,ordinary public split,False
+pbk_30d67cc6f62ebf0156fc,2026-12-04T03:00:00Z,UC Irvine Anteaters,UC Riverside Highlanders,Playbook API aggregate splits,total,under,72.0,68.0,-4.0,12,ordinary public split,False
+pbk_a7b1dabb8ff8dbd7245b,2026-12-04T03:30:00Z,UC San Diego Tritons,Cal Baptist Lancers,Playbook API aggregate splits,spread,away,66.0,65.0,-1.0,12,ordinary public split,False
+pbk_a7b1dabb8ff8dbd7245b,2026-12-04T03:30:00Z,UC San Diego Tritons,Cal Baptist Lancers,Playbook API aggregate splits,spread,home,34.0,35.0,1.0,12,ordinary public split,False
+pbk_a7b1dabb8ff8dbd7245b,2026-12-04T03:30:00Z,UC San Diego Tritons,Cal Baptist Lancers,Playbook API aggregate splits,moneyline,away,14.0,10.0,-4.0,13,ordinary public split,False
+pbk_a7b1dabb8ff8dbd7245b,2026-12-04T03:30:00Z,UC San Diego Tritons,Cal Baptist Lancers,Playbook API aggregate splits,moneyline,home,86.0,90.0,4.0,13,ordinary public split,False
+pbk_a7b1dabb8ff8dbd7245b,2026-12-04T03:30:00Z,UC San Diego Tritons,Cal Baptist Lancers,Playbook API aggregate splits,total,over,59.0,33.0,-26.0,12,aggregate ticket-share lead,False
+pbk_a7b1dabb8ff8dbd7245b,2026-12-04T03:30:00Z,UC San Diego Tritons,Cal Baptist Lancers,Playbook API aggregate splits,total,under,41.0,67.0,26.0,12,aggregate money-share lead,False
+pbk_96d4937cd29b9dee2d36,2026-12-04T23:30:00Z,Niagara Purple Eagles,Mt. St. Mary's Mountaineers,Playbook API aggregate splits,spread,away,51.0,54.0,3.0,5,ordinary public split,False
+pbk_96d4937cd29b9dee2d36,2026-12-04T23:30:00Z,Niagara Purple Eagles,Mt. St. Mary's Mountaineers,Playbook API aggregate splits,spread,home,49.0,46.0,-3.0,5,ordinary public split,False
+pbk_96d4937cd29b9dee2d36,2026-12-04T23:30:00Z,Niagara Purple Eagles,Mt. St. Mary's Mountaineers,Playbook API aggregate splits,moneyline,away,42.0,38.0,-4.0,3,ordinary public split,False
+pbk_96d4937cd29b9dee2d36,2026-12-04T23:30:00Z,Niagara Purple Eagles,Mt. St. Mary's Mountaineers,Playbook API aggregate splits,moneyline,home,58.0,62.0,4.0,3,ordinary public split,False
+pbk_96d4937cd29b9dee2d36,2026-12-04T23:30:00Z,Niagara Purple Eagles,Mt. St. Mary's Mountaineers,Playbook API aggregate splits,total,over,57.0,54.0,-3.0,4,ordinary public split,False
+pbk_96d4937cd29b9dee2d36,2026-12-04T23:30:00Z,Niagara Purple Eagles,Mt. St. Mary's Mountaineers,Playbook API aggregate splits,total,under,43.0,46.0,3.0,4,ordinary public split,False
+pbk_09e0c352b531c2d91915,2026-12-05T00:00:00Z,Canisius Golden Griffins,Rider Broncs,Playbook API aggregate splits,spread,away,49.0,46.0,-3.0,4,ordinary public split,False
+pbk_09e0c352b531c2d91915,2026-12-05T00:00:00Z,Canisius Golden Griffins,Rider Broncs,Playbook API aggregate splits,spread,home,51.0,54.0,3.0,4,ordinary public split,False
+pbk_09e0c352b531c2d91915,2026-12-05T00:00:00Z,Canisius Golden Griffins,Rider Broncs,Playbook API aggregate splits,moneyline,away,41.0,37.0,-4.0,3,ordinary public split,False
+pbk_09e0c352b531c2d91915,2026-12-05T00:00:00Z,Canisius Golden Griffins,Rider Broncs,Playbook API aggregate splits,moneyline,home,59.0,63.0,4.0,3,ordinary public split,False
+pbk_09e0c352b531c2d91915,2026-12-05T00:00:00Z,Canisius Golden Griffins,Rider Broncs,Playbook API aggregate splits,total,over,51.0,48.0,-3.0,4,ordinary public split,False
+pbk_09e0c352b531c2d91915,2026-12-05T00:00:00Z,Canisius Golden Griffins,Rider Broncs,Playbook API aggregate splits,total,under,49.0,52.0,3.0,4,ordinary public split,False
+pbk_fe0fd87516cf074b2849,2026-12-05T00:00:00Z,Duke Blue Devils,Harvard Crimson,Playbook API aggregate splits,spread,away,38.0,33.0,-5.0,5,ordinary public split,False
+pbk_fe0fd87516cf074b2849,2026-12-05T00:00:00Z,Duke Blue Devils,Harvard Crimson,Playbook API aggregate splits,spread,home,62.0,67.0,5.0,5,ordinary public split,False
+pbk_fe0fd87516cf074b2849,2026-12-05T00:00:00Z,Duke Blue Devils,Harvard Crimson,Playbook API aggregate splits,moneyline,away,33.0,30.0,-3.0,1,ordinary public split,False
+pbk_fe0fd87516cf074b2849,2026-12-05T00:00:00Z,Duke Blue Devils,Harvard Crimson,Playbook API aggregate splits,moneyline,home,67.0,70.0,3.0,1,ordinary public split,False
+pbk_fe0fd87516cf074b2849,2026-12-05T00:00:00Z,Duke Blue Devils,Harvard Crimson,Playbook API aggregate splits,total,over,53.0,58.0,5.0,4,ordinary public split,False
+pbk_fe0fd87516cf074b2849,2026-12-05T00:00:00Z,Duke Blue Devils,Harvard Crimson,Playbook API aggregate splits,total,under,47.0,42.0,-5.0,4,ordinary public split,False
+pbk_41c4a25835fe56c42ca4,2026-12-05T00:00:00Z,Fairfield Stags,Manhattan Jaspers,Playbook API aggregate splits,spread,away,42.0,37.0,-5.0,5,ordinary public split,False
+pbk_41c4a25835fe56c42ca4,2026-12-05T00:00:00Z,Fairfield Stags,Manhattan Jaspers,Playbook API aggregate splits,spread,home,58.0,63.0,5.0,5,ordinary public split,False
+pbk_41c4a25835fe56c42ca4,2026-12-05T00:00:00Z,Fairfield Stags,Manhattan Jaspers,Playbook API aggregate splits,moneyline,away,33.0,30.0,-3.0,3,ordinary public split,False
+pbk_41c4a25835fe56c42ca4,2026-12-05T00:00:00Z,Fairfield Stags,Manhattan Jaspers,Playbook API aggregate splits,moneyline,home,67.0,70.0,3.0,3,ordinary public split,False
+pbk_41c4a25835fe56c42ca4,2026-12-05T00:00:00Z,Fairfield Stags,Manhattan Jaspers,Playbook API aggregate splits,total,over,54.0,58.0,4.0,5,ordinary public split,False
+pbk_41c4a25835fe56c42ca4,2026-12-05T00:00:00Z,Fairfield Stags,Manhattan Jaspers,Playbook API aggregate splits,total,under,46.0,42.0,-4.0,5,ordinary public split,False
+pbk_2e0bd31b9491910446c8,2026-12-05T00:00:00Z,Illinois Fighting Illini,UConn Huskies,Playbook API aggregate splits,spread,away,50.0,46.0,-4.0,5,ordinary public split,False
+pbk_2e0bd31b9491910446c8,2026-12-05T00:00:00Z,Illinois Fighting Illini,UConn Huskies,Playbook API aggregate splits,spread,home,50.0,54.0,4.0,5,ordinary public split,False
+pbk_2e0bd31b9491910446c8,2026-12-05T00:00:00Z,Illinois Fighting Illini,UConn Huskies,Playbook API aggregate splits,moneyline,away,36.0,32.0,-4.0,4,ordinary public split,False
+pbk_2e0bd31b9491910446c8,2026-12-05T00:00:00Z,Illinois Fighting Illini,UConn Huskies,Playbook API aggregate splits,moneyline,home,64.0,68.0,4.0,4,ordinary public split,False
+pbk_2e0bd31b9491910446c8,2026-12-05T00:00:00Z,Illinois Fighting Illini,UConn Huskies,Playbook API aggregate splits,total,over,54.0,49.0,-5.0,5,ordinary public split,False
+pbk_2e0bd31b9491910446c8,2026-12-05T00:00:00Z,Illinois Fighting Illini,UConn Huskies,Playbook API aggregate splits,total,under,46.0,51.0,5.0,5,ordinary public split,False
+pbk_44538635ebc3a7c5f199,2026-12-05T00:00:00Z,Iona Gaels,Quinnipiac Bobcats,Playbook API aggregate splits,spread,away,49.0,46.0,-3.0,4,ordinary public split,False
+pbk_44538635ebc3a7c5f199,2026-12-05T00:00:00Z,Iona Gaels,Quinnipiac Bobcats,Playbook API aggregate splits,spread,home,51.0,54.0,3.0,4,ordinary public split,False
+pbk_44538635ebc3a7c5f199,2026-12-05T00:00:00Z,Iona Gaels,Quinnipiac Bobcats,Playbook API aggregate splits,moneyline,away,36.0,32.0,-4.0,3,ordinary public split,False
+pbk_44538635ebc3a7c5f199,2026-12-05T00:00:00Z,Iona Gaels,Quinnipiac Bobcats,Playbook API aggregate splits,moneyline,home,64.0,68.0,4.0,3,ordinary public split,False
+pbk_44538635ebc3a7c5f199,2026-12-05T00:00:00Z,Iona Gaels,Quinnipiac Bobcats,Playbook API aggregate splits,total,over,50.0,49.0,-1.0,4,ordinary public split,False
+pbk_44538635ebc3a7c5f199,2026-12-05T00:00:00Z,Iona Gaels,Quinnipiac Bobcats,Playbook API aggregate splits,total,under,50.0,51.0,1.0,4,ordinary public split,False
+pbk_45f925e66ed50205843f,2026-12-05T00:00:00Z,Seton Hall Pirates,Kansas St Wildcats,Playbook API aggregate splits,spread,away,42.0,37.0,-5.0,5,ordinary public split,False
+pbk_45f925e66ed50205843f,2026-12-05T00:00:00Z,Seton Hall Pirates,Kansas St Wildcats,Playbook API aggregate splits,spread,home,58.0,63.0,5.0,5,ordinary public split,False
+pbk_45f925e66ed50205843f,2026-12-05T00:00:00Z,Seton Hall Pirates,Kansas St Wildcats,Playbook API aggregate splits,moneyline,away,31.0,35.0,4.0,3,ordinary public split,False
+pbk_45f925e66ed50205843f,2026-12-05T00:00:00Z,Seton Hall Pirates,Kansas St Wildcats,Playbook API aggregate splits,moneyline,home,69.0,65.0,-4.0,3,ordinary public split,False
+pbk_45f925e66ed50205843f,2026-12-05T00:00:00Z,Seton Hall Pirates,Kansas St Wildcats,Playbook API aggregate splits,total,over,45.0,41.0,-4.0,5,ordinary public split,False
+pbk_45f925e66ed50205843f,2026-12-05T00:00:00Z,Seton Hall Pirates,Kansas St Wildcats,Playbook API aggregate splits,total,under,55.0,59.0,4.0,5,ordinary public split,False
+pbk_244a39ebb89abf94693c,2026-12-05T00:00:00Z,Marist Red Foxes,Sacred Heart Pioneers,Playbook API aggregate splits,spread,away,49.0,46.0,-3.0,5,ordinary public split,False
+pbk_244a39ebb89abf94693c,2026-12-05T00:00:00Z,Marist Red Foxes,Sacred Heart Pioneers,Playbook API aggregate splits,spread,home,51.0,54.0,3.0,5,ordinary public split,False
+pbk_244a39ebb89abf94693c,2026-12-05T00:00:00Z,Marist Red Foxes,Sacred Heart Pioneers,Playbook API aggregate splits,moneyline,away,38.0,34.0,-4.0,3,ordinary public split,False
+pbk_244a39ebb89abf94693c,2026-12-05T00:00:00Z,Marist Red Foxes,Sacred Heart Pioneers,Playbook API aggregate splits,moneyline,home,62.0,66.0,4.0,3,ordinary public split,False
+pbk_244a39ebb89abf94693c,2026-12-05T00:00:00Z,Marist Red Foxes,Sacred Heart Pioneers,Playbook API aggregate splits,total,over,46.0,42.0,-4.0,4,ordinary public split,False
+pbk_244a39ebb89abf94693c,2026-12-05T00:00:00Z,Marist Red Foxes,Sacred Heart Pioneers,Playbook API aggregate splits,total,under,54.0,58.0,4.0,4,ordinary public split,False
+pbk_ce30e2c80419aed78b15,2026-12-05T00:00:00Z,Siena Saints,Merrimack Warriors,Playbook API aggregate splits,spread,away,52.0,57.0,5.0,4,ordinary public split,False
+pbk_ce30e2c80419aed78b15,2026-12-05T00:00:00Z,Siena Saints,Merrimack Warriors,Playbook API aggregate splits,spread,home,48.0,43.0,-5.0,4,ordinary public split,False
+pbk_ce30e2c80419aed78b15,2026-12-05T00:00:00Z,Siena Saints,Merrimack Warriors,Playbook API aggregate splits,moneyline,away,37.0,33.0,-4.0,3,ordinary public split,False
+pbk_ce30e2c80419aed78b15,2026-12-05T00:00:00Z,Siena Saints,Merrimack Warriors,Playbook API aggregate splits,moneyline,home,63.0,67.0,4.0,3,ordinary public split,False
+pbk_ce30e2c80419aed78b15,2026-12-05T00:00:00Z,Siena Saints,Merrimack Warriors,Playbook API aggregate splits,total,over,55.0,52.0,-3.0,4,ordinary public split,False
+pbk_ce30e2c80419aed78b15,2026-12-05T00:00:00Z,Siena Saints,Merrimack Warriors,Playbook API aggregate splits,total,under,45.0,48.0,3.0,4,ordinary public split,False
+pbk_fc1f7a28b40eb09500e6,2026-12-05T01:00:00Z,North Texas Mean Green,Bradley Braves,Playbook API aggregate splits,spread,away,40.0,45.0,5.0,4,ordinary public split,False
+pbk_fc1f7a28b40eb09500e6,2026-12-05T01:00:00Z,North Texas Mean Green,Bradley Braves,Playbook API aggregate splits,spread,home,60.0,55.0,-5.0,4,ordinary public split,False
+pbk_fc1f7a28b40eb09500e6,2026-12-05T01:00:00Z,North Texas Mean Green,Bradley Braves,Playbook API aggregate splits,moneyline,away,33.0,30.0,-3.0,3,ordinary public split,False
+pbk_fc1f7a28b40eb09500e6,2026-12-05T01:00:00Z,North Texas Mean Green,Bradley Braves,Playbook API aggregate splits,moneyline,home,67.0,70.0,3.0,3,ordinary public split,False
+pbk_fc1f7a28b40eb09500e6,2026-12-05T01:00:00Z,North Texas Mean Green,Bradley Braves,Playbook API aggregate splits,total,over,41.0,52.0,11.0,4,ordinary public split,False
+pbk_fc1f7a28b40eb09500e6,2026-12-05T01:00:00Z,North Texas Mean Green,Bradley Braves,Playbook API aggregate splits,total,under,59.0,48.0,-11.0,4,ordinary public split,False
+pbk_c671a3128cd2131c9db6,2026-12-05T01:00:00Z,Rice Owls,Sam Houston St Bearkats,Playbook API aggregate splits,spread,away,51.0,54.0,3.0,5,ordinary public split,False
+pbk_c671a3128cd2131c9db6,2026-12-05T01:00:00Z,Rice Owls,Sam Houston St Bearkats,Playbook API aggregate splits,spread,home,49.0,46.0,-3.0,5,ordinary public split,False
+pbk_c671a3128cd2131c9db6,2026-12-05T01:00:00Z,Rice Owls,Sam Houston St Bearkats,Playbook API aggregate splits,moneyline,away,53.0,56.0,3.0,3,ordinary public split,False
+pbk_c671a3128cd2131c9db6,2026-12-05T01:00:00Z,Rice Owls,Sam Houston St Bearkats,Playbook API aggregate splits,moneyline,home,47.0,44.0,-3.0,3,ordinary public split,False
+pbk_c671a3128cd2131c9db6,2026-12-05T01:00:00Z,Rice Owls,Sam Houston St Bearkats,Playbook API aggregate splits,total,over,53.0,50.0,-3.0,4,ordinary public split,False
+pbk_c671a3128cd2131c9db6,2026-12-05T01:00:00Z,Rice Owls,Sam Houston St Bearkats,Playbook API aggregate splits,total,under,47.0,50.0,3.0,4,ordinary public split,False
+pbk_0831161327f9de7a453e,2026-12-05T03:00:00Z,Loyola Marymount Lions,Hawai'i Rainbow Warriors,Playbook API aggregate splits,spread,away,51.0,57.0,6.0,4,ordinary public split,False
+pbk_0831161327f9de7a453e,2026-12-05T03:00:00Z,Loyola Marymount Lions,Hawai'i Rainbow Warriors,Playbook API aggregate splits,spread,home,49.0,43.0,-6.0,4,ordinary public split,False
+pbk_0831161327f9de7a453e,2026-12-05T03:00:00Z,Loyola Marymount Lions,Hawai'i Rainbow Warriors,Playbook API aggregate splits,moneyline,away,33.0,37.0,4.0,3,ordinary public split,False
+pbk_0831161327f9de7a453e,2026-12-05T03:00:00Z,Loyola Marymount Lions,Hawai'i Rainbow Warriors,Playbook API aggregate splits,moneyline,home,67.0,63.0,-4.0,3,ordinary public split,False
+pbk_0831161327f9de7a453e,2026-12-05T03:00:00Z,Loyola Marymount Lions,Hawai'i Rainbow Warriors,Playbook API aggregate splits,total,over,44.0,47.0,3.0,4,ordinary public split,False
+pbk_0831161327f9de7a453e,2026-12-05T03:00:00Z,Loyola Marymount Lions,Hawai'i Rainbow Warriors,Playbook API aggregate splits,total,under,56.0,53.0,-3.0,4,ordinary public split,False
