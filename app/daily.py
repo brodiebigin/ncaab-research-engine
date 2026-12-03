@@ -9,7 +9,7 @@ import os
 import pandas as pd
 
 from .config import DATA, REPORTS, TRACKER
-from collectors.torvik import fetch_ratings
+from collectors.torvik import fetch_ratings, validate_ratings
 from collectors.espn_injuries import fetch_injuries
 from collectors.hoopsapi import fetch_games, normalize_odds, filter_odds_rows_to_date
 from collectors.odds_cache import load_same_day_odds
@@ -90,9 +90,7 @@ def main():
                 age_hours = (now - fetched).total_seconds() / 3600
                 if int(meta.get("season", 0)) == season and 0 <= age_hours <= 168:
                     ratings = pd.read_csv(cache_path)
-                    required = {"team", "adjoe", "adjde", "adjt"}
-                    if not required.issubset(ratings.columns) or len(ratings) < 250:
-                        raise ValueError(f"ratings cache failed validation: {len(ratings)} rows; required columns {sorted(required)}")
+                    ratings = validate_ratings(ratings)
                     lookup = build_team_lookup(ratings)
                     cache_status = "CACHED" if age_hours <= 24 else "STALE_CACHE"
                     status.append({"feed":"Bart Torvik ratings","status":cache_status,"rows":len(ratings),"detail":f"Live request failed ({str(exc)[:90]}); validated same-season cache aged {age_hours:.1f} hours. Treat projections as stale."})
