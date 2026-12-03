@@ -147,7 +147,8 @@ def main():
                     ratings = validate_ratings(ratings)
                     lookup = build_team_lookup(ratings)
                     cache_status = "CACHED" if age_hours <= 24 else "STALE_CACHE"
-                    status.append({"feed":"Bart Torvik ratings","status":cache_status,"rows":len(ratings),"detail":f"Live request failed ({str(exc)[:90]}); validated same-season cache aged {age_hours:.1f} hours. Treat projections as stale."})
+                    freshness_note = "within the 24-hour freshness window" if age_hours <= 24 else "older than 24 hours; treat projections as stale"
+                    status.append({"feed":"Bart Torvik ratings","status":cache_status,"rows":len(ratings),"detail":f"Live request failed ({str(exc)[:90]}); validated same-season cache aged {age_hours:.1f} hours, {freshness_note}."})
                 else:
                     status.append({"feed":"Bart Torvik ratings","status":"ERROR","rows":0,"detail":f"Live request failed and cache is unavailable or older than 7 days (age {age_hours:.1f} hours)"})
             except Exception as cache_exc:
