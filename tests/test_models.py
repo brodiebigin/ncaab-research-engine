@@ -39,6 +39,31 @@ class ModelTests(unittest.TestCase):
         self.assertAlmostEqual(v2_home["v2_projected_margin_home"] - v2_neutral["v2_projected_margin_home"], 2.5, places=2)
         self.assertAlmostEqual(v2_home["v2_projected_total"] - v2_neutral["v2_projected_total"], 2.5, places=2)
 
+    def test_original_baseline_removes_home_court_at_neutral_site(self):
+        import pandas as pd
+        lookup = build_team_lookup(pd.DataFrame([
+            {"team":"Home U","adjoe":110,"adjde":95,"adjt":68},
+            {"team":"Away U","adjoe":105,"adjde":100,"adjt":66},
+        ]))
+        home = project_game("Home U", "Away U", lookup)
+        neutral = project_game("Home U", "Away U", lookup, neutral_site=True)
+        self.assertAlmostEqual(home["projected_margin_home"] - neutral["projected_margin_home"], 2.5, places=2)
+        self.assertAlmostEqual(home["projected_total"] - neutral["projected_total"], 2.5, places=2)
+
+    def test_team_total_market_uses_team_points(self):
+        projection = {
+            "projected_margin_home": 4.0, "projected_total": 145.0,
+            "projected_home": 75.0, "projected_away": 70.0,
+        }
+        rows = [{
+            "period":"ft", "market":"team_total_home", "side":"over",
+            "line":70.5, "odds":1.91, "odds_format":"decimal",
+        }]
+        result = grade_market_rows(projection, rows)
+        self.assertEqual(len(result), 1)
+        self.assertIn("home team over", result[0]["selection"])
+        self.assertGreater(result[0]["model_probability"], 0.5)
+
     def test_market_grader_uses_decimal_odds(self):
         projection = {"projected_margin_home": 0.0, "projected_total": 150.0}
         rows = [{
