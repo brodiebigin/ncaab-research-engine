@@ -12,6 +12,16 @@ def _has_value(value):
     return str(value).strip().lower() not in ("", "nan", "none", "nat")
 
 
+def _normalized_join_key(series, key):
+    values = series.astype("string").str.strip()
+    if key == "game_id":
+        # CSV history may infer numeric IDs while a live provider returns strings.
+        # Normalize integer-valued floats without changing meaningful leading zeros.
+        values = values.str.replace(r"^(-?\\d+)\\.0+$", r"\\1", regex=True)
+        return values
+    return values.str.casefold()
+
+
 def _minutes_between(previous, current):
     try:
         a = datetime.fromisoformat(str(previous).replace("Z", "+00:00"))
@@ -32,7 +42,7 @@ def append_and_compare(current_rows, history_path: Path, observed_at: str):
     current["observed_at"] = observed_at
     if history_path.exists():
         try:
-            old = pd.read_csv(history_path)
+            old = pd.read_csv(history_path, dtype={"game_id": "string"})
         except Exception:
             old = pd.DataFrame()
     else:
@@ -41,7 +51,16 @@ def append_and_compare(current_rows, history_path: Path, observed_at: str):
     if not old.empty and all(k in old for k in KEYS):
         old = old.sort_values("observed_at").drop_duplicates(KEYS, keep="last")
         compare_columns = [c for c in ("line", "odds", "odds_format", "captured_at", "observed_at") if c in old.columns]
-        merged = current.merge(old[KEYS + compare_columns], on=KEYS, how="left", suffixes=("_now", "_prior"))
+        match_keys = [f"__join_{key}" for key in KEYS]
+        current_match = current.copy()
+        old_match = old.copy()
+        for key, match_key in zip(KEYS, match_keys):
+            current_match[match_key] = _normalized_join_key(current_match[key], key)
+            old_match[match_key] = _normalized_join_key(old_match[key], key)
+        merged = current_match.merge(
+            old_match[match_keys + compare_columns],
+            on=match_keys, how="left", suffixes=("_now", "_prior"),
+        )
         for r in merged.to_dict("records"):
             if pd.isna(r.get("odds_prior")) and pd.isna(r.get("line_prior")):
                 continue
