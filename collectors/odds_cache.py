@@ -1,5 +1,6 @@
 """Fresh cache for the limited free-tier odds endpoint; slate dates are filtered separately."""
 from pathlib import Path
+from datetime import datetime, timezone
 import json
 import pandas as pd
 
@@ -46,3 +47,37 @@ def load_same_day_odds(path: Path, now, max_age_hours: float = 4.0):
         }
     except Exception:
         return None
+
+
+def load_odds_attempt(path: Path, now=None):
+    """Return a recent failed request attempt; successful/expired attempts do not block refresh."""
+    if not path.exists():
+        return None, None
+    try:
+        meta = json.loads(path.read_text(encoding="utf-8"))
+        attempted = pd.to_datetime(meta.get("attempted_at_utc"), utc=True, errors="coerce")
+        if pd.isna(attempted):
+            return None, None
+        current = pd.Timestamp(now or datetime.now(timezone.utc))
+        current = current.tz_localize("UTC") if current.tzinfo is None else current.tz_convert("UTC")
+        age_minutes = (current - attempted).total_seconds() / 60.0
+        if age_minutes < 0:
+            return None, None
+        status = str(meta.get("status", "")).upper()
+        cooldown = 360 if status == "RATE_LIMITED" else 60 if status == "ERROR" else 0
+        if cooldown and age_minutes < cooldown:
+            return meta, age_minutes
+        return None, age_minutes
+    except Exception:
+        return None, None
+
+
+def save_odds_attempt(path: Path, now=None, status="OK", error=None):
+    """Persist provider attempt state so repeated 429s do not consume request quota."""
+    current = pd.Timestamp(now or datetime.now(timezone.utc))
+    current = current.tz_localize("UTC") if current.tzinfo is None else current.tz_convert("UTC")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    payload = {"attempted_at_utc": current.isoformat(), "status": str(status).upper()}
+    if error:
+        payload["error"] = str(error).replace("\\n", " ")[:200]
+    path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
