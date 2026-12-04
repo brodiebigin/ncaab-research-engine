@@ -4,6 +4,13 @@ from pathlib import Path
 import pandas as pd
 
 
+def _team_alias_key(value: object) -> str:
+    """Use the projection model's canonical NCAA aliases for feature joins."""
+    from models.projection import _norm_team
+
+    return _norm_team(str(value))
+
+
 def append_team_factor_snapshot(
     path: Path,
     season: int,
@@ -28,7 +35,7 @@ def append_team_factor_snapshot(
         raise ValueError("Team factor snapshot requires a team column")
     snapshot["team"] = snapshot["team"].astype(str).str.strip()
     snapshot = snapshot[snapshot["team"].ne("") & snapshot["team"].ne("nan")].copy()
-    snapshot["_team_key"] = snapshot["team"].str.casefold().str.replace(r"\s+", " ", regex=True)
+    snapshot["_team_key"] = snapshot["team"].map(_team_alias_key)
     if snapshot["_team_key"].duplicated().any():
         raise ValueError("Team factor snapshot contains duplicate normalized team names")
 
@@ -46,9 +53,7 @@ def append_team_factor_snapshot(
     required = {"season", "team", "observed_at_utc"}
     if not required.issubset(combined.columns):
         raise ValueError("Feature history is missing its snapshot identity fields")
-    combined["_team_key"] = combined["team"].astype(str).str.strip().str.casefold().str.replace(
-        r"\s+", " ", regex=True
-    )
+    combined["_team_key"] = combined["team"].map(_team_alias_key)
     combined["_observed"] = pd.to_datetime(combined["observed_at_utc"], format="mixed", utc=True, errors="coerce")
     combined = combined.dropna(subset=["_observed"])
     combined = combined.drop_duplicates(
@@ -76,11 +81,9 @@ def select_team_factor_snapshot_asof(
     if not {"season", "team", "observed_at_utc"}.issubset(history.columns):
         raise ValueError("Feature history is missing snapshot identity fields")
 
-    team_key = " ".join(str(team).strip().casefold().split())
+    team_key = _team_alias_key(team)
     candidates = history.copy()
-    candidates["_team_key"] = candidates["team"].astype(str).str.strip().str.casefold().str.replace(
-        r"\s+", " ", regex=True
-    )
+    candidates["_team_key"] = candidates["team"].map(_team_alias_key)
     candidates["_observed"] = pd.to_datetime(
         candidates["observed_at_utc"], format="mixed", utc=True, errors="coerce"
     )
