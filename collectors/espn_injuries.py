@@ -3,6 +3,8 @@
 ESPN MBB injury coverage is sparse. An empty response means no injuries were
 listed by this endpoint, not that every player is confirmed available.
 """
+from datetime import datetime, timezone
+
 from collectors.http import get_json
 
 URLS = (
@@ -26,10 +28,12 @@ def _label(value):
 
 def fetch_injuries():
     payload = None
+    selected_url = ""
     last_error = None
     for url in URLS:
         try:
             payload = get_json(url, headers=HEADERS)
+            selected_url = url
             break
         except Exception as exc:
             last_error = exc
@@ -40,6 +44,7 @@ def fetch_injuries():
     entries = payload.get("injuries") or []
     if not isinstance(entries, list):
         raise ValueError("ESPN injury endpoint returned an unexpected injuries field")
+    fetched_at = datetime.now(timezone.utc).isoformat()
     rows = []
     for item in entries:
         if not isinstance(item, dict):
@@ -56,7 +61,10 @@ def fetch_injuries():
             "date": item.get("date") or item.get("updated") or "",
             "details": item.get("longComment") or item.get("shortComment") or item.get("details") or "",
             "source": "ESPN public men's college basketball injury feed",
-            "source_url": URL,
+            "source_url": selected_url or URL,
+            "fetched_at_utc": fetched_at,
+            "source_class": "SECONDARY_AGGREGATOR_REPORT",
+            "availability_confirmation": "NOT_CONFIRMED",
             "confirmed_available": False,
         })
     return rows, payload
