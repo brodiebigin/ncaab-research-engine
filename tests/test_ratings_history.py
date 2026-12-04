@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from app.ratings_history import append_ratings_snapshot, select_ratings_snapshot_asof
+from app.ratings_history import (append_ratings_snapshot, select_ratings_snapshot_asof, evaluate_ratings_history_backtest)
 
 
 class RatingsHistoryTests(unittest.TestCase):
@@ -47,6 +47,37 @@ class RatingsHistoryTests(unittest.TestCase):
                 append_ratings_snapshot(path, 2027, "not-a-time", frame.iloc[:1])
             with self.assertRaises(ValueError):
                 append_ratings_snapshot(path, 2027, "2026-12-04T12:00:00Z", frame)
+
+
+    def test_asof_replay_uses_only_snapshots_strictly_before_tip(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            schedule = root / "schedule.csv"
+            history_path = root / "ratings_history.csv"
+            pd.DataFrame([
+                {"game_id": "eligible", "date": "12/04/2026", "tip_time": "6:00 PM ET",
+                 "home_team": "Team A", "away_team": "Team B", "status": "final",
+                 "home_score": 80, "away_score": 70, "neutral_site": False},
+                {"game_id": "missing", "date": "12/04/2026", "tip_time": "6:00 PM ET",
+                 "home_team": "Team A", "away_team": "Team C", "status": "final",
+                 "home_score": 75, "away_score": 72, "neutral_site": True},
+            ]).to_csv(schedule, index=False)
+            pd.DataFrame([
+                {"team": "Team A", "season": 2027, "observed_at_utc": "2026-12-04T15:00:00Z",
+                 "adjoe": 110, "adjde": 95, "adjt": 68, "rank": 1},
+                {"team": "Team B", "season": 2027, "observed_at_utc": "2026-12-04T15:00:00Z",
+                 "adjoe": 100, "adjde": 105, "adjt": 66, "rank": 2},
+                # Exact tip is not pregame and must never be selected.
+                {"team": "Team B", "season": 2027, "observed_at_utc": "2026-12-04T23:00:00Z",
+                 "adjoe": 130, "adjde": 80, "adjt": 75, "rank": 3},
+            ]).to_csv(history_path, index=False)
+
+            rows, summary = evaluate_ratings_history_backtest(schedule, history_path)
+            self.assertEqual(list(rows["game_id"]), ["eligible"])
+            self.assertEqual(summary["games"], 1)
+            self.assertEqual(summary["missing_snapshots"], 1)
+            self.assertTrue(summary["strict_pre_tip_only"])
+            self.assertEqual(rows.iloc[0]["away_snapshot_at_utc"], "2026-12-04T15:00:00Z")
 
 
 if __name__ == "__main__":
