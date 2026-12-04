@@ -227,6 +227,57 @@ class TravelContextTests(unittest.TestCase):
         self.assertEqual(venues["30"]["home_venue_id"], "303")
         self.assertEqual(venues["30"]["city"], "Away City")
 
+
+    def test_home_venue_id_is_retained_when_schedule_has_no_venue_city(self):
+        schedule = schedule_fixture()
+        schedule.loc[len(schedule)] = {
+            "home_id": 30, "home_venue_id": 303, "venue_id": 999,
+            "venue_address_city": "Neutral City", "venue_address_state": "TN",
+            "away_id": 20, "away_venue_id": 202,
+        }
+        venues = build_team_home_venues(schedule)
+        self.assertIn("30", venues)
+        self.assertEqual(venues["30"]["home_venue_id"], "303")
+        self.assertIsNone(venues["30"]["city"])
+        self.assertEqual(venues["30"]["location_status"], "VENUE_ID_ONLY_UNLOCATED")
+
+    def test_exact_venue_pin_resolves_origin_without_city_metadata(self):
+        schedule = schedule_fixture()
+        schedule.loc[len(schedule)] = {
+            "home_id": 30, "home_venue_id": 303, "venue_id": 999,
+            "venue_address_city": "Neutral City", "venue_address_state": "TN",
+            "away_id": 20, "away_venue_id": 202,
+        }
+        game = {
+            "game_id": "origin-pin",
+            "date": "12/04/2026",
+            "tip_time": "7:00 PM ET",
+            "home_team_espn_id": "30",
+            "away_team_espn_id": "20",
+            "venue_id": "999",
+            "venue_city": "Neutral City",
+            "venue_state": "TN",
+            "neutral_site": True,
+        }
+        overrides = {
+            "303": {
+                "latitude": 36.2, "longitude": -85.4,
+                "source": "SPORTSDATAVERSE_CURATED_EXACT_VENUE",
+                "matched_place": "Exact Home Arena",
+                "geo_note": "Verified venue coordinate",
+            }
+        }
+        lookup, meta = build_travel_context(
+            [game], schedule, census_fixture(), FakeTimezoneFinder(), overrides
+        )
+        row = lookup["origin-pin"]
+        self.assertGreater(row["home_travel_distance_km"], 0)
+        self.assertEqual(row["home_origin_venue_id"], "303")
+        self.assertEqual(row["home_origin_location_status"], "GEO_POINT_RESOLVED")
+        self.assertEqual(row["home_origin_geo_source"], "SPORTSDATAVERSE_CURATED_EXACT_VENUE")
+        self.assertEqual(meta["team_home_venue_ids_known"], 3)
+        self.assertEqual(meta["team_home_venues_matched"], 2)
+
     def test_neutral_site_reports_both_distances_and_body_clock_shift(self):
         game = {
             "game_id": "game-1",
