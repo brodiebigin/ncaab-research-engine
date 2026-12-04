@@ -60,7 +60,7 @@ def fetch_player_stats(season: int) -> pd.DataFrame:
     url = f"{BASE}/getadvstats.php?year={season}&csv=1"
     raw = get_text(url, headers=BROWSER_HEADERS)
     frame = pd.read_csv(StringIO(raw), header=None, dtype=str)
-    if len(frame.columns) < 54:
+    if len(frame.columns) < 54 or len(frame.columns) > len(PLAYER_COLUMNS):
         raise ValueError(f"Torvik player export schema changed: {len(frame.columns)} columns")
     frame.columns = PLAYER_COLUMNS[:len(frame.columns)]
     return validate_player_stats(frame)
