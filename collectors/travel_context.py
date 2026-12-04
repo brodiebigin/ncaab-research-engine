@@ -449,8 +449,13 @@ def build_travel_context(games, schedule, census_places, timezone_finder=None, v
             if not origin:
                 continue
             origin_venue_id = origin["home_venue_id"]
+            manual_origin = (team_home_overrides or {}).get(str(team_id), {})
             result[f"{side}_origin_venue_id"] = origin_venue_id
-            result[f"{side}_origin_venue_name"] = origin.get("home_venue_name")
+            result[f"{side}_origin_venue_name"] = (
+                origin.get("home_venue_name") or manual_origin.get("home_venue_name")
+            )
+            result[f"{side}_origin_city"] = origin.get("city") or manual_origin.get("city")
+            result[f"{side}_origin_state"] = origin.get("state") or manual_origin.get("state")
             result[f"{side}_origin_location_status"] = origin.get("location_status", "VENUE_ID_ONLY_UNLOCATED")
             if origin.get("latitude") is not None and origin.get("longitude") is not None:
                 origin_point = {
@@ -464,6 +469,30 @@ def build_travel_context(games, schedule, census_places, timezone_finder=None, v
                 if not origin_point and origin.get("city") and origin.get("state"):
                     origin_point = census_places.get(
                         (normalize_place(origin["city"]), origin["state"])
+                    )
+            # A schedule may contain a city/state string that the gazetteer cannot
+            # resolve. Only after the automatic exact-ID and city/state paths fail
+            # may a sourced manual point or city/state fallback be considered.
+            if not origin_point and manual_origin:
+                if manual_origin.get("latitude") is not None and manual_origin.get("longitude") is not None:
+                    origin_point = {
+                        "latitude": manual_origin["latitude"],
+                        "longitude": manual_origin["longitude"],
+                        "source": manual_origin.get("source", "MANUAL_VERIFIED_TEAM_HOME_VENUE_POINT"),
+                        "geo_note": manual_origin.get("geo_note"),
+                    }
+                elif manual_origin.get("city") and manual_origin.get("state"):
+                    manual_city_point = census_places.get(
+                        (normalize_place(manual_origin["city"]), manual_origin["state"])
+                    )
+                    if manual_city_point:
+                        origin_point = dict(manual_city_point)
+                        origin_point["geo_note"] = manual_origin.get("geo_note")
+                if origin_point:
+                    result[f"{side}_origin_city"] = manual_origin.get("city") or result[f"{side}_origin_city"]
+                    result[f"{side}_origin_state"] = manual_origin.get("state") or result[f"{side}_origin_state"]
+                    result[f"{side}_origin_venue_name"] = (
+                        manual_origin.get("home_venue_name") or result[f"{side}_origin_venue_name"]
                     )
             if not origin_point:
                 result[f"{side}_origin_location_status"] = "VENUE_ID_KNOWN_COORDINATES_UNRESOLVED"
@@ -480,9 +509,9 @@ def build_travel_context(games, schedule, census_places, timezone_finder=None, v
             if origin_offset is not None and destination_offset is not None:
                 shift = round(destination_offset - origin_offset, 2)
             result[f"{side}_travel_distance_km"] = round(distance, 1)
-            result[f"{side}_origin_city"] = origin.get("city") or origin_point.get("matched_place")
+            result[f"{side}_origin_city"] = result.get(f"{side}_origin_city") or origin.get("city") or origin_point.get("matched_place")
             result[f"{side}_origin_venue_id"] = origin_venue_id
-            result[f"{side}_origin_state"] = origin.get("state")
+            result[f"{side}_origin_state"] = result.get(f"{side}_origin_state") or origin.get("state")
             result[f"{side}_origin_timezone"] = origin_tz
             result[f"{side}_origin_geo_source"] = origin_point["source"]
             result[f"{side}_origin_geo_note"] = origin_point.get("geo_note")
