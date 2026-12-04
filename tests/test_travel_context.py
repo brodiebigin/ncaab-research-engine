@@ -235,7 +235,7 @@ class TravelContextTests(unittest.TestCase):
 
         payload = (
             "team_espn_id,team_name,home_venue_id,home_venue_name,city,state,latitude,longitude,geo_source,source_url,source_note\n"
-            "2634,Tennessee State,manual:2634,Gentry Complex,Nashville,TN,36.1691,-86.8294,MANUAL_VERIFIED_TEAM_HOME_VENUE_POINT,https://example.org/source,Verified venue point\n"
+            "2634,Tennessee State,manual:2634,Gentry Complex,Nashville,TN,36.1691,-86.8294,MANUAL_CURATED_TEAM_HOME_VENUE_POINT,https://example.org/source,Verified venue point\n"
         )
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "team_home_venue_overrides.csv"
@@ -243,7 +243,7 @@ class TravelContextTests(unittest.TestCase):
             overrides = load_team_home_venue_overrides(path)
         self.assertEqual(overrides["2634"]["home_venue_name"], "Gentry Complex")
         self.assertEqual(overrides["2634"]["city"], "Nashville")
-        self.assertEqual(overrides["2634"]["source"], "MANUAL_VERIFIED_TEAM_HOME_VENUE_POINT")
+        self.assertEqual(overrides["2634"]["source"], "MANUAL_CURATED_TEAM_HOME_VENUE_POINT")
         self.assertIn("https://example.org/source", overrides["2634"]["geo_note"])
 
     def test_manual_team_home_override_supplies_missing_d1_origin(self):
@@ -256,7 +256,7 @@ class TravelContextTests(unittest.TestCase):
             "2634": {
                 "home_venue_id": "manual:2634", "home_venue_name": "Gentry Complex",
                 "city": "Nashville", "state": "TN", "latitude": 36.1691,
-                "longitude": -86.8294, "source": "MANUAL_VERIFIED_TEAM_HOME_VENUE_POINT",
+                "longitude": -86.8294, "source": "MANUAL_CURATED_TEAM_HOME_VENUE_POINT",
                 "geo_note": "Verified manual source",
             }
         }
@@ -266,7 +266,7 @@ class TravelContextTests(unittest.TestCase):
         row = lookup["manual-origin"]
         self.assertEqual(row["home_origin_city"], "Nashville")
         self.assertEqual(row["home_origin_venue_name"], "Gentry Complex")
-        self.assertEqual(row["home_origin_geo_source"], "MANUAL_VERIFIED_TEAM_HOME_VENUE_POINT")
+        self.assertEqual(row["home_origin_geo_source"], "MANUAL_CURATED_TEAM_HOME_VENUE_POINT")
         self.assertEqual(row["home_origin_geo_note"], "Verified manual source")
         self.assertGreater(row["home_travel_distance_km"], 0)
 
