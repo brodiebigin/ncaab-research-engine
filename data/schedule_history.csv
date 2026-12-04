@@ -1810,7 +1810,7 @@ game_id,date,tip_time,home_team,away_team,venue,neutral_site,status,home_score,a
 6654923,12/01/2026,9:30 PM ET,San Diego,Hawaii,,,final,69,68,NCAA.com scoreboard via ncaa-api.henrygd.me,
 6652707,12/01/2026,10:00 PM ET,Seattle U,Norfolk St.,,,final,89,38,NCAA.com scoreboard via ncaa-api.henrygd.me,
 6654426,12/01/2026,10:00 PM ET,UCLA,Oregon,,,final,88,73,NCAA.com scoreboard via ncaa-api.henrygd.me,
-6660636,12/04/2026,4:00 PM ET,Prairie View,Jarvis Christian,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,
+6660636,12/04/2026,4:00 PM ET,Prairie View,Jarvis Christian,William J. Nicks Building,False,pre,0.0,0.0,NCAA.com scoreboard via ncaa-api.henrygd.me,espn:401926079
 6655976,12/04/2026,5:00 PM ET,Tennessee St.,Grambling,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,
 6652594,12/04/2026,6:00 PM ET,Bryant,Brown,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,
 6652937,12/04/2026,6:00 PM ET,New Haven,Columbia,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,
@@ -1825,12 +1825,9 @@ game_id,date,tip_time,home_team,away_team,venue,neutral_site,status,home_score,a
 6654874,12/04/2026,7:00 PM ET,Marist,Sacred Heart,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,
 6654944,12/04/2026,7:00 PM ET,Duke,Harvard,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,
 6655400,12/04/2026,7:00 PM ET,FDU,Lafayette,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,
-6652303,12/04/2026,8:00 PM ET,UNI,Wartburg,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,
+6652303,12/04/2026,8:00 PM ET,UNI,Wartburg,McLeod Center,False,pre,0.0,0.0,NCAA.com scoreboard via ncaa-api.henrygd.me,espn:401927390
 6652804,12/04/2026,8:00 PM ET,North Texas,Bradley,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,
 6655637,12/04/2026,8:00 PM ET,Rice,Sam Houston,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,
 6655641,12/04/2026,8:00 PM ET,Loyola Chicago,Augustana (IL),,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,
 6652708,12/04/2026,8:30 PM ET,Norfolk St.,Florida A&M,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,
-6654924,12/04/2026,10:00 PM ET,LMU (CA),Hawaii,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,
-espn:401926079,2026-12-04,4:00 PM ET,Prairie View,Jarvis Chrstn,William J. Nicks Building,False,STATUS_SCHEDULED,0,0,ESPN public scoreboard; absent from NCAA daily feed,
-espn:401927390,2026-12-04,8:00 PM ET,Northern Iowa,Wartburg,McLeod Center,False,STATUS_SCHEDULED,0,0,ESPN public scoreboard; absent from NCAA daily feed,
-espn:401917557,2026-12-04,10:00 PM ET,LMU,Hawai'i,Gersten Pavilion,False,STATUS_SCHEDULED,0,0,ESPN public scoreboard; absent from NCAA daily feed,
+6654924,12/04/2026,10:00 PM ET,LMU (CA),Hawaii,Gersten Pavilion,False,pre,0.0,0.0,NCAA.com scoreboard via ncaa-api.henrygd.me,espn:401917557

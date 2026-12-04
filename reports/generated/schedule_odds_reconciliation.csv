@@ -13,13 +13,10 @@ schedule_game_id,home_team,away_team,odds_game_found,odds_game_id,status
 6654855,Siena,Merrimack,True,1641449395.0,MATCHED
 6654874,Marist,Sacred Heart,True,1641448406.0,MATCHED
 6654944,Duke,Harvard,True,1641441018.0,MATCHED
-6655400,FDU,Lafayette,False,,NO_ODDS_GAME_MATCH
+6655400,FDU,Lafayette,True,1641441019.0,MATCHED
 6652303,UNI,Wartburg,False,,NO_ODDS_GAME_MATCH
 6652804,North Texas,Bradley,True,1641449409.0,MATCHED
-6655637,Rice,Sam Houston,False,,NO_ODDS_GAME_MATCH
+6655637,Rice,Sam Houston,True,1641448419.0,MATCHED
 6655641,Loyola Chicago,Augustana (IL),False,,NO_ODDS_GAME_MATCH
 6652708,Norfolk St.,Florida A&M,False,,NO_ODDS_GAME_MATCH
-6654924,LMU (CA),Hawaii,False,,NO_ODDS_GAME_MATCH
-espn:401926079,Prairie View,Jarvis Chrstn,False,,NO_ODDS_GAME_MATCH
-espn:401927390,Northern Iowa,Wartburg,False,,NO_ODDS_GAME_MATCH
-espn:401917557,LMU,Hawai'i,False,,NO_ODDS_GAME_MATCH
+6654924,LMU (CA),Hawaii,True,1641448431.0,MATCHED

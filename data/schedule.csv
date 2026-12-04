@@ -20,6 +20,3 @@ game_id,date,tip_time,home_team,away_team,venue,neutral_site,status,home_score,a
 6655641,12/04/2026,8:00 PM ET,Loyola Chicago,Augustana (IL),,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me
 6652708,12/04/2026,8:30 PM ET,Norfolk St.,Florida A&M,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me
 6654924,12/04/2026,10:00 PM ET,LMU (CA),Hawaii,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me
-espn:401926079,2026-12-04,4:00 PM ET,Prairie View,Jarvis Chrstn,William J. Nicks Building,False,STATUS_SCHEDULED,0,0,ESPN public scoreboard; absent from NCAA daily feed
-espn:401927390,2026-12-04,8:00 PM ET,Northern Iowa,Wartburg,McLeod Center,False,STATUS_SCHEDULED,0,0,ESPN public scoreboard; absent from NCAA daily feed
-espn:401917557,2026-12-04,10:00 PM ET,LMU,Hawai'i,Gersten Pavilion,False,STATUS_SCHEDULED,0,0,ESPN public scoreboard; absent from NCAA daily feed

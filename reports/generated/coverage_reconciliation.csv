@@ -1,5 +1,5 @@
 game_id,date,tip_time,home_team,away_team,projection_status,home_rating_found,away_rating_found,missing_team_names,opponent_classification,classification_sources,reason
-6660636,12/04/2026,4:00 PM ET,Prairie View,Jarvis Christian,MISSING_TEAM_RATING,False,False,Prairie View; Jarvis Christian,,,"Unresolved team rating; verify alias, classification, and ratings-source coverage"
+6660636,12/04/2026,4:00 PM ET,Prairie View,Jarvis Christian,NON_NCAA_DI_OPPONENT,True,False,Jarvis Christian,Jarvis Christian: NAIA,https://www.naia.org/wp-content/uploads/2026/11/2026-Fall-Scholar-Athletes_Institution.pdf,"Opponent classification verified; no NCAA-DI rating expected, so no rating was fabricated"
 6655976,12/04/2026,5:00 PM ET,Tennessee St.,Grambling,PROJECTED,True,True,,,,Both teams matched the ratings lookup
 6652594,12/04/2026,6:00 PM ET,Bryant,Brown,PROJECTED,True,True,,,,Both teams matched the ratings lookup
 6652937,12/04/2026,6:00 PM ET,New Haven,Columbia,PROJECTED,True,True,,,,Both teams matched the ratings lookup
@@ -13,13 +13,10 @@ game_id,date,tip_time,home_team,away_team,projection_status,home_rating_found,aw
 6654855,12/04/2026,7:00 PM ET,Siena,Merrimack,PROJECTED,True,True,,,,Both teams matched the ratings lookup
 6654874,12/04/2026,7:00 PM ET,Marist,Sacred Heart,PROJECTED,True,True,,,,Both teams matched the ratings lookup
 6654944,12/04/2026,7:00 PM ET,Duke,Harvard,PROJECTED,True,True,,,,Both teams matched the ratings lookup
-6655400,12/04/2026,7:00 PM ET,FDU,Lafayette,MISSING_TEAM_RATING,False,True,FDU,,,"Unresolved team rating; verify alias, classification, and ratings-source coverage"
-6652303,12/04/2026,8:00 PM ET,UNI,Wartburg,MISSING_TEAM_RATING,False,False,UNI; Wartburg,,,"Unresolved team rating; verify alias, classification, and ratings-source coverage"
+6655400,12/04/2026,7:00 PM ET,FDU,Lafayette,PROJECTED,True,True,,,,Both teams matched the ratings lookup
+6652303,12/04/2026,8:00 PM ET,UNI,Wartburg,NON_NCAA_DI_OPPONENT,True,False,Wartburg,Wartburg: NCAA Division III,https://web3.ncaa.org/directory/orgDetail?id=750,"Opponent classification verified; no NCAA-DI rating expected, so no rating was fabricated"
 6652804,12/04/2026,8:00 PM ET,North Texas,Bradley,PROJECTED,True,True,,,,Both teams matched the ratings lookup
-6655637,12/04/2026,8:00 PM ET,Rice,Sam Houston,MISSING_TEAM_RATING,True,False,Sam Houston,,,"Unresolved team rating; verify alias, classification, and ratings-source coverage"
-6655641,12/04/2026,8:00 PM ET,Loyola Chicago,Augustana (IL),MISSING_TEAM_RATING,True,False,Augustana (IL),,,"Unresolved team rating; verify alias, classification, and ratings-source coverage"
+6655637,12/04/2026,8:00 PM ET,Rice,Sam Houston,PROJECTED,True,True,,,,Both teams matched the ratings lookup
+6655641,12/04/2026,8:00 PM ET,Loyola Chicago,Augustana (IL),NON_NCAA_DI_OPPONENT,True,False,Augustana (IL),Augustana (IL): NCAA Division III,https://web3.ncaa.org/directory/orgDetail?id=40,"Opponent classification verified; no NCAA-DI rating expected, so no rating was fabricated"
 6652708,12/04/2026,8:30 PM ET,Norfolk St.,Florida A&M,PROJECTED,True,True,,,,Both teams matched the ratings lookup
-6654924,12/04/2026,10:00 PM ET,LMU (CA),Hawaii,MISSING_TEAM_RATING,False,True,LMU (CA),,,"Unresolved team rating; verify alias, classification, and ratings-source coverage"
-espn:401926079,2026-12-04,4:00 PM ET,Prairie View,Jarvis Chrstn,MISSING_TEAM_RATING,False,False,Prairie View; Jarvis Chrstn,,,"Unresolved team rating; verify alias, classification, and ratings-source coverage"
-espn:401927390,2026-12-04,8:00 PM ET,Northern Iowa,Wartburg,MISSING_TEAM_RATING,True,False,Wartburg,,,"Unresolved team rating; verify alias, classification, and ratings-source coverage"
-espn:401917557,2026-12-04,10:00 PM ET,LMU,Hawai'i,MISSING_TEAM_RATING,False,True,LMU,,,"Unresolved team rating; verify alias, classification, and ratings-source coverage"
+6654924,12/04/2026,10:00 PM ET,LMU (CA),Hawaii,PROJECTED,True,True,,,,Both teams matched the ratings lookup
