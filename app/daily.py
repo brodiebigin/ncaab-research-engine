@@ -14,7 +14,7 @@ from .config import DATA, REPORTS, TRACKER
 from collectors.torvik import fetch_ratings, validate_ratings
 from collectors.torvik_factors import fetch_team_factors, validate_team_factors
 from collectors.torvik_players import fetch_player_stats, validate_player_stats
-from collectors.espn_player_box import fetch_player_profiles as fetch_espn_player_profiles, fetch_team_four_factors as fetch_espn_team_four_factors, load_profile_cache as load_espn_profile_cache
+from collectors.espn_player_box import fetch_player_profiles as fetch_espn_player_profiles, fetch_team_four_factors as fetch_espn_team_four_factors, load_team_four_factors_cache as load_espn_team_factors_cache, load_profile_cache as load_espn_profile_cache
 from collectors.espn_injuries import fetch_injuries
 from collectors.availability_changes import fetch_availability_changes
 from collectors.investigative_research import build_investigative_research
@@ -585,9 +585,25 @@ def main():
             factors_status = "ERROR"
     if team_factors.empty or factors_status == "STALE_CACHE":
         try:
-            espn_team_factors, espn_factors_meta = fetch_espn_team_four_factors(
-                season, now=now, max_age_hours=48.0, minimum_games=2
-            )
+            try:
+                espn_team_factors, espn_factors_meta = fetch_espn_team_four_factors(
+                    season, now=now, max_age_hours=48.0, minimum_games=2
+                )
+                # Preserve the full source cache before limiting the model input to D-I.
+                save_csv(DATA / "espn_team_factors.csv", espn_team_factors.to_dict("records"))
+                save_json(DATA / "espn_team_factors_meta.json", espn_factors_meta)
+                factors_status = "ESPN_TEAM_BOX_FALLBACK"
+            except Exception as live_espn_exc:
+                espn_team_factors, espn_factors_meta = load_espn_team_factors_cache(
+                    DATA / "espn_team_factors_meta.json",
+                    DATA / "espn_team_factors.csv",
+                    season, now=now, max_age_hours=48.0, minimum_rows=300,
+                )
+                factors_status = "ESPN_TEAM_BOX_CACHED"
+                factors_detail += (
+                    f"; live ESPN refresh unavailable ({str(live_espn_exc)[:100]}); "
+                    f"reused same-season ESPN cache aged {espn_factors_meta['cache_age_hours']:.1f}h."
+                )
             # ESPN's season file also contains non-D-I opponents. Keep only
             # teams represented in the validated D-I ratings universe before
             # alias checks, history writes, or model joins.
@@ -603,21 +619,19 @@ def main():
                 100.0 * len(team_factors) / max(1, ratings["team"].nunique()), 2
             )
             factors_fetched_at = espn_factors_meta["source_updated_at_utc"]
-            factors_status = "ESPN_TEAM_BOX_FALLBACK"
             factors_detail += (
                 f"; using ESPN/SportsDataverse team-game box-score Four Factors, "
-                f"source asset age {espn_factors_meta['freshness_age_hours']:.1f}h, "
+                f"source asset age {espn_factors_meta.get('freshness_age_hours', espn_factors_meta.get('cache_age_hours')):.1f}h, "
                 f"{espn_factors_meta['paired_team_games']} paired games, "
                 f"{espn_factors_meta['rated_d1_factor_team_rows']} rated D-I teams "
                 f"({espn_factors_meta['rated_d1_team_coverage_pct']:.1f}% coverage), "
                 f"minimum {espn_factors_meta['minimum_games']} games/team; "
                 "early-season effects are shrunk by sample size."
             )
-            save_csv(DATA / "espn_team_factors.csv", team_factors.to_dict("records"))
             save_json(DATA / "espn_team_factors_meta.json", espn_factors_meta)
         except Exception as espn_factor_exc:
             factors_detail += (
-                f"; ESPN team-box fallback unavailable: {str(espn_factor_exc)[:140]}"
+                f"; ESPN team-box fallback/cache unavailable: {str(espn_factor_exc)[:140]}"
             )
     if not team_factors.empty:
         try:
