@@ -7,6 +7,8 @@ ESPN competition; it never estimates halftime scores from final scores.
 from __future__ import annotations
 
 import math
+import csv
+from pathlib import Path
 from collectors.http import get_json
 
 SUMMARY_URL = (
@@ -119,3 +121,64 @@ def extract_first_half_scores_from_scoreboard(payload: dict) -> list[dict]:
         result["source"] = "ESPN public scoreboard competitor period line scores"
         rows.append(result)
     return rows
+
+
+FIRST_HALF_ARCHIVE_FIELDS = (
+    "event_id", "date", "home_team_id", "away_team_id", "home_team",
+    "away_team", "home_first_half_score", "away_first_half_score",
+    "source", "observed_at_utc",
+)
+
+
+def append_first_half_results(path, rows, observed_at_utc):
+    """Append verified results idempotently; retain changed scores as new observations.
+
+    A repeated event with identical first-half scores is ignored. If ESPN later
+    corrects a score, the changed score pair is appended as a new observation
+    rather than overwriting the prior record.
+    """
+    archive = Path(path)
+    archive.parent.mkdir(parents=True, exist_ok=True)
+    existing_keys = set()
+    existing_count = 0
+    if archive.exists() and archive.stat().st_size:
+        with archive.open("r", newline="", encoding="utf-8") as handle:
+            reader = csv.DictReader(handle)
+            for row in reader:
+                existing_count += 1
+                existing_keys.add((
+                    str(row.get("event_id") or "").strip(),
+                    str(row.get("home_first_half_score") or "").strip(),
+                    str(row.get("away_first_half_score") or "").strip(),
+                ))
+
+    additions = []
+    for source_row in rows or []:
+        row = dict(source_row)
+        event_id = str(row.get("event_id") or "").strip()
+        home_score = _score(row.get("home_first_half_score"))
+        away_score = _score(row.get("away_first_half_score"))
+        if not event_id or home_score is None or away_score is None:
+            continue
+        key = (event_id, str(home_score), str(away_score))
+        if key in existing_keys:
+            continue
+        record = {field: row.get(field) for field in FIRST_HALF_ARCHIVE_FIELDS}
+        record["event_id"] = event_id
+        record["home_first_half_score"] = home_score
+        record["away_first_half_score"] = away_score
+        record["observed_at_utc"] = observed_at_utc
+        additions.append(record)
+        existing_keys.add(key)
+
+    write_header = not archive.exists() or archive.stat().st_size == 0
+    if additions:
+        with archive.open("a", newline="", encoding="utf-8") as handle:
+            writer = csv.DictWriter(handle, fieldnames=FIRST_HALF_ARCHIVE_FIELDS)
+            if write_header:
+                writer.writeheader()
+            writer.writerows(additions)
+    return {
+        "appended": len(additions),
+        "total_observations": existing_count + len(additions),
+    }
