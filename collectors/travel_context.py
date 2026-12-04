@@ -406,6 +406,10 @@ def build_travel_context(games, schedule, census_places, timezone_finder=None, v
             "away_origin_city": None,
             "home_origin_venue_id": None,
             "away_origin_venue_id": None,
+            "home_origin_venue_name": None,
+            "away_origin_venue_name": None,
+            "home_origin_geo_note": None,
+            "away_origin_geo_note": None,
             "home_origin_geo_note": None,
             "away_origin_geo_note": None,
             "home_origin_state": None,
@@ -445,6 +449,8 @@ def build_travel_context(games, schedule, census_places, timezone_finder=None, v
             result[f"{side}_travel_distance_km"] = round(distance, 1)
             result[f"{side}_origin_city"] = origin["city"]
             result[f"{side}_origin_venue_id"] = origin["home_venue_id"]
+            result[f"{side}_origin_venue_name"] = origin.get("home_venue_name")
+            result[f"{side}_origin_geo_note"] = origin_point.get("geo_note") or origin.get("geo_note")
             result[f"{side}_origin_state"] = origin["state"]
             result[f"{side}_origin_timezone"] = origin_tz
             result[f"{side}_origin_geo_source"] = origin_point["source"]
