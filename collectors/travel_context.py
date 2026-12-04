@@ -34,6 +34,8 @@ CENSUS_COSUBS_URL = (
     "https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2024_Gazetteer/"
     "2024_Gaz_cousubs_national.zip"
 )
+CURATED_PLACES_URL = "https://raw.githubusercontent.com/sportsdataverse/sdv-reference-data/main/curated/espn_venue_places.csv"
+CURATED_OVERRIDES_URL = "https://raw.githubusercontent.com/sportsdataverse/sdv-reference-data/main/curated/espn_venue_overrides.csv"
 USER_AGENT = "NCAABResearchEngine/0.1 (travel context; source: SportsDataverse and US Census)"
 STATE_NAMES = {
     "alabama":"AL","alaska":"AK","arizona":"AZ","arkansas":"AR","california":"CA",
@@ -67,6 +69,16 @@ def normalize_state(value):
     if len(raw) == 2:
         return raw.upper()
     return STATE_NAMES.get(normalize_place(raw), raw.upper())
+
+
+def canonical_venue_id(value):
+    raw = str(value or "").strip()
+    if not raw:
+        return ""
+    try:
+        return str(int(float(raw)))
+    except (TypeError, ValueError, OverflowError):
+        return raw
 
 
 def haversine_km(lat1, lon1, lat2, lon2):
@@ -143,17 +155,77 @@ def load_census_places(session=requests):
     response = session.get(CENSUS_URL, headers={"User-Agent": USER_AGENT}, timeout=120)
     response.raise_for_status()
     places = parse_census_gazetteer_zip(response.content)
-    subdivisions_response = session.get(
-        CENSUS_COSUBS_URL, headers={"User-Agent": USER_AGENT}, timeout=120
-    )
-    subdivisions_response.raise_for_status()
-    subdivisions = parse_census_gazetteer_zip(
-        subdivisions_response.content,
-        source="US_CENSUS_2024_GAZETTEER_COUNTY_SUBDIVISION_INTERNAL_POINT",
-    )
-    for key, point in subdivisions.items():
-        places.setdefault(key, point)
+    try:
+        subdivisions_response = session.get(
+            CENSUS_COSUBS_URL, headers={"User-Agent": USER_AGENT}, timeout=120
+        )
+        subdivisions_response.raise_for_status()
+        subdivisions = parse_census_gazetteer_zip(
+            subdivisions_response.content,
+            source="US_CENSUS_2024_GAZETTEER_COUNTY_SUBDIVISION_INTERNAL_POINT",
+        )
+        for key, point in subdivisions.items():
+            places.setdefault(key, point)
+        places["__meta__"] = {
+            "county_subdivisions_status": "OK",
+            "county_subdivisions_places": len(subdivisions),
+        }
+    except Exception as exc:
+        # Preserve the working Places geocoder if the optional town fallback is down.
+        places["__meta__"] = {
+            "county_subdivisions_status": "UNAVAILABLE",
+            "county_subdivisions_places": 0,
+            "county_subdivisions_error": str(exc)[:160],
+        }
     return places
+
+
+def load_curated_venue_places(session=requests):
+    """Optional curated campus/town and international place points from SportsDataverse."""
+    response = session.get(CURATED_PLACES_URL, headers={"User-Agent": USER_AGENT}, timeout=60)
+    response.raise_for_status()
+    places = {}
+    for row in csv.DictReader(io.StringIO(response.text)):
+        try:
+            lat, lon = float(row["latitude"]), float(row["longitude"])
+        except (TypeError, ValueError, KeyError):
+            continue
+        city = str(row.get("city") or "").strip()
+        state = normalize_state(row.get("state"))
+        if not city or not state or not (-90 <= lat <= 90 and -180 <= lon <= 180):
+            continue
+        places[(normalize_place(city), state)] = {
+            "latitude": lat, "longitude": lon,
+            "source": "SPORTSDATAVERSE_CURATED_VENUE_PLACE",
+            "matched_place": city,
+            "geo_note": str(row.get("note") or "").strip(),
+            "country": row.get("country"),
+        }
+    return places
+
+
+def load_curated_venue_overrides(session=requests):
+    """Optional exact ESPN venue-id pins; incomplete rows are ignored."""
+    response = session.get(CURATED_OVERRIDES_URL, headers={"User-Agent": USER_AGENT}, timeout=60)
+    response.raise_for_status()
+    overrides = {}
+    for row in csv.DictReader(io.StringIO(response.text)):
+        venue_id = canonical_venue_id(row.get("venue_id"))
+        if not venue_id:
+            continue
+        try:
+            lat, lon = float(row.get("latitude")), float(row.get("longitude"))
+        except (TypeError, ValueError, KeyError):
+            continue
+        if not (-90 <= lat <= 90 and -180 <= lon <= 180):
+            continue
+        overrides[venue_id] = {
+            "latitude": lat, "longitude": lon,
+            "source": "SPORTSDATAVERSE_CURATED_EXACT_VENUE",
+            "matched_place": str(row.get("city") or venue_id),
+            "geo_note": str(row.get("note") or "").strip(),
+        }
+    return overrides
 
 
 def build_team_home_venues(schedule):
@@ -251,7 +323,7 @@ def _offset_hours(zone_name, instant_utc):
         return None
 
 
-def build_travel_context(games, schedule, census_places, timezone_finder=None):
+def build_travel_context(games, schedule, census_places, timezone_finder=None, venue_overrides=None):
     """Build descriptive travel proxies keyed by the canonical schedule game_id.
 
     Origins are teams' registered home venues. Destinations are the actual game's
@@ -264,9 +336,13 @@ def build_travel_context(games, schedule, census_places, timezone_finder=None):
         game_id = str(game.get("game_id") or "").strip()
         if not game_id:
             continue
+        venue_id = canonical_venue_id(game.get("venue_id"))
+        overrides = venue_overrides or {}
+        destination = overrides.get(venue_id)
         venue_city = str(game.get("venue_city") or "").strip()
         venue_state = normalize_state(game.get("venue_state"))
-        destination = census_places.get((normalize_place(venue_city), venue_state))
+        if not destination:
+            destination = census_places.get((normalize_place(venue_city), venue_state))
         if not destination:
             continue
         instant_utc = _tip_datetime_eastern(game)
@@ -277,10 +353,11 @@ def build_travel_context(games, schedule, census_places, timezone_finder=None):
         )
         result = {
             "travel_assessment": "PARTIAL_UNKNOWN_HOME_ORIGIN",
-            "travel_distance_basis": "GREAT_CIRCLE_DISTANCE_BETWEEN_CENSUS_CITY_INTERNAL_POINTS",
+            "travel_distance_basis": "GREAT_CIRCLE_DISTANCE_BETWEEN_VERIFIED_GEO_POINTS",
             "travel_time_status": "NOT_AVAILABLE_NO_VERIFIED_ROUTING_DATA",
             "venue_geo_source": destination["source"],
             "venue_geo_place": destination.get("matched_place"),
+            "venue_geo_note": destination.get("geo_note"),
             "venue_timezone": destination_tz,
             "venue_local_tip_time": venue_local_tip,
             "tip_time_basis": (
@@ -291,6 +368,10 @@ def build_travel_context(games, schedule, census_places, timezone_finder=None):
             "away_travel_distance_km": None,
             "home_origin_city": None,
             "away_origin_city": None,
+            "home_origin_venue_id": None,
+            "away_origin_venue_id": None,
+            "home_origin_geo_note": None,
+            "away_origin_geo_note": None,
             "home_origin_state": None,
             "away_origin_state": None,
             "home_origin_timezone": None,
@@ -305,7 +386,7 @@ def build_travel_context(games, schedule, census_places, timezone_finder=None):
             origin = home_venues.get(team_id)
             if not origin:
                 continue
-            origin_point = census_places.get((normalize_place(origin["city"]), origin["state"]))
+            origin_point = overrides.get(origin["home_venue_id"]) or census_places.get((normalize_place(origin["city"]), origin["state"]))
             if not origin_point:
                 continue
             distance = haversine_km(
@@ -320,12 +401,14 @@ def build_travel_context(games, schedule, census_places, timezone_finder=None):
                 shift = round(destination_offset - origin_offset, 2)
             result[f"{side}_travel_distance_km"] = round(distance, 1)
             result[f"{side}_origin_city"] = origin["city"]
+            result[f"{side}_origin_venue_id"] = origin["home_venue_id"]
             result[f"{side}_origin_state"] = origin["state"]
             result[f"{side}_origin_timezone"] = origin_tz
             result[f"{side}_origin_geo_source"] = origin_point["source"]
+            result[f"{side}_origin_geo_note"] = origin_point.get("geo_note")
             result[f"{side}_timezone_shift_hours"] = shift
         if result["home_travel_distance_km"] is not None and result["away_travel_distance_km"] is not None:
-            result["travel_assessment"] = "CITY_CENTROID_DISTANCE_CONTEXT"
+            result["travel_assessment"] = "VERIFIED_GEO_POINT_DISTANCE_CONTEXT"
             rows_with_both += 1
         elif result["home_travel_distance_km"] is not None or result["away_travel_distance_km"] is not None:
             result["travel_assessment"] = "PARTIAL_HOME_OR_AWAY_TRAVEL_CONTEXT"
@@ -347,5 +430,19 @@ def fetch_travel_context(games, season=None):
         season = current.year + 1 if current.month >= 7 else current.year
     schedule = load_mbb_schedule(season)
     places = load_census_places()
+    try:
+        curated_places = load_curated_venue_places()
+    except Exception:
+        curated_places = {}
+    places.update(curated_places)
+    try:
+        overrides = load_curated_venue_overrides()
+    except Exception:
+        overrides = {}
     finder = TimezoneFinder(in_memory=True) if TimezoneFinder is not None else None
-    return build_travel_context(games, schedule, places, finder)
+    geo_source_meta = places.pop("__meta__", {})
+    lookup, meta = build_travel_context(games, schedule, places, finder, overrides)
+    meta.update(geo_source_meta)
+    meta["curated_place_points"] = len(curated_places)
+    meta["exact_venue_overrides"] = len(overrides)
+    return lookup, meta

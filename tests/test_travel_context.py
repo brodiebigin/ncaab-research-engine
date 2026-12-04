@@ -9,6 +9,8 @@ from collectors.travel_context import (
     build_travel_context,
     haversine_km,
     load_census_places,
+    load_curated_venue_places,
+    load_curated_venue_overrides,
     parse_census_gazetteer_zip,
 )
 
@@ -60,6 +62,31 @@ class FakeCensusSession:
         if "cousubs_national" in url:
             return FakeCensusResponse(self.subdivisions_zip)
         raise AssertionError(f"Unexpected Census URL: {url}")
+
+
+
+
+class FailingSubdivisionSession(FakeCensusSession):
+    def get(self, url, **kwargs):
+        if "cousubs_national" in url:
+            raise RuntimeError("county subdivision feed unavailable")
+        return super().get(url, **kwargs)
+
+
+class FakeTextResponse:
+    def __init__(self, text):
+        self.text = text
+
+    def raise_for_status(self):
+        return None
+
+
+class FakeTextSession:
+    def __init__(self, text):
+        self.response = FakeTextResponse(text)
+
+    def get(self, *args, **kwargs):
+        return self.response
 
 
 def schedule_fixture():
@@ -119,6 +146,68 @@ class TravelContextTests(unittest.TestCase):
         )
         self.assertEqual(places[("home city", "NC")]["latitude"], 35.0)
 
+
+
+    def test_census_places_survive_optional_county_subdivision_outage(self):
+        place_payload = (
+            "USPS\tNAME\tALAND\tINTPTLAT\tINTPTLONG\n"
+            "NC\tHome City city\t100000\t35.0\t-78.0\n"
+        )
+        places = load_census_places(FailingSubdivisionSession(
+            census_zip("2024_Gaz_place_national.txt", place_payload), b""
+        ))
+        self.assertEqual(places[("home city", "NC")]["latitude"], 35.0)
+        self.assertEqual(places["__meta__"]["county_subdivisions_status"], "UNAVAILABLE")
+
+    def test_curated_places_and_exact_venue_overrides_are_parsed(self):
+        places_csv = (
+            "city,state,country,latitude,longitude,elevation_m,note\n"
+            "University Park,PA,US,40.81,-77.86,,Penn State campus\n"
+        )
+        places = load_curated_venue_places(FakeTextSession(places_csv))
+        self.assertEqual(places[("university park", "PA")]["latitude"], 40.81)
+        self.assertEqual(places[("university park", "PA")]["source"], "SPORTSDATAVERSE_CURATED_VENUE_PLACE")
+        self.assertEqual(places[("university park", "PA")]["geo_note"], "Penn State campus")
+
+        overrides_csv = (
+            "venue_id,city,state,country,latitude,longitude,elevation_m,note\n"
+            "2014,,,,39.01,-104.88,,Clune Arena\n"
+            "1943,Lahaina,,,,,,missing coordinates\n"
+        )
+        overrides = load_curated_venue_overrides(FakeTextSession(overrides_csv))
+        self.assertEqual(overrides["2014"]["latitude"], 39.01)
+        self.assertEqual(overrides["2014"]["source"], "SPORTSDATAVERSE_CURATED_EXACT_VENUE")
+        self.assertEqual(overrides["2014"]["geo_note"], "Clune Arena")
+        self.assertNotIn("1943", overrides)
+
+    def test_exact_venue_pin_overrides_city_centroid(self):
+        game = {
+            "game_id": "pinned", "date": "12/04/2026", "tip_time": "7:00 PM ET",
+            "home_team_espn_id": "10", "away_team_espn_id": "20",
+            "venue_id": "999", "venue_city": "Neutral City", "venue_state": "TN",
+            "neutral_site": True,
+        }
+        overrides = {
+            "999": {
+                "latitude": 36.5, "longitude": -86.5,
+                "source": "SPORTSDATAVERSE_CURATED_EXACT_VENUE",
+                "matched_place": "Exact Arena",
+                "geo_note": "Exact arena pin",
+            },
+            "101": {
+                "latitude": 35.1, "longitude": -78.1,
+                "source": "SPORTSDATAVERSE_CURATED_EXACT_VENUE",
+                "matched_place": "Home Arena",
+            },
+        }
+        lookup, _ = build_travel_context(
+            [game], schedule_fixture(), census_fixture(), FakeTimezoneFinder(), overrides
+        )
+        self.assertEqual(lookup["pinned"]["venue_geo_source"], "SPORTSDATAVERSE_CURATED_EXACT_VENUE")
+        self.assertEqual(lookup["pinned"]["venue_geo_place"], "Exact Arena")
+        self.assertEqual(lookup["pinned"]["venue_geo_note"], "Exact arena pin")
+        self.assertEqual(lookup["pinned"]["home_origin_geo_source"], "SPORTSDATAVERSE_CURATED_EXACT_VENUE")
+
     def test_team_home_venue_lookup_uses_registered_venue_id(self):
         venues = build_team_home_venues(schedule_fixture())
         self.assertEqual(venues["10"]["home_venue_id"], "101")
@@ -158,7 +247,7 @@ class TravelContextTests(unittest.TestCase):
         self.assertEqual(row["home_timezone_shift_hours"], 0.0)
         self.assertEqual(row["away_timezone_shift_hours"], 1.0)
         self.assertTrue(row["venue_local_tip_time"].startswith("2026-12-04T19:00:00"))
-        self.assertEqual(row["travel_assessment"], "CITY_CENTROID_DISTANCE_CONTEXT")
+        self.assertEqual(row["travel_assessment"], "VERIFIED_GEO_POINT_DISTANCE_CONTEXT")
         self.assertEqual(row["travel_time_status"], "NOT_AVAILABLE_NO_VERIFIED_ROUTING_DATA")
         self.assertEqual(meta["games_with_both_team_origins"], 1)
 
