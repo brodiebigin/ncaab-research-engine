@@ -39,6 +39,7 @@ from .backtest import (
     append_model_market_history, build_model_comparison,
 )
 from .clv import update_clv_all
+from .feature_history import append_team_factor_snapshot
 
 # Opponents verified not to be NCAA Division I. Their ratings are intentionally
 # not fabricated or borrowed from an NCAA-DI team. Sources are retained in reports.
@@ -546,8 +547,10 @@ def main():
             status.append({"feed":"Bart Torvik ratings","status":"ERROR","rows":0,"detail":str(exc)[:220]})
 
     factors_lookup = {}
+    factors_fetched_at = now.isoformat()
     try:
         team_factors = fetch_team_factors(season)
+        factors_fetched_at = now.isoformat()
         team_factors.to_csv(DATA / "team_factors.csv", index=False)
         save_json(DATA / "team_factors_meta.json", {
             "season": season, "fetched_at_utc": now.isoformat(),
@@ -563,7 +566,7 @@ def main():
             try:
                 meta = json.loads(factors_meta_path.read_text(encoding="utf-8"))
                 fetched = datetime.fromisoformat(meta["fetched_at_utc"].replace("Z", "+00:00"))
-                player_data_fetched_at = meta["fetched_at_utc"]
+                factors_fetched_at = meta["fetched_at_utc"]
                 age_hours = (now - fetched).total_seconds() / 3600
                 if int(meta.get("season", 0)) == season and 0 <= age_hours <= 168:
                     team_factors = validate_team_factors(pd.read_csv(factors_cache_path))
@@ -591,6 +594,26 @@ def main():
         "rows": len(team_factors),
         "detail": factors_detail,
     })
+    try:
+        factor_history = append_team_factor_snapshot(
+            DATA / "team_factors_history.csv", season, factors_fetched_at, team_factors
+        )
+        status.append({
+            "feed": "Four Factors timestamped feature history",
+            "status": "OK" if not factor_history.empty else "NO_VALID_SNAPSHOT",
+            "rows": len(factor_history),
+            "detail": (
+                f"Append-only team-season snapshots; source observation {factors_fetched_at}; "
+                "downstream joins must use only snapshots strictly before game tip."
+            ),
+        })
+    except Exception as exc:
+        status.append({
+            "feed": "Four Factors timestamped feature history",
+            "status": "ERROR",
+            "rows": 0,
+            "detail": f"Feature snapshot could not be archived: {str(exc)[:160]}",
+        })
 
     player_lookup = {}
     player_data_fetched_at = now.isoformat()
