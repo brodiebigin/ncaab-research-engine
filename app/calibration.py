@@ -191,7 +191,7 @@ def build_walk_forward_calibration_evaluation(
         "calibrated_observations", "raw_brier_score", "calibrated_brier_score",
         "brier_improvement", "raw_log_loss", "calibrated_log_loss",
         "log_loss_improvement", "minimum_training_observations", "status",
-        "parameter_fitting",
+        "training_fit_performed", "production_map_applied",
     ]
     empty_detail = pd.DataFrame(columns=detail_columns)
     empty_summary = pd.DataFrame(columns=summary_columns)
@@ -278,7 +278,8 @@ def build_walk_forward_calibration_evaluation(
                 "log_loss_improvement": round(raw_log - cal_log, 6),
                 "minimum_training_observations": minimum_training_observations,
                 "status": "WALK_FORWARD_EVALUATION_ONLY",
-                "parameter_fitting": False,
+                "training_fit_performed": True,
+                "production_map_applied": False,
             })
         else:
             summaries.append({
@@ -289,7 +290,8 @@ def build_walk_forward_calibration_evaluation(
                 "calibrated_observations": 0,
                 "minimum_training_observations": minimum_training_observations,
                 "status": "INSUFFICIENT_PRIOR_HISTORY",
-                "parameter_fitting": False,
+                "training_fit_performed": False,
+                "production_map_applied": False,
             })
     return (
         pd.DataFrame(output, columns=detail_columns),
