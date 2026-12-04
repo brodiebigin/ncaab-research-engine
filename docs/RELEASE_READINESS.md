@@ -220,3 +220,26 @@ A post-PR #121 production run is requested to verify the new HoopsAPI cooldown s
 PR #121 production smoke test — December 4, 2026, 19:01 UTC
 
 The post-merge daily workflow completed successfully, including unit tests, daily research generation, artifact publication, and commit. HoopsAPI again returned HTTP 429; the run correctly used the 2.2-hour same-slate cache and persisted data/hoopsapi_attempt.json with status RATE_LIMITED and the 429 attempt timestamp. This establishes that the first failure is durably recorded. The next run should use the six-hour cooldown path rather than issuing another HoopsAPI request; the cooldown helper itself is covered by passing unit tests. Playbook's existing six-hour failure cooldown also remains active.
+
+## Production run #1578 — player-minute cohort diagnostic — December 4, 2026
+
+The latest full production workflow (#1578, commit `d3147a750f31cf7321d0a37b3895826d66cc6def`) completed successfully. Unit tests, daily research generation, report artifact publication, and snapshot/tracker/report commit all passed. The run published the new `player_minutes_walk_forward_slices.csv` artifact (20 descriptive slices) alongside the detailed player-minute forecasts.
+
+The overall baseline comparison remains effectively tied: 21,244 forecasts across 4,389 players and 1,211 target games; season-to-date mean MAE 5.264 minutes (RMSE 6.651, bias -0.404) versus last-five mean MAE 5.252 (RMSE 6.650, bias -0.300). The 0.012-minute MAE difference is negligible and does not justify a recency-weighting change.
+
+The role slices reveal a consistent descriptive pattern when grouped by the forecast's own expected-minute band:
+
+| Forecasted role band | Season-mean n / MAE / bias | Last-five n / MAE / bias |
+|---|---:|---:|
+| Under 5 minutes | 716 / 3.681 / -2.215 | 754 / 3.756 / -2.318 |
+| 5 to under 10 | 2,446 / 4.827 / -0.889 | 2,508 / 4.826 / -0.974 |
+| 10 to under 20 | 7,768 / 5.478 / -0.360 | 7,589 / 5.448 / -0.343 |
+| 20 to under 30 | 8,251 / 5.462 / -0.517 | 8,063 / 5.466 / -0.396 |
+| 30 or more | 2,063 / 4.731 / +1.087 | 2,330 / 4.814 / +1.554 |
+
+Bias is forecast minus actual minutes: negative values indicate underprediction; positive values indicate overprediction. The low-role cohort is underpredicted on average, while the 30-plus-minute cohort is overpredicted. These are descriptive slices of repeated player-game observations, not independent samples; no clustered uncertainty interval or prospective confirmation is available. They do not establish that a role-specific correction will improve future forecasts.
+
+Zero-minute outcomes are especially uncertain: 86 observations (83 players, 76 target games), with MAE 7.243 minutes for the season mean and 7.105 for the last-five mean. This group is flagged LOW_SAMPLE. Missing player rows and players absent from the provider feed cannot be evaluated as DNPs, so the result is not a validated inactive-player detector.
+
+**Decision:** no player-minute coefficients, role adjustments, expected-minutes projections, injury adjustments, or production weights are changed. The provider logs still lack historical publication timestamps; strict prior Eastern game-date filtering is not equivalent to a timestamped pre-tip snapshot. The next worthwhile step is prospective capture of timestamped player availability/rotation inputs and evaluation on future games, with player- and game-clustered uncertainty. Until then, keep this diagnostic exploratory and do not use it to authorize wagers.
+
