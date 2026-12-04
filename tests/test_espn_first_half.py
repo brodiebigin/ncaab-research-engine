@@ -163,6 +163,9 @@ class ESPNFirstHalfTests(unittest.TestCase):
             self.assertEqual(second["appended"], 0)
             self.assertEqual(third["appended"], 1)
             self.assertEqual(third["total_observations"], 2)
+            reverted = append_first_half_results(path, [row], "2026-12-04T19:00:00Z")
+            self.assertEqual(reverted["appended"], 1)
+            self.assertEqual(reverted["total_observations"], 3)
 
 
 if __name__ == "__main__":
