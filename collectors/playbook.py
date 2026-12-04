@@ -2,6 +2,7 @@
 from datetime import datetime, timezone
 from pathlib import Path
 import json
+import re
 
 from .http import get_json
 
@@ -24,6 +25,42 @@ def _utc(value):
         return parsed.replace(tzinfo=timezone.utc) if parsed.tzinfo is None else parsed.astimezone(timezone.utc)
     except (TypeError, ValueError, OverflowError):
         return None
+
+
+def sanitize_splits_error(error):
+    """Redact API credentials that requests may include in a failed URL."""
+    return re.sub(r"(?i)([?&]api_key=)[^&\\s]+", r"\\1[REDACTED]", str(error))
+
+
+def load_splits_attempt(path: Path, now=None, cooldown_hours: float = 6.0):
+    if not path.exists():
+        return None, None
+    try:
+        meta = json.loads(path.read_text(encoding="utf-8"))
+        attempted = _utc(meta.get("attempted_at_utc"))
+        if attempted is None:
+            return None, None
+        current = now or datetime.now(timezone.utc)
+        current = current.replace(tzinfo=timezone.utc) if current.tzinfo is None else current.astimezone(timezone.utc)
+        age = (current - attempted).total_seconds() / 3600.0
+        if 0 <= age < cooldown_hours:
+            return meta, age
+        return None, age
+    except Exception:
+        return None, None
+
+
+def save_splits_attempt(path: Path, now=None, status="OK", error=None):
+    current = now or datetime.now(timezone.utc)
+    current = current.replace(tzinfo=timezone.utc) if current.tzinfo is None else current.astimezone(timezone.utc)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    payload = {
+        "attempted_at_utc": current.isoformat(),
+        "status": str(status),
+    }
+    if error:
+        payload["error"] = sanitize_splits_error(error)[:240]
+    path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
 
 
 def load_splits_cache(
