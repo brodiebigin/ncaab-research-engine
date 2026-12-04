@@ -64,6 +64,23 @@ class BacktestTests(unittest.TestCase):
             self.assertTrue(summary["v2_comparison_is_paired"])
 
 
+    def test_zero_zero_false_final_is_excluded_from_backtest_metrics(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            schedule = root / "schedule.csv"
+            projections = root / "projections.csv"
+            pd.DataFrame([
+                {"game_id": "false-final", "status": "final", "home_score": 0, "away_score": 0},
+                {"game_id": "real-final", "status": "final", "home_score": 80, "away_score": 70},
+            ]).to_csv(schedule, index=False)
+            pd.DataFrame([
+                {"game_id": "false-final", "projected_margin_home": 5, "projected_total": 150},
+                {"game_id": "real-final", "projected_margin_home": 5, "projected_total": 150},
+            ]).to_csv(projections, index=False)
+            rows, summary = evaluate_backtest(schedule, projections)
+            self.assertEqual(summary["games"], 1)
+            self.assertEqual(rows.iloc[0]["game_id"], "real-final")
+
     def test_model_market_history_is_append_only_and_idempotent(self):
         from app.backtest import append_model_market_history
         with tempfile.TemporaryDirectory() as tmp:
