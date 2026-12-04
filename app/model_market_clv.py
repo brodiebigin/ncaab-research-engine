@@ -77,7 +77,7 @@ def build_model_market_clv(history_path: Path, close_window_minutes: int=60, min
         # timestamp, choose the line closest to the entry line.
         latest_time=g["_time"].max()
         latest=g[g["_time"]==latest_time].copy()
-        latest["_distance"]=latest["_linekey"].map(lambda value: abs(float(value)-float(entry["_linekey"])))
+        latest["_distance"]=latest["_linekey"].map(lambda value: 0.0 if value=="MONEYLINE" else abs(float(value)-float(entry["_linekey"])))
         close=latest.sort_values(["_distance","_linekey"],kind="stable").iloc[0]
         if close["_time"]<=entry["_time"]: continue
         age=(close["_start"]-close["_time"]).total_seconds()/60
