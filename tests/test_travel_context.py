@@ -382,7 +382,7 @@ class TravelContextTests(unittest.TestCase):
         self.assertEqual(row["home_origin_venue_id"], "540")
         self.assertEqual(row["home_origin_city"], "Honolulu")
         self.assertEqual(row["home_origin_venue_name"], "Bankoh Arena at Stan Sheriff Center")
-        self.assertEqual(row["home_origin_geo_source"], "US_CENSUS_2024_GAZETTEER_COUNTY_SUBDIVISION_INTERNAL_POINT")
+        self.assertEqual(row["home_origin_geo_source"], "US_CENSUS_2024_GAZETTEER_CITY_INTERNAL_POINT")
         self.assertEqual(row["home_origin_geo_note"], "Official UH Athletics source")
         self.assertGreater(row["home_travel_distance_km"], 0)
 
