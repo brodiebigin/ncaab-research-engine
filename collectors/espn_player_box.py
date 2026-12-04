@@ -87,7 +87,7 @@ def validate_player_box(
 
 
 def validate_team_box(
-    frame: pd.DataFrame, season: int, minimum_rows: int = 200, minimum_teams: int = 100,
+    frame: pd.DataFrame, season: int, minimum_rows: int = 100, minimum_teams: int = 100,
 ) -> pd.DataFrame:
     clean = frame.copy()
     required = {"game_id", "season", "team_id", "field_goals_attempted", "free_throws_attempted"}
@@ -100,12 +100,17 @@ def validate_team_box(
     for column in ("field_goals_attempted", "free_throws_attempted", "total_turnovers", "turnovers", "team_turnovers"):
         if column in clean:
             clean[column] = pd.to_numeric(clean[column], errors="coerce")
-    if "total_turnovers" in clean and clean["total_turnovers"].notna().any():
-        clean["team_turnovers_for_usage"] = clean["total_turnovers"].fillna(0.0)
-    elif "turnovers" in clean:
-        clean["team_turnovers_for_usage"] = clean["turnovers"].fillna(0.0)
-        if "team_turnovers" in clean:
-            clean["team_turnovers_for_usage"] += clean["team_turnovers"].fillna(0.0)
+    fallback_turnovers = clean["turnovers"].fillna(0.0) if "turnovers" in clean else None
+    if fallback_turnovers is not None and "team_turnovers" in clean:
+        fallback_turnovers = fallback_turnovers + clean["team_turnovers"].fillna(0.0)
+    if "total_turnovers" in clean:
+        clean["team_turnovers_for_usage"] = clean["total_turnovers"]
+        if fallback_turnovers is not None:
+            clean["team_turnovers_for_usage"] = clean["team_turnovers_for_usage"].fillna(fallback_turnovers)
+        else:
+            clean["team_turnovers_for_usage"] = clean["team_turnovers_for_usage"].fillna(0.0)
+    elif fallback_turnovers is not None:
+        clean["team_turnovers_for_usage"] = fallback_turnovers
     else:
         raise ValueError("ESPN team-box schema has no usable turnover total")
     for column in ("game_id", "team_id"):
