@@ -71,6 +71,19 @@ class MarketQualityTests(unittest.TestCase):
         stale = next(r for r in result if r["book"] == "Stale B")
         self.assertNotIn("WIDE_PRICE_DISPERSION", stale["market_quality_flags"])
 
+    def test_provider_and_engine_observation_timestamps_are_distinguished(self):
+        rows = [
+            self.row("Provider", captured="2026-12-04T02:55:00Z"),
+            {**self.row("Engine", captured=None), "observed_at": "2026-12-04T02:55:00Z"},
+            {**self.row("Unknown", captured=None), "observed_at": None},
+        ]
+        result = build_market_quality(rows, now=self.NOW)
+        by_book = {r["book"]: r for r in result}
+        self.assertEqual(by_book["Provider"]["quote_timestamp_basis"], "PROVIDER_CAPTURE_TIMESTAMP")
+        self.assertEqual(by_book["Engine"]["quote_timestamp_basis"], "ENGINE_OBSERVATION_TIMESTAMP")
+        self.assertEqual(by_book["Unknown"]["quote_timestamp_basis"], "UNKNOWN_TIMESTAMP")
+        self.assertIsNone(by_book["Unknown"]["quote_timestamp_utc"])
+
     def test_single_book_is_explicitly_low_coverage(self):
         result = build_market_quality([self.row("Book A")], now=self.NOW)
         self.assertIn("LOW_BOOK_COVERAGE", result[0]["market_quality_flags"])
