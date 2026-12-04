@@ -617,13 +617,20 @@ def build_backtest_diagnostics(joined: pd.DataFrame) -> pd.DataFrame:
         ("original_baseline_v1", "projected_margin_home", "projected_total",
          "margin_error_home", "total_error"),
     ]
-    if {"v2_projected_margin_home", "v2_projected_total",
-        "v2_margin_error_home", "v2_total_error"}.issubset(work.columns):
+    if {"v2_margin_error_home", "v2_total_error"}.issubset(work.columns):
         legacy_label = "legacy_first_v2_snapshot"
         if "v2_model" in work and work["v2_model"].notna().any():
             legacy_label = str(work["v2_model"].dropna().iloc[0])
+        legacy_margin_projection = (
+            "v2_projected_margin_home" if "v2_projected_margin_home" in work
+            else "projected_margin_home"
+        )
+        legacy_total_projection = (
+            "v2_projected_total" if "v2_projected_total" in work
+            else "projected_total"
+        )
         model_specs.append((
-            legacy_label, "v2_projected_margin_home", "v2_projected_total",
+            legacy_label, legacy_margin_projection, legacy_total_projection,
             "v2_margin_error_home", "v2_total_error",
         ))
 
