@@ -42,7 +42,23 @@ def _pair_key(row):
     return tuple(names)
 
 
-def build_decision_ledger(evaluations, research_rows, projections, as_of_utc=None):
+def _market_quality_key(row):
+    """Join a quality quote to an evaluated selection using canonical selected-side line."""
+    game_id = str(row.get("game_id") or "").strip().lower()
+    book = str(row.get("book") or "").strip().lower()
+    period = str(row.get("period") or "").strip().lower()
+    market = str(row.get("market") or "").strip().lower()
+    side = str(row.get("side") or "").strip().lower()
+    if not all((game_id, book, period, market, side)):
+        return None
+    line = _number(row.get("line"))
+    convention = str(row.get("line_convention") or "home_handicap").strip().lower()
+    if market == "spread" and side == "away" and convention != "selected_side" and line is not None:
+        line = -line
+    return game_id, book, period, market, side, round(line, 4) if line is not None else None
+
+
+def build_decision_ledger(evaluations, research_rows, projections, as_of_utc=None, market_quality_rows=None):
     """Create one auditable decision row per V1 market evaluation.
 
     EV is a model-screening statistic only. The ledger explicitly prevents it
@@ -50,6 +66,12 @@ def build_decision_ledger(evaluations, research_rows, projections, as_of_utc=Non
     research. No subjective factor is converted to points or probability.
     """
     as_of = _parse_time(as_of_utc) or datetime.now(timezone.utc)
+    market_quality_provided = market_quality_rows is not None
+    market_quality = {
+        _market_quality_key(row): row
+        for row in (market_quality_rows or [])
+        if _market_quality_key(row) is not None
+    }
     research = {_game_key(row): row for row in (research_rows or [])}
     projection = {_game_key(row): row for row in (projections or [])}
     research_by_pair = {_pair_key(row): row for row in (research_rows or []) if _pair_key(row)}
@@ -66,8 +88,20 @@ def build_decision_ledger(evaluations, research_rows, projections, as_of_utc=Non
         schedule_game_id = _game_key(proj) or _game_key(dossier)
         ev = _number(market.get("expected_value_per_unit"))
         gap = _number(market.get("model_market_gap_points"))
-        captured = _parse_time(market.get("captured_at") or market.get("timestamp"))
+        provider_captured = _parse_time(market.get("captured_at") or market.get("timestamp"))
+        observed_captured = _parse_time(market.get("observed_at"))
+        captured = provider_captured or observed_captured
+        timestamp_basis = (
+            "PROVIDER_CAPTURE_TIMESTAMP" if provider_captured is not None
+            else "ENGINE_OBSERVATION_TIMESTAMP" if observed_captured is not None
+            else "UNKNOWN_TIMESTAMP"
+        )
         age_minutes = ((as_of - captured).total_seconds() / 60.0) if captured else None
+        quality = market_quality.get(_market_quality_key(market)) if market_quality_provided else None
+        quality_flags = {
+            flag for flag in str((quality or {}).get("market_quality_flags", "")).split("|")
+            if flag and flag != "NO_FLAG_IN_OBSERVED_SAMPLE"
+        }
 
         blockers = [
             "V1 probability calibration is not established",
@@ -92,11 +126,24 @@ def build_decision_ledger(evaluations, research_rows, projections, as_of_utc=Non
             if dossier.get("availability_alert_player_profile_matches") and "STALE_CACHE" in str(dossier.get("player_profile_source_status", "")):
                 blockers.append("Matched player-season profile is from a stale cache; refresh before relying on role context")
         if age_minutes is None:
-            blockers.append("Market capture timestamp unavailable; freshness cannot be verified")
+            blockers.append("Market quote timestamp unavailable; freshness cannot be verified")
         elif age_minutes < -5:
             blockers.append("Market timestamp is in the future; timestamp integrity requires review")
         elif age_minutes > 90:
             blockers.append("Market snapshot is older than 90 minutes; reprice before any decision")
+        if market_quality_provided and quality is None:
+            blockers.append("Cross-book quote-quality evidence did not match this exact book, market, side, and line")
+        if quality is not None:
+            if "UNKNOWN_TIMESTAMP" in quality_flags:
+                blockers.append("Cross-book quote timestamp is unknown; freshness cannot be independently verified")
+            if "STALE_OR_FUTURE_TIMESTAMP" in quality_flags:
+                blockers.append("Cross-book quote is stale or future-dated; reprice before any decision")
+            if "LOW_BOOK_COVERAGE" in quality_flags:
+                blockers.append("Fewer than two fresh books quote this exact line and side; independent price corroboration is limited")
+            if "LINE_OUTLIER" in quality_flags:
+                blockers.append("Quoted line is an outlier versus the fresh cross-book sample; verify line mapping and price")
+            if "WIDE_PRICE_DISPERSION" in quality_flags:
+                blockers.append("Wide price dispersion at the same line requires manual market review")
         if not proj or str(proj.get("pregame_eligible", True)).lower() not in ("true", "1", "yes"):
             blockers.append("No eligible pregame projection for this matchup")
         if market.get("market_gap_review") or (gap is not None and gap >= 12):
@@ -125,6 +172,17 @@ def build_decision_ledger(evaluations, research_rows, projections, as_of_utc=Non
             "odds": market.get("odds"),
             "captured_at": market.get("captured_at") or market.get("timestamp"),
             "market_age_minutes": round(age_minutes, 1) if age_minutes is not None else None,
+            "market_timestamp_basis": timestamp_basis,
+            "market_quality_status": "MATCHED" if quality is not None else ("NO_MATCH" if market_quality_provided else "NOT_REQUESTED"),
+            "market_quality_flags": "|".join(sorted(quality_flags)) if quality is not None else "",
+            "market_quality_quote_age_minutes": (quality or {}).get("quote_age_minutes"),
+            "market_quality_timestamp_basis": (quality or {}).get("quote_timestamp_basis", "UNKNOWN"),
+            "market_quality_fresh_book_count": (quality or {}).get("book_count"),
+            "market_quality_comparable_book_count": (quality or {}).get("comparable_book_count"),
+            "market_quality_observed_book_count": (quality or {}).get("observed_book_count"),
+            "best_available_book": (quality or {}).get("best_available_book"),
+            "best_available_decimal_odds": (quality or {}).get("best_available_decimal_odds"),
+            "best_available_line": (quality or {}).get("best_available_line"),
             "v1_model_probability": market.get("model_probability"),
             "break_even_probability": market.get("break_even_probability"),
             "raw_model_edge_probability": market.get("edge_probability"),

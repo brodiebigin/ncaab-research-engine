@@ -143,6 +143,10 @@ def build_market_quality(rows, now=None, stale_after_minutes=45):
             except (TypeError, ValueError):
                 line = None
 
+            line_convention = str(quote.get("line_convention") or "home_handicap").lower()
+            selected_side_line = line
+            if key[4] == "spread" and key[5] == "away" and line_convention != "selected_side" and line is not None:
+                selected_side_line = -line
             comparable_quotes = [
                 candidate for candidate in fresh_quotes
                 if _same_line(candidate.get("line"), quote.get("line"))
@@ -159,7 +163,7 @@ def build_market_quality(rows, now=None, stale_after_minutes=45):
             best = max(valid_prices, key=lambda candidate: candidate["_decimal_odds"]) if valid_prices else None
 
             flags = []
-            if len(fresh_quotes) < 2:
+            if len(comparable_quotes) < 2:
                 flags.append("LOW_BOOK_COVERAGE")
             if captured is None:
                 flags.append("UNKNOWN_TIMESTAMP")
@@ -174,6 +178,7 @@ def build_market_quality(rows, now=None, stale_after_minutes=45):
                 **{field: quote.get(field) for field in GROUP_KEYS},
                 "book": quote.get("book"),
                 "line": line,
+                "line_convention": quote.get("line_convention", "home_handicap"),
                 "odds": quote.get("odds"),
                 "odds_format": quote.get("odds_format", "american"),
                 "captured_at": quote.get("captured_at"),
@@ -189,7 +194,7 @@ def build_market_quality(rows, now=None, stale_after_minutes=45):
                 "decimal_odds": round(decimal, 5) if decimal is not None else None,
                 "best_available_decimal_odds": round(best["_decimal_odds"], 5) if best else None,
                 "best_available_book": best.get("book") if best else None,
-                "best_available_line": line if best else None,
+                "best_available_line": selected_side_line if best else None,
                 "line_outlier_threshold": threshold,
                 "market_quality_flags": "|".join(flags) if flags else "NO_FLAG_IN_OBSERVED_SAMPLE",
                 "interpretation": "Observed provider sample only; not sharp-money, steam, or true market-wide consensus",

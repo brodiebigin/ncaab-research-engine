@@ -40,6 +40,7 @@ class MarketQualityTests(unittest.TestCase):
         self.assertEqual(by_book["Book A"]["comparable_book_count"], 2)
         self.assertEqual(by_book["Book B"]["best_available_book"], "Book B")
         self.assertEqual(by_book["Book B"]["comparable_book_count"], 1)
+        self.assertIn("LOW_BOOK_COVERAGE", by_book["Book B"]["market_quality_flags"])
         self.assertLess(by_book["Book A"]["raw_implied_probability_range"], 0.04)
         self.assertEqual(by_book["Book B"]["raw_implied_probability_range"], 0.0)
 
