@@ -34,9 +34,12 @@ NUMERIC_FIELDS = [
 def validate_player_stats(frame: pd.DataFrame, minimum_rows: int = 500) -> pd.DataFrame:
     clean = frame.copy()
     if "player_name" not in clean.columns:
-        if len(clean.columns) < 54:
-            raise ValueError(f"Torvik player export has only {len(clean.columns)} columns; expected at least 54")
-        clean.columns = PLAYER_COLUMNS[:len(clean.columns)]
+        column_count = len(clean.columns)
+        if column_count < 54 or column_count > len(PLAYER_COLUMNS):
+            raise ValueError(
+                f"Torvik player export has {column_count} columns; expected 54-{len(PLAYER_COLUMNS)}"
+            )
+        clean.columns = PLAYER_COLUMNS[:column_count]
     required = {"player_name", "team", "games", "min_pct", "usage", "o_rtg", "bpm"}
     missing = required - set(clean.columns)
     if missing:
@@ -50,17 +53,26 @@ def validate_player_stats(frame: pd.DataFrame, minimum_rows: int = 500) -> pd.Da
         clean["player_name"].ne("") & clean["player_name"].ne("nan")
         & clean["team"].ne("") & clean["team"].ne("nan")
     ]
-    clean = clean.dropna(subset=["games", "min_pct", "usage", "o_rtg"])
+    clean = clean.dropna(subset=["games", "min_pct", "usage", "o_rtg", "bpm"])
     if len(clean) < minimum_rows:
         raise ValueError(f"Torvik player export incomplete: {len(clean)} valid rows; expected at least {minimum_rows}")
     return clean.reset_index(drop=True)
 
 
+def parse_player_stats_csv(raw: str, minimum_rows: int = 500) -> pd.DataFrame:
+    """Parse the actual headerless positional CSV response, with strict width checks."""
+    frame = pd.read_csv(StringIO(raw), header=None, dtype=str)
+    column_count = len(frame.columns)
+    if column_count < 54 or column_count > len(PLAYER_COLUMNS):
+        raise ValueError(
+            f"Torvik player export schema changed: {column_count} columns; "
+            f"expected 54-{len(PLAYER_COLUMNS)}"
+        )
+    frame.columns = PLAYER_COLUMNS[:column_count]
+    return validate_player_stats(frame, minimum_rows=minimum_rows)
+
+
 def fetch_player_stats(season: int) -> pd.DataFrame:
     url = f"{BASE}/getadvstats.php?year={season}&csv=1"
     raw = get_text(url, headers=BROWSER_HEADERS)
-    frame = pd.read_csv(StringIO(raw), header=None, dtype=str)
-    if len(frame.columns) < 54 or len(frame.columns) > len(PLAYER_COLUMNS):
-        raise ValueError(f"Torvik player export schema changed: {len(frame.columns)} columns")
-    frame.columns = PLAYER_COLUMNS[:len(frame.columns)]
-    return validate_player_stats(frame)
+    return parse_player_stats_csv(raw)
