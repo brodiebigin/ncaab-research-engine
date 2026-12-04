@@ -375,8 +375,8 @@ class TravelContextTests(unittest.TestCase):
         from pathlib import Path
 
         payload = (
-            "team_espn_id,team_name,home_venue_id,home_venue_name,city,state,latitude,longitude,geo_source,source_url,source_note\\n"
-            "62,Hawai'i,540,Bankoh Arena at Stan Sheriff Center,Honolulu,HI,,,MANUAL_CURATED_TEAM_HOME_VENUE_CITY_STATE,https://hawaiiathletics.com/sports/2008/5/14/stan_sheriff_center.aspx,Official home venue city only\\n"
+            "team_espn_id,team_name,home_venue_id,home_venue_name,city,state,latitude,longitude,geo_source,source_url,source_note\n"
+            "62,Hawai'i,540,Bankoh Arena at Stan Sheriff Center,Honolulu,HI,,,MANUAL_CURATED_TEAM_HOME_VENUE_CITY_STATE,https://hawaiiathletics.com/sports/2008/5/14/stan_sheriff_center.aspx,Official home venue city only\n"
         )
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "team_home_venue_overrides.csv"
