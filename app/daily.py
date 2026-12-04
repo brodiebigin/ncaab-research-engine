@@ -30,7 +30,7 @@ from collectors.espn_scoreboard import fetch_scoreboard, normalize_espn_scoreboa
 from collectors.ncaa_season import fetch_season_results
 from collectors.market_history import append_and_compare
 from collectors.market_quality import build_market_quality, market_quality_feed_status
-from models.projection import build_team_lookup, project_game, project_game_v2, grade_market_rows, _norm_team
+from models.projection import build_team_lookup, build_factor_lookup, project_game, project_game_v2, grade_market_rows, _norm_team
 from reports.render import render_report
 from .settle import settle_all, performance_summary
 from .backtest import (
@@ -584,10 +584,12 @@ def main():
             team_factors = pd.DataFrame()
             factors_status = "ERROR"
     if not team_factors.empty:
-        factors_lookup = {
-            _norm_team(row["team"]): row
-            for row in team_factors.to_dict("records")
-        }
+        try:
+            factors_lookup = build_factor_lookup(team_factors.to_dict("records"))
+        except ValueError as exc:
+            factors_lookup = {}
+            factors_status = "ERROR"
+            factors_detail += f"; team alias collision: {str(exc)[:160]}"
     status.append({
         "feed": "Bart Torvik Four Factors",
         "status": factors_status,
