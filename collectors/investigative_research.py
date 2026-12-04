@@ -136,7 +136,7 @@ def _comparable_opponent_summary(team, target_opponent, target_date, history, ra
     }
 
 
-def build_investigative_research(games, schedule_history, availability, ratings_lookup):
+def build_investigative_research(games, schedule_history, availability, ratings_lookup, factors_lookup=None):
     """Build a per-game evidence ledger from verified local inputs only."""
     output = []
     history = list(schedule_history or [])
@@ -156,6 +156,8 @@ def build_investigative_research(games, schedule_history, availability, ratings_
                 matched_alerts.append(alert)
         h = ratings_lookup.get(_norm_team(home), {}) if ratings_lookup else {}
         a = ratings_lookup.get(_norm_team(away), {}) if ratings_lookup else {}
+        hf = factors_lookup.get(_norm_team(home), {}) if factors_lookup else {}
+        af = factors_lookup.get(_norm_team(away), {}) if factors_lookup else {}
         output.append({
             "game_id": game.get("game_id"),
             "date": game.get("date"),
@@ -189,6 +191,26 @@ def build_investigative_research(games, schedule_history, availability, ratings_
             "away_adj_offense": a.get("adjoe"),
             "away_adj_defense": a.get("adjde"),
             "away_adj_tempo": a.get("adjt"),
+            "four_factors_source": "Bart Torvik public season Four Factors CSV" if hf and af else "NOT_AVAILABLE",
+            "home_off_efg_pct": hf.get("efg_pct"),
+            "home_def_efg_pct_allowed": hf.get("efg_pct_def"),
+            "home_off_turnover_pct": hf.get("to_pct"),
+            "home_def_turnover_pct_forced": hf.get("to_pct_def"),
+            "home_off_rebound_pct": hf.get("or_pct"),
+            "home_def_rebound_pct": hf.get("dr_pct"),
+            "home_off_free_throw_rate": hf.get("ftr"),
+            "home_def_free_throw_rate_allowed": hf.get("ftr_def"),
+            "home_three_point_attempt_rate": hf.get("fg3_rate"),
+            "away_off_efg_pct": af.get("efg_pct"),
+            "away_def_efg_pct_allowed": af.get("efg_pct_def"),
+            "away_off_turnover_pct": af.get("to_pct"),
+            "away_def_turnover_pct_forced": af.get("to_pct_def"),
+            "away_off_rebound_pct": af.get("or_pct"),
+            "away_def_rebound_pct": af.get("dr_pct"),
+            "away_off_free_throw_rate": af.get("ftr"),
+            "away_def_free_throw_rate_allowed": af.get("ftr_def"),
+            "away_three_point_attempt_rate": af.get("fg3_rate"),
+            "four_factors_interpretation": "DESCRIPTIVE_TEAM_SEASON_PROFILE_NOT_MATCHUP_ADJUSTMENT" if hf and af else "UNKNOWN_NO_VERIFIED_TEAM_FACTOR_DATA",
             "travel_assessment": "UNKNOWN_NO_VERIFIED_TEAM_AND_VENUE_COORDINATES",
             "home_vs_opponents_similar_to_away_style_count": home_comps["count"],
             "home_vs_similar_style_record": home_comps["record"],
