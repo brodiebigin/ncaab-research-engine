@@ -497,7 +497,9 @@ def main():
                 player_stats, espn_meta = fetch_espn_player_profiles(season, now=now)
                 save_csv(DATA / "espn_player_profiles.csv", player_stats.to_dict("records"))
                 save_json(DATA / "espn_player_profiles_meta.json", espn_meta)
-                player_status = "ESPN_FALLBACK_OK"
+                player_status = (
+                    "ESPN_FALLBACK_OK" if espn_meta["freshness_age_hours"] <= 24 else "STALE_CACHE"
+                )
                 player_source = "ESPN_SPORTSDAVERSE"
                 player_data_fetched_at = espn_meta["source_updated_at_utc"]
                 player_detail = (
