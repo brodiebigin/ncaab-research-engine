@@ -208,6 +208,9 @@ def build_investigative_research(games, schedule_history, availability, ratings_
                 f"{x.get('player')}: min_share={x['player_profile'].get('min_pct')}, usage={x['player_profile'].get('usage')}, BPM={x['player_profile'].get('bpm')}, games={x['player_profile'].get('games')}"
                 for x in profiled_alerts
             ),
+            "availability_alert_player_profile_match_methods": " | ".join(
+                str(x.get("player_profile_match_method") or "UNKNOWN") for x in profiled_alerts
+            ),
             "player_profile_interpretation": "SEASON_ROLE_CONTEXT_ONLY_NOT_EXPECTED_MINUTES_OR_INJURY_IMPACT" if profiled_alerts else "NO_EXACT_PLAYER_PROFILE_MATCH",
             "player_profile_source_status": " | ".join(sorted({str(x["player_profile"].get("_profile_source_status", "UNKNOWN")) for x in profiled_alerts})) if profiled_alerts else "NO_MATCH",
             "player_profile_fetched_at_utc": " | ".join(sorted({str(x["player_profile"].get("_profile_fetched_at_utc", "")) for x in profiled_alerts})) if profiled_alerts else "",
