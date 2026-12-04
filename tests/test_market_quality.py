@@ -44,6 +44,18 @@ class MarketQualityTests(unittest.TestCase):
         self.assertLess(by_book["Book A"]["raw_implied_probability_range"], 0.04)
         self.assertEqual(by_book["Book B"]["raw_implied_probability_range"], 0.0)
 
+    def test_moneyline_quotes_with_missing_line_are_comparable_across_books(self):
+        rows = [
+            self.row("Book A", line=None, odds=1.90, odds_format="decimal", market="moneyline", side="home"),
+            self.row("Book B", line=None, odds=2.00, odds_format="decimal", market="moneyline", side="home"),
+        ]
+        result = build_market_quality(rows, now=self.NOW)
+        self.assertEqual(len(result), 2)
+        self.assertTrue(all(row["comparable_book_count"] == 2 for row in result))
+        self.assertTrue(all(row["book_count"] == 2 for row in result))
+        self.assertTrue(all("LOW_BOOK_COVERAGE" not in row["market_quality_flags"] for row in result))
+        self.assertTrue(all(row["best_available_book"] == "Book B" for row in result))
+
     def test_flags_line_outlier_and_wide_price_dispersion(self):
         rows = [
             self.row("Book A", line=4.5, odds=-110),
