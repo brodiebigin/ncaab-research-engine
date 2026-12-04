@@ -192,3 +192,6 @@ PR #120 is merged. Probability CLV is now suppressed when the handicap/total lin
 PR #121 is merged. HoopsAPI failures now persist attempt state: HTTP 429 triggers a six-hour cooldown and other transient errors a one-hour cooldown. During cooldown the engine can use only an explicitly stale same-slate cache within the existing six-hour fallback window; stale data is never relabeled fresh. Unit tests passed on the PR branch.
 
 Remaining evidence gates: accumulate sufficient timestamped pre-tip/near-close market snapshots; expand true chronological out-of-sample samples to at least 100 before calibration review; keep V1/V2 paired on identical games and prices; improve timestamped injury/rotation/minutes sources; and do not treat geographic distance as verified travel duration. No ROI/profitability claim or model promotion is supported yet.
+
+
+A post-PR #121 production run is requested to verify the new HoopsAPI cooldown state is persisted after a rate-limit response and reused by subsequent scheduled runs. It must not retry a known 429 during the six-hour cooldown; any fallback remains explicitly stale.
