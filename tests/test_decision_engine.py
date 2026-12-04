@@ -169,6 +169,76 @@ class DecisionEngineTests(unittest.TestCase):
         self.assertIn("stale cache", rows[0]["decision_blockers"])
         self.assertEqual(rows[0]["player_profile_source_status"], "STALE_CACHE")
 
+    def test_market_quality_joins_away_spread_after_selected_side_line_conversion(self):
+        market = {
+            "game_id": "g-quality", "model_version": "original_baseline_v1",
+            "home_team": "Home U", "away_team": "Away U", "book": "Book A",
+            "period": "ft", "market": "spread", "side": "away", "line": 3.5,
+            "line_convention": "selected_side", "odds": 1.91,
+            "captured_at": "2026-12-04T18:00:00+00:00",
+            "expected_value_per_unit": 0.05,
+        }
+        quality = [{
+            "game_id": "g-quality", "home_team": "Home U", "away_team": "Away U",
+            "book": "Book A", "period": "ft", "market": "spread", "side": "away",
+            "line": -3.5, "line_convention": "home_handicap",
+            "market_quality_flags": "LOW_BOOK_COVERAGE|STALE_OR_FUTURE_TIMESTAMP",
+            "quote_age_minutes": 120, "quote_timestamp_basis": "PROVIDER_CAPTURE_TIMESTAMP",
+            "book_count": 1, "comparable_book_count": 1, "observed_book_count": 3,
+            "best_available_book": None, "best_available_decimal_odds": None,
+        }]
+        rows = build_decision_ledger(
+            [market], [], [{"game_id": "g-quality", "home_team": "Home U",
+                            "away_team": "Away U", "pregame_eligible": True}],
+            "2026-12-04T18:05:00+00:00", quality,
+        )
+        row = rows[0]
+        self.assertEqual(row["market_quality_status"], "MATCHED")
+        self.assertEqual(row["market_quality_flags"], "LOW_BOOK_COVERAGE|STALE_OR_FUTURE_TIMESTAMP")
+        self.assertIn("stale or future-dated", row["decision_blockers"])
+        self.assertIn("Fewer than two fresh books", row["decision_blockers"])
+        self.assertEqual(row["market_quality_comparable_book_count"], 1)
+
+    def test_market_quality_missing_exact_line_is_a_decision_blocker(self):
+        market = {
+            "game_id": "g-quality-miss", "model_version": "original_baseline_v1",
+            "home_team": "Home U", "away_team": "Away U", "book": "Book A",
+            "period": "ft", "market": "total", "side": "over", "line": 140.5,
+            "captured_at": "2026-12-04T18:00:00+00:00", "expected_value_per_unit": 0.05,
+        }
+        quality = [{
+            "game_id": "g-quality-miss", "book": "Book A", "period": "ft",
+            "market": "total", "side": "over", "line": 142.5,
+            "line_convention": "home_handicap", "market_quality_flags": "NO_FLAG_IN_OBSERVED_SAMPLE",
+        }]
+        rows = build_decision_ledger(
+            [market], [], [{"game_id": "g-quality-miss", "pregame_eligible": True}],
+            "2026-12-04T18:05:00+00:00", quality,
+        )
+        self.assertEqual(rows[0]["market_quality_status"], "NO_MATCH")
+        self.assertIn("did not match this exact book, market, side, and line", rows[0]["decision_blockers"])
+
+    def test_unknown_market_quality_timestamp_blocks_freshness_confidence(self):
+        market = {
+            "game_id": "g-quality-unknown", "model_version": "original_baseline_v1",
+            "home_team": "Home U", "away_team": "Away U", "book": "Book A",
+            "period": "ft", "market": "moneyline", "side": "home", "line": None,
+            "expected_value_per_unit": 0.05,
+        }
+        quality = [{
+            "game_id": "g-quality-unknown", "book": "Book A", "period": "ft",
+            "market": "moneyline", "side": "home", "line": None,
+            "market_quality_flags": "UNKNOWN_TIMESTAMP|LOW_BOOK_COVERAGE",
+            "quote_timestamp_basis": "UNKNOWN_TIMESTAMP",
+        }]
+        rows = build_decision_ledger(
+            [market], [], [{"game_id": "g-quality-unknown", "pregame_eligible": True}],
+            "2026-12-04T18:05:00+00:00", quality,
+        )
+        self.assertEqual(rows[0]["market_quality_status"], "MATCHED")
+        self.assertIn("timestamp is unknown", rows[0]["decision_blockers"])
+
+
     def test_negative_ev_is_pass_and_missing_timestamp_is_unknown(self):
         rows = build_decision_ledger(
             [{"game_id": "g3", "model_version": "original_baseline_v1",
