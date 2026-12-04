@@ -37,8 +37,8 @@ The new walk-forward process is now collecting the evidence required for a valid
 | Probability calibration | Insufficient sample (prior archive: 22 observations per market) | No calibration claims or model-weight tuning |
 | Four Factors coverage | Partial (363 of 365 rated teams in latest source audit) | Missing teams remain unknown; V2 stays shadow-only |
 | Player availability | Sparse public coverage; player profiles are descriptive | No automatic injury point adjustment |
-| Travel/body-clock | Not implemented as a verified quantitative feature | No travel-based projection adjustment |
-| Venue/local tip | Partial schedule enrichment | Unverified venue/time-zone context remains unknown |
+| Travel/body-clock | Partial descriptive city-centroid distances and venue-local tip/timezone context; 10/21 games had both origins in first live run | No route-time or projection adjustment; exact location gaps remain unknown |
+| Venue/local tip | First live run geocoded 19/21 venues and resolved local tip/timezone for 19/21 | Missing locations remain unknown; Census city/town points are not arena coordinates |
 | Coaching/tactical review | Manual, source-backed requirement | A projection row alone is not a completed handicap |
 | Market splits | Optional feed; latest production request rate-limited | No whale/sharp-money claims without evidence |
 
@@ -57,6 +57,15 @@ ESPN NCAA men's basketball period 1 is the first half; period 2 is the second ha
 - These changes do not create historical halftime outcomes. The archive starts collecting verified results prospectively; no first-half backfill is inferred from final scores.
 - Pull-request and main push CI validated the unit tests, but push CI skips daily report generation. The first live production run populated `data/first_half_history_quarantined_period_sum_invalid.csv`, but those rows were contaminated by the period-summing error and are quarantined. PR #102 switches to `data/first_half_history_v2.csv`, uses period 1 alone, and requires explicit score-basis provenance. The post-PR #102 production run populated v2 with 29 verified games; the post-PR #103 run appended short-name metadata revisions, bringing the archive to 58 observations across 29 games and matching 172 H1 model-market outcomes.
 - The H1 probability scales remain uncalibrated assumptions. A minimum of 100 matched settled H1 observations per market is a review threshold, not an automatic promotion rule. No H1 official-bet authorization or V1/V2 projection change is enabled.
+
+
+## Live travel-feed coverage and follow-up — December 4, 2026
+
+The first post-PR #104 production run (#47379431440) completed successfully, generated the daily report, uploaded the report artifact, and committed snapshots to main. The full test suite passed (219 tests). The real-data investigative report contained 21 games: 19 venue geocodes, 19 venue timezones/local tips, 18 home-team distances, 11 away-team distances, and 10 games with both team origins. The source schedule mapped 367 team home venues. All distances are great-circle proxies between Census internal points; no road/flight times or projection adjustments are inferred.
+
+The live gaps exposed two follow-up data-coverage issues. PR #105 adds the 2024 Census county-subdivision Gazetteer as an exact-name fallback for towns not represented in the Places file (Places retain precedence), and includes away-side home-venue IDs when mapping teams. PR #105 passed the full unit-test suite and was merged. The next production run must measure whether these changes improve Fairfield/Smithfield venue geocodes and missing away-team origins.
+
+Census Gazetteer Places and County Subdivisions are official 2024 source geographies. Their internal points remain geographic proxies, not arena or campus pins. Do not treat these distances as travel times or apply a betting adjustment without out-of-sample validation.
 
 ## Definition of done
 
