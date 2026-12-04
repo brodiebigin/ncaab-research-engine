@@ -237,7 +237,7 @@ class ESPNPlayerBoxTests(unittest.TestCase):
             "browser_download_url": "https://example.test/player_box_2027.parquet",
         }]}
         team_buffer = BytesIO()
-        large_completed_team_box().to_parquet(team_buffer, index=False)
+        large_team_box().to_parquet(team_buffer, index=False)
         team_release = {"assets": [{
             "name": "team_box_2027.parquet",
             "updated_at": "2026-12-03T08:46:02Z",
@@ -278,7 +278,7 @@ class ESPNPlayerBoxTests(unittest.TestCase):
             "browser_download_url": "https://example.test/player_box_2027.parquet",
         }]}
         team_buffer = BytesIO()
-        large_team_box().to_parquet(team_buffer, index=False)
+        large_completed_team_box().to_parquet(team_buffer, index=False)
         team_release = {"assets": [{
             "name": "team_box_2027.parquet",
             "updated_at": "2026-12-03T08:46:02Z",
