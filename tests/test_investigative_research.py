@@ -162,7 +162,8 @@ class InvestigativeResearchTests(unittest.TestCase):
         game = {"date": "12/03/2026", "tip_time": "7:00 PM ET",
                 "home_team": "Home U", "away_team": "Away U"}
         alerts = [{"team": "Home U", "player": "Player X", "status": "Questionable",
-                   "source": "ESPN"}]
+                   "source": "ESPN", "source_game_date": "2026-12-03",
+                   "published_at_utc": "2026-12-03T18:00:00+00:00"}]
         profiles = {
             ("home u", "player x"): {
                 "min_pct": 74.0, "usage": 25.5, "bpm": 6.2, "games": 9,
