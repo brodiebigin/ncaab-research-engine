@@ -8,7 +8,8 @@ Automated NCAA Division I men's basketball research pipeline.
 - Bart Torvik season ratings CSV: adjusted offense, adjusted defense, adjusted tempo and team ratings; no key required.
 - Bart Torvik Four Factors and player advanced profiles: free public CSV exports; the player endpoint may return 403, so source availability is monitored.
 - ESPN men's college basketball player and team box scores mirrored by [SportsDataverse hoopR-mbb-data](https://github.com/sportsdataverse/hoopR-mbb-data): public GitHub release asset, no API key, CC BY 4.0. The engine checks both player-box and team-box GitHub updated_at timestamps and rejects the fallback if either is older than 48 hours; source ages over 24 hours are explicitly marked stale and block confidence in an availability/profile match. Attribution: hoopR-mbb-data / SportsDataverse; upstream source ESPN. [CC BY 4.0 license](https://creativecommons.org/licenses/by/4.0/).
-- HoopsAPI NCAA odds: free tier advertises 10 requests/day; API key required.
+- HoopsAPI NCAA odds: primary provider; free tier advertises 10 requests/day; API key required.
+- The Odds API NCAA odds: optional independent fallback for full-game moneyline, spread and total markets when the primary has no usable quotes; requires `THE_ODDS_API_KEY`. Provider market-update timestamps are retained and independently freshness-checked. It is not called when primary quotes are available.
 - Playbook API aggregate betting splits: free tier advertises 500 requests/month; API key required.
 - No paid individual large-wager feed is used. Aggregate money-share divergence is not a verified whale ticket.
 
@@ -57,18 +58,16 @@ The original baseline formula is preserved as model v1. An experimental interact
 - B-tier stakes count as zero unless placed_by_user is true.
 
 ## GitHub Actions secrets
-Add these two free API keys as repository Actions secrets:
-- HOOPSAPI_API_KEY — https://hoopsapi.com/sign-up
-- PLAYBOOK_API_KEY — https://playbook-api.com (optional, for aggregate betting splits)
+Add these API keys as repository Actions secrets:
+- `HOOPSAPI_API_KEY` — primary NCAA odds provider: https://hoopsapi.com/sign-up
+- `THE_ODDS_API_KEY` — optional secondary NCAA odds fallback: https://the-odds-api.com/
+- `PLAYBOOK_API_KEY` — optional aggregate betting splits: https://playbook-api.com
 
 Never paste API keys into source files, commit history or chat. Add them at:
 https://github.com/brodiebigin/ncaab-research-engine/settings/secrets/actions
 
 ## Automated schedule
-The GitHub Actions research workflow runs at 12:00, 13:00, 17:30, and 21:30 UTC. The 12:00 UTC run provides an earlier morning report (6:00 AM Central during standard time); the odds cache is reused briefly so scheduled collection stays within the advertised free-tier request budget. Later runs refresh prices after the cache expires. Workflow runs and artifacts are available in the repository's Actions tab.
-
-## Automated schedule
-The GitHub Actions research workflow runs at 12:00, 13:00, 17:30, and 21:30 UTC. The 12:00 UTC run provides an earlier morning report (6:00 AM Central during standard time); the odds cache is reused briefly so scheduled collection stays within the advertised free-tier request budget. Later runs refresh prices after the cache expires. Workflow runs and artifacts are available in the repository's Actions tab.
+The GitHub Actions workflow runs at 12:00 UTC and hourly from 16:00 through 23:00 UTC, plus 00:00 UTC. The odds cache avoids unnecessary repeat requests between runs. The optional secondary odds provider is queried only when the primary has no usable slate quotes and no fresh secondary cache is available. Workflow runs and artifacts are available in the repository's Actions tab.
 
 ## Run
     pip install -r requirements.txt
