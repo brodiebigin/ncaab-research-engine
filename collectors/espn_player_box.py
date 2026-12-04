@@ -163,10 +163,10 @@ def build_player_profiles(frame: pd.DataFrame, team_box_frame: pd.DataFrame) -> 
     team_box = team_box_frame[["game_id", "team_id", "team_uses"]].copy()
     work = work.merge(team_minutes, on=["game_id", "team_id"], how="left", validate="many_to_one")
     work = work.merge(team_box, on=["game_id", "team_id"], how="left", validate="many_to_one")
-    if work["team_uses"].notna().mean() < 0.80:
-        raise ValueError("ESPN team-box coverage below 80 percent of player team-games")
-    valid_team_minutes = work["team_minutes"].between(150, 260)
-    work.loc[~valid_team_minutes, "team_uses"] = pd.NA
+    valid_team_game = work["team_uses"].notna() & work["team_minutes"].between(150, 260)
+    if valid_team_game.mean() < 0.95:
+        raise ValueError("ESPN matched team-box / plausible team-minute coverage below 95 percent")
+    work = work[valid_team_game].copy()
     work["usage_numerator"] = work["player_uses"] * (work["team_minutes"] / 5.0)
     work["usage_denominator"] = work["minutes"] * work["team_uses"]
 
@@ -297,6 +297,12 @@ def fetch_player_profiles(season: int, now: datetime | None = None, max_age_hour
             raise ValueError(f"ESPN {label} asset size outside expected bounds: {len(payload)} bytes")
     clean = validate_player_box(pd.read_parquet(BytesIO(player_response.content)), season)
     team_box = validate_team_box(pd.read_parquet(BytesIO(team_response.content)), season)
+    team_game_keys = clean[["game_id", "team_id"]].drop_duplicates()
+    matched_team_games = team_game_keys.merge(
+        team_box[["game_id", "team_id"]].drop_duplicates(),
+        on=["game_id", "team_id"], how="inner",
+    )
+    team_box_match_rate = len(matched_team_games) / max(1, len(team_game_keys))
     profiles = validate_player_profiles(build_player_profiles(clean, team_box), season)
     meta = {
         "season": int(season),
@@ -319,6 +325,7 @@ def fetch_player_profiles(season: int, now: datetime | None = None, max_age_hour
         "asset_updated_at_utc": player_updated.isoformat(),
         "team_box_asset_updated_at_utc": team_updated.isoformat(),
         "team_box_source_rows": int(len(team_box)),
+        "team_box_match_rate": round(team_box_match_rate, 4),
         "player_box_freshness_age_hours": round(player_age_hours, 2),
         "team_box_freshness_age_hours": round(team_age_hours, 2),
         "freshness_age_hours": round(max(player_age_hours, team_age_hours), 2),
