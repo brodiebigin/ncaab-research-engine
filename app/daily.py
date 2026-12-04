@@ -506,8 +506,9 @@ def main():
                     f"Torvik player feed unavailable: {str(torvik_exc)[:90]}; "
                     f"using ESPN player-game boxes mirrored by SportsDataverse, "
                     f"asset age {espn_meta['freshness_age_hours']:.1f}h, "
-                    f"{espn_meta['source_rows']} source rows / {espn_meta['profile_rows']} profiles. "
-                    "CC BY 4.0; descriptive minutes/usage/box-score role context only; BPM and offensive rating unavailable."
+                    f"{espn_meta['source_rows']} player rows, {espn_meta['team_box_source_rows']} team rows / "
+                    f"{espn_meta['profile_rows']} profiles. "
+                    "CC BY 4.0; usage estimate uses matched team-box totals; descriptive role context only; BPM and offensive rating unavailable."
                 )
             except Exception as espn_exc:
                 espn_cache, espn_cache_status, espn_cache_detail, espn_cached_at = load_espn_profile_cache(
