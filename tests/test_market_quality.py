@@ -48,11 +48,13 @@ class MarketQualityTests(unittest.TestCase):
             self.row("Book A", line=4.5, odds=-110),
             self.row("Book B", line=6.0, odds=110),
             self.row("Book C", line=4.5, odds=-110),
+            self.row("Book D", line=4.5, odds=110),
         ]
         result = build_market_quality(rows, now=self.NOW)
-        outlier = next(r for r in result if r["book"] == "Book B")
-        self.assertIn("LINE_OUTLIER", outlier["market_quality_flags"])
-        self.assertIn("WIDE_PRICE_DISPERSION", outlier["market_quality_flags"])
+        by_book = {r["book"]: r for r in result}
+        self.assertIn("LINE_OUTLIER", by_book["Book B"]["market_quality_flags"])
+        self.assertNotIn("WIDE_PRICE_DISPERSION", by_book["Book B"]["market_quality_flags"])
+        self.assertIn("WIDE_PRICE_DISPERSION", by_book["Book D"]["market_quality_flags"])
 
     def test_missing_and_stale_timestamps_are_not_treated_as_fresh(self):
         rows = [
