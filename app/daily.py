@@ -36,6 +36,7 @@ from reports.render import render_report
 from .settle import settle_all, performance_summary
 from .backtest import (
     update_projection_history, evaluate_backtest, evaluate_market_probability_history,
+    evaluate_first_half_market_probability_history,
     build_backtest_diagnostics, build_backtest_outliers,
     append_model_market_history, build_model_comparison,
 )
@@ -1442,6 +1443,11 @@ def main():
     probability_results, probability_summary = evaluate_market_probability_history(
         DATA / "model_market_history.csv", backtest_rows
     )
+    first_half_probability_results, first_half_probability_summary = (
+        evaluate_first_half_market_probability_history(
+            DATA / "model_market_history.csv", DATA / "first_half_history.csv"
+        )
+    )
     REPORTS.mkdir(parents=True, exist_ok=True)
     try:
         ratings_replay_rows, ratings_replay_summary = evaluate_ratings_history_backtest(
@@ -1486,6 +1492,31 @@ def main():
             "Latest provider-captured pre-tip quote per book, collapsed to one median probability per "
             "game/model/full-game market; pushes excluded. Brier/log-loss are retrospective diagnostics only; "
             "no calibration fitting or official-card eligibility."
+        ),
+    })
+    first_half_probability_results.to_csv(
+        REPORTS / "first_half_market_probability_results.csv", index=False
+    )
+    first_half_probability_summary.to_csv(
+        REPORTS / "first_half_market_probability_summary.csv", index=False
+    )
+    if first_half_probability_summary.empty:
+        first_half_probability_status = "NO_SETTLED_FIRST_HALF_MARKET_SNAPSHOTS"
+    else:
+        first_half_probability_status = (
+            "EVALUATION_ONLY"
+            if first_half_probability_summary["status"].eq("EVALUATION_ONLY").any()
+            else "INSUFFICIENT_SAMPLE"
+        )
+    status.append({
+        "feed": "First-half market probability score diagnostics",
+        "status": first_half_probability_status,
+        "rows": len(first_half_probability_results),
+        "detail": (
+            "H1-only provider-captured pre-tip quotes scored against the latest "
+            "timestamped ESPN halftime result per event; one median probability per "
+            "game/model/market and exact line across books; pushes excluded. "
+            "Diagnostic only, not calibration fitting or official-card authorization."
         ),
     })
     save_csv(REPORTS / "backtest_results.csv", backtest_rows.to_dict("records"))

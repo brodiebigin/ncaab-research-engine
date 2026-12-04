@@ -2,6 +2,7 @@
 from pathlib import Path
 import math
 import re
+import tempfile
 import pandas as pd
 from models.projection import _norm_team
 
@@ -952,3 +953,99 @@ def build_model_comparison(projections: list[dict], captured_at_utc: str) -> pd.
         })
     return pd.DataFrame(rows)
 
+
+
+def evaluate_first_half_market_probability_history(
+    market_history_path: Path,
+    first_half_results_path: Path,
+):
+    """Score first-half pregame markets against the append-only ESPN halftime archive.
+
+    Reuses the full-game market scorer after translating verified halftime scores
+    into its generic score columns. Only H1 market snapshots are passed through;
+    only the latest archived score revision per ESPN event is used.
+    """
+    detail_columns = [
+        "model_version", "game_id", "date", "matchup", "market", "line",
+        "model_probability", "outcome", "books", "snapshot_at", "snapshot_basis",
+        "period",
+    ]
+    summary_columns = [
+        "model_version", "market", "observations", "pushes_excluded",
+        "brier_score", "log_loss", "mean_predicted_probability",
+        "observed_win_rate", "probability_bias", "median_books",
+        "status", "parameter_fitting", "period",
+    ]
+    empty_detail = pd.DataFrame(columns=detail_columns)
+    empty_summary = pd.DataFrame(columns=summary_columns)
+    if not market_history_path.exists() or not first_half_results_path.exists():
+        return empty_detail, empty_summary
+    try:
+        market = pd.read_csv(market_history_path)
+        results = pd.read_csv(first_half_results_path)
+    except Exception:
+        return empty_detail, empty_summary
+    if market.empty or results.empty:
+        return empty_detail, empty_summary
+    if not {"period", "model_probability", "model_version"}.issubset(market.columns):
+        return empty_detail, empty_summary
+    required_results = {
+        "event_id", "date", "home_team", "away_team",
+        "home_first_half_score", "away_first_half_score",
+    }
+    if not required_results.issubset(results.columns):
+        return empty_detail, empty_summary
+
+    market["period"] = market["period"].astype(str).str.lower()
+    market = market[market["period"] == "h1"].copy()
+    if market.empty:
+        return empty_detail, empty_summary
+    # The generic evaluator's scoring logic is period-agnostic once scores are
+    # supplied. Relabel only this isolated H1 subset for that internal call.
+    market["period"] = "ft"
+
+    results["event_id"] = results["event_id"].astype(str).str.strip()
+    results = results[results["event_id"].ne("")].copy()
+    if "observed_at_utc" in results.columns:
+        results["_observed"] = pd.to_datetime(
+            results["observed_at_utc"], utc=True, errors="coerce"
+        )
+        results = results.sort_values("_observed", kind="stable")
+    results = results.drop_duplicates("event_id", keep="last")
+    results["_game_start_utc"] = pd.to_datetime(
+        results["date"], format="mixed", utc=True, errors="coerce"
+    )
+    results = results.dropna(subset=["_game_start_utc"]).copy()
+    results["_local_date"] = (
+        results["_game_start_utc"].dt.tz_convert("America/New_York").dt.strftime("%Y-%m-%d")
+    )
+    results["home_score"] = pd.to_numeric(
+        results["home_first_half_score"], errors="coerce"
+    )
+    results["away_score"] = pd.to_numeric(
+        results["away_first_half_score"], errors="coerce"
+    )
+    results = results.dropna(subset=["home_score", "away_score"])
+    results = results[(results["home_score"] > 0) & (results["away_score"] > 0)]
+    if results.empty:
+        return empty_detail, empty_summary
+    generic_results = pd.DataFrame({
+        "game_id": results["event_id"],
+        "date_result": results["_local_date"],
+        "home_team_result": results["home_team"],
+        "away_team_result": results["away_team"],
+        "home_score": results["home_score"],
+        "away_score": results["away_score"],
+    })
+
+    with tempfile.TemporaryDirectory() as tmp:
+        isolated_market_path = Path(tmp) / "h1_market_history.csv"
+        market.to_csv(isolated_market_path, index=False)
+        detail, summary = evaluate_market_probability_history(
+            isolated_market_path, generic_results
+        )
+    if detail.empty:
+        return empty_detail, empty_summary
+    detail["period"] = "h1"
+    summary["period"] = "h1"
+    return detail.reindex(columns=detail_columns), summary.reindex(columns=summary_columns)
