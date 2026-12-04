@@ -25,7 +25,7 @@ class TorvikPlayerProfileTests(unittest.TestCase):
         values = [""] * len(PLAYER_COLUMNS)
         values[0], values[1], values[2] = "Player A", "Example U", "ACC"
         values[3], values[4], values[5], values[6] = "8", "72.5", "118.0", "24.0"
-        values[51] = "5.2"  # BPM position in the declared Torvik schema
+        values[50] = "5.2"  # BPM position in the declared Torvik schema
         line = ",".join(values)
         result = parse_player_stats_csv("\n".join([line] * 500))
         self.assertEqual(result.loc[0, "player_name"], "Player A")
