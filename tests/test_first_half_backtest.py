@@ -47,7 +47,7 @@ class FirstHalfBacktestTests(unittest.TestCase):
             pd.DataFrame([
                 {
                     "event_id": "espn-1", "date": start,
-                    "home_team": "Home U", "away_team": "Away U",
+                    "home_team": "Home University Hawks", "away_team": "Away University Owls",
                     "home_first_half_score": 40, "away_first_half_score": 32,
                     "score_basis": "ESPN_PERIOD_1_FIRST_HALF_ONLY",
                     "observed_at_utc": "2026-12-05T00:10:00Z",
