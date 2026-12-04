@@ -1,4 +1,6 @@
 import unittest
+import tempfile
+from pathlib import Path
 
 from collectors.espn_first_half import extract_first_half_scores
 
@@ -121,3 +123,28 @@ class ESPNFirstHalfTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+    def test_archive_is_idempotent_and_preserves_score_corrections(self):
+        from collectors.espn_first_half import append_first_half_results
+        row = {
+            "event_id": "401234568",
+            "date": "2026-12-03T19:00Z",
+            "home_team_id": "100",
+            "away_team_id": "200",
+            "home_team": "Home",
+            "away_team": "Away",
+            "home_first_half_score": 74,
+            "away_first_half_score": 65,
+            "source": "ESPN public scoreboard competitor period line scores",
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "first_half_history.csv"
+            first = append_first_half_results(path, [row], "2026-12-04T16:00:00Z")
+            second = append_first_half_results(path, [row], "2026-12-04T17:00:00Z")
+            corrected = dict(row, home_first_half_score=75)
+            third = append_first_half_results(path, [corrected], "2026-12-04T18:00:00Z")
+            self.assertEqual(first["appended"], 1)
+            self.assertEqual(second["appended"], 0)
+            self.assertEqual(third["appended"], 1)
+            self.assertEqual(third["total_observations"], 2)
