@@ -29,7 +29,7 @@ from collectors.ncaa import fetch_day, normalize_scoreboard
 from collectors.espn_scoreboard import fetch_scoreboard, normalize_espn_scoreboard, is_complete_schedule_crosscheck
 from collectors.ncaa_season import fetch_season_results
 from collectors.market_history import append_and_compare
-from collectors.market_quality import build_market_quality
+from collectors.market_quality import build_market_quality, market_quality_feed_status
 from models.projection import build_team_lookup, project_game, project_game_v2, grade_market_rows, _norm_team
 from reports.render import render_report
 from .settle import settle_all, performance_summary
@@ -826,11 +826,18 @@ def main():
     odds_rows = add_odds_observation_timestamps(odds_rows, odds_observed_at)
     market_quality_rows = build_market_quality(odds_rows, now=now)
     save_csv(REPORTS / "market_quality.csv", market_quality_rows)
+    market_quality_status = market_quality_feed_status(market_quality_rows)
     status.append({
         "feed": "Cross-book market quality diagnostics",
-        "status": "OK" if market_quality_rows else "NO_MARKET_ROWS",
+        "status": market_quality_status,
         "rows": len(market_quality_rows),
-        "detail": "Timestamp-aware per-book quote coverage, median/range, best observed price and raw price dispersion. Provider capture times are distinguished from engine observation times; stale/unknown quotes are not treated as current. Observed sample only, not market-wide consensus or sharp-money evidence.",
+        "detail": (
+            "Timestamp-aware per-book quote coverage, median/range, best observed price and raw price dispersion. "
+            "STALE means no provider/engine timestamped quotes are within the freshness window; CHECK means "
+            "some quotes are current but at least one coverage/timestamp/outlier/dispersion warning remains. "
+            "Provider capture times are distinguished from engine observation times; stale/unknown quotes are "
+            "not treated as current. Observed sample only, not market-wide consensus or sharp-money evidence."
+        ),
     })
 
     playbook_key = os.getenv("PLAYBOOK_API_KEY", "")
