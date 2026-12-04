@@ -44,6 +44,18 @@ The Four Factors coefficients are transparent research priors, not weights learn
 - Source failures, missing players, unresolved team identity, stale prices, and incomplete qualitative research must block official-card authorization rather than silently default to neutral.
 - V1 and V2 results, assistant recommendations, and user-placed tickets must remain separate in performance tracking.
 
+## Leakage-safe history collection and backtest eligibility
+
+- The daily pipeline now appends validated adjusted-efficiency rating snapshots to `data/ratings_history.csv`, retaining the source observation timestamp, season, and normalized team identity.
+- Cached ratings retain their original fetch timestamp; a cache read is not relabeled as a fresh observation.
+- The as-of selector returns only the latest team snapshot strictly earlier than the scheduled tip and within the requested season.
+- Backtest scoring excludes projections that are explicitly marked ineligible or whose V1 projection timestamp is missing, invalid, or at/after scheduled tip when schedule date and tip-time metadata are available.
+- Each V2 model version is checked against its own capture timestamp; a valid V1 timestamp cannot make a late V2 projection eligible.
+- The CI regression suite covers append-only/idempotent archive behavior, timestamp and season isolation, post-tip exclusion, explicit ineligibility, and late V2 invalidation.
+- Historical rows without sufficient timestamp provenance must not be treated as verified pregame evidence. Do not reconstruct old adjusted ratings from current-season ratings.
+
+This infrastructure begins collecting valid future training/evaluation data. It does **not** retroactively create a full-season historical ratings archive, and it does not yet establish a new V1/V2 performance result.
+
 ## Promotion rule
 
 Do not promote V2 because it has more features, a better-looking projection, or a short run of wins. Promote only after a paired, leakage-safe, walk-forward evaluation shows a repeatable improvement in the relevant margin, total, probability-calibration, and market-betting metrics. If evidence is insufficient, keep V1 as baseline and V2 in shadow mode.
