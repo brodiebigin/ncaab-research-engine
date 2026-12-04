@@ -5,7 +5,7 @@ from unittest.mock import patch
 
 import pandas as pd
 
-from app.settle import settle_all, _profit, _game_key, _settle
+from app.settle import settle_all, settle_file, _profit, _game_key, _settle
 
 
 class HistoricalSettlementTests(unittest.TestCase):
@@ -92,6 +92,77 @@ class HistoricalSettlementTests(unittest.TestCase):
     def test_decimal_odds_profit(self):
         self.assertAlmostEqual(_profit(0.5, 1.91, "win", "decimal"), 0.455, places=6)
         self.assertAlmostEqual(_profit(0.5, 1.91, "loss", "decimal"), -0.5, places=6)
+
+    def test_invalid_profit_inputs_are_rejected(self):
+        for odds in (0, -99, 99, float("inf"), float("nan"), "bad-price"):
+            with self.subTest(odds=odds):
+                with self.assertRaises(ValueError):
+                    _profit(1.0, odds, "win", "american")
+        with self.assertRaises(ValueError):
+            _profit(1.0, 1.0, "win", "decimal")
+        with self.assertRaises(ValueError):
+            _profit(-0.5, -110, "win", "american")
+        with self.assertRaises(ValueError):
+            _profit(float("inf"), -110, "win", "american")
+
+    def test_malformed_market_line_is_not_settled(self):
+        score = {"home_score": 80, "away_score": 70}
+        self.assertIsNone(_settle({"market": "total", "side": "over", "line": "bad-line"}, score))
+        self.assertIsNone(_settle({"market": "spread", "side": "home", "line": float("inf")}, score))
+
+    def test_invalid_price_does_not_abort_verified_pick_settlement(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "official_picks.csv"
+            pd.DataFrame([{
+                "game_id": "g1", "market": "moneyline", "side": "home",
+                "odds": -99, "odds_format": "american", "stake_units": 1.0,
+                "result": "pending", "profit_units": None,
+            }]).to_csv(path, index=False)
+            updates = settle_file(
+                path, {"g1": {"home_score": 80, "away_score": 70}}
+            )
+            self.assertEqual(len(updates), 1)
+            self.assertEqual(updates[0]["result"], "win")
+            self.assertIsNone(updates[0]["profit_units"])
+            settled = pd.read_csv(path).iloc[0]
+            self.assertEqual(settled["result"], "win")
+            self.assertTrue(pd.isna(settled["profit_units"]))
+
+    def test_invalid_ticket_price_keeps_ticket_result_and_unknown_profit(self):
+        from app.settle import settle_ticket_file
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "user_placed_tickets.csv"
+            pd.DataFrame([{
+                "ticket_id": "T-invalid", "result": "pending",
+                "leg1_game_id": "g1", "leg1_market": "moneyline", "leg1_side": "home",
+                "leg2_game_id": "g2", "leg2_market": "moneyline", "leg2_side": "home",
+                "stake_units": 1.0, "ticket_odds": 1.0, "odds_format": "decimal",
+                "profit_units": None,
+            }]).to_csv(path, index=False)
+            scores = {
+                "g1": {"home_score": 80, "away_score": 70},
+                "g2": {"home_score": 75, "away_score": 65},
+            }
+            updates = settle_ticket_file(path, scores)
+            self.assertEqual(len(updates), 1)
+            self.assertEqual(updates[0]["result"], "win")
+            self.assertIsNone(updates[0]["profit_units"])
+            settled = pd.read_csv(path).iloc[0]
+            self.assertEqual(settled["result"], "win")
+            self.assertTrue(pd.isna(settled["profit_units"]))
+
+    def test_performance_summary_does_not_convert_unknown_profit_to_zero(self):
+        from app.settle import performance_summary
+        with tempfile.TemporaryDirectory() as tmp:
+            tracker = Path(tmp)
+            pd.DataFrame([{
+                "result": "win", "profit_units": None, "stake_units": 1.0,
+            }]).to_csv(tracker / "official_picks.csv", index=False)
+            with patch("app.settle.TRACKER", tracker):
+                summaries = performance_summary()
+            official = next(row for row in summaries if row["bucket"] == "Official")
+            self.assertIsNone(official["net_units"])
+
 
     def test_uses_persistent_history_for_prior_date_bets(self):
         with tempfile.TemporaryDirectory() as tmp:
