@@ -372,8 +372,12 @@ def build_travel_context(games, schedule, census_places, timezone_finder=None, v
     """
     home_venues = build_team_home_venues(schedule)
     for team_id, override in (team_home_overrides or {}).items():
-        # Manual records are fallback evidence only; never replace a schedule match.
-        home_venues.setdefault(str(team_id), override)
+        # Keep schedule data when it resolves to a city/state. A bare registered
+        # venue ID is not a usable origin and may be filled by sourced manual data.
+        team_id = str(team_id)
+        existing = home_venues.get(team_id)
+        if not existing or existing.get("location_status") != "CITY_STATE_MATCHED":
+            home_venues[team_id] = override
     lookup = {}
     rows_with_both = 0
     for game in games or []:
