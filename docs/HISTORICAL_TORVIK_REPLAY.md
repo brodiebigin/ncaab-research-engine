@@ -15,9 +15,15 @@ Upstream documentation:
 
 The time-machine row for date D represents Torvik's ratings **after D's games**.
 For a game on date G, the replay selects only the snapshot dated G-1 (Eastern
-calendar date). It never uses same-day or future ratings. The current season's
-archive is downloaded as a dated parquet dataset and persisted locally so the
-daily workflow can reuse it if the upstream source is temporarily unavailable.
+calendar date). It never uses same-day or future ratings. This is a prior-day
+post-game snapshot, not a same-day morning capture. The current season's archive
+is downloaded as a dated parquet dataset and persisted locally so the daily
+workflow can reuse it if the upstream source is temporarily unavailable.
+
+Historical games are joined to ESPN venue metadata by Eastern date and unordered
+team pair. Home/away orientation and scores are aligned to ESPN when the source
+orientations differ. Unknown neutral-site status is excluded rather than treated
+as a home game.
 
 The schedule's game date is interpreted in America/New_York if it contains a
 timezone-aware timestamp. Team identity is normalized using the same alias
@@ -32,6 +38,7 @@ collisions fail the replay rather than silently selecting a team.
   are explicitly excluded.
 - No parameters are fit on the replay outcomes.
 - V1 and V2 do not use identical home-court treatment for totals. The report therefore includes an apples-to-apples control that subtracts V1's home-court offset from non-neutral totals before evaluating the V2 interaction effect.
+- A separate walk-forward HCA diagnostic estimates the prior-date median residual gap between non-neutral and neutral games, shrinks it toward zero using prior sample counts, caps it at +/-5 points, and applies it only to non-neutral games. Same-day outcomes never enter the adjustment; this experiment does not alter production V1 or V2.
 - The output is an evaluation dataset, not a betting ROI or edge claim.
 - A sample below 100 games is labeled `INSUFFICIENT_SAMPLE`; even a larger
   sample is not a substitute for chronological multi-season validation.

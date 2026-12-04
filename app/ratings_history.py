@@ -295,6 +295,80 @@ def evaluate_ratings_history_backtest(
     return results if games else empty, summary
 
 
+def _apply_walk_forward_hca_residual_adjustment(
+    results: pd.DataFrame,
+    minimum_home_games: int = 50,
+    minimum_neutral_games: int = 20,
+    home_prior_games: float = 100.0,
+    neutral_prior_games: float = 40.0,
+    max_adjustment_points: float = 5.0,
+) -> pd.DataFrame:
+    """Apply a shrunk HCA residual correction using strictly earlier game dates.
+
+    The correction is the median V1 residual (actual minus projected margin)
+    for prior non-neutral games minus the corresponding prior neutral-game
+    median. It is estimated only from dates strictly before the target date,
+    shrunk toward zero, capped, and applied only to non-neutral games. This is
+    an evaluation-only calibration variant; it does not alter V1/V2 production
+    projections.
+    """
+    if results is None or results.empty:
+        return results.copy() if isinstance(results, pd.DataFrame) else pd.DataFrame()
+    frame = results.copy()
+    frame["_hca_date"] = pd.to_datetime(frame["date"], errors="coerce")
+    frame["hca_residual_gap_estimate"] = pd.NA
+    frame["hca_adjustment_weight"] = 0.0
+    frame["hca_training_home_games"] = 0
+    frame["hca_training_neutral_games"] = 0
+    frame["hca_adjustment_points"] = 0.0
+    frame["hca_adjusted_projected_margin_home"] = pd.to_numeric(
+        frame["projected_margin_home"], errors="coerce"
+    )
+    for game_date in sorted(frame["_hca_date"].dropna().unique()):
+        prior = frame[frame["_hca_date"] < game_date]
+        prior_home = prior[~prior["neutral_site"].astype(bool)]
+        prior_neutral = prior[prior["neutral_site"].astype(bool)]
+        home_residuals = (
+            pd.to_numeric(prior_home["actual_margin_home"], errors="coerce")
+            - pd.to_numeric(prior_home["projected_margin_home"], errors="coerce")
+        ).dropna()
+        neutral_residuals = (
+            pd.to_numeric(prior_neutral["actual_margin_home"], errors="coerce")
+            - pd.to_numeric(prior_neutral["projected_margin_home"], errors="coerce")
+        ).dropna()
+        n_home, n_neutral = len(home_residuals), len(neutral_residuals)
+        gap = None
+        weight = 0.0
+        adjustment = 0.0
+        if n_home >= minimum_home_games and n_neutral >= minimum_neutral_games:
+            gap = float(home_residuals.median() - neutral_residuals.median())
+            weight = (
+                n_home / (n_home + home_prior_games)
+            ) * (
+                n_neutral / (n_neutral + neutral_prior_games)
+            )
+            adjustment = max(
+                -max_adjustment_points,
+                min(max_adjustment_points, gap * weight),
+            )
+        current_day = frame["_hca_date"].eq(game_date)
+        frame.loc[current_day, "hca_residual_gap_estimate"] = gap
+        frame.loc[current_day, "hca_adjustment_weight"] = weight
+        frame.loc[current_day, "hca_training_home_games"] = n_home
+        frame.loc[current_day, "hca_training_neutral_games"] = n_neutral
+        apply_to_home = current_day & ~frame["neutral_site"].astype(bool)
+        frame.loc[apply_to_home, "hca_adjustment_points"] = adjustment
+        frame.loc[apply_to_home, "hca_adjusted_projected_margin_home"] = (
+            pd.to_numeric(frame.loc[apply_to_home, "projected_margin_home"], errors="coerce")
+            + adjustment
+        )
+    frame["hca_adjusted_margin_abs_error"] = (
+        frame["hca_adjusted_projected_margin_home"]
+        - pd.to_numeric(frame["actual_margin_home"], errors="coerce")
+    ).abs()
+    return frame.drop(columns=["_hca_date"])
+
+
 def evaluate_torvik_daily_archive_backtest(
     schedule_path: Path, archive_path: Path
 ) -> tuple[pd.DataFrame, dict]:
@@ -457,6 +531,11 @@ def evaluate_torvik_daily_archive_backtest(
             "ratings_source": "billmill basketball-data Torvik daily archive",
         })
     results = pd.DataFrame(rows)
+    results = _apply_walk_forward_hca_residual_adjustment(results)
+    if not results.empty:
+        # Apply a strictly walk-forward home-court residual correction. The helper
+        # trains only on earlier Eastern game dates, never on same-day outcomes.
+        results = _apply_walk_forward_hca_residual_adjustment(results)
     games = len(results)
     if games:
         from app.backtest import _paired_bootstrap_mean_ci
@@ -466,6 +545,10 @@ def evaluate_torvik_daily_archive_backtest(
         hca_neutral_total_delta = (
             results["v2_total_abs_error"] - results["v1_hca_neutral_total_abs_error"]
         )
+        hca_adjusted_margin_delta = (
+            results["hca_adjusted_margin_abs_error"] - results["margin_abs_error"]
+        )
+        hca_ci = _paired_bootstrap_mean_ci(hca_adjusted_margin_delta, seed=20261214)
         margin_ci = _paired_bootstrap_mean_ci(margin_delta, seed=20261211)
         total_ci = _paired_bootstrap_mean_ci(total_delta, seed=20261212)
         hca_neutral_total_ci = _paired_bootstrap_mean_ci(
@@ -473,14 +556,20 @@ def evaluate_torvik_daily_archive_backtest(
         )
         v1_margin_error = results["projected_margin_home"] - results["actual_margin_home"]
         v2_margin_error = results["v2_projected_margin_home"] - results["actual_margin_home"]
+        hca_adjusted_margin_error = (
+            results["hca_adjusted_projected_margin_home"] - results["actual_margin_home"]
+        )
+        hca_adjusted_winner = results["hca_adjusted_projected_margin_home"].apply(
+            lambda value: 1 if value > 0 else -1 if value < 0 else 0
+        )
         v1_total_error = results["projected_total"] - results["actual_total"]
         v2_total_error = results["v2_projected_total"] - results["actual_total"]
         actual_winner = results["actual_margin_home"].apply(lambda value: 1 if value > 0 else -1 if value < 0 else 0)
         v1_winner = results["projected_margin_home"].apply(lambda value: 1 if value > 0 else -1 if value < 0 else 0)
         v2_winner = results["v2_projected_margin_home"].apply(lambda value: 1 if value > 0 else -1 if value < 0 else 0)
     else:
-        margin_delta = total_delta = hca_neutral_total_delta = pd.Series(dtype=float)
-        margin_ci = total_ci = hca_neutral_total_ci = {"ci_low": None, "ci_high": None}
+        margin_delta = total_delta = hca_neutral_total_delta = hca_adjusted_margin_delta = pd.Series(dtype=float)
+        margin_ci = total_ci = hca_neutral_total_ci = hca_ci = {"ci_low": None, "ci_high": None}
         v1_margin_error = v2_margin_error = v1_total_error = v2_total_error = pd.Series(dtype=float)
         actual_winner = v1_winner = v2_winner = pd.Series(dtype=float)
 
@@ -524,6 +613,18 @@ def evaluate_torvik_daily_archive_backtest(
         "v2_minus_v1_hca_neutral_total_mae": round(float(hca_neutral_total_delta.mean()), 3) if games else None,
         "v2_minus_v1_hca_neutral_total_mae_ci95_low": hca_neutral_total_ci["ci_low"],
         "v2_minus_v1_hca_neutral_total_mae_ci95_high": hca_neutral_total_ci["ci_high"],
+        "walk_forward_hca_adjusted_margin_mae": round(float(results["hca_adjusted_margin_abs_error"].mean()), 3) if games else None,
+        "walk_forward_hca_adjusted_margin_rmse": round(float((hca_adjusted_margin_error.pow(2).mean()) ** 0.5), 3) if games else None,
+        "walk_forward_hca_adjusted_margin_bias": round(float(hca_adjusted_margin_error.mean()), 3) if games else None,
+        "walk_forward_hca_adjusted_winner_accuracy_pct": round(float((hca_adjusted_winner == actual_winner).mean() * 100), 1) if games else None,
+        "walk_forward_hca_adjusted_margin_mae_delta_vs_v1": round(float(hca_adjusted_margin_delta.mean()), 3) if games else None,
+        "walk_forward_hca_adjusted_margin_mae_delta_ci95_low": hca_ci["ci_low"],
+        "walk_forward_hca_adjusted_margin_mae_delta_ci95_high": hca_ci["ci_high"],
+        "walk_forward_hca_adjusted_better_games": int((hca_adjusted_margin_delta < 0).sum()) if games else 0,
+        "walk_forward_hca_adjustment_mean_non_neutral": round(float(results.loc[~results["neutral_site"], "hca_adjustment_points"].mean()), 3) if games and (~results["neutral_site"]).any() else 0.0,
+        "walk_forward_hca_adjustment_median_non_neutral": round(float(results.loc[~results["neutral_site"], "hca_adjustment_points"].median()), 3) if games and (~results["neutral_site"]).any() else 0.0,
+        "walk_forward_hca_adjustment_max_points": 5.0,
+        "walk_forward_hca_method": "prior_date_median_home_residual_minus_neutral_residual; shrink n_home/(n_home+100)*n_neutral/(n_neutral+40); cap +/-5; apply non-neutral only",
         "paired_uncertainty_method": "paired_game_bootstrap_percentile_95pct",
         "v2_margin_better_games": int((margin_delta < 0).sum()) if games else 0,
         "v2_total_better_games": int((total_delta < 0).sum()) if games else 0,
