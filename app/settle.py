@@ -119,6 +119,77 @@ def settle_file(path: Path, scores: dict, scores_by_pair: dict | None = None, de
         df.to_csv(path, index=False)
     return updates
 
+def settle_ticket_file(path: Path, scores: dict, scores_by_pair: dict | None = None):
+    """Settle multi-leg user tickets as tickets, never count parlay legs as separate bets."""
+    if not path.exists():
+        return []
+    df = pd.read_csv(path)
+    if df.empty or "result" not in df:
+        return []
+    updates = []
+    for idx, row in df.iterrows():
+        current = str(row.get("result", "")).strip().lower()
+        if current not in ("", "nan", "pending"):
+            continue
+        leg_results = []
+        all_resolved = True
+        for leg_number in range(1, 5):
+            game_id = _game_key(row.get(f"leg{leg_number}_game_id", ""))
+            if not game_id:
+                continue
+            score = scores.get(game_id)
+            if not score and scores_by_pair:
+                home_name = _norm_team(row.get(f"leg{leg_number}_home_team", ""))
+                away_name = _norm_team(row.get(f"leg{leg_number}_away_team", ""))
+                if home_name and away_name:
+                    score = scores_by_pair.get((home_name, away_name))
+                    if score is None:
+                        reverse = scores_by_pair.get((away_name, home_name))
+                        if reverse is not None:
+                            score = {"home_score": reverse["away_score"], "away_score": reverse["home_score"]}
+            if not score or not _valid_final_score(score):
+                all_resolved = False
+                break
+            leg = {
+                "market": row.get(f"leg{leg_number}_market"),
+                "side": row.get(f"leg{leg_number}_side"),
+                "line": row.get(f"leg{leg_number}_line"),
+                "line_convention": row.get(f"leg{leg_number}_line_convention", "selected_side"),
+            }
+            result = _settle(leg, score)
+            if result is None:
+                all_resolved = False
+                break
+            leg_results.append((leg_number, result))
+        if not all_resolved or not leg_results:
+            continue
+        outcomes = [result for _, result in leg_results]
+        ticket_result = (
+            "loss" if "loss" in outcomes
+            else "win" if "win" in outcomes
+            else "push"
+        )
+        df.at[idx, "result"] = ticket_result
+        df.at[idx, "leg_results"] = "|".join(f"leg{number}:{result}" for number, result in leg_results)
+        stake = row.get("stake_units")
+        price = row.get("ticket_odds")
+        odds_format = row.get("odds_format", "american")
+        profit = None
+        if pd.notna(stake) and pd.notna(price):
+            profit = round(_profit(float(stake), float(price), ticket_result, odds_format), 4)
+            df.at[idx, "profit_units"] = profit
+        updates.append({
+            "file": path.name,
+            "ticket_id": row.get("ticket_id"),
+            "result": ticket_result,
+            "leg_results": df.at[idx, "leg_results"],
+            "profit_units": profit,
+        })
+    if updates:
+        df.to_csv(path, index=False)
+    return updates
+
+
 def settle_all():
     schedule = DATA / "schedule_history.csv"
     if not schedule.exists():
@@ -161,6 +232,7 @@ def settle_all():
     results = []
     for name in ("official_picks.csv","b_tier_picks.csv","user_placed_bets.csv"):
         results.extend(settle_file(TRACKER / name, scores, scores_by_pair))
+    results.extend(settle_ticket_file(TRACKER / "user_placed_tickets.csv", scores, scores_by_pair))
     return results
 
 def performance_summary():
@@ -181,4 +253,19 @@ def performance_summary():
             placed = settled[settled["placed_by_user"].astype(str).str.lower().isin(["true","1","yes"])]
             profit = pd.to_numeric(placed.get("profit_units", pd.Series(dtype=float)), errors="coerce").fillna(0).sum()
         summaries.append({"bucket":bucket,"wins":wins,"losses":losses,"pushes":pushes,"net_units":round(float(profit),4)})
+    tickets_path = TRACKER / "user_placed_tickets.csv"
+    if tickets_path.exists():
+        tickets = pd.read_csv(tickets_path)
+        if not tickets.empty and "result" in tickets:
+            settled = tickets[tickets["result"].astype(str).str.lower().isin(["win", "loss", "push"])]
+            wins = int((settled["result"].astype(str).str.lower() == "win").sum())
+            losses = int((settled["result"].astype(str).str.lower() == "loss").sum())
+            pushes = int((settled["result"].astype(str).str.lower() == "push").sum())
+            profits = pd.to_numeric(settled.get("profit_units", pd.Series(dtype=float)), errors="coerce").dropna()
+            summaries.append({
+                "bucket": "User-placed tickets",
+                "wins": wins, "losses": losses, "pushes": pushes,
+                "net_units": round(float(profits.sum()), 4) if len(profits) else None,
+                "notes": "Ticket outcomes are counted once per ticket; net units remain unknown when stake or combined ticket odds were not supplied.",
+            })
     return summaries
