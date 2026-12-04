@@ -304,7 +304,7 @@ class TravelContextTests(unittest.TestCase):
         self.assertIsNone(overrides["62"]["latitude"])
         self.assertIsNone(overrides["62"]["longitude"])
 
-    def test_manual_team_home_override_resolves_missing_d1_origin(self):
+    def test_manual_team_home_override_resolves_schedule_geocode_failure(self):
         game = {
             "game_id": "manual-origin", "date": "12/04/2026", "tip_time": "7:00 PM ET",
             "home_team_espn_id": "2634", "away_team_espn_id": "20",
@@ -320,8 +320,8 @@ class TravelContextTests(unittest.TestCase):
         }
         schedule = schedule_fixture()
         schedule.loc[len(schedule)] = {
-            "home_id": 2634, "home_venue_id": 2113, "venue_id": 999,
-            "venue_address_city": "Neutral City", "venue_address_state": "TN",
+            "home_id": 2634, "home_venue_id": 2113, "venue_id": 2113,
+            "venue_address_city": "Nashville-Davidson", "venue_address_state": "TN",
             "away_id": 20, "away_venue_id": 202,
         }
         lookup, _ = build_travel_context(
@@ -331,6 +331,8 @@ class TravelContextTests(unittest.TestCase):
         row = lookup["manual-origin"]
         self.assertGreater(row["home_travel_distance_km"], 0)
         self.assertEqual(row["home_origin_venue_id"], "2113")
+        self.assertEqual(row["home_origin_city"], "Nashville")
+        self.assertEqual(row["home_origin_venue_name"], "Gentry Complex")
         self.assertEqual(row["home_origin_venue_name"], "Gentry Complex")
         self.assertEqual(row["home_origin_geo_source"], "MANUAL_CURATED_TEAM_HOME_VENUE_POINT")
         self.assertEqual(row["home_origin_location_status"], "GEO_POINT_RESOLVED")
