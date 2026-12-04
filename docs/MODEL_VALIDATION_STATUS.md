@@ -79,6 +79,9 @@ This infrastructure begins collecting valid future training/evaluation data. It 
 - The strict archive replay now reconstructs V1 and V2 for the same settled games, using each team's latest adjusted-ratings snapshot and Four Factors snapshot strictly before the listed Eastern tip.
 - The output records both models' projected margin/total and absolute errors, the V2 model/factor status, and the exact ratings and feature timestamps used.
 - V2 interaction-only fallback games are distinguished from games where complete Four Factors were available; Four-Factor-only MAE is reported separately.
+- The paired summary reports V2-minus-V1 MAE deltas and counts of games where V2's absolute error is lower. The complete-Four-Factors subset reports both V1 and V2 MAE on the same games, separating feature contribution from sample composition.
+- Feature-history team joins use the projection model's canonical NCAA aliases, with regression coverage for provider/schedule name differences and duplicate aliases.
+- The daily Markdown report surfaces the strict as-of replay summary; the CSV remains the detailed game-level audit.
 - The evaluator is diagnostic and does not fit parameters or authorize picks. Samples remain insufficient until a meaningful number of post-archive games settle.
 - The first archive run cannot score the 1,811 already-settled schedule rows because all predate the initial ratings snapshot. The next valid observations must come from games with archived pre-tip inputs.
 
