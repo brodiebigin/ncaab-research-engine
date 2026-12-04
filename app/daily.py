@@ -143,6 +143,29 @@ def merge_schedule_sources(ncaa_rows, espn_rows, require_complete=True):
     return merged, added
 
 
+
+def enrich_schedule_context(ncaa_rows, espn_rows):
+    """Attach ESPN venue metadata to matching NCAA games without changing IDs/teams."""
+    by_pair = {
+        frozenset((_norm_team(row.get("home_team", "")), _norm_team(row.get("away_team", "")))): row
+        for row in espn_rows
+    }
+    enriched = []
+    for source in ncaa_rows:
+        row = dict(source)
+        pair = frozenset((_norm_team(row.get("home_team", "")), _norm_team(row.get("away_team", ""))))
+        other = by_pair.get(pair)
+        if other:
+            for field in ("venue", "venue_city", "venue_state", "venue_country", "neutral_site"):
+                if row.get(field) in (None, "") and other.get(field) not in (None, ""):
+                    row[field] = other[field]
+            row["venue_metadata_source"] = "ESPN public scoreboard cross-check"
+        else:
+            row["venue_metadata_source"] = "NOT_AVAILABLE"
+        enriched.append(row)
+    return enriched
+
+
 def align_odds_rows_to_game(game, odds_rows):
     """Orient provider markets to the canonical schedule home/away teams."""
     target_home = _norm_team(game.get("home_team", ""))
@@ -734,8 +757,9 @@ def main():
             "detail":f"Secondary availability monitor unavailable; ESPN and official team checks remain separate: {str(exc)[:180]}",
         })
     save_csv(DATA / "availability.csv", availability_rows)
+    research_schedule_rows = enrich_schedule_context(schedule_rows, espn_schedule_rows)
     investigative_rows = build_investigative_research(
-        schedule_rows, history_df.to_dict("records") if not history_df.empty else [],
+        research_schedule_rows, history_df.to_dict("records") if not history_df.empty else [],
         availability_rows, lookup,
     )
     save_csv(REPORTS / "investigative_research.csv", investigative_rows)
