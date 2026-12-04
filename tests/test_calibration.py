@@ -22,8 +22,7 @@ class CalibrationDiagnosticsTests(unittest.TestCase):
         self.assertEqual(int(bins.iloc[-1]["bin_index"]), 4)
         self.assertEqual(bins.iloc[-1]["bin_upper"], 1.0)
         self.assertEqual(summary.iloc[0]["status"], "INSUFFICIENT_SAMPLE")
-        self.assertTrue(bool(summary.iloc[0]["training_fit_performed"]))
-        self.assertFalse(bool(summary.iloc[0]["production_map_applied"]))
+        self.assertFalse(bool(summary.iloc[0]["parameter_fitting"]))
         self.assertEqual(int(summary.iloc[0]["wins"]), 2)
         self.assertEqual(int(summary.iloc[0]["losses"]), 1)
         self.assertGreaterEqual(float(summary.iloc[0]["brier_score"]), 0.0)
@@ -85,7 +84,8 @@ class CalibrationDiagnosticsTests(unittest.TestCase):
         self.assertEqual(detail.iloc[0]["training_through_date"], "2026-04-10")
         self.assertEqual(detail.iloc[0]["target_date"], "2026-04-11")
         self.assertEqual(summary.iloc[0]["status"], "WALK_FORWARD_EVALUATION_ONLY")
-        self.assertFalse(bool(summary.iloc[0]["parameter_fitting"]))
+        self.assertTrue(bool(summary.iloc[0]["training_fit_performed"]))
+        self.assertFalse(bool(summary.iloc[0]["production_map_applied"]))
 
     def test_walk_forward_calibration_stays_blocked_below_prior_sample_gate(self):
         rows = [{"model_version": "v1", "market": "total", "model_probability": 0.55, "outcome": i % 2, "date": (pd.Timestamp("2026-01-01") + pd.Timedelta(days=i)).strftime("%Y-%m-%d"), "game_id": str(i)} for i in range(20)]
