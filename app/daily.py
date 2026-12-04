@@ -311,6 +311,37 @@ def build_odds_matchup_summary(odds_rows):
     return unique_matchups, pair_to_ids, duplicate_matchups
 
 
+def canonicalize_odds_rows_to_schedule(odds_rows, schedule_rows, pair_to_ids):
+    """Unify duplicate provider IDs and orient quotes to canonical schedule home/away."""
+    schedule_by_pair = {}
+    for game in schedule_rows or []:
+        key = (_schedule_date_key(game), tuple(sorted((
+            _norm_team(game.get("home_team", "")), _norm_team(game.get("away_team", ""))
+        ))))
+        if all(key[1]):
+            schedule_by_pair[key] = game
+
+    output = []
+    for source in odds_rows or []:
+        row = dict(source)
+        key = (_schedule_date_key(row), tuple(sorted((
+            _norm_team(row.get("home_team", "")), _norm_team(row.get("away_team", ""))
+        ))))
+        ids = pair_to_ids.get(key, [])
+        if ids:
+            provider_id = row.get("game_id")
+            row["provider_game_id"] = str(provider_id).strip() if provider_id is not None else ""
+            # One stable provider ID per date/matchup lets cross-book quality,
+            # movement, and decision joins combine quotes split across duplicate IDs.
+            row["game_id"] = ids[0]
+        schedule_game = schedule_by_pair.get(key)
+        if schedule_game:
+            output.extend(align_odds_rows_to_game(schedule_game, [row]))
+        else:
+            output.append(row)
+    return output
+
+
 def has_valid_final_score(row):
     """A basketball final requires two finite, positive team scores."""
     try:
@@ -817,6 +848,7 @@ def main():
     odds_cache_path = DATA / "odds.csv"
     odds_observed_at = now.isoformat()
     cached_odds = load_same_day_odds(odds_cache_path, now, max_age_hours=3.5)
+    odds_fetched_live = False
     cached_rows_for_slate = filter_cached_odds_to_slate(cached_odds, target_slate_date)
     if cached_odds and cached_rows_for_slate is None:
         status.append({
@@ -846,8 +878,7 @@ def main():
             odds_rows = filter_odds_rows_to_date(all_odds_rows, target_slate_date)
             current_frame = pd.DataFrame(odds_rows)
             games = current_frame[["game_id", "date", "home_team", "away_team"]].drop_duplicates("game_id").to_dict("records") if not current_frame.empty else []
-            movement, _ = append_and_compare(odds_rows, DATA / "odds_history.csv", now.isoformat())
-            save_csv(DATA / "market_movement.csv", movement)
+            odds_fetched_live = True
             odds_status = "OK" if odds_rows else ("MISSING KEY" if not hoops_key else "EMPTY_FOR_TARGET_DATE" if raw_games else "EMPTY")
             status.append({
                 "feed":"HoopsAPI odds", "status":odds_status, "rows":len(odds_rows),
@@ -876,6 +907,12 @@ def main():
     for odds_row in odds_rows:
         odds_row.setdefault("odds_format", "decimal")
     odds_rows = add_odds_observation_timestamps(odds_rows, odds_observed_at)
+    unique_odds_matchups, odds_pairs, duplicate_odds_matchups = build_odds_matchup_summary(odds_rows)
+    provider_event_id_count = len({provider_id for ids in odds_pairs.values() for provider_id in ids})
+    odds_rows = canonicalize_odds_rows_to_schedule(odds_rows, schedule_rows, odds_pairs)
+    if odds_fetched_live:
+        movement, _ = append_and_compare(odds_rows, DATA / "odds_history.csv", now.isoformat())
+        save_csv(DATA / "market_movement.csv", movement)
     market_quality_rows = build_market_quality(odds_rows, now=now)
     save_csv(REPORTS / "market_quality.csv", market_quality_rows)
     market_quality_status = market_quality_feed_status(market_quality_rows)
@@ -1069,7 +1106,7 @@ def main():
 
     # Reconcile by Eastern date and normalized unordered team pair. Provider IDs can
     # duplicate one matchup or reverse home/away; preserve all IDs and count matchups once.
-    games, odds_pairs, duplicate_odds_matchups = build_odds_matchup_summary(odds_rows)
+    games = unique_odds_matchups
     schedule_pairs = set()
     odds_coverage_rows = []
     for g in schedule_rows:
@@ -1105,7 +1142,6 @@ def main():
     save_csv(REPORTS / "schedule_odds_reconciliation.csv", odds_coverage_rows)
     save_csv(REPORTS / "odds_only_games.csv", odds_only_rows)
     save_csv(REPORTS / "duplicate_odds_matchups.csv", duplicate_odds_matchups)
-    provider_event_id_count = len({str(row.get("game_id")) for row in odds_rows if row.get("game_id") is not None})
     for feed_status in status:
         if feed_status.get("feed") == "HoopsAPI odds" and odds_rows:
             feed_status["detail"] += (
