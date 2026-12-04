@@ -1,10 +1,10 @@
 espn_event_id,date,tip_time,home_team,away_team,home_team_espn_id,away_team_espn_id,home_score,away_score,status,neutral_site,venue,venue_city,venue_state,venue_country,source
-401917378,2026-12-03,9:30 PM ET,Bakersfield,Santa Barbara,2934,2540,64,62,STATUS_IN_PROGRESS,False,Icardo Center,Bakersfield,CA,,ESPN public scoreboard
-401917379,2026-12-03,10:00 PM ET,CSU Northridge,Cal Poly,2463,13,73,55,STATUS_IN_PROGRESS,False,Premier America Credit Union Arena,Northridge,CA,,ESPN public scoreboard
-401917376,2026-12-03,10:00 PM ET,UC Irvine,UC Riverside,300,27,63,43,STATUS_IN_PROGRESS,False,Bren Events Center,Irvine,CA,,ESPN public scoreboard
-401917375,2026-12-03,10:00 PM ET,Long Beach St,Utah Valley,299,3084,52,55,STATUS_IN_PROGRESS,False,LBS Financial Credit Union Pyramid,Long Beach,CA,,ESPN public scoreboard
-401917374,2026-12-03,10:00 PM ET,Fullerton,Sacramento St,2239,16,59,54,STATUS_IN_PROGRESS,False,Titan Gym,Fullerton,CA,,ESPN public scoreboard
-401913416,2026-12-03,10:00 PM ET,Portland St,E Washington,2502,331,58,38,STATUS_IN_PROGRESS,False,Viking Pavilion,Portland,OR,,ESPN public scoreboard
+401917378,2026-12-03,9:30 PM ET,Bakersfield,Santa Barbara,2934,2540,68,66,STATUS_IN_PROGRESS,False,Icardo Center,Bakersfield,CA,,ESPN public scoreboard
+401917379,2026-12-03,10:00 PM ET,CSU Northridge,Cal Poly,2463,13,85,63,STATUS_IN_PROGRESS,False,Premier America Credit Union Arena,Northridge,CA,,ESPN public scoreboard
+401917376,2026-12-03,10:00 PM ET,UC Irvine,UC Riverside,300,27,66,48,STATUS_IN_PROGRESS,False,Bren Events Center,Irvine,CA,,ESPN public scoreboard
+401917375,2026-12-03,10:00 PM ET,Long Beach St,Utah Valley,299,3084,58,58,STATUS_IN_PROGRESS,False,LBS Financial Credit Union Pyramid,Long Beach,CA,,ESPN public scoreboard
+401917374,2026-12-03,10:00 PM ET,Fullerton,Sacramento St,2239,16,62,61,STATUS_IN_PROGRESS,False,Titan Gym,Fullerton,CA,,ESPN public scoreboard
+401913416,2026-12-03,10:00 PM ET,Portland St,E Washington,2502,331,62,40,STATUS_IN_PROGRESS,False,Viking Pavilion,Portland,OR,,ESPN public scoreboard
 401917377,2026-12-03,10:30 PM ET,UC San Diego,CA Baptist,28,2856,36,31,STATUS_HALFTIME,False,LionTree Arena,San Diego,CA,,ESPN public scoreboard
 401916292,2026-12-03,6:00 PM ET,Indiana,W Illinois,84,2710,88,57,STATUS_FINAL,False,Simon Skjodt Assembly Hall,Bloomington,IN,,ESPN public scoreboard
 401920696,2026-12-03,6:00 PM ET,Vermont,Princeton,261,163,73,78,STATUS_FINAL,False,Patrick Gymnasium,Burlington,VT,,ESPN public scoreboard
