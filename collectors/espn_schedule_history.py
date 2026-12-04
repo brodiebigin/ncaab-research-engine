@@ -99,18 +99,19 @@ def _match_schedule_to_espn(schedule_rows, espn_rows, rollover_tolerance_hours=2
             continue
         ranked = sorted(
             (
-                abs((_local_tip_datetime(row) - target_tip).total_seconds()),
-                row,
+                abs((_local_tip_datetime(candidate) - target_tip).total_seconds()),
+                candidate_index,
+                candidate,
             )
-            for row in candidates
-            if _local_tip_datetime(row) is not None
+            for candidate_index, candidate in enumerate(candidates)
+            if _local_tip_datetime(candidate) is not None
         )
         if not ranked or ranked[0][0] > tolerance_seconds:
             continue
         if len(ranked) > 1 and ranked[0][0] == ranked[1][0]:
             ambiguous.add(index)
             continue
-        matches[index] = ranked[0][1]
+        matches[index] = ranked[0][2]
     return matches, ambiguous
 
 
