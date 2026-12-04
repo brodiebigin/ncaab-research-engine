@@ -45,7 +45,7 @@ class DecisionEngineTests(unittest.TestCase):
             "2026-12-03T18:00:00+00:00",
         )
         self.assertEqual(rows[0]["screen_status"], "DISAGREEMENT_REVIEW")
-        self.assertIn("older than 90 minutes", rows[0]["decision_blockers"])
+        self.assertIn("older than 45 minutes", rows[0]["decision_blockers"])
 
 
     def test_engine_observation_timestamp_cannot_satisfy_market_freshness(self):
@@ -263,6 +263,35 @@ class DecisionEngineTests(unittest.TestCase):
         self.assertEqual(rows[0]["market_quality_status"], "MATCHED")
         self.assertIn("timestamp is unknown", rows[0]["decision_blockers"])
 
+
+
+    def test_market_quote_age_uses_45_minute_gate(self):
+        base_market = {
+            "game_id": "g-freshness-boundary",
+            "model_version": "original_baseline_v1",
+            "home_team": "Home U",
+            "away_team": "Away U",
+            "expected_value_per_unit": 0.05,
+            "market": "moneyline",
+            "side": "home",
+        }
+        projection = [{
+            "game_id": "g-freshness-boundary",
+            "home_team": "Home U",
+            "away_team": "Away U",
+            "pregame_eligible": True,
+        }]
+        fresh = dict(base_market, captured_at="2026-12-04T17:20:00+00:00")
+        fresh_rows = build_decision_ledger(
+            [fresh], [], projection, "2026-12-04T18:05:00+00:00"
+        )
+        self.assertNotIn("older than 45 minutes", fresh_rows[0]["decision_blockers"])
+
+        stale = dict(base_market, captured_at="2026-12-04T17:19:00+00:00")
+        stale_rows = build_decision_ledger(
+            [stale], [], projection, "2026-12-04T18:05:00+00:00"
+        )
+        self.assertIn("older than 45 minutes", stale_rows[0]["decision_blockers"])
 
     def test_negative_ev_is_pass_and_missing_timestamp_is_unknown(self):
         rows = build_decision_ledger(

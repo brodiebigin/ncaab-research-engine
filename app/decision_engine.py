@@ -132,8 +132,8 @@ def build_decision_ledger(evaluations, research_rows, projections, as_of_utc=Non
             blockers.append("Market quote timestamp unavailable; freshness cannot be verified")
         elif age_minutes < -5:
             blockers.append("Market timestamp is in the future; timestamp integrity requires review")
-        elif age_minutes > 90:
-            blockers.append("Market snapshot is older than 90 minutes; reprice before any decision")
+        elif age_minutes > 45:
+            blockers.append("Market snapshot is older than 45 minutes; reprice before any decision")
         if market_quality_provided and quality is None:
             blockers.append("Cross-book quote-quality evidence did not match this exact book, market, side, and line")
         if quality is not None:
