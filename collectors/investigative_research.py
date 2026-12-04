@@ -69,6 +69,7 @@ def _team_history(team, target_date, bucket, history):
         games.append({
             "date": played,
             "margin": team_score - opp_score,
+            "opponent": row.get("away_team") if is_home else row.get("home_team"),
             "bucket": _tip_bucket(row.get("tip_time")),
         })
     games.sort(key=lambda x: x["date"])
@@ -86,6 +87,55 @@ def _team_history(team, target_date, bucket, history):
     }
 
 
+
+def _comparable_opponent_summary(team, target_opponent, target_date, history, ratings_lookup):
+    """Summarize prior results against opponents with a similar Torvik style profile."""
+    target = ratings_lookup.get(_norm_team(target_opponent), {}) if ratings_lookup else {}
+    try:
+        target_profile = [float(target[k]) for k in ("adjoe", "adjde", "adjt")]
+    except (TypeError, ValueError, KeyError):
+        return {"count": 0, "record": "RATINGS_UNAVAILABLE", "avg_margin": None, "opponents": ""}
+    key = _norm_team(team)
+    matches = []
+    for row in history:
+        home, away = _norm_team(row.get("home_team", "")), _norm_team(row.get("away_team", ""))
+        if key not in (home, away):
+            continue
+        played = _game_date(row)
+        hs, aws = _score(row, "home_score"), _score(row, "away_score")
+        if played is None or played >= target_date or hs is None or aws is None:
+            continue
+        status = str(row.get("status", "")).lower()
+        if status and not any(x in status for x in ("final", "completed")):
+            continue
+        is_home = home == key
+        opponent_name = row.get("away_team") if is_home else row.get("home_team")
+        opponent = ratings_lookup.get(_norm_team(opponent_name), {}) if ratings_lookup else {}
+        try:
+            profile = [float(opponent[k]) for k in ("adjoe", "adjde", "adjt")]
+        except (TypeError, ValueError, KeyError):
+            continue
+        distance = sum(((x-y)/scale)**2 for x, y, scale in zip(profile, target_profile, (5.0, 5.0, 4.0))) ** 0.5
+        if distance > 1.75:
+            continue
+        margin = (hs-aws) if is_home else (aws-hs)
+        matches.append((distance, str(opponent_name), margin))
+    matches.sort(key=lambda item: item[0])
+    if not matches:
+        return {"count": 0, "record": "NO_SIMILAR_OPPONENTS_IN_ARCHIVE", "avg_margin": None, "opponents": ""}
+    wins = sum(margin > 0 for _, _, margin in matches)
+    losses = sum(margin < 0 for _, _, margin in matches)
+    ties = sum(margin == 0 for _, _, margin in matches)
+    detail = "; ".join(f"{name} ({margin:+.0f}, style distance {distance:.2f})" for distance, name, margin in matches[:5])
+    record = f"{wins}-{losses}" + (f"-{ties}" if ties else "")
+    return {
+        "count": len(matches),
+        "record": record,
+        "avg_margin": round(sum(item[2] for item in matches)/len(matches), 2),
+        "opponents": detail,
+    }
+
+
 def build_investigative_research(games, schedule_history, availability, ratings_lookup):
     """Build a per-game evidence ledger from verified local inputs only."""
     output = []
@@ -97,6 +147,8 @@ def build_investigative_research(games, schedule_history, availability, ratings_
         bucket = _tip_bucket(game.get("tip_time"))
         home_history = _team_history(home, target_date, bucket, history) if target_date else {}
         away_history = _team_history(away, target_date, bucket, history) if target_date else {}
+        home_comps = _comparable_opponent_summary(home, away, target_date, history, ratings_lookup) if target_date else {"count": 0, "record": "DATE_UNAVAILABLE", "avg_margin": None, "opponents": ""}
+        away_comps = _comparable_opponent_summary(away, home, target_date, history, ratings_lookup) if target_date else {"count": 0, "record": "DATE_UNAVAILABLE", "avg_margin": None, "opponents": ""}
         matched_alerts = []
         for alert in alerts:
             text = " ".join(str(alert.get(k) or "") for k in ("team", "title", "details", "raw_text")).lower()
@@ -133,7 +185,15 @@ def build_investigative_research(games, schedule_history, availability, ratings_
             "away_adj_defense": a.get("adjde"),
             "away_adj_tempo": a.get("adjt"),
             "travel_assessment": "UNKNOWN_NO_VERIFIED_TEAM_AND_VENUE_COORDINATES",
-            "comparable_matchups": "NOT_YET_BUILT_FROM_FULL_SEASON_GAME_LOGS",
+            "home_vs_opponents_similar_to_away_style_count": home_comps["count"],
+            "home_vs_similar_style_record": home_comps["record"],
+            "home_vs_similar_style_avg_margin": home_comps["avg_margin"],
+            "home_comparable_opponent_results": home_comps["opponents"],
+            "away_vs_opponents_similar_to_home_style_count": away_comps["count"],
+            "away_vs_similar_style_record": away_comps["record"],
+            "away_vs_similar_style_avg_margin": away_comps["avg_margin"],
+            "away_comparable_opponent_results": away_comps["opponents"],
+            "comparable_matchups": "CURRENT_SEASON_ARCHIVE_AND_TEAM_RATINGS; DESCRIPTIVE_ONLY",
             "coaching_tactical_research": "MANUAL_SOURCE_REVIEW_REQUIRED",
             "qualitative_research_status": "PARTIAL_EVIDENCE_ONLY",
             "research_guardrail": "No unsupported travel, injury, matchup, or coaching assumptions; no automatic projection adjustment.",
