@@ -66,11 +66,16 @@ def normalize_espn_scoreboard(payload):
             "tip_time": tip_time,
             "home_team": hteam.get("shortDisplayName") or hteam.get("displayName"),
             "away_team": ateam.get("shortDisplayName") or ateam.get("displayName"),
+            "home_team_espn_id": hteam.get("id"),
+            "away_team_espn_id": ateam.get("id"),
             "home_score": home.get("score"),
             "away_score": away.get("score"),
             "status": status.get("name") or status.get("detail"),
             "neutral_site": competition.get("neutralSite"),
             "venue": venue.get("fullName"),
+            "venue_city": (venue.get("address") or {}).get("city"),
+            "venue_state": (venue.get("address") or {}).get("state"),
+            "venue_country": (venue.get("address") or {}).get("country"),
             "source": "ESPN public scoreboard",
         })
     return rows
