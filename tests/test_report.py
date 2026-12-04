@@ -25,6 +25,8 @@ class ReportTicketOutcomeTests(unittest.TestCase):
                     "profit_units": "",
                     "leg1_closing_line": 146.5, "leg1_clv": 2.0, "leg1_clv_type": "points",
                     "leg2_closing_line": 4.5, "leg2_clv": 2.0, "leg2_clv_type": "points",
+                    "leg3_closing_line": 145.5, "leg3_clv": 1.0, "leg3_clv_type": "points",
+                    "leg4_closing_line": 7.5, "leg4_clv": 1.0, "leg4_clv_type": "points",
                 }],
             )
             report = path.read_text(encoding="utf-8")
@@ -32,6 +34,8 @@ class ReportTicketOutcomeTests(unittest.TestCase):
             self.assertIn("NIU +3.5 / Binghamton +5.5", report)
             self.assertIn("leg1:win|leg2:win", report)
             self.assertIn("leg1_clv", report)
+            self.assertIn("leg3_clv", report)
+            self.assertIn("leg4_clv", report)
             self.assertIn("|          2 | points", report)
             self.assertIn("profit and ROI are unknown", report)
             self.assertIn("23 settled pregame games", report)
