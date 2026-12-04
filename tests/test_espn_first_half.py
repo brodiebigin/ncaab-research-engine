@@ -15,7 +15,7 @@ def summary(completed=True):
                 "competitors": [
                     {
                         "homeAway": "home",
-                        "team": {"id": "100", "displayName": "Home"},
+                        "team": {"id": "100", "displayName": "Home University Hawks", "shortDisplayName": "Home University"},
                         "linescores": [
                             {"period": 1, "value": 35},
                             {"period": 2, "value": 42},
@@ -25,7 +25,7 @@ def summary(completed=True):
                     },
                     {
                         "homeAway": "away",
-                        "team": {"id": "200", "displayName": "Away"},
+                        "team": {"id": "200", "displayName": "Away University Owls", "shortDisplayName": "Away University"},
                         "linescores": [
                             {"period": 1, "value": 31},
                             {"period": 2, "value": 36},
@@ -46,6 +46,8 @@ class ESPNFirstHalfTests(unittest.TestCase):
         self.assertEqual(result["home_first_half_score"], 35)
         self.assertEqual(result["away_first_half_score"], 31)
         self.assertEqual(result["home_team_id"], "100")
+        self.assertEqual(result["home_team"], "Home University")
+        self.assertEqual(result["away_team"], "Away University")
 
 
     def test_extracts_completed_scoreboard_event_shape(self):
@@ -139,6 +141,32 @@ class ESPNFirstHalfTests(unittest.TestCase):
         self.assertIsNone(extract_first_half_scores({}))
         self.assertIsNone(extract_first_half_scores({"header": {"competitions": []}}))
 
+
+
+    def test_archive_appends_team_name_metadata_correction(self):
+        from collectors.espn_first_half import append_first_half_results
+        row = {
+            "event_id": "401234569",
+            "date": "2026-12-03T19:00Z",
+            "home_team_id": "100",
+            "away_team_id": "200",
+            "home_team": "Home University Hawks",
+            "away_team": "Away University Owls",
+            "home_first_half_score": 35,
+            "away_first_half_score": 31,
+            "source": "ESPN public scoreboard period 1 first-half line score",
+            "score_basis": "ESPN_PERIOD_1_FIRST_HALF_ONLY",
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "first_half_history_v2.csv"
+            first = append_first_half_results(path, [row], "2026-12-04T16:00:00Z")
+            normalized = dict(row, home_team="Home University", away_team="Away University")
+            second = append_first_half_results(path, [normalized], "2026-12-04T17:00:00Z")
+            repeated = append_first_half_results(path, [normalized], "2026-12-04T18:00:00Z")
+            self.assertEqual(first["appended"], 1)
+            self.assertEqual(second["appended"], 1)
+            self.assertEqual(repeated["appended"], 0)
+            self.assertEqual(repeated["total_observations"], 2)
 
     def test_archive_is_idempotent_and_preserves_score_corrections(self):
         from collectors.espn_first_half import append_first_half_results

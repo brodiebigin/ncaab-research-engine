@@ -91,7 +91,7 @@ def extract_first_half_scores(payload: dict) -> dict | None:
             return None
         result[home_away] = {
             "team_id": team.get("id"),
-            "team": team.get("displayName") or team.get("shortDisplayName"),
+            "team": team.get("shortDisplayName") or team.get("displayName"),
             "first_half_score": periods[1],
         }
 
@@ -158,6 +158,8 @@ def append_first_half_results(path, rows, observed_at_utc):
                     latest_by_event[event_id] = (
                         str(row.get("home_first_half_score") or "").strip(),
                         str(row.get("away_first_half_score") or "").strip(),
+                        str(row.get("home_team") or "").strip(),
+                        str(row.get("away_team") or "").strip(),
                     )
 
     additions = []
@@ -168,8 +170,12 @@ def append_first_half_results(path, rows, observed_at_utc):
         away_score = _score(row.get("away_first_half_score"))
         if not event_id or home_score is None or away_score is None:
             continue
-        score_pair = (str(home_score), str(away_score))
-        if latest_by_event.get(event_id) == score_pair:
+        score_signature = (
+            str(home_score), str(away_score),
+            str(row.get("home_team") or "").strip(),
+            str(row.get("away_team") or "").strip(),
+        )
+        if latest_by_event.get(event_id) == score_signature:
             continue
         record = {field: row.get(field) for field in FIRST_HALF_ARCHIVE_FIELDS}
         record["event_id"] = event_id
@@ -178,7 +184,7 @@ def append_first_half_results(path, rows, observed_at_utc):
         record["score_basis"] = "ESPN_PERIOD_1_FIRST_HALF_ONLY"
         record["observed_at_utc"] = observed_at_utc
         additions.append(record)
-        latest_by_event[event_id] = score_pair
+        latest_by_event[event_id] = score_signature
 
     write_header = not archive.exists() or archive.stat().st_size == 0
     if additions:
