@@ -1091,11 +1091,12 @@ def build_paired_market_probability_comparison(
     frame["model_probability"] = pd.to_numeric(frame["model_probability"], errors="coerce")
     frame["outcome"] = pd.to_numeric(frame["outcome"], errors="coerce")
     frame = frame.dropna(subset=[
-        "game_id", "date", "market", "line", "model_probability", "outcome"
+        "game_id", "date", "market", "model_probability", "outcome"
     ])
     frame = frame[
         frame["model_probability"].between(0, 1)
         & frame["outcome"].isin([0, 1])
+        & (frame["market"].eq("moneyline") | frame["line"].notna())
     ].copy()
     keys = ["game_id", "date", "market"]
     rows = []
@@ -1118,7 +1119,15 @@ def build_paired_market_probability_comparison(
         v1_only = int(joined["_merge"].eq("left_only").sum()) + duplicate_v1
         v2_only = int(joined["_merge"].eq("right_only").sum()) + duplicate_v2
         common = joined[joined["_merge"] == "both"].copy()
-        line_match = (common["v1_line"] - common["v2_line"]).abs() <= 1e-9
+        if market == "moneyline":
+            # Moneyline has no numeric handicap line; same game/date/market
+            # is the matching contract and both line fields should remain empty.
+            line_match = common["v1_line"].isna() & common["v2_line"].isna()
+        else:
+            line_match = (
+                common["v1_line"].notna() & common["v2_line"].notna()
+                & ((common["v1_line"] - common["v2_line"]).abs() <= 1e-9)
+            )
         outcome_match = common["v1_outcome"] == common["v2_outcome"]
         line_mismatch = int((~line_match).sum())
         outcome_mismatch = int((line_match & ~outcome_match).sum())
