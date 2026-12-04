@@ -48,6 +48,14 @@ def render_report(path: Path, games, odds, projections, evaluations, splits, div
             (backtest_summary or {}).get("experimental_v2_games"),
         )
     ))
+    candidate_tier_counts = {}
+    for row in decision_ledger or []:
+        tier = str(row.get("candidate_tier") or "UNCLASSIFIED")
+        candidate_tier_counts[tier] = candidate_tier_counts.get(tier, 0) + 1
+    candidate_funnel = [
+        {"candidate_tier": tier, "count": count}
+        for tier, count in sorted(candidate_tier_counts.items(), key=lambda item: (-item[1], item[0]))
+    ]
     parts = [
         "# NCAA Division I Men's Basketball — Research Report", "",
         f"Generated: {now}", "",
@@ -82,6 +90,7 @@ def render_report(path: Path, games, odds, projections, evaluations, splits, div
         "## Required qualitative handicapping protocol", "Complete the source-backed injury, travel, tip-time, comparable-matchup, coaching/tactical, schedule, and market review for every game using research/qualitative_research_protocol.md. A projection or positive EV row alone does not mean a game is fully handicapped.", "",
         "## Candidate discovery and official decision gates
 Candidate discovery is intentionally separate from official approval. `B_TIER_RESEARCH` preserves a positive raw-EV candidate when the quote is fresh and a pregame projection exists, even if secondary research remains incomplete. `WATCHLIST_REPRICE_REQUIRED` preserves a candidate whose quote is stale or unverified. `WATCHLIST_NO_MARKET_QUOTE` preserves a pregame projection when no usable sportsbook line exists; no edge or EV is claimed. `research_gaps` are follow-up work, not automatic candidate deletion. Official authorization remains fail-closed while calibration and essential evidence gates are unmet.",
+        "### Candidate discovery funnel", _table(candidate_funnel), "",
         "V1 remains the protected baseline. This queue prioritizes markets for deeper work; raw EV is not a verified edge. Every row remains blocked from official-card eligibility until calibration, current pricing, availability, and source-backed matchup review are satisfied. V2 is diagnostic only.",
         _table((decision_ledger or [])[:40]),
         "Full decision ledger: reports/generated/decision_ledger.csv. Review blockers before considering any market; a PASS is not upgraded by narrative.", "",
