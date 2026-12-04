@@ -33,7 +33,7 @@ class AvailabilityChangesTests(unittest.TestCase):
         return_value="""<rss><channel><item>
 <title>#24 Lathan Sommerville (Washington): Questionable → Available</title>
 <description>Washington at USC · Game Day · posted Thu Dec 3, 7:00 PM PT</description>
-<link>https://example.com/player-update</link>
+<link>https://example.com/games/2026-12-03-washington-at-usc/</link>
 <pubDate>Thu, 03 Dec 2026 20:00:00 GMT</pubDate>
 </item></channel></rss>""",
     )
