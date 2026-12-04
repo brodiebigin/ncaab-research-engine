@@ -226,6 +226,53 @@ class ESPNPlayerBoxTests(unittest.TestCase):
         self.assertAlmostEqual(alpha["ftr"], .25, places=3)
         self.assertEqual(alpha["source"], "ESPN_TEAM_BOX_SPORTSDAVERSE")
 
+    def test_historical_four_factors_exclude_same_day_games_without_completion_timestamp(self):
+        rows = []
+        for game_id, game_time in (
+            ("prior-day", "2026-12-02T20:00:00Z"),
+            # This game starts at 3 PM ET and may finish after the target's 6 PM tip.
+            ("same-day-overlap", "2026-12-03T20:00:00Z"),
+        ):
+            rows.extend([
+                {
+                    "game_id": game_id, "season": 2027, "game_date_time": game_time,
+                    "team_id": 100, "team_name": "Alpha", "opponent_team_id": 200,
+                    "team_score": 80, "opponent_team_score": 70,
+                    "team_winner": True,
+                    "field_goals_made": 20, "field_goals_attempted": 40,
+                    "three_point_field_goals_made": 8, "free_throws_attempted": 10,
+                    "offensive_rebounds": 8, "defensive_rebounds": 20,
+                    "total_turnovers": 10,
+                },
+                {
+                    "game_id": game_id, "season": 2027, "game_date_time": game_time,
+                    "team_id": 200, "team_name": "Beta", "opponent_team_id": 100,
+                    "team_score": 70, "opponent_team_score": 80,
+                    "team_winner": False,
+                    "field_goals_made": 15, "field_goals_attempted": 40,
+                    "three_point_field_goals_made": 4, "free_throws_attempted": 8,
+                    "offensive_rebounds": 6, "defensive_rebounds": 18,
+                    "total_turnovers": 12,
+                },
+            ])
+        frame = pd.DataFrame(rows)
+        tip = datetime(2026, 12, 3, 23, 0, tzinfo=timezone.utc)
+        permissive = build_team_four_factors(
+            frame, 2027, as_of=tip, minimum_games=1,
+        )
+        strict = build_team_four_factors(
+            frame, 2027, as_of=tip, minimum_games=1,
+            exclude_same_eastern_day=True,
+        )
+        self.assertEqual(
+            int(permissive.loc[permissive["team"].eq("Alpha"), "games_played"].iloc[0]),
+            2,
+        )
+        self.assertEqual(
+            int(strict.loc[strict["team"].eq("Alpha"), "games_played"].iloc[0]),
+            1,
+        )
+
     def test_fetches_fresh_parquet_asset_and_records_license_and_source_time(self):
         frame = large_box()
         buffer = BytesIO()
