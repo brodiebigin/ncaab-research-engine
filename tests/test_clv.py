@@ -103,6 +103,46 @@ class CLVTests(unittest.TestCase):
         self.assertAlmostEqual(float(row["closing_implied_probability"]), 1/1.8)
         self.assertEqual(row["clv_type"], "raw_implied_probability")
 
+    def test_malformed_and_nonfinite_prices_are_ignored_without_crashing(self):
+        ticket = {
+            "date": "2026-12-03", "home_team": "Home U", "away_team": "Away U",
+            "market": "moneyline", "period": "ft", "side": "home",
+            "book": "UnavailableBook", "odds": -110, "odds_format": "american",
+        }
+        malformed = self._history("moneyline", "home", None, "not-a-price")
+        malformed.update({"book": "Malformed", "source": "HoopsAPI"})
+        infinite = self._history("moneyline", "home", None, float("inf"))
+        infinite.update({"book": "Infinite", "source": "HoopsAPI"})
+        valid = self._history("moneyline", "home", None, 2.0)
+        valid.update({"book": "Valid", "source": "HoopsAPI"})
+        updates, row = self._run(ticket, [malformed, infinite, valid])
+        self.assertEqual(updates, 1)
+        self.assertAlmostEqual(float(row["closing_implied_probability"]), 0.5)
+
+    def test_malformed_market_lines_are_ignored_without_crashing(self):
+        ticket = {
+            "date": "2026-12-03", "home_team": "Home U", "away_team": "Away U",
+            "market": "total", "period": "ft", "side": "over", "line": 144.5,
+            "book": "UnavailableBook", "odds": -110, "odds_format": "american",
+        }
+        malformed = self._history("total", "over", "bad-line", 1.9)
+        malformed["book"] = "Malformed"
+        valid = self._history("total", "over", 146.5, 1.9)
+        valid["book"] = "Valid"
+        updates, row = self._run(ticket, [malformed, valid])
+        self.assertEqual(updates, 1)
+        self.assertAlmostEqual(float(row["closing_line"]), 146.5)
+        self.assertAlmostEqual(float(row["clv"]), 2.0)
+
+    def test_malformed_ticket_line_is_skipped_without_crashing(self):
+        ticket = {
+            "date": "2026-12-03", "home_team": "Home U", "away_team": "Away U",
+            "market": "total", "period": "ft", "side": "over", "line": "bad-line",
+            "book": "FanDuel", "odds": -110, "odds_format": "american",
+        }
+        updates, _ = self._run(ticket, [self._history("total", "over", 146.5, 1.9)])
+        self.assertEqual(updates, 0)
+
 
     def test_user_parlay_legs_receive_independent_line_clv(self):
         from app.clv import update_ticket_leg_clv_file
