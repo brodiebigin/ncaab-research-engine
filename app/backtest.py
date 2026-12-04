@@ -263,6 +263,23 @@ def build_backtest_diagnostics(joined: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(output, columns=columns)
 
 
+def _first_present_text(row, *columns):
+    """Choose the first non-empty text value without truth-testing pandas NA."""
+    for column in columns:
+        value = row.get(column)
+        if value is None:
+            continue
+        try:
+            if pd.isna(value):
+                continue
+        except (TypeError, ValueError):
+            pass
+        text = str(value).strip()
+        if text and text.lower() not in ("nan", "none", "<na>"):
+            return text
+    return ""
+
+
 def build_backtest_outliers(joined: pd.DataFrame, limit_per_group: int = 5) -> pd.DataFrame:
     """Return the largest settled projection misses for review, never for tuning."""
     columns = [
@@ -291,20 +308,20 @@ def build_backtest_outliers(joined: pd.DataFrame, limit_per_group: int = 5) -> p
         group["_absolute_error"] = group[error_col].abs()
         group = group.sort_values("_absolute_error", ascending=False).head(limit_per_group)
         for _, row in group.iterrows():
-            home = row.get("home_team_result") or row.get("home_team_pred") or ""
-            away = row.get("away_team_result") or row.get("away_team_pred") or ""
+            home = _first_present_text(row, "home_team_result", "home_team_pred")
+            away = _first_present_text(row, "away_team_result", "away_team_pred")
             output.append({
                 "model_version": model,
                 "metric": metric,
-                "game_id": row.get("game_id"),
-                "date": row.get("date_result") or row.get("date_pred"),
-                "tip_time": row.get("tip_time_result") or row.get("tip_time_pred"),
+                "game_id": _first_present_text(row, "game_id"),
+                "date": _first_present_text(row, "date_result", "date_pred"),
+                "tip_time": _first_present_text(row, "tip_time_result", "tip_time_pred"),
                 "matchup": f"{away} @ {home}",
                 "projected": round(float(row[projected_col]), 3),
                 "actual": round(float(row[actual_col]), 3),
                 "signed_error": round(float(row[error_col]), 3),
                 "absolute_error": round(float(row["_absolute_error"]), 3),
-                "score_source": row.get("source"),
+                "score_source": _first_present_text(row, "source"),
             })
     return pd.DataFrame(output, columns=columns)
 
