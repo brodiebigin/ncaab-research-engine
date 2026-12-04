@@ -303,8 +303,8 @@ class ESPNPlayerBoxTests(unittest.TestCase):
         with patch(
             "collectors.espn_player_box.SESSION.get",
             side_effect=[
-                type("TimestampResponse", (), {"text": "2026-12-03T03:46:48Z", "raise_for_status": lambda self: None})(),
-                type("TimestampResponse", (), {"text": "2026-12-03T03:46:02Z", "raise_for_status": lambda self: None})(),
+                type("TimestampResponse", (), {"text": "2026-12-03 03:46:48 EST", "raise_for_status": lambda self: None})(),
+                type("TimestampResponse", (), {"text": "2026-12-03 03:46:02 EST", "raise_for_status": lambda self: None})(),
                 PlayerResponse(), TeamResponse(),
             ],
         ), patch("collectors.espn_player_box.get_json", side_effect=AssertionError("release API must not be called")):
@@ -349,8 +349,8 @@ class ESPNPlayerBoxTests(unittest.TestCase):
         with patch(
             "collectors.espn_player_box.SESSION.get",
             side_effect=[
-                type("TimestampResponse", (), {"text": "2026-12-03T03:46:48Z", "raise_for_status": lambda self: None})(),
-                type("TimestampResponse", (), {"text": "2026-12-03T03:46:02Z", "raise_for_status": lambda self: None})(),
+                type("TimestampResponse", (), {"text": "2026-12-03 03:46:48 EST", "raise_for_status": lambda self: None})(),
+                type("TimestampResponse", (), {"text": "2026-12-03 03:46:02 EST", "raise_for_status": lambda self: None})(),
                 PlayerResponse(), TeamResponse(),
             ],
         ), patch("collectors.espn_player_box.get_json", side_effect=AssertionError("release API must not be called")):
