@@ -151,3 +151,6 @@ The new exploratory evaluator produced 21,244 player-game forecasts across 4,389
 ## Availability-alert evidence gate — December 4, 2026
 
 PR #117 now extracts structured player/team/status identity and source game date from Tip-Off Status RSS. An alert is attached to a game only when its source event date matches the target game's date and its publication timestamp is valid, pre-tip, and no more than 48 hours old. Exact normalized player/team profile matching remains required; RSS items remain secondary, unverified notes. ESPN's public MBB injury feed returned no listed injuries on the latest production run, which is not an all-clear. No availability or point adjustment is automatic.
+
+
+PR #117's first full production run passed. The 12 Tip-Off Status RSS items were enriched with player, team, status transition, and source game date. On the 21-game December 4 slate, zero alerts were accepted as current-game evidence; 12 team-related candidates were excluded by event-date/pre-tip freshness gates. ESPN's MBB injury endpoint remained empty. This is a coverage limitation, not an all-clear, and no player availability adjustment was made.
