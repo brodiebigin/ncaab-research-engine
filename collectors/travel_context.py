@@ -310,7 +310,7 @@ def build_travel_context(games, schedule, census_places, timezone_finder=None, v
         )
         result = {
             "travel_assessment": "PARTIAL_UNKNOWN_HOME_ORIGIN",
-            "travel_distance_basis": "GREAT_CIRCLE_DISTANCE_BETWEEN_CENSUS_CITY_INTERNAL_POINTS",
+            "travel_distance_basis": "GREAT_CIRCLE_DISTANCE_BETWEEN_VERIFIED_GEO_POINTS",
             "travel_time_status": "NOT_AVAILABLE_NO_VERIFIED_ROUTING_DATA",
             "venue_geo_source": destination["source"],
             "venue_geo_place": destination.get("matched_place"),
@@ -352,7 +352,7 @@ def build_travel_context(games, schedule, census_places, timezone_finder=None, v
             if origin_offset is not None and destination_offset is not None:
                 shift = round(destination_offset - origin_offset, 2)
             result[f"{side}_travel_distance_km"] = round(distance, 1)
-            result[f"{side}_origin_city"] = origin["city"]
+            result[f"{side}_origin_city"] = origin["city"]\n            result[f"{side}_origin_venue_id"] = origin["home_venue_id"]
             result[f"{side}_origin_state"] = origin["state"]
             result[f"{side}_origin_timezone"] = origin_tz
             result[f"{side}_origin_geo_source"] = origin_point["source"]
@@ -381,12 +381,16 @@ def fetch_travel_context(games, season=None):
     schedule = load_mbb_schedule(season)
     places = load_census_places()
     try:
-        places.update(load_curated_venue_places())
+        curated_places = load_curated_venue_places()
     except Exception:
-        pass  # Census-only coverage remains valid; curated source is supplemental.
+        curated_places = {}  # Census-only coverage remains valid.
+    places.update(curated_places)
     try:
         overrides = load_curated_venue_overrides()
     except Exception:
         overrides = {}
     finder = TimezoneFinder(in_memory=True) if TimezoneFinder is not None else None
-    return build_travel_context(games, schedule, places, finder, overrides)
+    lookup, meta = build_travel_context(games, schedule, places, finder, overrides)
+    meta["curated_place_points"] = len(curated_places)
+    meta["exact_venue_overrides"] = len(overrides)
+    return lookup, meta
