@@ -59,6 +59,16 @@ class MarketQualityTests(unittest.TestCase):
         book_a = next(r for r in result if r["book"] == "Book A")
         self.assertEqual(book_a["odds"], -105)
 
+    def test_stale_better_price_is_not_called_best_available(self):
+        rows = [
+            self.row("Fresh A", odds=-110, captured="2026-12-04T02:55:00Z"),
+            self.row("Stale B", odds=120, captured="2026-12-04T01:00:00Z"),
+        ]
+        result = build_market_quality(rows, now=self.NOW)
+        self.assertTrue(all(r["best_available_book"] == "Fresh A" for r in result))
+        self.assertTrue(all(r["book_count"] == 1 for r in result))
+        self.assertTrue(all(r["observed_book_count"] == 2 for r in result))
+
     def test_single_book_is_explicitly_low_coverage(self):
         result = build_market_quality([self.row("Book A")], now=self.NOW)
         self.assertIn("LOW_BOOK_COVERAGE", result[0]["market_quality_flags"])
