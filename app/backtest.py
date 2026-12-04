@@ -263,6 +263,52 @@ def build_backtest_diagnostics(joined: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(output, columns=columns)
 
 
+def build_backtest_outliers(joined: pd.DataFrame, limit_per_group: int = 5) -> pd.DataFrame:
+    """Return the largest settled projection misses for review, never for tuning."""
+    columns = [
+        "model_version", "metric", "game_id", "date", "tip_time",
+        "matchup", "projected", "actual", "signed_error", "absolute_error", "score_source",
+    ]
+    if joined is None or joined.empty or limit_per_group < 1:
+        return pd.DataFrame(columns=columns)
+    work = joined.copy()
+    specs = [
+        ("original_baseline_v1", "margin", "projected_margin_home", "actual_margin_home", "margin_error_home"),
+        ("original_baseline_v1", "total", "projected_total", "actual_total", "total_error"),
+        ("experimental_interaction_v2", "margin", "v2_projected_margin_home", "actual_margin_home", "v2_margin_error_home"),
+        ("experimental_interaction_v2", "total", "v2_projected_total", "actual_total", "v2_total_error"),
+    ]
+    output = []
+    for model, metric, projected_col, actual_col, error_col in specs:
+        if any(column not in work for column in (projected_col, actual_col, error_col)):
+            continue
+        group = work.copy()
+        for column in (projected_col, actual_col, error_col):
+            group[column] = pd.to_numeric(group[column], errors="coerce")
+        group = group.dropna(subset=[projected_col, actual_col, error_col])
+        if group.empty:
+            continue
+        group["_absolute_error"] = group[error_col].abs()
+        group = group.sort_values("_absolute_error", ascending=False).head(limit_per_group)
+        for _, row in group.iterrows():
+            home = row.get("home_team_result") or row.get("home_team_pred") or ""
+            away = row.get("away_team_result") or row.get("away_team_pred") or ""
+            output.append({
+                "model_version": model,
+                "metric": metric,
+                "game_id": row.get("game_id"),
+                "date": row.get("date_result") or row.get("date_pred"),
+                "tip_time": row.get("tip_time_result") or row.get("tip_time_pred"),
+                "matchup": f"{away} @ {home}",
+                "projected": round(float(row[projected_col]), 3),
+                "actual": round(float(row[actual_col]), 3),
+                "signed_error": round(float(row[error_col]), 3),
+                "absolute_error": round(float(row["_absolute_error"]), 3),
+                "score_source": row.get("source"),
+            })
+    return pd.DataFrame(output, columns=columns)
+
+
 MODEL_MARKET_KEY_FIELDS = (
     "game_id", "date", "model_version", "book", "period", "market",
     "side", "line", "odds", "captured_at",
