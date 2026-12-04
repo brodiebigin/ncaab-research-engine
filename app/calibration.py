@@ -1,10 +1,41 @@
 """Leakage-safe reliability and proper-scoring diagnostics for pregame probabilities.
 
-These summaries evaluate already-settled predictions. They do not fit or apply
-calibration maps, and must not be interpreted as proof of betting profitability.
+These summaries evaluate already-settled predictions. Logistic calibration
+slope/intercept are diagnostic estimates only; no probability map is applied.
 """
 import math
 import pandas as pd
+
+
+def _diagnostic_calibration_slope_intercept(probabilities, outcomes):
+    """Estimate logistic calibration intercept/slope for diagnostics only."""
+    x = [math.log(p / (1.0 - p)) for p in probabilities]
+    y = [float(value) for value in outcomes]
+    intercept, slope = 0.0, 1.0
+    for _ in range(100):
+        g0 = g1 = h00 = h01 = h11 = 0.0
+        for xi, yi in zip(x, y):
+            z = max(-30.0, min(30.0, intercept + slope * xi))
+            fitted = 1.0 / (1.0 + math.exp(-z))
+            weight = max(1e-12, fitted * (1.0 - fitted))
+            residual = yi - fitted
+            g0 += residual
+            g1 += residual * xi
+            h00 += weight
+            h01 += weight * xi
+            h11 += weight * xi * xi
+        determinant = h00 * h11 - h01 * h01
+        if determinant <= 1e-14:
+            return None, None, "SINGULAR"
+        delta0 = (g0 * h11 - g1 * h01) / determinant
+        delta1 = (g1 * h00 - g0 * h01) / determinant
+        intercept += delta0
+        slope += delta1
+        if not (math.isfinite(intercept) and math.isfinite(slope)):
+            return None, None, "NON_FINITE"
+        if max(abs(delta0), abs(delta1)) < 1e-8:
+            return round(intercept, 6), round(slope, 6), "DIAGNOSTIC_ONLY"
+    return round(intercept, 6), round(slope, 6), "NO_CONVERGENCE"
 
 
 def build_calibration_diagnostics(
@@ -18,9 +49,11 @@ def build_calibration_diagnostics(
 
     Only settled binary outcomes are scored. Pushes, missing/non-finite values,
     and probabilities outside [0, 1] are excluded. Bins are fixed-width.
-    Brier score and log loss are descriptive proper scores; no parameters are
-    fitted. A group below minimum_group_sample remains explicitly underpowered.
+    Slope/intercept are estimated only with adequate sample and both outcomes;
+    they are diagnostic statistics, never used to transform probabilities.
     """
+    if bin_count < 1 or minimum_bin_sample < 1 or minimum_group_sample < 1:
+        raise ValueError("bin_count and sample thresholds must be positive")
     bin_columns = [
         "period", "model_version", "market", "bin_index", "bin_lower",
         "bin_upper", "observations", "mean_predicted_probability",
@@ -30,7 +63,8 @@ def build_calibration_diagnostics(
     summary_columns = [
         "period", "model_version", "market", "observations", "wins", "losses",
         "mean_predicted_probability", "observed_win_rate",
-        "calibration_in_large", "brier_score", "log_loss",
+        "calibration_in_large", "calibration_intercept", "calibration_slope",
+        "slope_intercept_status", "brier_score", "log_loss",
         "expected_calibration_error", "maximum_bin_calibration_error",
         "populated_bins", "underpowered_bins", "bin_count",
         "minimum_bin_sample", "minimum_group_sample", "status",
@@ -41,6 +75,7 @@ def build_calibration_diagnostics(
     required = {"model_version", "market", "model_probability", "outcome"}
     if detail is None or detail.empty or not required.issubset(detail.columns):
         return empty_bins, empty_summary
+
     frame = detail.copy()
     frame["model_probability"] = pd.to_numeric(frame["model_probability"], errors="coerce")
     frame["outcome"] = pd.to_numeric(frame["outcome"], errors="coerce")
@@ -55,8 +90,7 @@ def build_calibration_diagnostics(
     frame["model_version"] = frame["model_version"].astype(str)
     frame["market"] = frame["market"].astype(str)
     frame["_bin"] = (frame["model_probability"] * bin_count).astype(int).clip(0, bin_count - 1)
-    bin_rows = []
-    summary_rows = []
+    bin_rows, summary_rows = [], []
     for (model, market), group in frame.groupby(["model_version", "market"], sort=True):
         group_bins = []
         for bin_index, bin_group in group.groupby("_bin", sort=True):
@@ -79,14 +113,21 @@ def build_calibration_diagnostics(
             }
             bin_rows.append(row)
             group_bins.append(row)
+
         n = len(group)
-        mean_probability = float(group["model_probability"].mean())
-        observed_rate = float(group["outcome"].mean())
         outcomes = group["outcome"].astype(float)
         probabilities = group["model_probability"].astype(float).clip(1e-15, 1 - 1e-15)
-        brier = float(((probabilities - outcomes) ** 2).mean())
-        log_loss = float((-(outcomes * probabilities.map(math.log)
-                            + (1 - outcomes) * (1 - probabilities).map(math.log))).mean())
+        wins = int(outcomes.sum())
+        losses = n - wins
+        if n >= minimum_group_sample and wins > 0 and losses > 0:
+            cal_intercept, cal_slope, slope_status = (
+                _diagnostic_calibration_slope_intercept(probabilities.tolist(), outcomes.tolist())
+            )
+        elif n < minimum_group_sample:
+            cal_intercept, cal_slope, slope_status = None, None, "INSUFFICIENT_SAMPLE"
+        else:
+            cal_intercept, cal_slope, slope_status = None, None, "SINGLE_OUTCOME_CLASS"
+
         weighted_error = sum(
             row["observations"] * row["absolute_calibration_gap"] for row in group_bins
         ) / n
@@ -95,19 +136,25 @@ def build_calibration_diagnostics(
             "model_version": model,
             "market": market,
             "observations": n,
-            "wins": int(outcomes.sum()),
-            "losses": int(n - outcomes.sum()),
-            "mean_predicted_probability": round(mean_probability, 6),
-            "observed_win_rate": round(observed_rate, 6),
-            "calibration_in_large": round(mean_probability - observed_rate, 6),
-            "brier_score": round(brier, 6),
-            "log_loss": round(log_loss, 6),
+            "wins": wins,
+            "losses": losses,
+            "mean_predicted_probability": round(float(probabilities.mean()), 6),
+            "observed_win_rate": round(float(outcomes.mean()), 6),
+            "calibration_in_large": round(float(probabilities.mean() - outcomes.mean()), 6),
+            "calibration_intercept": cal_intercept,
+            "calibration_slope": cal_slope,
+            "slope_intercept_status": slope_status,
+            "brier_score": round(float(((probabilities - outcomes) ** 2).mean()), 6),
+            "log_loss": round(float((-(outcomes * probabilities.map(math.log)
+                                      + (1 - outcomes) * (1 - probabilities).map(math.log))).mean()), 6),
             "expected_calibration_error": round(weighted_error, 6),
             "maximum_bin_calibration_error": round(
                 max(row["absolute_calibration_gap"] for row in group_bins), 6
             ),
             "populated_bins": len(group_bins),
-            "underpowered_bins": sum(row["observations"] < minimum_bin_sample for row in group_bins),
+            "underpowered_bins": sum(
+                row["observations"] < minimum_bin_sample for row in group_bins
+            ),
             "bin_count": bin_count,
             "minimum_bin_sample": minimum_bin_sample,
             "minimum_group_sample": minimum_group_sample,
