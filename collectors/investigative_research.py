@@ -136,7 +136,7 @@ def _comparable_opponent_summary(team, target_opponent, target_date, history, ra
     }
 
 
-def build_investigative_research(games, schedule_history, availability, ratings_lookup, factors_lookup=None):
+def build_investigative_research(games, schedule_history, availability, ratings_lookup, factors_lookup=None, player_lookup=None):
     """Build a per-game evidence ledger from verified local inputs only."""
     output = []
     history = list(schedule_history or [])
@@ -153,11 +153,17 @@ def build_investigative_research(games, schedule_history, availability, ratings_
         for alert in alerts:
             text = " ".join(str(alert.get(k) or "") for k in ("team", "title", "details", "raw_text")).lower()
             if any(name and name.lower() in text for name in (home, away)):
-                matched_alerts.append(alert)
+                item = dict(alert)
+                player_name = re.sub(r"[^a-z0-9]+", " ", str(alert.get("player") or "").lower()).strip()
+                alert_team = _norm_team(alert.get("team") or "")
+                profile = (player_lookup or {}).get((alert_team, player_name)) if player_name else None
+                item["player_profile"] = profile or {}
+                matched_alerts.append(item)
         h = ratings_lookup.get(_norm_team(home), {}) if ratings_lookup else {}
         a = ratings_lookup.get(_norm_team(away), {}) if ratings_lookup else {}
         hf = factors_lookup.get(_norm_team(home), {}) if factors_lookup else {}
         af = factors_lookup.get(_norm_team(away), {}) if factors_lookup else {}
+        profiled_alerts = [x for x in matched_alerts if x.get("player_profile")]
         output.append({
             "game_id": game.get("game_id"),
             "date": game.get("date"),
@@ -185,6 +191,12 @@ def build_investigative_research(games, schedule_history, availability, ratings_
                 f"{x.get('source_class', x.get('source', 'source'))}: {x.get('title') or x.get('player') or x.get('details')}"
                 for x in matched_alerts
             ),
+            "availability_alert_player_profile_matches": len(profiled_alerts),
+            "availability_alert_player_profiles": " | ".join(
+                f"{x.get('player')}: min_share={x['player_profile'].get('min_pct')}, usage={x['player_profile'].get('usage')}, BPM={x['player_profile'].get('bpm')}, games={x['player_profile'].get('games')}"
+                for x in profiled_alerts
+            ),
+            "player_profile_interpretation": "SEASON_ROLE_CONTEXT_ONLY_NOT_EXPECTED_MINUTES_OR_INJURY_IMPACT" if profiled_alerts else "NO_EXACT_PLAYER_PROFILE_MATCH",
             "home_adj_offense": h.get("adjoe"),
             "home_adj_defense": h.get("adjde"),
             "home_adj_tempo": h.get("adjt"),
