@@ -167,7 +167,7 @@ TEAM_ALIASES = {
     "northern iowa": "northern iowa",
     "prairie view": "prairie view a&m",
     "prairie view am": "prairie view a&m",
-    "prairie view a&m": "prairie view a&m",
+    "prairie view aandm": "prairie view a&m",
     "jarvis chrstn": "jarvis christian",
     "jarvis christian": "jarvis christian",
 }
