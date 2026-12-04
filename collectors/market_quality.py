@@ -57,6 +57,14 @@ def _median(values):
     return (ordered[middle - 1] + ordered[middle]) / 2.0
 
 
+def _same_line(left, right):
+    try:
+        a, b = float(left), float(right)
+        return math.isfinite(a) and math.isfinite(b) and abs(a - b) < 1e-9
+    except (TypeError, ValueError):
+        return left is None and right is None
+
+
 def build_market_quality(rows, now=None, stale_after_minutes=45):
     """Return one diagnostic row per latest book quote in each market group.
 
@@ -124,12 +132,6 @@ def build_market_quality(rows, now=None, stale_after_minutes=45):
 
         median_line = _median(fresh_lines)
         line_range = max(fresh_lines) - min(fresh_lines) if len(fresh_lines) >= 2 else 0.0
-        probability_range = (
-            max(fresh_probabilities) - min(fresh_probabilities)
-            if len(fresh_probabilities) >= 2 else 0.0
-        )
-        valid_prices = [quote for quote in fresh_quotes if quote["_decimal_odds"] is not None]
-        best = max(valid_prices, key=lambda quote: quote["_decimal_odds"]) if valid_prices else None
         threshold = _line_threshold(key[4])
 
         for quote in quotes:
@@ -142,6 +144,21 @@ def build_market_quality(rows, now=None, stale_after_minutes=45):
                     line = None
             except (TypeError, ValueError):
                 line = None
+
+            comparable_quotes = [
+                candidate for candidate in fresh_quotes
+                if _same_line(candidate.get("line"), quote.get("line"))
+            ]
+            comparable_probabilities = [
+                1.0 / candidate["_decimal_odds"] for candidate in comparable_quotes
+                if candidate["_decimal_odds"] is not None
+            ]
+            probability_range = (
+                max(comparable_probabilities) - min(comparable_probabilities)
+                if len(comparable_probabilities) >= 2 else 0.0
+            )
+            valid_prices = [candidate for candidate in comparable_quotes if candidate["_decimal_odds"] is not None]
+            best = max(valid_prices, key=lambda candidate: candidate["_decimal_odds"]) if valid_prices else None
 
             flags = []
             if len(fresh_quotes) < 2:
@@ -166,6 +183,7 @@ def build_market_quality(rows, now=None, stale_after_minutes=45):
                 "quote_timestamp_basis": quote["_timestamp_basis"],
                 "quote_age_minutes": round(age, 1) if age is not None else None,
                 "book_count": len(fresh_quotes),
+                "comparable_book_count": len(comparable_quotes),
                 "observed_book_count": len(quotes),
                 "consensus_median_line": median_line,
                 "line_range_points": round(line_range, 3),
@@ -173,6 +191,7 @@ def build_market_quality(rows, now=None, stale_after_minutes=45):
                 "decimal_odds": round(decimal, 5) if decimal is not None else None,
                 "best_available_decimal_odds": round(best["_decimal_odds"], 5) if best else None,
                 "best_available_book": best.get("book") if best else None,
+                "best_available_line": line if best else None,
                 "line_outlier_threshold": threshold,
                 "market_quality_flags": "|".join(flags) if flags else "NO_FLAG_IN_OBSERVED_SAMPLE",
                 "interpretation": "Observed provider sample only; not sharp-money, steam, or true market-wide consensus",
