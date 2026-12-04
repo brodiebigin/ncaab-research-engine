@@ -43,7 +43,7 @@ from .backtest import (
     build_backtest_diagnostics, build_backtest_outliers,
     append_model_market_history, build_model_comparison,
 )
-from .calibration import build_calibration_diagnostics, build_walk_forward_calibration_evaluation
+from .calibration import (\n    build_calibration_diagnostics, build_walk_forward_calibration_evaluation,\n    combine_market_probability_periods,\n)
 from .clv import update_clv_all
 from .model_market_clv import build_model_market_clv
 from .feature_history import append_team_factor_snapshot
@@ -1860,7 +1860,9 @@ def main():
     )
     walk_forward_calibration_detail, walk_forward_calibration_summary = (
         build_walk_forward_calibration_evaluation(
-            pd.concat([probability_results, first_half_probability_results], ignore_index=True),
+            combine_market_probability_periods(
+                probability_results, first_half_probability_results
+            ),
             minimum_training_observations=100,
         )
     )
