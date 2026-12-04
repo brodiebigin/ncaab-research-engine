@@ -919,7 +919,9 @@ def main():
         availability_rows, lookup, factors_lookup, player_lookup,
     )
     save_csv(REPORTS / "investigative_research.csv", investigative_rows)
-    decision_ledger = build_decision_ledger(evaluations, investigative_rows, projections, now.isoformat())
+    decision_ledger = build_decision_ledger(
+        evaluations, investigative_rows, projections, now.isoformat(), market_quality_rows
+    )
     save_csv(REPORTS / "decision_ledger.csv", decision_ledger)
     status.append({
         "feed": "Integrated decision engine",
