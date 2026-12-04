@@ -15,7 +15,7 @@ def _number(value, default=0.0):
         return default
 
 
-def render_report(path: Path, games, odds, projections, evaluations, splits, divergence, movement, status, performance, availability=None, backtest_summary=None, legacy_summary=None, investigative_research=None, decision_ledger=None, market_quality=None, backtest_diagnostics=None):
+def render_report(path: Path, games, odds, projections, evaluations, splits, divergence, movement, status, performance, availability=None, backtest_summary=None, legacy_summary=None, investigative_research=None, decision_ledger=None, market_quality=None, backtest_diagnostics=None, user_tickets=None):
     now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     pregame_count = sum(1 for p in projections if str(p.get("pregame_eligible", True)).lower() in ("true", "1", "yes"))
     started_count = len(projections) - pregame_count
@@ -61,6 +61,18 @@ def render_report(path: Path, games, odds, projections, evaluations, splits, div
         _table((decision_ledger or [])[:40]),
         "Full decision ledger: reports/generated/decision_ledger.csv. Review blockers before considering any market; a PASS is not upgraded by narrative.", "",
         "## Performance tracker (separate buckets)", _table(performance), "",
+        "## User-placed ticket outcomes — ticket-level",
+        (
+            _table([{
+                "date": row.get("date"), "ticket_id": row.get("ticket_id"),
+                "ticket_type": row.get("ticket_type"), "description": row.get("description"),
+                "result": row.get("result"), "leg_results": row.get("leg_results"),
+                "stake_units": row.get("stake_units"), "ticket_odds": row.get("ticket_odds"),
+                "ticket_price_text": row.get("ticket_price_text"), "profit_units": row.get("profit_units"),
+            } for row in (user_tickets or [])[-20:]])
+            if user_tickets else "No user-placed tickets have been recorded."
+        ),
+        "Tickets are counted once, not once per leg. Missing stake or combined ticket odds means profit and ROI are unknown, not zero.", "",
         "## Historical tracker baseline (user-reported aggregates; not pick-level verified)",
         (_table(legacy_summary) if legacy_summary else "No legacy aggregate history imported."), "",
 
