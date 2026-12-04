@@ -4,7 +4,7 @@ import tempfile
 from pathlib import Path
 import pandas as pd
 from datetime import datetime, timezone
-from app.daily import merge_schedule_sources, merge_schedule_history, is_pregame_game, align_odds_rows_to_game, filter_split_rows_to_date, non_ncaa_d1_classification, enrich_schedule_context, load_player_stats_cache, add_odds_observation_timestamps
+from app.daily import merge_schedule_sources, merge_schedule_history, is_pregame_game, align_odds_rows_to_game, filter_split_rows_to_date, non_ncaa_d1_classification, enrich_schedule_context, load_player_stats_cache, add_odds_observation_timestamps, filter_cached_odds_to_slate
 
 
 class DailyScheduleTests(unittest.TestCase):
@@ -19,6 +19,19 @@ class DailyScheduleTests(unittest.TestCase):
         self.assertEqual(len(merged), 2)
         self.assertEqual(merged[0]["game_id"], "n1")
         self.assertEqual(merged[1]["game_id"], "espn:e2")
+
+    def test_fresh_odds_cache_must_contain_the_requested_slate_date(self):
+        cached = {
+            "rows": [
+                {"game_id": "next-day", "date": "2026-12-04T23:00:00Z"},
+                {"game_id": "target-day", "date": "2026-12-04T02:30:00Z"},
+            ]
+        }
+        self.assertIsNone(filter_cached_odds_to_slate(cached, __import__("datetime").date(2026, 12, 3)))
+        selected = filter_cached_odds_to_slate(cached, __import__("datetime").date(2026, 12, 3))
+        self.assertEqual([row["game_id"] for row in selected], ["target-day"])
+        self.assertIsNone(filter_cached_odds_to_slate({"rows": []}, __import__("datetime").date(2026, 12, 3)))
+
 
     def test_market_quality_timestamp_fallback_preserves_provider_and_cache_times(self):
         rows = [
