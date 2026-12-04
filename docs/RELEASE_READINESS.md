@@ -195,3 +195,8 @@ Remaining evidence gates: accumulate sufficient timestamped pre-tip/near-close m
 
 
 A post-PR #121 production run is requested to verify the new HoopsAPI cooldown state is persisted after a rate-limit response and reused by subsequent scheduled runs. It must not retry a known 429 during the six-hour cooldown; any fallback remains explicitly stale.
+
+
+PR #121 production smoke test — December 4, 2026, 19:01 UTC
+
+The post-merge daily workflow completed successfully, including unit tests, daily research generation, artifact publication, and commit. HoopsAPI again returned HTTP 429; the run correctly used the 2.2-hour same-slate cache and persisted data/hoopsapi_attempt.json with status RATE_LIMITED and the 429 attempt timestamp. This establishes that the first failure is durably recorded. The next run should use the six-hour cooldown path rather than issuing another HoopsAPI request; the cooldown helper itself is covered by passing unit tests. Playbook's existing six-hour failure cooldown also remains active.
