@@ -146,7 +146,7 @@ TEAM_ALIASES = {
     "northern ky": "northern kentucky",
     "w michigan": "western michigan",
     "western mich": "western michigan",
-    "ul monroe": "ulm",
+    "ul monroe": "louisiana monroe",
     "louisiana monroe": "ulm",
     "sc st": "south carolina state",
     "sc st": "south carolina state",
