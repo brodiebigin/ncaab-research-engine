@@ -4,7 +4,7 @@ import tempfile
 from pathlib import Path
 import pandas as pd
 from datetime import datetime, timezone
-from app.daily import merge_schedule_sources, merge_schedule_history, is_pregame_game, align_odds_rows_to_game, filter_split_rows_to_date, non_ncaa_d1_classification, enrich_schedule_context, load_player_stats_cache, add_odds_observation_timestamps, filter_cached_odds_to_slate, build_odds_matchup_summary
+from app.daily import merge_schedule_sources, merge_schedule_history, is_pregame_game, align_odds_rows_to_game, filter_split_rows_to_date, non_ncaa_d1_classification, enrich_schedule_context, load_player_stats_cache, add_odds_observation_timestamps, filter_cached_odds_to_slate, build_odds_matchup_summary, canonicalize_odds_rows_to_schedule
 
 
 class DailyScheduleTests(unittest.TestCase):
@@ -38,6 +38,56 @@ class DailyScheduleTests(unittest.TestCase):
         self.assertEqual(len(duplicates), 1)
         self.assertEqual(duplicates[0]["provider_event_id_count"], 2)
         self.assertIn("Grambling @ Tennessee St.", duplicates[0]["provider_orientations"])
+
+    def test_canonical_odds_alignment_unifies_duplicate_ids_and_reverses_markets(self):
+        odds = [
+            {
+                "game_id": "event-b", "date": "2026-12-04T23:00:00Z",
+                "home_team": "Grambling", "away_team": "Tennessee St.",
+                "market": "spread", "side": "home", "line": -4.5,
+                "line_convention": "home_handicap", "book": "Book B",
+            },
+            {
+                "game_id": "event-a", "date": "2026-12-04T23:00:00Z",
+                "home_team": "Tennessee State", "away_team": "Grambling",
+                "market": "moneyline", "side": "home", "book": "Book A",
+            },
+        ]
+        schedule = [{
+            "game_id": "ncaa-1", "date": "12/04/2026",
+            "home_team": "Tennessee State", "away_team": "Grambling",
+        }]
+        _, pair_ids, _ = build_odds_matchup_summary(odds)
+        aligned = canonicalize_odds_rows_to_schedule(odds, schedule, pair_ids)
+        self.assertEqual(len(aligned), 2)
+        self.assertEqual({row["game_id"] for row in aligned}, {"event-a"})
+        reversed_quote = next(row for row in aligned if row["provider_game_id"] == "event-b")
+        self.assertEqual(reversed_quote["home_team"], "Tennessee State")
+        self.assertEqual(reversed_quote["away_team"], "Grambling")
+        self.assertEqual(reversed_quote["side"], "away")
+        self.assertEqual(reversed_quote["line"], 4.5)
+        self.assertEqual(reversed_quote["schedule_alignment_status"], "UNIQUE_SCHEDULE_MATCHUP")
+
+    def test_ambiguous_schedule_matchup_is_not_arbitrarily_oriented(self):
+        odds = [{
+            "game_id": "event-a", "date": "2026-12-04T23:00:00Z",
+            "home_team": "Grambling", "away_team": "Tennessee St.",
+            "market": "spread", "side": "home", "line": -4.5,
+            "line_convention": "home_handicap", "book": "Book A",
+        }]
+        schedule = [
+            {"game_id": "ncaa-1", "date": "12/04/2026",
+             "home_team": "Tennessee State", "away_team": "Grambling"},
+            {"game_id": "ncaa-2", "date": "12/04/2026",
+             "home_team": "Grambling", "away_team": "Tennessee State"},
+        ]
+        _, pair_ids, _ = build_odds_matchup_summary(odds)
+        aligned = canonicalize_odds_rows_to_schedule(odds, schedule, pair_ids)
+        self.assertEqual(len(aligned), 1)
+        self.assertEqual(aligned[0]["schedule_alignment_status"], "AMBIGUOUS_SCHEDULE_MATCHUP")
+        self.assertEqual(aligned[0]["home_team"], "Grambling")
+        self.assertEqual(aligned[0]["side"], "home")
+        self.assertEqual(aligned[0]["line"], -4.5)
 
     def test_fresh_odds_cache_must_contain_the_requested_slate_date(self):
         cached = {
