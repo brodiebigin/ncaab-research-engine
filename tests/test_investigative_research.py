@@ -37,6 +37,28 @@ class InvestigativeResearchTests(unittest.TestCase):
         self.assertEqual(row["availability_alert_count"], 0)
 
 
+
+    def test_attaches_travel_context_without_changing_model_guardrail(self):
+        game = {
+            "game_id": "travel-game", "date": "12/04/2026", "tip_time": "7:00 PM ET",
+            "home_team": "Home U", "away_team": "Away U",
+        }
+        travel = {
+            "travel-game": {
+                "travel_assessment": "CITY_CENTROID_DISTANCE_CONTEXT",
+                "home_travel_distance_km": 0.0,
+                "away_travel_distance_km": 820.5,
+                "venue_local_tip_time": "2026-12-04T19:00:00-05:00",
+                "travel_time_status": "NOT_AVAILABLE_NO_VERIFIED_ROUTING_DATA",
+                "travel_adjustment": "DESCRIPTIVE_ONLY_NO_MODEL_ADJUSTMENT",
+            }
+        }
+        row = build_investigative_research([game], [], [], {}, travel_lookup=travel)[0]
+        self.assertEqual(row["home_travel_distance_km"], 0.0)
+        self.assertEqual(row["away_travel_distance_km"], 820.5)
+        self.assertEqual(row["venue_local_tip_time"], "2026-12-04T19:00:00-05:00")
+        self.assertEqual(row["travel_adjustment"], "DESCRIPTIVE_ONLY_NO_MODEL_ADJUSTMENT")
+
     def test_rest_days_count_full_calendar_days_off(self):
         history = [{
             "game_id": "prior", "date": "12/03/2026", "tip_time": "7:00 PM ET",
