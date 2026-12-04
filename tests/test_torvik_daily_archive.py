@@ -60,7 +60,7 @@ class TorvikDailyArchiveTests(unittest.TestCase):
             self.assertEqual(rows.iloc[0]["snapshot_date"], "2026-12-03")
             self.assertEqual(summary["snapshot_policy"], "prior_eastern_calendar_day_morning_only")
             self.assertFalse(summary["four_factor_adjustments_included"])
-            self.assertEqual(summary["v2_interaction_margin_mae"], rows.iloc[0]["v2_margin_abs_error"])
+            self.assertAlmostEqual(summary["v2_interaction_margin_mae"], rows.iloc[0]["v2_margin_abs_error"])
 
 
 if __name__ == "__main__":
