@@ -23,7 +23,10 @@ workflow can reuse it if the upstream source is temporarily unavailable.
 Historical games are joined to ESPN venue metadata by Eastern date and unordered
 team pair. Home/away orientation and scores are aligned to ESPN when the source
 orientations differ. Unknown neutral-site status is excluded rather than treated
-as a home game.
+as a home game. If the NCAA feed rolls a tip just after midnight to 12:00 AM on the next
+date while ESPN reports 11:59 PM on the prior date, the join permits an adjacent
+date only when the displayed ET tip times are within two hours; all other
+cross-date matches remain unmatched.
 
 The schedule's game date is interpreted in America/New_York if it contains a
 timezone-aware timestamp. Team identity is normalized using the same alias
