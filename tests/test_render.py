@@ -28,7 +28,7 @@ class RenderModelVersionTests(unittest.TestCase):
             report = path.read_text(encoding="utf-8")
         self.assertIn("latest evaluated V2 version Torvik midpoint", report)
         self.assertIn(
-            "Current slate V2 model: v2_four_factor_matchup_prior_v1_espn (0 settled games)",
+            "Current slate V2 model: v2_four_factor_matchup_prior_v1_espn (0 settled games for this version)",
             report,
         )
 
