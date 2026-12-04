@@ -66,6 +66,24 @@ class WalkForwardMarginCalibrationTests(unittest.TestCase):
             b.iloc[-2]["v2_margin_calibration_calibrated_projected_margin_home"],
         )
 
+    def test_margin_calibration_adjustment_is_capped(self):
+        history = self._history(current_rows=[{
+            "date": "2026-11-02",
+            "projected_margin_home": 100.0,
+            "v2_projected_margin_home": 100.0,
+            "actual_margin_home": 100.0,
+        }])
+        calibrated = _apply_walk_forward_linear_margin_calibration(
+            history, "v2_projected_margin_home", "v2_margin_calibration",
+            max_adjustment_points=5.0,
+        )
+        current = calibrated[calibrated["date"] == "2026-11-02"].iloc[0]
+        self.assertEqual(current["v2_margin_calibration_calibration_adjustment_points"], 5.0)
+        self.assertEqual(
+            current["v2_margin_calibration_calibrated_projected_margin_home"], 105.0
+        )
+
+
     def test_insufficient_prior_sample_leaves_projection_unchanged(self):
         history = self._history(prior_games=50)
         calibrated = _apply_walk_forward_linear_margin_calibration(
