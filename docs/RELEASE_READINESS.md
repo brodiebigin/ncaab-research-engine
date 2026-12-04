@@ -65,3 +65,5 @@ The **software pipeline** is operational when main-branch tests, scheduled data 
 The **model is not statistically validated as profitable**. That is a continuing evidence-collection task, not something code changes or retrospective use of current-season ratings can honestly complete. Keep V1 in production until a leakage-safe paired evaluation, probability calibration, and market-level results justify a change.
 
 The corrected period-one collector was merged in PR #102. A production run on this merged version is now required to populate the clean v2 archive and confirm the new explicit score-basis field; H1 market odds coverage remains a separate gap.
+
+PR #103 aligns ESPN result labels to sportsbook short team names and appends metadata-only revisions without dropping score history. The first live v2 run found 6,496 H1 quote snapshots but zero matched outcomes; after this join correction, a new production run must confirm matched H1 outcomes. Until then, do not interpret the H1 scorecard.
