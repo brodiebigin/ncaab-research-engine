@@ -192,8 +192,12 @@ def validate_player_profiles(frame: pd.DataFrame, season: int, minimum_rows: int
         raise ValueError("ESPN player-profile cache missing games/minutes share")
     if clean["min_pct"].lt(0).any() or clean["min_pct"].gt(100).any():
         raise ValueError("ESPN player-profile minutes share outside 0-100")
+    if clean["usage"].notna().mean() < 0.80:
+        raise ValueError("ESPN player-profile usage coverage below 80 percent")
     if clean["usage"].dropna().lt(0).any() or clean["usage"].dropna().gt(100).any():
         raise ValueError("ESPN player-profile usage outside 0-100")
+    if clean.duplicated(["player_id", "team_id"]).any():
+        raise ValueError("ESPN player-profile contains duplicate player/team rows")
     return clean.reset_index(drop=True)
 
 
