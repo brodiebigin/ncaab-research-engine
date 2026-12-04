@@ -177,7 +177,27 @@ def build_investigative_research(games, schedule_history, availability, ratings_
         hf = factors_lookup.get(_norm_team(home), {}) if factors_lookup else {}
         af = factors_lookup.get(_norm_team(away), {}) if factors_lookup else {}
         profiled_alerts = [x for x in matched_alerts if x.get("player_profile")]
-        travel_context = (travel_lookup or {}).get(str(game.get("game_id") or ""), {})
+        travel_context = {
+            "travel_assessment": "UNKNOWN_NO_VERIFIED_TEAM_AND_VENUE_COORDINATES",
+            "travel_distance_basis": "NOT_AVAILABLE",
+            "travel_time_status": "NOT_AVAILABLE_NO_VERIFIED_ROUTING_DATA",
+            "venue_geo_source": None,
+            "venue_geo_place": None,
+            "venue_timezone": None,
+            "venue_local_tip_time": None,
+            "home_travel_distance_km": None,
+            "away_travel_distance_km": None,
+            "home_origin_city": None,
+            "away_origin_city": None,
+            "home_origin_state": None,
+            "away_origin_state": None,
+            "home_origin_timezone": None,
+            "away_origin_timezone": None,
+            "home_timezone_shift_hours": None,
+            "away_timezone_shift_hours": None,
+            "travel_adjustment": "DESCRIPTIVE_ONLY_NO_MODEL_ADJUSTMENT",
+            **(travel_lookup or {}).get(str(game.get("game_id") or ""), {}),
+        }
         output.append({
             "game_id": game.get("game_id"),
             "date": game.get("date"),
