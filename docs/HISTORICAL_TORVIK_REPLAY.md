@@ -1,0 +1,44 @@
+# Historical Torvik daily replay
+
+## Source and storage
+
+The replay uses the public `torvik_ratings_daily` parquet dataset published by
+`llimllib/nba_data`. The upstream pipeline writes it under
+`ncaam/torvik/torvik_ratings_daily/season=<season>/data.parquet`.
+
+Upstream documentation:
+- Dataset and join semantics: https://github.com/llimllib/nba_data/blob/main/docs/DATA_DICTIONARY.md
+- Dataset builder, column schema, and time-machine behavior:
+  https://github.com/llimllib/nba_data/blob/main/pipeline/torvik.py
+
+## As-of policy
+
+The time-machine row for date D represents Torvik's ratings **after D's games**.
+For a game on date G, the replay selects only the snapshot dated G-1 (Eastern
+calendar date). It never uses same-day or future ratings. The current season's
+archive is downloaded as a dated parquet dataset and persisted locally so the
+daily workflow can reuse it if the upstream source is temporarily unavailable.
+
+The schedule's game date is interpreted in America/New_York if it contains a
+timezone-aware timestamp. Team identity is normalized using the same alias
+normalizer as the production projection model. Ambiguous normalized-team
+collisions fail the replay rather than silently selecting a team.
+
+## Models and interpretation
+
+- V1 is the production adjusted-offense/adjusted-defense matchup baseline.
+- V2 in this replay is the interaction-only experimental variant. The daily
+  archive does not contain daily Four-Factor snapshots, so Four-Factor features
+  are explicitly excluded.
+- No parameters are fit on the replay outcomes.
+- The output is an evaluation dataset, not a betting ROI or edge claim.
+- A sample below 100 games is labeled `INSUFFICIENT_SAMPLE`; even a larger
+  sample is not a substitute for chronological multi-season validation.
+
+## Outputs
+
+- `reports/generated/torvik_daily_archive_backtest.csv`: one row per replayed
+  settled game, including the prior-day snapshot date and V1/V2 errors.
+- `reports/generated/torvik_daily_archive_backtest_summary.csv`: coverage,
+  missing-snapshot counts, sample size, and paired error summaries.
+- The source status is also included in the daily report's Data health section.
