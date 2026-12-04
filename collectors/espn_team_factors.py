@@ -72,7 +72,7 @@ def _team_box(team_block):
 
 
 def _rates(own, opponent):
-    possessions = own["fga"] + 0.44 * own["fta"] + own["turnovers"]
+    possessions = own["fga"] + 0.475 * own["fta"] + own["turnovers"]
     rebound_chances = own["oreb"] + opponent["dreb"]
     defensive_rebound_chances = own["dreb"] + opponent["oreb"]
     if possessions <= 0 or rebound_chances <= 0 or defensive_rebound_chances <= 0:
