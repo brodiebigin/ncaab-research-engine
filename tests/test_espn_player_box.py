@@ -321,7 +321,7 @@ class ESPNPlayerBoxTests(unittest.TestCase):
         }]}
 
         class TimestampResponse:
-            text = "2026-12-04T11:31:22Z"
+            text = "2026-12-04 06:31:22 EST"
             def raise_for_status(self):
                 return None
 
@@ -342,6 +342,7 @@ class ESPNPlayerBoxTests(unittest.TestCase):
         self.assertEqual(meta["minimum_games"], 2)
         self.assertEqual(meta["paired_team_games"], 30)
         self.assertLess(meta["freshness_age_hours"], 4.0)
+        self.assertEqual(meta["source_updated_at_utc"], "2026-12-04T11:31:22+00:00")
 
     def test_rejects_stale_team_release_timestamp_before_asset_download(self):
         now = datetime(2026, 12, 4, 14, 30, tzinfo=timezone.utc)

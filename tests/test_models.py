@@ -311,16 +311,26 @@ class ModelTests(unittest.TestCase):
 
 
     def test_espn_factor_rows_are_filtered_to_the_d1_ratings_universe(self):
-        from models.projection import filter_factor_rows_to_rated_teams
+        from models.projection import filter_factor_rows_to_rated_teams, _norm_team
+        self.assertEqual(_norm_team("ULM"), _norm_team("Louisiana Monroe"))
+        self.assertEqual(_norm_team("San José State"), _norm_team("San Jose St."))
+        rated = {
+            _norm_team("Michigan St."): {},
+            _norm_team("Queens"): {},
+            _norm_team("Texas A&M Corpus Chris"): {},
+            _norm_team("San Jose St."): {},
+        }
         rows = [
-            {"team": "Houston", "efg_pct": 55},
-            {"team": "Miami Hurricanes", "efg_pct": 54},
+            {"team": "Michigan State", "efg_pct": 55},
+            {"team": "Queens University", "efg_pct": 54},
+            {"team": "Texas A&M-Corpus Christi", "efg_pct": 53},
+            {"team": "San José State", "efg_pct": 52},
             {"team": "Bethesda", "efg_pct": 40},
         ]
-        rated = {"houston": {}, "miami fl": {}}
         filtered = filter_factor_rows_to_rated_teams(rows, rated)
         self.assertEqual([row["team"] for row in filtered], [
-            "Houston", "Miami Hurricanes"
+            "Michigan State", "Queens University",
+            "Texas A&M-Corpus Christi", "San José State"
         ])
 
     def test_four_factor_lookup_rejects_alias_collisions_and_implausible_units(self):

@@ -307,7 +307,17 @@ def fetch_team_four_factors(
     if not timestamp_text:
         raise ValueError("SportsDataverse team-box release timestamp sidecar is empty")
     try:
-        updated = pd.to_datetime(timestamp_text.splitlines()[0], utc=True, errors="raise").to_pydatetime()
+        raw_timestamp = timestamp_text.splitlines()[0].strip()
+        # The publisher currently appends the ambiguous EST/EDT abbreviation
+        # rather than an offset. Strip it and localize by date in New York.
+        if raw_timestamp.upper().endswith((" EST", " EDT")):
+            raw_timestamp = raw_timestamp.rsplit(" ", 1)[0].strip()
+        parsed_timestamp = pd.to_datetime(raw_timestamp, errors="raise")
+        # Naive publisher timestamps use America/New_York; explicit offsets
+        # are retained. Both paths are normalized to UTC below.
+        if parsed_timestamp.tzinfo is None:
+            parsed_timestamp = parsed_timestamp.tz_localize("America/New_York")
+        updated = parsed_timestamp.tz_convert("UTC").to_pydatetime()
     except Exception as exc:
         raise ValueError(f"Invalid SportsDataverse release timestamp sidecar: {timestamp_text[:80]}") from exc
     age_hours = (current - updated).total_seconds() / 3600.0
