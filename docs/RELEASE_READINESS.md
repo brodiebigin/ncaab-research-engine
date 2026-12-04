@@ -275,3 +275,12 @@ quotes were observed. HoopsAPI had persisted a 429 rate-limit attempt at 19:01 U
 and correctly entered a six-hour cooldown. No stale quote may be used to authorize
 a bet or to claim CLV. Model-market CLV remains empty because no qualifying same-book
 near-tip close proxy was captured.
+
+
+## December 4, 2026 — current engineering addendum
+
+The December 4 daily research workflow was previously verified on run #1618, but its readiness notes were stale in places and should not be read as validation of later code changes. A subsequent odds-cache integrity fix now validates every cached sportsbook quote independently against its provider capture timestamp. Stale, invalid-timestamp, and future-dated rows are excluded even when another row in the same cache file is fresh. Daily feed-status details report the rejected-row count. Regression tests cover all three cases; the unit-test step in run #1622 completed successfully.
+
+Run #1622's full daily generation had not completed at the time of this update. Its result, artifact publication, and snapshot commit remain pending verification. The workflow now has a 45-minute job-level timeout so a stalled collection/generation process cannot remain active indefinitely. This is an operational guardrail, not proof that the underlying provider or generation bottleneck has been resolved.
+
+V1 remains the production projection baseline and V2 remains shadow-only. No current official bet is authorized by this code change. Calibration, near-close same-book CLV, player-impact validation, and complete source-backed matchup research remain outstanding evidence requirements.
