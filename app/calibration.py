@@ -239,7 +239,7 @@ def build_walk_forward_calibration_evaluation(
                 z = max(-30.0, min(30.0, intercept + slope * logit))
                 calibrated_probability = 1.0 / (1.0 + math.exp(-z))
                 item = {
-                    "period": row.get("period", "full_game"),
+                    "period": period,
                     "model_version": str(model),
                     "market": str(market),
                     "game_id": row.get("game_id"),
@@ -265,7 +265,7 @@ def build_walk_forward_calibration_evaluation(
             raw_log = float((-(y * raw.map(math.log) + (1-y) * (1-raw).map(math.log))).mean())
             cal_log = float((-(y * cal.map(math.log) + (1-y) * (1-cal).map(math.log))).mean())
             summaries.append({
-                "period": str(scored["period"].iloc[0]),
+                "period": str(period),
                 "model_version": str(model),
                 "market": str(market),
                 "observations": int(len(group)),
@@ -282,7 +282,7 @@ def build_walk_forward_calibration_evaluation(
             })
         else:
             summaries.append({
-                "period": str(group["period"].iloc[0]) if "period" in group else "full_game",
+                "period": str(period),
                 "model_version": str(model),
                 "market": str(market),
                 "observations": int(len(group)),
