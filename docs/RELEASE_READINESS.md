@@ -87,3 +87,5 @@ PR #103 aligns ESPN result labels to sportsbook short team names and appends met
 PR #104 adds a fail-closed descriptive travel pipeline: current-season ESPN home-venue IDs, Census 2024 city internal points, great-circle distance proxies, and venue-local tip/timezone context. Actual driving/flight duration is intentionally not inferred, and no model adjustment is applied. A post-merge production run must verify real source coverage before this capability is considered operational.
 
 PR #105 expands travel geography coverage with Census county-subdivision internal points and home-venue IDs taken from both schedule sides. A new production run is required to measure the improvement in destination geocodes and team-origin coverage.
+
+PR #105 production validation improved travel coverage to 15/21 games with both team origins and 21/21 destination geocodes. PR #106 adds curated campus/town points and exact ESPN venue pins, preserves geocode notes, and reports county-subdivision fallback health. A post-merge production run must validate the new coverage before any travel signal is used.
