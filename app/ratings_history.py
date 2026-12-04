@@ -621,12 +621,40 @@ def evaluate_torvik_daily_archive_backtest(
         hca_neutral_total_ci = _paired_bootstrap_mean_ci(
             hca_neutral_total_delta, seed=20261213
         )
+        v1_margin_calibration_delta = (
+            results["v1_margin_calibration_calibrated_margin_abs_error"]
+            - results["margin_abs_error"]
+        )
+        v2_margin_calibration_delta = (
+            results["v2_margin_calibration_calibrated_margin_abs_error"]
+            - results["v2_margin_abs_error"]
+        )
+        v1_margin_calibration_ci = _paired_bootstrap_mean_ci(
+            v1_margin_calibration_delta, seed=20261215
+        )
+        v2_margin_calibration_ci = _paired_bootstrap_mean_ci(
+            v2_margin_calibration_delta, seed=20261216
+        )
         v1_margin_error = results["projected_margin_home"] - results["actual_margin_home"]
         v2_margin_error = results["v2_projected_margin_home"] - results["actual_margin_home"]
         hca_adjusted_margin_error = (
             results["hca_adjusted_projected_margin_home"] - results["actual_margin_home"]
         )
+        v1_margin_calibrated_error = (
+            results["v1_margin_calibration_calibrated_projected_margin_home"]
+            - results["actual_margin_home"]
+        )
+        v2_margin_calibrated_error = (
+            results["v2_margin_calibration_calibrated_projected_margin_home"]
+            - results["actual_margin_home"]
+        )
         hca_adjusted_winner = results["hca_adjusted_projected_margin_home"].apply(
+            lambda value: 1 if value > 0 else -1 if value < 0 else 0
+        )
+        v1_margin_calibrated_winner = results["v1_margin_calibration_calibrated_projected_margin_home"].apply(
+            lambda value: 1 if value > 0 else -1 if value < 0 else 0
+        )
+        v2_margin_calibrated_winner = results["v2_margin_calibration_calibrated_projected_margin_home"].apply(
             lambda value: 1 if value > 0 else -1 if value < 0 else 0
         )
         v1_total_error = results["projected_total"] - results["actual_total"]
@@ -636,9 +664,13 @@ def evaluate_torvik_daily_archive_backtest(
         v2_winner = results["v2_projected_margin_home"].apply(lambda value: 1 if value > 0 else -1 if value < 0 else 0)
     else:
         margin_delta = total_delta = hca_neutral_total_delta = hca_adjusted_margin_delta = pd.Series(dtype=float)
+        v1_margin_calibration_delta = v2_margin_calibration_delta = pd.Series(dtype=float)
         margin_ci = total_ci = hca_neutral_total_ci = hca_ci = {"ci_low": None, "ci_high": None}
+        v1_margin_calibration_ci = v2_margin_calibration_ci = {"ci_low": None, "ci_high": None}
         v1_margin_error = v2_margin_error = v1_total_error = v2_total_error = pd.Series(dtype=float)
+        v1_margin_calibrated_error = v2_margin_calibrated_error = pd.Series(dtype=float)
         actual_winner = v1_winner = v2_winner = pd.Series(dtype=float)
+        hca_adjusted_winner = v1_margin_calibrated_winner = v2_margin_calibrated_winner = pd.Series(dtype=float)
 
     summary = {
         "status": "INSUFFICIENT_SAMPLE" if games < 100 else "EVALUATION_ONLY",
@@ -687,6 +719,26 @@ def evaluate_torvik_daily_archive_backtest(
         "walk_forward_hca_adjusted_margin_mae_delta_vs_v1": round(float(hca_adjusted_margin_delta.mean()), 3) if games else None,
         "walk_forward_hca_adjusted_margin_mae_delta_ci95_low": hca_ci["ci_low"],
         "walk_forward_hca_adjusted_margin_mae_delta_ci95_high": hca_ci["ci_high"],
+        "walk_forward_v1_margin_calibration_mae": round(float(results["v1_margin_calibration_calibrated_margin_abs_error"].mean()), 3) if games else None,
+        "walk_forward_v1_margin_calibration_winner_accuracy_pct": round(float((v1_margin_calibrated_winner == actual_winner).mean() * 100), 1) if games else None,
+        "walk_forward_v1_margin_calibration_mae_delta_vs_v1": round(float(v1_margin_calibration_delta.mean()), 3) if games else None,
+        "walk_forward_v1_margin_calibration_mae_delta_ci95_low": v1_margin_calibration_ci["ci_low"],
+        "walk_forward_v1_margin_calibration_mae_delta_ci95_high": v1_margin_calibration_ci["ci_high"],
+        "walk_forward_v2_margin_calibration_mae": round(float(results["v2_margin_calibration_calibrated_margin_abs_error"].mean()), 3) if games else None,
+        "walk_forward_v2_margin_calibration_rmse": round(float((v2_margin_calibrated_error.pow(2).mean()) ** 0.5), 3) if games else None,
+        "walk_forward_v2_margin_calibration_bias": round(float(v2_margin_calibrated_error.mean()), 3) if games else None,
+        "walk_forward_v2_margin_calibration_winner_accuracy_pct": round(float((v2_margin_calibrated_winner == actual_winner).mean() * 100), 1) if games else None,
+        "walk_forward_v2_margin_calibration_mae_delta_vs_v2": round(float(v2_margin_calibration_delta.mean()), 3) if games else None,
+        "walk_forward_v2_margin_calibration_mae_delta_ci95_low": v2_margin_calibration_ci["ci_low"],
+        "walk_forward_v2_margin_calibration_mae_delta_ci95_high": v2_margin_calibration_ci["ci_high"],
+        "walk_forward_v2_margin_calibration_training_games_median": int(results["v2_margin_calibration_calibration_training_games"].median()) if games else 0,
+        "walk_forward_v2_margin_calibration_mean_slope": round(float(results["v2_margin_calibration_calibration_slope"].mean()), 3) if games else None,
+        "walk_forward_v2_margin_calibration_mean_intercept": round(float(results["v2_margin_calibration_calibration_intercept"].mean()), 3) if games else None,
+        "walk_forward_v2_margin_calibration_mean_adjustment_points": round(float(results["v2_margin_calibration_calibration_adjustment_points"].mean()), 3) if games else None,
+        "walk_forward_margin_calibration_shrinkage": 0.5,
+        "walk_forward_margin_calibration_minimum_prior_games": 100,
+        "walk_forward_margin_calibration_method": "prior Eastern dates only; OLS actual margin on projected margin; 50% shrinkage toward identity; minimum 100 prior games; evaluation only",
+        "walk_forward_margin_calibration_parameter_fitting": True,
         "walk_forward_hca_adjusted_better_games": int((hca_adjusted_margin_delta < 0).sum()) if games else 0,
         "walk_forward_hca_adjustment_mean_non_neutral": round(float(results.loc[~results["neutral_site"], "hca_adjustment_points"].mean()), 3) if games and (~results["neutral_site"]).any() else 0.0,
         "walk_forward_hca_adjustment_median_non_neutral": round(float(results.loc[~results["neutral_site"], "hca_adjustment_points"].median()), 3) if games and (~results["neutral_site"]).any() else 0.0,
