@@ -53,7 +53,7 @@ STATE_NAMES = {
 }
 _SUFFIX = re.compile(
     r"\s+(city and borough|consolidated government(?: \(balance\))?|"
-    r"municipality|city(?: \(balance\))?|township|town|village|borough|cdp)$",
+    r"municipality|city(?: \(balance\))?|township|town|village|borough|cdp|ccd)$",
     re.IGNORECASE,
 )
 
@@ -231,7 +231,7 @@ def load_curated_venue_overrides(session=requests):
 
 
 def load_team_home_venue_overrides(path=None):
-    """Load manually curated team home-venue points with explicit provenance."""
+    """Load manual team home venue evidence; coordinate-free rows use Census city points."""
     if path is None:
         path = Path(__file__).resolve().parents[1] / "data" / "team_home_venue_overrides.csv"
     path = Path(path)
@@ -241,25 +241,31 @@ def load_team_home_venue_overrides(path=None):
     with path.open("r", newline="", encoding="utf-8-sig") as handle:
         for row in csv.DictReader(handle):
             team_id = canonical_venue_id(row.get("team_espn_id"))
-            try:
-                lat, lon = float(row.get("latitude")), float(row.get("longitude"))
-            except (TypeError, ValueError):
-                continue
             city = str(row.get("city") or "").strip()
             state = normalize_state(row.get("state"))
-            if not team_id or not city or not state or not (-90 <= lat <= 90 and -180 <= lon <= 180):
+            if not team_id or not city or not state:
                 continue
+            lat_raw = str(row.get("latitude") or "").strip()
+            lon_raw = str(row.get("longitude") or "").strip()
+            lat = lon = None
+            if lat_raw or lon_raw:
+                try:
+                    lat, lon = float(lat_raw), float(lon_raw)
+                except (TypeError, ValueError):
+                    continue
+                if not (-90 <= lat <= 90 and -180 <= lon <= 180):
+                    continue
             source_url = str(row.get("source_url") or "").strip()
             source_note = str(row.get("source_note") or "").strip()
             overrides[team_id] = {
-                "home_venue_id": str(row.get("home_venue_id") or ("manual:" + team_id)).strip(),
+                "home_venue_id": canonical_venue_id(row.get("home_venue_id")),
                 "home_venue_name": str(row.get("home_venue_name") or "").strip(),
                 "city": city,
                 "state": state,
                 "latitude": lat,
                 "longitude": lon,
-                "location_status": "MANUAL_CURATED_GEO_POINT",
-                "source": str(row.get("geo_source") or "MANUAL_VERIFIED_TEAM_HOME_VENUE_POINT").strip(),
+                "location_status": "MANUAL_CURATED_TEAM_HOME_VENUE_OVERRIDE",
+                "source": str(row.get("geo_source") or "MANUAL_CURATED_TEAM_HOME_VENUE_CITY_STATE").strip(),
                 "geo_note": " ".join(part for part in (source_note, source_url) if part),
             }
     return overrides
@@ -372,8 +378,26 @@ def build_travel_context(games, schedule, census_places, timezone_finder=None, v
     """
     home_venues = build_team_home_venues(schedule)
     for team_id, override in (team_home_overrides or {}).items():
-        # Manual records are fallback evidence only; never replace a schedule match.
-        home_venues.setdefault(str(team_id), override)
+        key = str(team_id)
+        existing = home_venues.get(key)
+        if existing is None:
+            home_venues[key] = override
+            continue
+        # Preserve the registered ESPN venue ID; fill only missing location/point metadata.
+        if not existing.get("city") and override.get("city"):
+            existing["city"] = override["city"]
+        if not existing.get("state") and override.get("state"):
+            existing["state"] = override["state"]
+        if existing.get("latitude") is None and override.get("latitude") is not None:
+            existing["latitude"] = override["latitude"]
+            existing["longitude"] = override["longitude"]
+            existing["source"] = override.get("source")
+        if not existing.get("home_venue_name") and override.get("home_venue_name"):
+            existing["home_venue_name"] = override["home_venue_name"]
+        if not existing.get("geo_note") and override.get("geo_note"):
+            existing["geo_note"] = override["geo_note"]
+        if override.get("location_status") and not existing.get("city"):
+            existing["location_status"] = override["location_status"]
     lookup = {}
     rows_with_both = 0
     for game in games or []:
