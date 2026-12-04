@@ -2,7 +2,8 @@ name: Daily NCAAB Research
 
 # Free-tier schedule, ratings, odds and aggregate-splits research pipeline.
 # Daily output is saved as both a repository report and a downloadable Actions artifact.
-# Code pushes run tests only unless explicitly tagged [daily-run]; scheduled/manual main runs collect data to protect free-tier API quotas.
+# Code pushes run tests only unless the actual main-branch commit title contains [daily-run]; scheduled/manual main runs collect data to protect free-tier API quotas.
+# For squash-merge validation, put [daily-run] in the pull request title.
 
 on:
   push:
