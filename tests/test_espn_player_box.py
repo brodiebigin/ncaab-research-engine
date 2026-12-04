@@ -117,6 +117,20 @@ class ESPNPlayerBoxTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "duplicate game/player"):
             validate_player_box(duplicate, 2027, 1, 1, 1)
 
+    def test_team_box_validates_unique_team_games_and_turnover_fallback(self):
+        clean = validate_team_box(small_team_box(), 2027, minimum_rows=1, minimum_teams=1)
+        self.assertAlmostEqual(clean.iloc[0]["team_uses"], 48.8, places=2)
+        with self.assertRaisesRegex(ValueError, "season mismatch"):
+            validate_team_box(small_team_box().assign(season=2026), 2027, 1, 1)
+        duplicate = pd.concat([small_team_box(), small_team_box().iloc[[0]]], ignore_index=True)
+        with self.assertRaisesRegex(ValueError, "duplicate game/team"):
+            validate_team_box(duplicate, 2027, 1, 1)
+        fallback = small_team_box().drop(columns=["total_turnovers"])
+        fallback["turnovers"] = 8
+        fallback["team_turnovers"] = 2
+        fallback_clean = validate_team_box(fallback, 2027, minimum_rows=1, minimum_teams=1)
+        self.assertAlmostEqual(fallback_clean.iloc[0]["team_uses"], 48.8, places=2)
+
     def test_fetches_fresh_parquet_asset_and_records_license_and_source_time(self):
         frame = large_box()
         buffer = BytesIO()
