@@ -42,6 +42,10 @@ The new walk-forward process is now collecting the evidence required for a valid
 | Coaching/tactical review | Manual, source-backed requirement | A projection row alone is not a completed handicap |
 | Market splits | Optional feed; latest production request rate-limited | No whale/sharp-money claims without evidence |
 
+## Production verification checkpoint
+
+The first scheduled runs on December 4, 2026 occurred before the first-half archive and scoring changes were merged. Unit-test CI therefore does not establish live archive coverage. A production collection run on the updated main branch is required to verify the ESPN scoreboard payload, append `data/first_half_history.csv`, and generate the separate H1 diagnostic outputs. Until that run completes successfully, live H1 archive status is unverified.
+
 ## First-half market research status — December 4, 2026
 
 - PR #99 merged the append-only ESPN first-half results archive. It uses explicit completed-game scoreboard period scores (periods 1 + 2), rejects incomplete/live/malformed data, deduplicates identical observations, and retains later score corrections as timestamped revisions.
