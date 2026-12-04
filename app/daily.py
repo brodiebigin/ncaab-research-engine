@@ -506,8 +506,8 @@ def main():
                     f"Torvik player feed unavailable: {str(torvik_exc)[:90]}; "
                     f"using ESPN player-game boxes mirrored by SportsDataverse, "
                     f"asset age {espn_meta['freshness_age_hours']:.1f}h, "
-                    f"{espn_meta['source_rows']} player rows, {espn_meta['team_box_source_rows']} team rows / "
-                    f"{espn_meta['profile_rows']} profiles. "
+                    f"{espn_meta['source_rows']} player rows, {espn_meta['team_box_source_rows']} team rows, "
+                    f"{espn_meta['team_box_match_rate']:.1%} team-game join / {espn_meta['profile_rows']} profiles. "
                     "CC BY 4.0; usage estimate uses matched team-box totals; descriptive role context only; BPM and offensive rating unavailable."
                 )
             except Exception as espn_exc:
