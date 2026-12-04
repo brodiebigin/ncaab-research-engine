@@ -369,3 +369,67 @@ class BacktestTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+    def test_projection_history_preserves_multiple_v2_model_versions(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "projection_history.csv"
+            baseline = {
+                "game_id": "42", "projected_margin_home": 3.0,
+                "projected_total": 145.0, "projected_at_utc": "2026-12-04T10:00:00Z",
+            }
+            old = {
+                **baseline, "v2_projected_margin_home": 2.0,
+                "v2_projected_total": 144.0, "v2_model": "legacy_interaction_v2",
+                "projected_at_utc": "2026-12-04T10:01:00Z",
+            }
+            update_projection_history(path, [old])
+            new = {
+                **baseline, "v2_projected_margin_home": 5.0,
+                "v2_projected_total": 150.0,
+                "v2_model": "v2_four_factor_matchup_prior_v1",
+                "v2_home_four_factor_adjustment_per100": 1.2,
+                "projected_at_utc": "2026-12-04T11:00:00Z",
+            }
+            saved = update_projection_history(path, [new])
+            row = saved.iloc[0]
+            self.assertEqual(row["projected_margin_home"], 3.0)
+            self.assertEqual(row["v2_projected_margin_home"], 2.0)
+            self.assertEqual(row["v2model_legacy_interaction_v2_projected_margin_home"], 2.0)
+            self.assertEqual(row["v2model_v2_four_factor_matchup_prior_v1_projected_margin_home"], 5.0)
+            self.assertEqual(row["v2model_v2_four_factor_matchup_prior_v1_projected_total"], 150.0)
+            self.assertEqual(row["v2model_v2_four_factor_matchup_prior_v1_home_four_factor_adjustment_per100"], 1.2)
+
+    def test_backtest_reports_versioned_v2_metrics_separately(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            schedule = root / "schedule.csv"
+            projections = root / "projections.csv"
+            pd.DataFrame([
+                {"game_id": "1", "status": "final", "home_score": 80, "away_score": 70},
+                {"game_id": "2", "status": "final", "home_score": 65, "away_score": 75},
+            ]).to_csv(schedule, index=False)
+            pd.DataFrame([
+                {"game_id": "1", "projected_margin_home": 5, "projected_total": 150,
+                 "v2_projected_margin_home": 4, "v2_projected_total": 149,
+                 "v2model_legacy_interaction_v2_projected_margin_home": 4,
+                 "v2model_legacy_interaction_v2_projected_total": 149,
+                 "v2model_legacy_interaction_v2_model": "legacy_interaction_v2",
+                 "v2model_v2_four_factor_matchup_prior_v1_projected_margin_home": 8,
+                 "v2model_v2_four_factor_matchup_prior_v1_projected_total": 151,
+                 "v2model_v2_four_factor_matchup_prior_v1_model": "v2_four_factor_matchup_prior_v1"},
+                {"game_id": "2", "projected_margin_home": -4, "projected_total": 140,
+                 "v2_projected_margin_home": -3, "v2_projected_total": 142,
+                 "v2model_legacy_interaction_v2_projected_margin_home": -3,
+                 "v2model_legacy_interaction_v2_projected_total": 142,
+                 "v2model_legacy_interaction_v2_model": "legacy_interaction_v2",
+                 "v2model_v2_four_factor_matchup_prior_v1_projected_margin_home": 2,
+                 "v2model_v2_four_factor_matchup_prior_v1_projected_total": 145,
+                 "v2model_v2_four_factor_matchup_prior_v1_model": "v2_four_factor_matchup_prior_v1"},
+            ]).to_csv(projections, index=False)
+
+            _, summary = evaluate_backtest(schedule, projections)
+            self.assertEqual(summary["v2_version_legacy_interaction_v2_games"], 2)
+            self.assertEqual(summary["v2_version_legacy_interaction_v2_winner_accuracy_pct"], 100.0)
+            self.assertEqual(summary["v2_version_v2_four_factor_matchup_prior_v1_games"], 2)
+            self.assertEqual(summary["v2_version_v2_four_factor_matchup_prior_v1_winner_accuracy_pct"], 50.0)
