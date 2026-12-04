@@ -325,6 +325,7 @@ def project_game_v2(
     a_eff = (a_o + h_d) / 2.0 + 0.15 * ((a_o - 100.0) * (h_d - 100.0) / 100.0)
 
     factor_status = "UNAVAILABLE"
+    factor_source = "NONE"
     h_factor_adj = a_factor_adj = 0.0
     if factor_lookup:
         hf = factor_lookup.get(_norm_team(home))
@@ -335,6 +336,14 @@ def project_game_v2(
             if h_adj is not None and a_adj is not None:
                 h_factor_adj, a_factor_adj = h_adj, a_adj
                 factor_status = "APPLIED"
+                home_source = str(hf.get("source", "BART_TORVIK")).upper()
+                away_source = str(af.get("source", "BART_TORVIK")).upper()
+                if "ESPN" in home_source and "ESPN" in away_source:
+                    factor_source = "ESPN"
+                elif "TORVIK" in home_source and "TORVIK" in away_source:
+                    factor_source = "TORVIK"
+                else:
+                    factor_source = "MIXED"
             else:
                 factor_status = "INCOMPLETE_TEAM_FACTORS"
         else:
@@ -354,7 +363,11 @@ def project_game_v2(
         "v2_home_four_factor_adjustment_per100": round(h_factor_adj, 4),
         "v2_away_four_factor_adjustment_per100": round(a_factor_adj, 4),
         "v2_four_factor_status": factor_status,
-        "v2_model": ("v2_four_factor_matchup_prior_v1" if factor_status == "APPLIED" else "v2_interaction_fallback_v1"),
+        "v2_four_factor_source": factor_source,
+        "v2_model": (
+            f"v2_four_factor_matchup_prior_v1_{factor_source.lower()}"
+            if factor_status == "APPLIED" else "v2_interaction_fallback_v1"
+        ),
     }
 
 def normal_cdf(x: float, mean: float, sd: float) -> float:
