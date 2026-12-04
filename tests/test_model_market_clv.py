@@ -18,10 +18,20 @@ class ModelMarketCLVTests(unittest.TestCase):
           self.row("over",141.5,-120,"2026-12-05T00:30:00Z"),self.row("under",141.5,100,"2026-12-05T00:30:00Z")]
         result,summary=self.run_rows(rows); self.assertEqual(len(result),1)
         self.assertAlmostEqual(result.iloc[0].point_clv,1.0)
-        self.assertGreater(result.iloc[0].no_vig_probability_clv,0)
+        self.assertTrue(pd.isna(result.iloc[0].no_vig_probability_clv))
+        self.assertEqual(int(summary.iloc[0].point_clv_observations),1)
         self.assertEqual(summary.iloc[0].status,"INSUFFICIENT_SAMPLE")
         self.assertFalse(bool(summary.iloc[0].true_close_verified))
         self.assertFalse(bool(summary.iloc[0].bet_roi_inferred))
+    def test_same_line_odds_change_reports_no_vig_probability_clv(self):
+        rows=[self.row("over",140.5,-110,"2026-12-04T18:00:00Z"),self.row("under",140.5,-110,"2026-12-04T18:00:00Z"),
+          self.row("over",140.5,-120,"2026-12-05T00:30:00Z"),self.row("under",140.5,100,"2026-12-05T00:30:00Z")]
+        result,summary=self.run_rows(rows)
+        self.assertEqual(len(result),1)
+        self.assertGreater(result.iloc[0].no_vig_probability_clv,0)
+        self.assertTrue(pd.isna(result.iloc[0].point_clv))
+        self.assertEqual(int(summary.iloc[0].no_vig_probability_observations),1)
+
     def test_stale_close_excluded(self):
         rows=[self.row("over",140.5,-110,"2026-12-04T18:00:00Z"),self.row("under",140.5,-110,"2026-12-04T18:00:00Z"),
           self.row("over",141.5,-110,"2026-12-04T22:00:00Z"),self.row("under",141.5,-110,"2026-12-04T22:00:00Z")]
