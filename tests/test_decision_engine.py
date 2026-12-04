@@ -48,6 +48,31 @@ class DecisionEngineTests(unittest.TestCase):
         self.assertIn("older than 90 minutes", rows[0]["decision_blockers"])
 
 
+    def test_engine_observation_timestamp_cannot_satisfy_market_freshness(self):
+        rows = build_decision_ledger(
+            [{
+                "game_id": "g-engine-only", "model_version": "original_baseline_v1",
+                "home_team": "Home U", "away_team": "Away U",
+                "expected_value_per_unit": 0.05, "market": "spread", "side": "home",
+                "line": -3.5, "observed_at": "2026-12-04T18:00:00+00:00",
+            }],
+            [], [{"game_id": "g-engine-only", "pregame_eligible": True}],
+            "2026-12-04T18:05:00+00:00",
+            market_quality_rows=[{
+                "game_id": "g-engine-only", "book": "Book A", "period": "ft",
+                "market": "spread", "side": "home", "line": -3.5,
+                "market_quality_flags": "ENGINE_OBSERVATION_ONLY",
+                "quote_timestamp_basis": "ENGINE_OBSERVATION_TIMESTAMP",
+                "quote_age_minutes": 5, "book_count": 1,
+            }],
+        )
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["market_timestamp_basis"], "ENGINE_OBSERVATION_TIMESTAMP")
+        self.assertIsNone(rows[0]["market_age_minutes"])
+        self.assertIn("Engine observation time does not establish sportsbook quote freshness",
+                      rows[0]["decision_blockers"])
+        self.assertFalse(rows[0]["official_bet_authorized"])
+
     def test_joins_different_provider_game_ids_by_team_pair(self):
         rows = build_decision_ledger(
             [{

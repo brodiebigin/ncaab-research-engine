@@ -90,13 +90,14 @@ def build_decision_ledger(evaluations, research_rows, projections, as_of_utc=Non
         gap = _number(market.get("model_market_gap_points"))
         provider_captured = _parse_time(market.get("captured_at") or market.get("timestamp"))
         observed_captured = _parse_time(market.get("observed_at"))
-        captured = provider_captured or observed_captured
         timestamp_basis = (
             "PROVIDER_CAPTURE_TIMESTAMP" if provider_captured is not None
             else "ENGINE_OBSERVATION_TIMESTAMP" if observed_captured is not None
             else "UNKNOWN_TIMESTAMP"
         )
-        age_minutes = ((as_of - captured).total_seconds() / 60.0) if captured else None
+        # Only a provider-supplied timestamp can establish sportsbook quote age.
+        # Engine observation time is retained as provenance, never freshness evidence.
+        age_minutes = ((as_of - provider_captured).total_seconds() / 60.0) if provider_captured else None
         quality = market_quality.get(_market_quality_key(market)) if market_quality_provided else None
         quality_flags = {
             flag for flag in str((quality or {}).get("market_quality_flags", "")).split("|")
@@ -125,6 +126,8 @@ def build_decision_ledger(evaluations, research_rows, projections, as_of_utc=Non
                 blockers.append("Availability alert has no exact player-season profile match; role impact remains unquantified")
             if dossier.get("availability_alert_player_profile_matches") and "STALE_CACHE" in str(dossier.get("player_profile_source_status", "")):
                 blockers.append("Matched player-season profile is from a stale cache; refresh before relying on role context")
+        if timestamp_basis == "ENGINE_OBSERVATION_TIMESTAMP":
+            blockers.append("Engine observation time does not establish sportsbook quote freshness; provider capture timestamp is required")
         if age_minutes is None:
             blockers.append("Market quote timestamp unavailable; freshness cannot be verified")
         elif age_minutes < -5:
