@@ -361,8 +361,9 @@ def _offset_hours(zone_name, instant_utc):
 def build_travel_context(games, schedule, census_places, timezone_finder=None, venue_overrides=None, team_home_overrides=None):
     """Build descriptive travel proxies keyed by the canonical schedule game_id.
 
-    Origins are teams' registered home venues. Destinations are the actual game's
-    ESPN venue city/state. Both are Census city internal points, not arena pins.
+    Origins are registered or explicitly curated team home venues. Destinations
+    use exact ESPN venue pins when available, otherwise Census or curated place
+    internal points. All distances are straight-line and provenance-labeled.
     """
     home_venues = build_team_home_venues(schedule)
     home_venues.update(team_home_overrides or {})
