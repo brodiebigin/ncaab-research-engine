@@ -18,17 +18,38 @@ def _game_key(value):
     return text
 
 
+def _finite_number(value):
+    try:
+        number = float(value)
+    except (TypeError, ValueError, OverflowError):
+        return None
+    return number if math.isfinite(number) else None
+
+
 def _profit(units, odds, result, odds_format="american"):
-    if result == "push":
+    stake = _finite_number(units)
+    if stake is None or stake < 0:
+        raise ValueError("Stake units must be finite and nonnegative")
+    outcome = str(result).lower()
+    if outcome == "push":
         return 0.0
-    if result == "loss":
-        return -float(units)
-    price = float(odds)
-    if str(odds_format).lower() == "decimal":
+    if outcome == "loss":
+        return -stake
+    if outcome != "win":
+        raise ValueError("Result must be win, loss, or push")
+    price = _finite_number(odds)
+    if price is None:
+        raise ValueError("Odds must be finite")
+    fmt = str(odds_format).strip().lower()
+    if fmt == "decimal":
         if price <= 1.0:
             raise ValueError("Decimal odds must be greater than 1.0")
-        return float(units) * (price - 1.0)
-    return float(units) * (100/abs(price) if price < 0 else price/100)
+        return stake * (price - 1.0)
+    if fmt == "american":
+        if price == 0 or abs(price) < 100:
+            raise ValueError("American odds must be nonzero and at least 100 in absolute value")
+        return stake * (100/abs(price) if price < 0 else price/100)
+    raise ValueError("Odds format must be american or decimal")
 
 def _valid_final_score(score):
     try:
@@ -44,7 +65,9 @@ def _settle(row, score):
     side = str(row.get("side", "")).lower()
     home, away = float(score["home_score"]), float(score["away_score"])
     line_raw = row.get("line")
-    line = None if line_raw is None or pd.isna(line_raw) else float(line_raw)
+    line = None if line_raw is None or pd.isna(line_raw) else _finite_number(line_raw)
+    if line_raw is not None and not pd.isna(line_raw) and line is None:
+        return None
     margin = home-away
     if market in ("moneyline", "ml"):
         won = (margin > 0 and side == "home") or (margin < 0 and side == "away")
@@ -111,10 +134,16 @@ def settle_file(path: Path, scores: dict, scores_by_pair: dict | None = None, de
             units = 0.0
         odds = row.get("odds", -110)
         odds_format = row.get("odds_format", "american")
-        profit = _profit(units, odds, result, odds_format) if pd.notna(odds) else 0.0
+        profit = None
+        if pd.notna(odds):
+            try:
+                profit = round(_profit(units, odds, result, odds_format), 4)
+            except (TypeError, ValueError, OverflowError, ZeroDivisionError):
+                # Keep the verified outcome; leave unverifiable profit unknown.
+                profit = None
         df.at[idx, "result"] = result
-        df.at[idx, "profit_units"] = round(profit, 4)
-        updates.append({"file":path.name,"game_id":game_id,"result":result,"profit_units":round(profit,4)})
+        df.at[idx, "profit_units"] = profit if profit is not None else pd.NA
+        updates.append({"file":path.name,"game_id":game_id,"result":result,"profit_units":profit})
     if updates:
         df.to_csv(path, index=False)
     return updates
@@ -176,8 +205,12 @@ def settle_ticket_file(path: Path, scores: dict, scores_by_pair: dict | None = N
         odds_format = row.get("odds_format", "american")
         profit = None
         if pd.notna(stake) and pd.notna(price):
-            profit = round(_profit(float(stake), float(price), ticket_result, odds_format), 4)
-            df.at[idx, "profit_units"] = profit
+            try:
+                profit = round(_profit(stake, price, ticket_result, odds_format), 4)
+            except (TypeError, ValueError, OverflowError, ZeroDivisionError):
+                # Ticket result is valid even when stake/price metadata cannot support ROI.
+                profit = None
+            df.at[idx, "profit_units"] = profit if profit is not None else pd.NA
         updates.append({
             "file": path.name,
             "ticket_id": row.get("ticket_id"),
@@ -248,11 +281,17 @@ def performance_summary():
         wins = int((settled["result"].astype(str).str.lower()=="win").sum())
         losses = int((settled["result"].astype(str).str.lower()=="loss").sum())
         pushes = int((settled["result"].astype(str).str.lower()=="push").sum())
-        profit = pd.to_numeric(settled.get("profit_units", pd.Series(dtype=float)), errors="coerce").fillna(0).sum()
+        profit_values = pd.to_numeric(settled.get("profit_units", pd.Series(dtype=float)), errors="coerce").dropna()
+        profit = float(profit_values.sum()) if len(profit_values) else None
         if bucket == "B-tier" and "placed_by_user" in settled:
             placed = settled[settled["placed_by_user"].astype(str).str.lower().isin(["true","1","yes"])]
-            profit = pd.to_numeric(placed.get("profit_units", pd.Series(dtype=float)), errors="coerce").fillna(0).sum()
-        summaries.append({"bucket":bucket,"wins":wins,"losses":losses,"pushes":pushes,"net_units":round(float(profit),4)})
+            placed_profit = pd.to_numeric(placed.get("profit_units", pd.Series(dtype=float)), errors="coerce").dropna()
+            # Unplaced B-tier is explicitly zero official units; placed tickets with
+            # missing price/stake remain unknown rather than being reported as zero.
+            profit = (float(placed_profit.sum()) if len(placed_profit) else
+                      0.0 if placed.empty else None)
+        summaries.append({"bucket":bucket,"wins":wins,"losses":losses,"pushes":pushes,
+                          "net_units":round(profit,4) if profit is not None else None})
     tickets_path = TRACKER / "user_placed_tickets.csv"
     if tickets_path.exists():
         tickets = pd.read_csv(tickets_path)
