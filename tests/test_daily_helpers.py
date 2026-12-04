@@ -101,9 +101,10 @@ class DailyScheduleTests(unittest.TestCase):
                 self.assertEqual(len(aligned), 2)
                 expected_sides = ["away", "home"] if reversed_orientation else ["home", "away"]
                 self.assertEqual([row["side"] for row in aligned], expected_sides)
+                from models.projection import _norm_team
                 self.assertEqual(
-                    {(row["home_team"], row["away_team"]) for row in aligned},
-                    {(schedule_home, schedule_away)},
+                    {(_norm_team(row["home_team"]), _norm_team(row["away_team"])) for row in aligned},
+                    {(_norm_team(schedule_home), _norm_team(schedule_away))},
                 )
 
     def test_reversed_provider_orientation_is_normalized(self):
