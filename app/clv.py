@@ -6,10 +6,20 @@ the timestamp so the limitation remains visible.
 """
 from datetime import datetime, timezone
 from pathlib import Path
+import math
 import pandas as pd
 
 from models.projection import _norm_team
 from .config import DATA, TRACKER
+
+
+def _finite_float(value):
+    """Parse a finite numeric value; malformed feed values are unavailable."""
+    try:
+        number = float(value)
+    except (TypeError, ValueError, OverflowError):
+        return None
+    return number if math.isfinite(number) else None
 
 
 def _parse_datetime(value):
@@ -57,9 +67,8 @@ def _snapshot_odds_format(row):
 
 
 def _implied_probability(odds, odds_format):
-    try:
-        price = float(odds)
-    except (TypeError, ValueError, OverflowError):
+    price = _finite_float(odds)
+    if price is None:
         return None
     fmt = str(odds_format).strip().lower()
     if fmt == "decimal":
@@ -74,7 +83,9 @@ def _implied_probability(odds, odds_format):
 
 
 def _ticket_selected_line(row):
-    line = float(row["line"])
+    line = _finite_float(row.get("line"))
+    if line is None:
+        return None
     if str(row.get("market", "")).lower() in ("spread", "handicap"):
         convention = str(row.get("line_convention", "selected_side")).lower()
         if convention in ("home_handicap", "home_line", "market_home") and str(row.get("side", "")).lower() == "away":
@@ -107,21 +118,20 @@ def _oriented_snapshot(snapshot, ticket):
         if market in ("spread", "handicap"):
             convention = str(row.get("line_convention", "home_handicap")).lower()
             if convention not in ("selected_side",):
-                try:
-                    row["line"] = -float(row["line"])
-                except (TypeError, ValueError):
+                line = _finite_float(row.get("line"))
+                if line is None:
                     return None
+                row["line"] = -line
     row["market"] = "spread" if market == "handicap" else "moneyline" if market == "ml" else market
     row["side"] = side
     if row["market"] == "spread":
         convention = str(row.get("line_convention", "home_handicap")).lower()
         if convention not in ("selected_side",):
-            try:
-                raw_line = float(row["line"])
-                row["line"] = raw_line if side == "home" else -raw_line
-                row["line_convention"] = "selected_side"
-            except (TypeError, ValueError):
+            raw_line = _finite_float(row.get("line"))
+            if raw_line is None:
                 return None
+            row["line"] = raw_line if side == "home" else -raw_line
+            row["line_convention"] = "selected_side"
     return row
 
 
@@ -175,17 +185,20 @@ def _latest_closing_snapshot(ticket, history, now_utc):
         if key not in latest_by_book or row["_observed"] > latest_by_book[key]["_observed"]:
             latest_by_book[key] = row
     selected = list(latest_by_book.values())
-    lines = [float(r["line"]) for r in selected if pd.notna(r.get("line"))]
-    valid_prices = [
-        (float(r["odds"]), _snapshot_odds_format(r))
-        for r in selected
-        if pd.notna(r.get("odds")) and _snapshot_odds_format(r) in ("american", "decimal")
+    lines = [
+        line for row in selected
+        if (line := _finite_float(row.get("line"))) is not None
     ]
+    valid_prices = []
+    for row in selected:
+        odds_format = _snapshot_odds_format(row)
+        price = _finite_float(row.get("odds"))
+        if price is not None and odds_format in ("american", "decimal"):
+            valid_prices.append((price, odds_format))
     implied_prices = [
-        _implied_probability(price, odds_format)
-        for price, odds_format in valid_prices
+        probability for price, odds_format in valid_prices
+        if (probability := _implied_probability(price, odds_format)) is not None
     ]
-    implied_prices = [p for p in implied_prices if p is not None]
     formats = {odds_format for _, odds_format in valid_prices}
     # Raw prices are comparable only within one odds format. Cross-book CLV
     # uses the median implied probability, which is format-independent.
@@ -198,7 +211,7 @@ def _latest_closing_snapshot(ticket, history, now_utc):
         "closing_odds": homogeneous_price,
         "closing_odds_format": next(iter(formats)) if len(formats) == 1 else ("MIXED" if formats else None),
         "closing_implied_probability": float(pd.Series(implied_prices).median()) if implied_prices else None,
-        "closing_snapshot_at": max(r["_observed"] for r in selected).isoformat(),
+        "closing_snapshot_at": max(row["_observed"] for row in selected).isoformat(),
         "closing_book": str(ticket.get("book") or "cross-book median"),
         "game_start_utc": selected[0]["_start"].isoformat(),
     }
@@ -228,10 +241,10 @@ def update_clv_file(path: Path, history_path: Path, now_utc=None):
         clv = None
         clv_type = None
         if market in ("spread", "handicap", "total", "over_under", "ou", "team_total_home", "team_total_away"):
-            if snapshot["closing_line"] is None or pd.isna(ticket.get("line")):
-                continue
             bet_line = _ticket_selected_line(ticket.to_dict())
             close_line = snapshot["closing_line"]
+            if bet_line is None or close_line is None:
+                continue
             if market in ("spread", "handicap"):
                 clv, clv_type = bet_line - close_line, "points"
             elif side == "over":
@@ -239,7 +252,7 @@ def update_clv_file(path: Path, history_path: Path, now_utc=None):
             elif side == "under":
                 clv, clv_type = bet_line - close_line, "points"
         elif market in ("moneyline", "ml"):
-            if snapshot["closing_implied_probability"] is None or pd.isna(ticket.get("odds")):
+            if snapshot["closing_implied_probability"] is None:
                 continue
             ticket_prob = _implied_probability(ticket.get("odds"), ticket.get("odds_format", "american"))
             close_prob = snapshot["closing_implied_probability"]
@@ -342,4 +355,9 @@ def update_clv_all(now_utc=None):
     for name in ("official_picks.csv", "b_tier_picks.csv", "user_placed_bets.csv"):
         total += update_clv_file(TRACKER / name, history_path, now_utc)
     total += update_ticket_leg_clv_file(TRACKER / "user_placed_tickets.csv", history_path, now_utc)
+    return total
+    history_path = DATA / "odds_history.csv"
+    total = 0
+    for name in ("official_picks.csv", "b_tier_picks.csv", "user_placed_bets.csv"):
+        total += update_clv_file(TRACKER / name, history_path, now_utc)
     return total
