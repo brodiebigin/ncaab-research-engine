@@ -94,6 +94,7 @@ class CLVTests(unittest.TestCase):
             "book": "FanDuel", "odds": -110, "odds_format": "american",
         }
         legacy_quote = self._history("moneyline", "home", None, 1.8)
+        legacy_quote["source"] = "HoopsAPI"
         legacy_quote.pop("odds_format")  # Legacy odds_history.csv stores HoopsAPI prices as decimal.
         updates, row = self._run(ticket, [legacy_quote])
         self.assertEqual(updates, 1)
