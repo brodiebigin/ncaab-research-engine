@@ -653,12 +653,30 @@ def main():
         factor_history = append_team_factor_snapshot(
             DATA / "team_factors_history.csv", season, factors_fetched_at, team_factors
         )
+        target_observation = pd.to_datetime(factors_fetched_at, utc=True, errors="coerce")
+        history_observations = pd.to_datetime(
+            factor_history.get("observed_at_utc", pd.Series(dtype="string")),
+            utc=True, errors="coerce",
+        )
+        history_seasons = pd.to_numeric(
+            factor_history.get("season", pd.Series(dtype="float64")), errors="coerce"
+        )
+        current_snapshot_rows = int((
+            history_seasons.eq(int(season))
+            & history_observations.eq(target_observation)
+        ).sum()) if not factor_history.empty and pd.notna(target_observation) else 0
+        expected_snapshot_rows = int(len(team_factors))
+        history_snapshot_status = (
+            "OK" if current_snapshot_rows == expected_snapshot_rows and expected_snapshot_rows > 0
+            else "PARTIAL"
+        )
         status.append({
             "feed": "Four Factors timestamped feature history",
-            "status": "OK" if not factor_history.empty else "NO_VALID_SNAPSHOT",
-            "rows": len(factor_history),
+            "status": history_snapshot_status,
+            "rows": current_snapshot_rows,
             "detail": (
-                f"Append-only team-season snapshots; source observation {factors_fetched_at}; "
+                f"Current source snapshot {current_snapshot_rows}/{expected_snapshot_rows} teams; "
+                f"append-only archive {len(factor_history)} rows; source observation {factors_fetched_at}; "
                 "downstream joins must use only snapshots strictly before game tip."
             ),
         })
