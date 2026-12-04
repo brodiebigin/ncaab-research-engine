@@ -262,6 +262,55 @@ def _schedule_date_key(row):
         return raw
 
 
+def build_odds_matchup_summary(odds_rows):
+    """Group provider event IDs by Eastern date and normalized unordered team pair."""
+    grouped = {}
+    for row in odds_rows or []:
+        home = _norm_team(row.get("home_team", ""))
+        away = _norm_team(row.get("away_team", ""))
+        if not home or not away or home == away:
+            continue
+        key = (_schedule_date_key(row), tuple(sorted((home, away))))
+        group = grouped.setdefault(key, {
+            "date": key[0],
+            "home_team": row.get("home_team", ""),
+            "away_team": row.get("away_team", ""),
+            "provider_game_ids": set(),
+            "provider_event_rows": 0,
+            "orientations": set(),
+        })
+        game_id = row.get("game_id")
+        if game_id is not None and not pd.isna(game_id):
+            group["provider_game_ids"].add(str(game_id).strip())
+        group["provider_event_rows"] += 1
+        group["orientations"].add(f"{row.get('home_team', '')} @ {row.get('away_team', '')}")
+
+    unique_matchups = []
+    pair_to_ids = {}
+    duplicate_matchups = []
+    for key, group in grouped.items():
+        ids = sorted(group["provider_game_ids"])
+        pair_to_ids[key] = ids
+        unique_matchups.append({
+            "date": group["date"],
+            "home_team": group["home_team"],
+            "away_team": group["away_team"],
+            "provider_game_ids": ";".join(ids),
+            "provider_event_id_count": len(ids),
+        })
+        if len(ids) > 1:
+            duplicate_matchups.append({
+                "date": group["date"],
+                "normalized_team_pair": " @ ".join(key[1]),
+                "provider_game_ids": ";".join(ids),
+                "provider_event_id_count": len(ids),
+                "provider_event_rows": group["provider_event_rows"],
+                "provider_orientations": " | ".join(sorted(group["orientations"])),
+                "status": "DUPLICATE_PROVIDER_EVENT_IDS_SAME_MATCHUP",
+            })
+    return unique_matchups, pair_to_ids, duplicate_matchups
+
+
 def has_valid_final_score(row):
     """A basketball final requires two finite, positive team scores."""
     try:
@@ -1018,32 +1067,52 @@ def main():
                 ev["model_version"] = "experimental_interaction_v2"
                 evaluations.append(ev)
 
-    # Reconcile schedule games against odds-provider games by normalized team pair.
-    odds_pairs = {}
-    for row in odds_rows:
-        home, away = _norm_team(row.get("home_team","")), _norm_team(row.get("away_team",""))
-        if home and away:
-            odds_pairs[frozenset((home, away))] = row.get("game_id")
+    # Reconcile by Eastern date and normalized unordered team pair. Provider IDs can
+    # duplicate one matchup or reverse home/away; preserve all IDs and count matchups once.
+    games, odds_pairs, duplicate_odds_matchups = build_odds_matchup_summary(odds_rows)
     schedule_pairs = set()
     odds_coverage_rows = []
     for g in schedule_rows:
-        pair = frozenset((_norm_team(g.get("home_team","")), _norm_team(g.get("away_team",""))))
+        pair = (_schedule_date_key(g), tuple(sorted((
+            _norm_team(g.get("home_team", "")), _norm_team(g.get("away_team", ""))
+        ))))
         schedule_pairs.add(pair)
-        odds_id = odds_pairs.get(pair)
+        odds_ids = odds_pairs.get(pair, [])
+        odds_id = odds_ids[0] if odds_ids else None
         odds_coverage_rows.append({
             "schedule_game_id": g.get("game_id"), "home_team": g.get("home_team"),
-            "away_team": g.get("away_team"), "odds_game_found": bool(odds_id),
-            "odds_game_id": odds_id,
-            "status": "ODDS_FEED_UNAVAILABLE" if not odds_rows else ("MATCHED" if odds_id else "NO_ODDS_GAME_MATCH"),
+            "away_team": g.get("away_team"), "odds_game_found": bool(odds_ids),
+            "odds_game_id": odds_id, "odds_game_ids": ";".join(odds_ids),
+            "provider_event_id_count": len(odds_ids),
+            "status": "ODDS_FEED_UNAVAILABLE" if not odds_rows else ("MATCHED" if odds_ids else "NO_ODDS_GAME_MATCH"),
         })
     odds_only_rows = [
-        {"odds_game_id": game_id, "home_team": next((r.get("home_team") for r in odds_rows if r.get("game_id") == game_id), ""),
-         "away_team": next((r.get("away_team") for r in odds_rows if r.get("game_id") == game_id), ""),
-         "status": "ODDS_GAME_NOT_ON_NCAA_DAILY_SCHEDULE"}
-        for pair, game_id in odds_pairs.items() if pair not in schedule_pairs
+        {
+            "date": matchup["date"], "home_team": matchup["home_team"],
+            "away_team": matchup["away_team"],
+            "provider_game_ids": matchup["provider_game_ids"],
+            "provider_event_id_count": matchup["provider_event_id_count"],
+            "status": "ODDS_GAME_NOT_ON_NCAA_DAILY_SCHEDULE",
+        }
+        for matchup in games
+        if (
+            matchup["date"],
+            tuple(sorted((
+                _norm_team(matchup["home_team"]), _norm_team(matchup["away_team"])
+            ))),
+        ) not in schedule_pairs
     ]
     save_csv(REPORTS / "schedule_odds_reconciliation.csv", odds_coverage_rows)
     save_csv(REPORTS / "odds_only_games.csv", odds_only_rows)
+    save_csv(REPORTS / "duplicate_odds_matchups.csv", duplicate_odds_matchups)
+    provider_event_id_count = len({str(row.get("game_id")) for row in odds_rows if row.get("game_id") is not None})
+    for feed_status in status:
+        if feed_status.get("feed") == "HoopsAPI odds" and odds_rows:
+            feed_status["detail"] += (
+                f" Pair/date deduplication: {len(games)} unique matchups from "
+                f"{provider_event_id_count} provider event IDs; "
+                f"{len(duplicate_odds_matchups)} duplicate matchup pairs."
+            )
     unmatched_schedule = sum(1 for r in odds_coverage_rows if not r["odds_game_found"])
     status.append({
         "feed": "NCAA schedule vs odds reconciliation",

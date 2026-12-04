@@ -4,7 +4,7 @@ import tempfile
 from pathlib import Path
 import pandas as pd
 from datetime import datetime, timezone
-from app.daily import merge_schedule_sources, merge_schedule_history, is_pregame_game, align_odds_rows_to_game, filter_split_rows_to_date, non_ncaa_d1_classification, enrich_schedule_context, load_player_stats_cache, add_odds_observation_timestamps, filter_cached_odds_to_slate
+from app.daily import merge_schedule_sources, merge_schedule_history, is_pregame_game, align_odds_rows_to_game, filter_split_rows_to_date, non_ncaa_d1_classification, enrich_schedule_context, load_player_stats_cache, add_odds_observation_timestamps, filter_cached_odds_to_slate, build_odds_matchup_summary
 
 
 class DailyScheduleTests(unittest.TestCase):
@@ -19,6 +19,25 @@ class DailyScheduleTests(unittest.TestCase):
         self.assertEqual(len(merged), 2)
         self.assertEqual(merged[0]["game_id"], "n1")
         self.assertEqual(merged[1]["game_id"], "espn:e2")
+
+    def test_provider_event_ids_deduplicate_same_matchup_but_not_other_dates(self):
+        rows = [
+            {"game_id": "event-a", "date": "2026-12-04T23:00:00Z",
+             "home_team": "Tennessee State", "away_team": "Grambling", "book": "Book A"},
+            {"game_id": "event-b", "date": "2026-12-04T23:00:00Z",
+             "home_team": "Grambling", "away_team": "Tennessee St.", "book": "Book B"},
+            {"game_id": "event-c", "date": "2026-12-05T23:00:00Z",
+             "home_team": "Tennessee St.", "away_team": "Grambling", "book": "Book C"},
+            {"game_id": "event-d", "date": "2026-12-04T23:00:00Z",
+             "home_team": "Duke", "away_team": "Harvard", "book": "Book D"},
+        ]
+        unique, pair_ids, duplicates = build_odds_matchup_summary(rows)
+        self.assertEqual(len(unique), 3)
+        key = ("2026-12-04", tuple(sorted(("tennessee st", "grambling st"))))
+        self.assertEqual(pair_ids[key], ["event-a", "event-b"])
+        self.assertEqual(len(duplicates), 1)
+        self.assertEqual(duplicates[0]["provider_event_id_count"], 2)
+        self.assertIn("Grambling @ Tennessee St.", duplicates[0]["provider_orientations"])
 
     def test_fresh_odds_cache_must_contain_the_requested_slate_date(self):
         cached = {
