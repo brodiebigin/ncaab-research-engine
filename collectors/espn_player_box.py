@@ -10,17 +10,14 @@ from pathlib import Path
 
 import pandas as pd
 
-from collectors.http import SESSION, get_json
+from collectors.http import SESSION
 
-RELEASE_API = (
-    "https://api.github.com/repos/sportsdataverse/sportsdataverse-data/"
-    "releases/tags/espn_mens_college_basketball_player_boxscores"
-)
-TEAM_RELEASE_API = (
-    "https://api.github.com/repos/sportsdataverse/sportsdataverse-data/"
-    "releases/tags/espn_mens_college_basketball_team_boxscores"
-)
+PLAYER_RELEASE_TAG = "espn_mens_college_basketball_player_boxscores"
 TEAM_RELEASE_TAG = "espn_mens_college_basketball_team_boxscores"
+PLAYER_RELEASE_DOWNLOAD_BASE = (
+    "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/"
+    + PLAYER_RELEASE_TAG
+)
 TEAM_RELEASE_DOWNLOAD_BASE = (
     "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/"
     + TEAM_RELEASE_TAG
@@ -612,26 +609,34 @@ def fetch_player_profiles(
 ):
     current = now or datetime.now(timezone.utc)
     current = current.astimezone(timezone.utc) if current.tzinfo else current.replace(tzinfo=timezone.utc)
-    player_release = get_json(RELEASE_API)
-    team_release = get_json(TEAM_RELEASE_API)
-    player_asset_name = f"player_box_{int(season)}.parquet"
-    team_asset_name = f"team_box_{int(season)}.parquet"
-    player_asset = next((item for item in player_release.get("assets", []) if item.get("name") == player_asset_name), None)
-    team_asset = next((item for item in team_release.get("assets", []) if item.get("name") == team_asset_name), None)
-    if not player_asset or not team_asset:
-        raise ValueError("SportsDataverse release is missing the season's player-box or team-box Parquet asset")
-    player_updated = _utc_datetime(player_asset.get("updated_at"))
-    team_updated = _utc_datetime(team_asset.get("updated_at"))
+    # Read the public release timestamp sidecars and download the known assets
+    # directly. The unauthenticated GitHub Releases API is rate-limited at 60
+    # requests/hour and was causing 403s in parallel CI runs.
+    player_timestamp_url = f"{PLAYER_RELEASE_DOWNLOAD_BASE}/timestamp.txt"
+    team_timestamp_url = f"{TEAM_RELEASE_DOWNLOAD_BASE}/timestamp.txt"
+    player_timestamp_response = SESSION.get(player_timestamp_url, timeout=25)
+    player_timestamp_response.raise_for_status()
+    team_timestamp_response = SESSION.get(team_timestamp_url, timeout=25)
+    team_timestamp_response.raise_for_status()
+    player_timestamp_text = str(getattr(player_timestamp_response, "text", "")).strip()
+    team_timestamp_text = str(getattr(team_timestamp_response, "text", "")).strip()
+    if not player_timestamp_text or not team_timestamp_text:
+        raise ValueError("SportsDataverse player/team release timestamp sidecar is empty")
+    try:
+        player_updated = _parse_release_timestamp(player_timestamp_text)
+        team_updated = _parse_release_timestamp(team_timestamp_text)
+    except Exception as exc:
+        raise ValueError("Invalid SportsDataverse player/team release timestamp sidecar") from exc
     player_age_hours = (current - player_updated).total_seconds() / 3600.0
     team_age_hours = (current - team_updated).total_seconds() / 3600.0
     if player_age_hours < 0 or player_age_hours > max_age_hours:
         raise ValueError(f"ESPN player-box asset stale or future-dated: {player_age_hours:.1f} hours")
     if team_age_hours < 0 or team_age_hours > max_age_hours:
         raise ValueError(f"ESPN team-box asset stale or future-dated: {team_age_hours:.1f} hours")
-    player_url = player_asset.get("browser_download_url")
-    team_url = team_asset.get("browser_download_url")
-    if not player_url or not team_url:
-        raise ValueError("SportsDataverse player/team box asset has no download URL")
+    player_asset_name = f"player_box_{int(season)}.parquet"
+    team_asset_name = f"team_box_{int(season)}.parquet"
+    player_url = f"{PLAYER_RELEASE_DOWNLOAD_BASE}/{player_asset_name}"
+    team_url = f"{TEAM_RELEASE_DOWNLOAD_BASE}/{team_asset_name}"
     player_response = SESSION.get(player_url, timeout=60)
     player_response.raise_for_status()
     team_response = SESSION.get(team_url, timeout=60)
@@ -658,10 +663,10 @@ def fetch_player_profiles(
         "source_updated_at_utc": min(player_updated, team_updated).isoformat(),
         "source_url": player_url,
         "team_box_source_url": team_url,
-        "release_api": RELEASE_API,
-        "team_box_release_api": TEAM_RELEASE_API,
-        "release_tag": "espn_mens_college_basketball_player_boxscores",
-        "team_box_release_tag": "espn_mens_college_basketball_team_boxscores",
+        "release_tag": PLAYER_RELEASE_TAG,
+        "team_box_release_tag": TEAM_RELEASE_TAG,
+        "release_timestamp_url": player_timestamp_url,
+        "team_box_release_timestamp_url": team_timestamp_url,
         "source": "ESPN men's college basketball player and team box scores mirrored by SportsDataverse hoopR-mbb-data",
         "license": LICENSE,
         "license_url": LICENSE_URL,

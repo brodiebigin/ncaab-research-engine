@@ -300,8 +300,13 @@ class ESPNPlayerBoxTests(unittest.TestCase):
             def raise_for_status(self):
                 return None
 
-        with patch("collectors.espn_player_box.get_json", side_effect=[player_release, team_release]), patch(
-            "collectors.espn_player_box.SESSION.get", side_effect=[PlayerResponse(), TeamResponse()]
+        with patch(
+            "collectors.espn_player_box.SESSION.get",
+            side_effect=[
+                type("TimestampResponse", (), {"text": "2026-12-03 03:46:48 EST", "raise_for_status": lambda self: None})(),
+                type("TimestampResponse", (), {"text": "2026-12-03 03:46:02 EST", "raise_for_status": lambda self: None})(),
+                PlayerResponse(), TeamResponse(),
+            ],
         ):
             profiles, meta = fetch_player_profiles(2027, now=now, max_age_hours=48)
         self.assertEqual(len(profiles), 500)
@@ -341,8 +346,13 @@ class ESPNPlayerBoxTests(unittest.TestCase):
             def raise_for_status(self):
                 return None
 
-        with patch("collectors.espn_player_box.get_json", side_effect=[player_release, team_release]), patch(
-            "collectors.espn_player_box.SESSION.get", side_effect=[PlayerResponse(), TeamResponse()]
+        with patch(
+            "collectors.espn_player_box.SESSION.get",
+            side_effect=[
+                type("TimestampResponse", (), {"text": "2026-12-03 03:46:48 EST", "raise_for_status": lambda self: None})(),
+                type("TimestampResponse", (), {"text": "2026-12-03 03:46:02 EST", "raise_for_status": lambda self: None})(),
+                PlayerResponse(), TeamResponse(),
+            ],
         ):
             profiles, meta, game_logs = fetch_player_profiles(
                 2027, now=now, max_age_hours=48, return_game_logs=True
@@ -478,22 +488,21 @@ class ESPNPlayerBoxTests(unittest.TestCase):
 
     def test_rejects_stale_release_asset_before_download(self):
         now = datetime(2026, 12, 4, 4, 30, tzinfo=timezone.utc)
-        player_release = {"assets": [{
-            "name": "player_box_2027.parquet",
-            "updated_at": "2026-12-03T08:46:48Z",
-            "browser_download_url": "https://example.test/player_box_2027.parquet",
-        }]}
-        team_release = {"assets": [{
-            "name": "team_box_2027.parquet",
-            "updated_at": "2026-12-01T00:00:00Z",
-            "browser_download_url": "https://example.test/team_box_2027.parquet",
-        }]}
-        with patch("collectors.espn_player_box.get_json", side_effect=[player_release, team_release]), patch(
-            "collectors.espn_player_box.SESSION.get"
+        class TimestampResponse:
+            def __init__(self, text):
+                self.text = text
+            def raise_for_status(self):
+                return None
+        with patch(
+            "collectors.espn_player_box.SESSION.get",
+            side_effect=[
+                TimestampResponse("2026-12-03 03:46:48 EST"),
+                TimestampResponse("2026-12-01T00:00:00Z"),
+            ],
         ) as download:
             with self.assertRaisesRegex(ValueError, "stale or future-dated"):
                 fetch_player_profiles(2027, now=now, max_age_hours=48)
-        download.assert_not_called()
+        self.assertEqual(download.call_count, 2)
 
     def test_profile_cache_marks_older_than_24_hours_stale_and_rejects_wrong_season(self):
         profiles = build_player_profiles(
