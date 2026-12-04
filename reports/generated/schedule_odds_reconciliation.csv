@@ -1,30 +1,30 @@
 schedule_game_id,home_team,away_team,odds_game_found,odds_game_id,status
-6652737,Indiana,Western Ill.,True,1641550127.0,MATCHED
-6653516,Vermont,Princeton,True,1641550128.0,MATCHED
-6649063,VCU,Coppin St.,True,1641409811.0,MATCHED
-6649754,Elon,James Madison,True,1641408535.0,MATCHED
-6651992,North Florida,South Dakota,True,1641408536.0,MATCHED
-6653995,Le Moyne,Binghamton,True,1641408534.0,MATCHED
-6654202,Radford,Virginia-Lynchburg,False,,NO_ODDS_GAME_MATCH
-6660575,Central Conn. St.,Mitchell,False,,NO_ODDS_GAME_MATCH
-6663377,Fordham,St. Francis (IL),False,,NO_ODDS_GAME_MATCH
-6655481,Green Bay,NIU,True,1641408545.0,MATCHED
-6656355,Southeast Mo. St.,Mission U.,False,,NO_ODDS_GAME_MATCH
-6651782,Milwaukee,Wright St.,True,1641408546.0,MATCHED
-6652275,St. Thomas (MN),North Central (MN),False,,NO_ODDS_GAME_MATCH
-6654313,Arkansas St.,Missouri St.,True,1641409821.0,MATCHED
-6654638,Southern Ill.,Washington St.,True,1641410204.0,MATCHED
-6654684,Northern Colo.,Idaho,True,1641544520.0,MATCHED
-6655275,North Dakota St.,UC Davis,True,1641410206.0,MATCHED
-6655332,Northern Ariz.,Montana,True,1641408544.0,MATCHED
-6655861,Nicholls,UTRGV,True,1641410205.0,MATCHED
-6655975,Howard,Grambling,True,1641409822.0,MATCHED
-6650162,Southern Utah,Idaho St.,True,1641410209.0,MATCHED
-6652431,Utah Tech,Weber St.,True,1641408550.0,MATCHED
-6653695,CSU Bakersfield,UC Santa Barbara,True,1641409829.0,MATCHED
-6649129,Cal St. Fullerton,Sacramento St.,True,1641413575.0,MATCHED
-6651754,CSUN,Cal Poly,True,1641410216.0,MATCHED
-6653424,Long Beach St.,Utah Valley,True,1641413574.0,MATCHED
-6654401,UC Irvine,UC Riverside,True,1641409828.0,MATCHED
-6655015,Portland St.,Eastern Wash.,True,1641413576.0,MATCHED
-6648948,UC San Diego,California Baptist,True,1641410218.0,MATCHED
+6652737,Indiana,Western Ill.,False,,ODDS_FEED_UNAVAILABLE
+6653516,Vermont,Princeton,False,,ODDS_FEED_UNAVAILABLE
+6649063,VCU,Coppin St.,False,,ODDS_FEED_UNAVAILABLE
+6649754,Elon,James Madison,False,,ODDS_FEED_UNAVAILABLE
+6651992,North Florida,South Dakota,False,,ODDS_FEED_UNAVAILABLE
+6653995,Le Moyne,Binghamton,False,,ODDS_FEED_UNAVAILABLE
+6654202,Radford,Virginia-Lynchburg,False,,ODDS_FEED_UNAVAILABLE
+6660575,Central Conn. St.,Mitchell,False,,ODDS_FEED_UNAVAILABLE
+6663377,Fordham,St. Francis (IL),False,,ODDS_FEED_UNAVAILABLE
+6655481,Green Bay,NIU,False,,ODDS_FEED_UNAVAILABLE
+6656355,Southeast Mo. St.,Mission U.,False,,ODDS_FEED_UNAVAILABLE
+6651782,Milwaukee,Wright St.,False,,ODDS_FEED_UNAVAILABLE
+6652275,St. Thomas (MN),North Central (MN),False,,ODDS_FEED_UNAVAILABLE
+6654313,Arkansas St.,Missouri St.,False,,ODDS_FEED_UNAVAILABLE
+6654638,Southern Ill.,Washington St.,False,,ODDS_FEED_UNAVAILABLE
+6654684,Northern Colo.,Idaho,False,,ODDS_FEED_UNAVAILABLE
+6655275,North Dakota St.,UC Davis,False,,ODDS_FEED_UNAVAILABLE
+6655332,Northern Ariz.,Montana,False,,ODDS_FEED_UNAVAILABLE
+6655861,Nicholls,UTRGV,False,,ODDS_FEED_UNAVAILABLE
+6655975,Howard,Grambling,False,,ODDS_FEED_UNAVAILABLE
+6650162,Southern Utah,Idaho St.,False,,ODDS_FEED_UNAVAILABLE
+6652431,Utah Tech,Weber St.,False,,ODDS_FEED_UNAVAILABLE
+6653695,CSU Bakersfield,UC Santa Barbara,False,,ODDS_FEED_UNAVAILABLE
+6649129,Cal St. Fullerton,Sacramento St.,False,,ODDS_FEED_UNAVAILABLE
+6651754,CSUN,Cal Poly,False,,ODDS_FEED_UNAVAILABLE
+6653424,Long Beach St.,Utah Valley,False,,ODDS_FEED_UNAVAILABLE
+6654401,UC Irvine,UC Riverside,False,,ODDS_FEED_UNAVAILABLE
+6655015,Portland St.,Eastern Wash.,False,,ODDS_FEED_UNAVAILABLE
+6648948,UC San Diego,California Baptist,False,,ODDS_FEED_UNAVAILABLE
