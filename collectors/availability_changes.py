@@ -86,5 +86,9 @@ def fetch_availability_changes():
             "source_class": "unofficial_secondary_note" if unofficial else "conference_report_change_unverified",
             "model_adjustment_applied": False,
         })
-    return rows, {"source": URL, "fetched_at_utc": datetime.now(timezone.utc).isoformat(),
-                  "items_returned": len(rows)}
+    return rows, {
+        "source": URL,
+        "fetched_at_utc": datetime.now(timezone.utc).isoformat(),
+        "items_returned": len(rows),
+        "items_with_player_team_identity": sum(bool(row["player"] and row["team"]) for row in rows),
+    }
