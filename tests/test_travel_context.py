@@ -29,6 +29,7 @@ def census_fixture():
         "NC\tHome City city\t100000\t35.0\t-78.0\n"
         "TX\tAway City city\t200000\t32.0\t-97.0\n"
         "TN\tNeutral City city\t150000\t36.0\t-86.0\n"
+        "HI\tHonolulu CCD\t250000\t21.3\t-157.8\n"
     )
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, "w") as archive:
@@ -286,16 +287,21 @@ class TravelContextTests(unittest.TestCase):
 
         payload = (
             "team_espn_id,team_name,home_venue_id,home_venue_name,city,state,latitude,longitude,geo_source,source_url,source_note\n"
-            "2634,Tennessee State,manual:2634,Gentry Complex,Nashville,TN,36.1691,-86.8294,MANUAL_CURATED_TEAM_HOME_VENUE_POINT,https://example.org/map,Verified building point\n"
+            "2634,Tennessee State,2113,Gentry Complex,Nashville,TN,36.1691,-86.8294,MANUAL_CURATED_TEAM_HOME_VENUE_POINT,https://example.org/map,Verified building point\n"
+            "62,Hawai'i,540,Bankoh Arena at Stan Sheriff Center,Honolulu,HI,,,MANUAL_CURATED_TEAM_HOME_VENUE_CITY_STATE,https://example.org/hawaii,Official home venue city\n"
         )
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "team_home_venue_overrides.csv"
             path.write_text(payload, encoding="utf-8")
             overrides = load_team_home_venue_overrides(path)
+        self.assertEqual(overrides["2634"]["home_venue_id"], "2113")
         self.assertEqual(overrides["2634"]["home_venue_name"], "Gentry Complex")
         self.assertEqual(overrides["2634"]["city"], "Nashville")
         self.assertEqual(overrides["2634"]["source"], "MANUAL_CURATED_TEAM_HOME_VENUE_POINT")
         self.assertIn("https://example.org/map", overrides["2634"]["geo_note"])
+        self.assertEqual(overrides["62"]["home_venue_id"], "540")
+        self.assertIsNone(overrides["62"]["latitude"])
+        self.assertIsNone(overrides["62"]["longitude"])
 
     def test_manual_team_home_override_resolves_missing_d1_origin(self):
         game = {
@@ -323,10 +329,44 @@ class TravelContextTests(unittest.TestCase):
         )
         row = lookup["manual-origin"]
         self.assertGreater(row["home_travel_distance_km"], 0)
-        self.assertEqual(row["home_origin_venue_id"], "manual:2634")
+        self.assertEqual(row["home_origin_venue_id"], "2113")
         self.assertEqual(row["home_origin_venue_name"], "Gentry Complex")
         self.assertEqual(row["home_origin_geo_source"], "MANUAL_CURATED_TEAM_HOME_VENUE_POINT")
         self.assertEqual(row["home_origin_location_status"], "GEO_POINT_RESOLVED")
+
+
+    def test_hawaii_city_state_override_uses_census_subdivision_point(self):
+        game = {
+            "game_id": "hawaii-origin", "date": "12/04/2026", "tip_time": "7:00 PM ET",
+            "home_team_espn_id": "62", "away_team_espn_id": "20",
+            "venue_city": "Neutral City", "venue_state": "TN", "neutral_site": True,
+        }
+        schedule = pd.DataFrame([
+            {
+                "home_id": 62, "home_venue_id": 540, "venue_id": 540,
+                "venue_address_city": None, "venue_address_state": None,
+                "away_id": 20, "away_venue_id": 202,
+            },
+            {
+                "home_id": 20, "home_venue_id": 202, "venue_id": 202,
+                "venue_address_city": "Away City", "venue_address_state": "TX",
+                "away_id": 62, "away_venue_id": 540,
+            },
+        ])
+        manual = load_team_home_venue_overrides(
+            Path(__file__).resolve().parents[1] / "data" / "team_home_venue_overrides.csv"
+        )
+        lookup, _ = build_travel_context(
+            [game], schedule, census_fixture(), FakeTimezoneFinder(),
+            team_home_overrides=manual,
+        )
+        row = lookup["hawaii-origin"]
+        self.assertEqual(row["home_origin_venue_id"], "540")
+        self.assertEqual(row["home_origin_venue_name"], "Bankoh Arena at Stan Sheriff Center")
+        self.assertEqual(row["home_origin_city"], "Honolulu")
+        self.assertEqual(row["home_origin_geo_source"], "US_CENSUS_2024_GAZETTEER_CITY_INTERNAL_POINT")
+        self.assertEqual(row["home_origin_location_status"], "GEO_POINT_RESOLVED")
+        self.assertGreater(row["home_travel_distance_km"], 0)
 
     def test_manual_team_home_override_does_not_replace_automatic_mapping(self):
         game = {
