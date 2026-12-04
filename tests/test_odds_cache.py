@@ -1,5 +1,6 @@
 import tempfile
 import unittest
+import json
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 
@@ -21,6 +22,36 @@ class OddsCacheTests(unittest.TestCase):
             self.assertIsNotNone(cached)
             self.assertEqual(len(cached["rows"]), 1)
             self.assertAlmostEqual(cached["age_hours"], 0.5)
+
+    def test_returns_engine_observation_timestamp_from_metadata(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "odds.csv"
+            now = datetime(2026, 12, 3, 22, 0, tzinfo=timezone.utc)
+            pd.DataFrame([{
+                "game_id": 1, "captured_at": "2026-12-03T21:30:00Z",
+                "home_team": "A", "away_team": "B", "odds": 1.9,
+            }]).to_csv(path, index=False)
+            (Path(tmp) / "odds_meta.json").write_text(
+                json.dumps({"observed_at_utc": "2026-12-03T21:45:00+00:00"}),
+                encoding="utf-8",
+            )
+            cached = load_same_day_odds(path, now, max_age_hours=2)
+            self.assertEqual(cached["observed_at"], "2026-12-03T21:45:00+00:00")
+
+    def test_ignores_stale_or_future_engine_observation_metadata(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "odds.csv"
+            now = datetime(2026, 12, 3, 22, 0, tzinfo=timezone.utc)
+            pd.DataFrame([{
+                "game_id": 1, "captured_at": "2026-12-03T21:30:00Z",
+                "home_team": "A", "away_team": "B", "odds": 1.9,
+            }]).to_csv(path, index=False)
+            (Path(tmp) / "odds_meta.json").write_text(
+                json.dumps({"observed_at_utc": "2026-12-03T18:00:00+00:00"}),
+                encoding="utf-8",
+            )
+            cached = load_same_day_odds(path, now, max_age_hours=2)
+            self.assertIsNone(cached["observed_at"])
 
     def test_rejects_previous_day_prices(self):
         with tempfile.TemporaryDirectory() as tmp:
