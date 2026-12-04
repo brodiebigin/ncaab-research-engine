@@ -16,10 +16,10 @@ The repository's out-of-sample projection history currently contains a very smal
 |---|---:|---:|
 | Settled games | 24 | 22 paired |
 | Outright winner accuracy | 12/24 (50.0%) | 11/22 (50.0%) |
-| Margin MAE | 9.840 | 9.816 |
-| Total MAE | 9.769 | 11.245 |
+| Margin MAE | 9.840 (24 games) | 9.816 (22 games) |
+| Total MAE | 9.769 (24 games) | 11.245 (22 games) |
 
-The paired comparison shows essentially no margin improvement and worse total prediction error for the earlier V2. The current ESPN Four Factors V2 version has **zero settled games** and therefore has no defensible win rate, ATS rate, totals rate, or profitability estimate yet.
+On the **same 22 paired games**, V2 minus V1 MAE was +0.003 points for margin and +0.946 points for totals. Thus the earlier V2 showed no meaningful margin improvement and worse total prediction error. The current ESPN Four Factors V2 version has **zero settled games** and therefore has no defensible win rate, ATS rate, totals rate, or profitability estimate yet.
 
 These samples are diagnostic only. They do not establish long-run accuracy or positive expected value.
 
