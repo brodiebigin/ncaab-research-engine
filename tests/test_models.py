@@ -262,9 +262,9 @@ class ModelTests(unittest.TestCase):
                 "to_pct": 15.0, "to_pct_def": 21.0,
             },
             _norm_team("Away U"): {
-                "efg_pct": 48.0, "efg_pct_def": 53.0, "ftr": .27,
-                "ftr_def": .33, "or_pct": 27.0, "dr_pct": 66.0,
-                "to_pct": 20.0, "to_pct_def": 16.0,
+                "efg_pct": 50.0, "efg_pct_def": 50.0, "ftr": .30,
+                "ftr_def": .30, "or_pct": 30.0, "dr_pct": 70.0,
+                "to_pct": 18.0, "to_pct_def": 18.0,
             },
         }
         without = project_game_v2("Home U", "Away U", lookup)
