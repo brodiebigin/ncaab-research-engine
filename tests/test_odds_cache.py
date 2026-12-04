@@ -23,6 +23,16 @@ class OddsCacheTests(unittest.TestCase):
             self.assertEqual(len(cached["rows"]), 1)
             self.assertAlmostEqual(cached["age_hours"], 0.5)
 
+    def test_decision_freshness_window_rejects_older_than_45_minute_quotes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "odds.csv"
+            now = datetime(2026, 12, 3, 22, 0, tzinfo=timezone.utc)
+            pd.DataFrame([{
+                "game_id": 1, "captured_at": "2026-12-03T20:12:00Z",
+                "home_team": "A", "away_team": "B", "odds": 1.9,
+            }]).to_csv(path, index=False)
+            self.assertIsNone(load_same_day_odds(path, now, max_age_hours=0.75))
+
     def test_returns_engine_observation_timestamp_from_metadata(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "odds.csv"
