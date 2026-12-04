@@ -44,7 +44,7 @@ The new walk-forward process is now collecting the evidence required for a valid
 
 ## Production verification checkpoint
 
-The first updated-main production run on December 4, 2026 completed successfully and generated H1 outputs, but exposed a period-semantics defect: the collector had summed first- and second-half scores. Those rows have been quarantined. The clean period-one v2 archive still requires a new production run after PR #102 merges.
+The first updated-main production run on December 4, 2026 completed successfully and generated H1 outputs, but exposed a period-semantics defect: the collector had summed first- and second-half scores. Those rows have been quarantined. The clean period-one v2 archive was populated in the successful post-PR #102 production run.
 
 ## Critical first-half data correction — December 4, 2026
 
@@ -53,9 +53,9 @@ ESPN NCAA men's basketball period 1 is the first half; period 2 is the second ha
 ## First-half market research status — December 4, 2026
 
 - PR #99 merged the append-only ESPN first-half results archive. It initially summed completed-game scoreboard periods 1 + 2, which was later found to be incorrect for NCAA basketball. The corrected v2 collector uses period 1 only, rejects incomplete/live/malformed data, deduplicates identical observations, and retains later score corrections as timestamped revisions.
-- PR #100 merged separate H1 market probability diagnostics. The daily report writes `first_half_market_probability_results.csv` and `first_half_market_probability_summary.csv`; the evaluator can score H1 quotes separately from full-game markets using provider-captured pre-tip timestamps and schema-validated period-one scores. The first live production run contained no H1 market quote rows, so the output files were header-only and no H1 market backtest was possible.
+- PR #100 merged separate H1 market probability diagnostics. The daily report writes `first_half_market_probability_results.csv` and `first_half_market_probability_summary.csv`; the evaluator can score H1 quotes separately from full-game markets using provider-captured pre-tip timestamps and schema-validated period-one scores. The first live production run contained 6,496 H1 quote snapshots but matched zero results because ESPN full display names did not align with sportsbook short names. PR #103 fixed the join; the next production run matched 172 H1 model-market outcomes.
 - These changes do not create historical halftime outcomes. The archive starts collecting verified results prospectively; no first-half backfill is inferred from final scores.
-- Pull-request and main push CI validated the unit tests, but push CI skips daily report generation. The first live production run populated `data/first_half_history_quarantined_period_sum_invalid.csv`, but those rows were contaminated by the period-summing error and are quarantined. PR #102 switches to `data/first_half_history_v2.csv`, uses period 1 alone, and requires explicit score-basis provenance. A fresh production run after PR #102 must populate and validate v2; H1 market quote collection must also be verified before any H1 metric is interpreted.
+- Pull-request and main push CI validated the unit tests, but push CI skips daily report generation. The first live production run populated `data/first_half_history_quarantined_period_sum_invalid.csv`, but those rows were contaminated by the period-summing error and are quarantined. PR #102 switches to `data/first_half_history_v2.csv`, uses period 1 alone, and requires explicit score-basis provenance. The post-PR #102 production run populated v2 with 29 verified games; the post-PR #103 run appended short-name metadata revisions, bringing the archive to 58 observations across 29 games and matching 172 H1 model-market outcomes.
 - The H1 probability scales remain uncalibrated assumptions. A minimum of 100 matched settled H1 observations per market is a review threshold, not an automatic promotion rule. No H1 official-bet authorization or V1/V2 projection change is enabled.
 
 ## Definition of done
@@ -64,6 +64,13 @@ The **software pipeline** is operational when main-branch tests, scheduled data 
 
 The **model is not statistically validated as profitable**. That is a continuing evidence-collection task, not something code changes or retrospective use of current-season ratings can honestly complete. Keep V1 in production until a leakage-safe paired evaluation, probability calibration, and market-level results justify a change.
 
-The corrected period-one collector was merged in PR #102. A production run on this merged version is now required to populate the clean v2 archive and confirm the new explicit score-basis field; H1 market odds coverage remains a separate gap.
+The corrected period-one collector was merged in PR #102 and validated in production. PR #103 aligns team labels and its post-merge production run verified the H1 result-to-market join.
 
-PR #103 aligns ESPN result labels to sportsbook short team names and appends metadata-only revisions without dropping score history. The first live v2 run found 6,496 H1 quote snapshots but zero matched outcomes; after this join correction, a new production run must confirm matched H1 outcomes. Until then, do not interpret the H1 scorecard.
+PR #103 aligns ESPN result labels to sportsbook short team names and appends metadata-only revisions without dropping score history. The first live v2 run found 6,496 H1 quote snapshots but zero matched outcomes; the post-PR #103 run matched 172 outcomes. Each model-market category currently has only 21–22 observations, so the scorecard is diagnostic only and must not be used to authorize wagers or claim calibration.
+
+## Current first-half production validation — December 4, 2026
+
+- Production run #1128 completed successfully after PR #102: 29 completed games, explicit ESPN period-1 scores, and `score_basis=ESPN_PERIOD_1_FIRST_HALF_ONLY`.
+- PR #103 corrected ESPN-vs-sportsbook short-name alignment. The next production run appended metadata-only name revisions, preserving original rows and scores; v2 now contains 58 observations across 29 events (two name revisions per event).
+- The latest report contains 6,496 archived H1 quote snapshots and 172 matched model-market outcomes across V1/V2 and four H1 markets.
+- Per model-market sample sizes are 21–22, below the 100-observation review threshold. Results remain diagnostic, uncalibrated, and ineligible for official-card authorization. No projection or V1/V2 promotion rule changed.
