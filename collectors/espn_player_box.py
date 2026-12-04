@@ -3,9 +3,10 @@
 The feed is descriptive season-role context only. It does not provide BPM,
 expected minutes, injury impact, or an automatic model adjustment.
 """
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from io import BytesIO
 import json
+import re
 from pathlib import Path
 
 import pandas as pd
@@ -290,6 +291,19 @@ def build_team_four_factors(
     return result.reset_index(drop=True)
 
 
+def _parse_release_timestamp(value: str) -> datetime:
+    """Parse SportsDataverse timestamps, including explicit EST/EDT suffixes."""
+    text = str(value).strip().splitlines()[0]
+    zone_match = re.search(r"\s+(EST|EDT)$", text, flags=re.IGNORECASE)
+    if zone_match:
+        offset_hours = -5 if zone_match.group(1).upper() == "EST" else -4
+        local = pd.to_datetime(text[:zone_match.start()], errors="raise")
+        return local.tz_localize(
+            timezone(timedelta(hours=offset_hours))
+        ).tz_convert("UTC").to_pydatetime()
+    return pd.to_datetime(text, utc=True, errors="raise").to_pydatetime()
+
+
 def fetch_team_four_factors(
     season: int, now: datetime | None = None, max_age_hours: float = 48.0,
     minimum_games: int = 2,
@@ -307,7 +321,7 @@ def fetch_team_four_factors(
     if not timestamp_text:
         raise ValueError("SportsDataverse team-box release timestamp sidecar is empty")
     try:
-        updated = pd.to_datetime(timestamp_text.splitlines()[0], utc=True, errors="raise").to_pydatetime()
+        updated = _parse_release_timestamp(timestamp_text)
     except Exception as exc:
         raise ValueError(f"Invalid SportsDataverse release timestamp sidecar: {timestamp_text[:80]}") from exc
     age_hours = (current - updated).total_seconds() / 3600.0
