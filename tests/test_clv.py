@@ -119,6 +119,24 @@ class CLVTests(unittest.TestCase):
         self.assertEqual(updates, 1)
         self.assertAlmostEqual(float(row["closing_implied_probability"]), 0.5)
 
+    def test_finite_but_invalid_prices_are_excluded_from_closing_summary(self):
+        ticket = {
+            "date": "2026-12-03", "home_team": "Home U", "away_team": "Away U",
+            "market": "moneyline", "period": "ft", "side": "home",
+            "book": "UnavailableBook", "odds": -110, "odds_format": "american",
+        }
+        invalid_decimal = self._history("moneyline", "home", None, 1.0)
+        invalid_decimal.update({"book": "InvalidDecimal", "source": "HoopsAPI"})
+        invalid_american = self._history("moneyline", "home", None, -99)
+        invalid_american.update({"book": "InvalidAmerican", "odds_format": "american"})
+        valid = self._history("moneyline", "home", None, 2.0)
+        valid.update({"book": "Valid", "source": "HoopsAPI"})
+        updates, row = self._run(ticket, [invalid_decimal, invalid_american, valid])
+        self.assertEqual(updates, 1)
+        self.assertEqual(row["closing_odds_format"], "decimal")
+        self.assertAlmostEqual(float(row["closing_odds"]), 2.0)
+        self.assertAlmostEqual(float(row["closing_implied_probability"]), 0.5)
+
     def test_malformed_market_lines_are_ignored_without_crashing(self):
         ticket = {
             "date": "2026-12-03", "home_team": "Home U", "away_team": "Away U",
