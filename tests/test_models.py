@@ -7,6 +7,39 @@ class ModelTests(unittest.TestCase):
     def test_ev_even_money(self):
         self.assertAlmostEqual(ev_per_unit(0.5, 100), 0.0, places=6)
 
+    def test_invalid_american_odds_are_rejected(self):
+        for price in (0, -99, 99, float("inf"), float("-inf"), float("nan")):
+            with self.subTest(price=price):
+                with self.assertRaises(ValueError):
+                    american_to_implied(price)
+                with self.assertRaises(ValueError):
+                    ev_per_unit(0.5, price)
+
+    def test_invalid_decimal_odds_and_probabilities_are_rejected(self):
+        for price in (1.0, 0.0, -2.0, float("inf"), float("nan")):
+            with self.subTest(price=price):
+                with self.assertRaises(ValueError):
+                    decimal_to_implied(price)
+                with self.assertRaises(ValueError):
+                    ev_per_unit_decimal(0.5, price)
+        for probability in (-0.01, 1.01, float("nan"), float("inf")):
+            with self.subTest(probability=probability):
+                with self.assertRaises(ValueError):
+                    ev_per_unit(probability, -110)
+                with self.assertRaises(ValueError):
+                    ev_per_unit_decimal(probability, 1.91)
+
+    def test_market_grader_skips_nonstandard_american_prices(self):
+        projection = {"projected_margin_home": 0.0, "projected_total": 145.0}
+        rows = [
+            {"period": "ft", "market": "moneyline", "side": "home", "odds": -99, "odds_format": "american"},
+            {"period": "ft", "market": "moneyline", "side": "home", "odds": 99, "odds_format": "american"},
+            {"period": "ft", "market": "moneyline", "side": "home", "odds": -110, "odds_format": "american"},
+        ]
+        result = grade_market_rows(projection, rows)
+        self.assertEqual(len(result), 1)
+        self.assertEqual(result[0]["odds"], -110)
+
     def test_away_spread_uses_selected_team_line_in_output(self):
         projection = {"home_team":"Home U","away_team":"Away U","projected_margin_home":2.0,"projected_total":140.0}
         rows = [{"home_team":"Home U","away_team":"Away U","period":"ft","market":"spread","side":"away","line":-4.5,"odds":1.91,"odds_format":"decimal"}]
