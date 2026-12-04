@@ -1,7 +1,7 @@
 import unittest
 import pandas as pd
 
-from app.calibration import build_calibration_diagnostics
+from app.calibration import build_calibration_diagnostics, build_walk_forward_calibration_evaluation
 
 
 class CalibrationDiagnosticsTests(unittest.TestCase):
@@ -67,6 +67,32 @@ class CalibrationDiagnosticsTests(unittest.TestCase):
     def test_invalid_thresholds_raise(self):
         with self.assertRaises(ValueError):
             build_calibration_diagnostics(pd.DataFrame(), bin_count=0)
+
+    def test_walk_forward_calibration_uses_only_strictly_prior_dates(self):
+        rows = []
+        for index in range(100):
+            probability = 0.3 if index < 50 else 0.7
+            win = index < 15 if index < 50 else index < 85
+            rows.append({"model_version": "v1", "market": "spread", "model_probability": probability, "outcome": int(win), "date": (pd.Timestamp("2026-01-01") + pd.Timedelta(days=index)).strftime("%Y-%m-%d"), "game_id": f"g{index}"})
+        rows.extend([
+            {"model_version": "v1", "market": "spread", "model_probability": 0.4, "outcome": 0, "date": "2026-04-11", "game_id": "target-1"},
+            {"model_version": "v1", "market": "spread", "model_probability": 0.6, "outcome": 1, "date": "2026-04-12", "game_id": "target-2"},
+        ])
+        detail, summary = build_walk_forward_calibration_evaluation(pd.DataFrame(rows), minimum_training_observations=100)
+        self.assertEqual(len(detail), 2)
+        self.assertEqual(int(detail.iloc[0]["training_observations"]), 100)
+        self.assertEqual(detail.iloc[0]["training_through_date"], "2026-04-10")
+        self.assertEqual(detail.iloc[0]["target_date"], "2026-04-11")
+        self.assertEqual(summary.iloc[0]["status"], "WALK_FORWARD_EVALUATION_ONLY")
+        self.assertFalse(bool(summary.iloc[0]["parameter_fitting"]))
+
+    def test_walk_forward_calibration_stays_blocked_below_prior_sample_gate(self):
+        rows = [{"model_version": "v1", "market": "total", "model_probability": 0.55, "outcome": i % 2, "date": (pd.Timestamp("2026-01-01") + pd.Timedelta(days=i)).strftime("%Y-%m-%d"), "game_id": str(i)} for i in range(20)]
+        detail, summary = build_walk_forward_calibration_evaluation(pd.DataFrame(rows), minimum_training_observations=100)
+        self.assertTrue(detail.empty)
+        self.assertEqual(summary.iloc[0]["status"], "INSUFFICIENT_PRIOR_HISTORY")
+        self.assertEqual(int(summary.iloc[0]["calibrated_observations"]), 0)
+
 
 if __name__ == "__main__":
     unittest.main()
