@@ -56,6 +56,14 @@ The Four Factors coefficients are transparent research priors, not weights learn
 
 This infrastructure begins collecting valid future training/evaluation data. It does **not** retroactively create a full-season historical ratings archive, and it does not yet establish a new V1/V2 performance result.
 
+## As-of ratings replay evaluator
+
+- The daily pipeline now writes a separate `ratings_history_backtest.csv` and summary.
+- For every settled schedule row, it selects each team's latest same-season adjusted-efficiency snapshot strictly before the listed Eastern tip, reconstructs the V1 projection, and records both snapshot timestamps.
+- Games without both eligible snapshots, with invalid tip metadata, or without positive final scores are not scored.
+- This is a forward-only replay beginning when the timestamped archive started. It cannot produce a full-season historical backtest from today's ratings.
+- The replay is diagnostic only; it does not tune coefficients, change production projections, or authorize wagers.
+
 ## Promotion rule
 
 Do not promote V2 because it has more features, a better-looking projection, or a short run of wins. Promote only after a paired, leakage-safe, walk-forward evaluation shows a repeatable improvement in the relevant margin, total, probability-calibration, and market-betting metrics. If evidence is insufficient, keep V1 as baseline and V2 in shadow mode.
