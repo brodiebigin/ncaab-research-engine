@@ -44,8 +44,9 @@ def extract_first_half_scores(payload: dict) -> dict | None:
     """Return explicit first-half scores, or None when ESPN data is incomplete.
 
     ESPN's summary header exposes competition competitors and per-period
-    line scores. First half is the sum of periods 1 and 2. We require both
-    periods for both teams and a completed event to avoid partial/live scores.
+    line scores. In NCAA basketball, period 1 is the first half and period 2
+    is the second half. We require both periods for both teams and a completed
+    event, but use period 1 alone as the halftime score.
     """
     if not isinstance(payload, dict):
         return None
@@ -91,7 +92,7 @@ def extract_first_half_scores(payload: dict) -> dict | None:
         result[home_away] = {
             "team_id": team.get("id"),
             "team": team.get("displayName") or team.get("shortDisplayName"),
-            "first_half_score": periods[1] + periods[2],
+            "first_half_score": periods[1],
         }
 
     if set(result) != {"home", "away"}:
@@ -104,7 +105,8 @@ def extract_first_half_scores(payload: dict) -> dict | None:
         "away_team": result["away"]["team"],
         "home_first_half_score": result["home"]["first_half_score"],
         "away_first_half_score": result["away"]["first_half_score"],
-        "source": "ESPN public event summary period 1+2 line scores",
+        "source": "ESPN public scoreboard period 1 first-half line score",
+        "score_basis": "ESPN_PERIOD_1_FIRST_HALF_ONLY",
     }
 
 
@@ -131,7 +133,7 @@ def extract_first_half_scores_from_scoreboard(payload: dict) -> list[dict]:
 FIRST_HALF_ARCHIVE_FIELDS = (
     "event_id", "date", "home_team_id", "away_team_id", "home_team",
     "away_team", "home_first_half_score", "away_first_half_score",
-    "source", "observed_at_utc",
+    "source", "score_basis", "observed_at_utc",
 )
 
 
@@ -173,6 +175,7 @@ def append_first_half_results(path, rows, observed_at_utc):
         record["event_id"] = event_id
         record["home_first_half_score"] = home_score
         record["away_first_half_score"] = away_score
+        record["score_basis"] = "ESPN_PERIOD_1_FIRST_HALF_ONLY"
         record["observed_at_utc"] = observed_at_utc
         additions.append(record)
         latest_by_event[event_id] = score_pair
