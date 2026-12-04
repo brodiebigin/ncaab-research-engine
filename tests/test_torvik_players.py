@@ -1,5 +1,4 @@
 import unittest
-from io import StringIO
 import pandas as pd
 
 from collectors.torvik_players import (
