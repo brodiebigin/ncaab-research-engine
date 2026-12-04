@@ -194,7 +194,9 @@ class ESPNPlayerBoxTests(unittest.TestCase):
             self.assertEqual(wrong_status, "ERROR")
 
     def test_loads_only_same_season_profile_cache_and_preserves_source_timestamp(self):
-        profiles = build_player_profiles(validate_player_box(large_box(), 2027))
+        profiles = build_player_profiles(
+            validate_player_box(large_box(), 2027), validate_team_box(large_team_box(), 2027)
+        )
         now = datetime(2026, 12, 4, 4, 30, tzinfo=timezone.utc)
         with tempfile.TemporaryDirectory() as tmp:
             meta_path, cache_path = Path(tmp) / "meta.json", Path(tmp) / "profiles.csv"
