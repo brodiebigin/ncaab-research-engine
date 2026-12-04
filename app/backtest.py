@@ -285,6 +285,64 @@ def evaluate_backtest(schedule_path: Path, projection_path: Path):
                 v2_rows[["game_id", "v2_margin_error_home", "v2_total_error"]],
                 on="game_id", how="left",
             )
+    # Evaluate every persisted V2 implementation separately. This prevents
+    # projections from a retired formula being counted as evidence for a newer one.
+    version_margin_columns = [
+        column for column in joined.columns
+        if column.startswith("v2model_") and column.endswith("_projected_margin_home")
+    ]
+    for margin_column in version_margin_columns:
+        prefix = margin_column[:-len("projected_margin_home")]
+        total_column = prefix + "projected_total"
+        model_column = prefix + "model"
+        if total_column not in joined.columns:
+            continue
+        version_rows = joined.dropna(subset=[margin_column, total_column]).copy()
+        if version_rows.empty:
+            continue
+        version_rows["_version_margin_error"] = (
+            pd.to_numeric(version_rows[margin_column], errors="coerce")
+            - version_rows["actual_margin_home"]
+        )
+        version_rows["_version_total_error"] = (
+            pd.to_numeric(version_rows[total_column], errors="coerce")
+            - version_rows["actual_total"]
+        )
+        version_rows = version_rows.dropna(
+            subset=["_version_margin_error", "_version_total_error"]
+        )
+        if version_rows.empty:
+            continue
+        version_label = (
+            str(version_rows[model_column].dropna().iloc[0])
+            if model_column in version_rows and version_rows[model_column].notna().any()
+            else prefix.removeprefix("v2model_").rstrip("_")
+        )
+        slug = _v2_version_slug(version_label)
+        direction = _directional_accuracy(
+            version_rows[margin_column], version_rows["actual_margin_home"]
+        )
+        summary.update({
+            f"v2_version_{slug}_games": int(len(version_rows)),
+            f"v2_version_{slug}_winner_correct": direction["correct"],
+            f"v2_version_{slug}_winner_incorrect": direction["incorrect"],
+            f"v2_version_{slug}_winner_accuracy_pct": direction["accuracy_pct"],
+            f"v2_version_{slug}_margin_mae": round(
+                float(version_rows["_version_margin_error"].abs().mean()), 3
+            ),
+            f"v2_version_{slug}_total_mae": round(
+                float(version_rows["_version_total_error"].abs().mean()), 3
+            ),
+        })
+        joined = joined.merge(
+            version_rows[["game_id", "_version_margin_error", "_version_total_error"]].rename(
+                columns={
+                    "_version_margin_error": f"{prefix}margin_error_home",
+                    "_version_total_error": f"{prefix}total_error",
+                }
+            ),
+            on="game_id", how="left",
+        )
     return joined, summary
 
 def _tip_time_bucket(value) -> str:
