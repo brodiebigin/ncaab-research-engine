@@ -82,8 +82,10 @@ def parse_census_gazetteer_zip(content):
             raise ValueError("Census Gazetteer ZIP contains no TXT file")
         text = archive.read(names[0]).decode("utf-8", errors="replace")
     reader = csv.DictReader(io.StringIO(text), delimiter="\\t")
+    reader.fieldnames = [name.strip() for name in (reader.fieldnames or [])]
     best = {}
-    for row in reader:
+    for raw_row in reader:
+        row = {str(key).strip(): str(value).strip() if value is not None else "" for key, value in raw_row.items()}
         state = normalize_state(row.get("USPS"))
         name = str(row.get("NAME") or "").strip()
         base = _SUFFIX.sub("", name).strip()
@@ -284,7 +286,7 @@ def build_travel_context(games, schedule, census_places, timezone_finder=None):
             result[f"{side}_travel_distance_km"] = round(distance, 1)
             result[f"{side}_origin_city"] = origin["city"]
             result[f"{side}_origin_state"] = origin["state"]
-            result[f"{side}_origin_timezone"] = origin_tz
+            result[f"{side}_origin_timezone"] = origin_tz\n            result[f"{side}_origin_geo_source"] = origin_point["source"]
             result[f"{side}_timezone_shift_hours"] = shift
         if result["home_travel_distance_km"] is not None and result["away_travel_distance_km"] is not None:
             result["travel_assessment"] = "CITY_CENTROID_DISTANCE_AND_TIMEZONE_CONTEXT"
