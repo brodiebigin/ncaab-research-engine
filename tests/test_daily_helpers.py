@@ -4,7 +4,7 @@ import tempfile
 from pathlib import Path
 import pandas as pd
 from datetime import datetime, timezone
-from app.daily import merge_schedule_sources, merge_schedule_history, is_pregame_game, align_odds_rows_to_game, filter_split_rows_to_date, non_ncaa_d1_classification, enrich_schedule_context, load_player_stats_cache
+from app.daily import merge_schedule_sources, merge_schedule_history, is_pregame_game, align_odds_rows_to_game, filter_split_rows_to_date, non_ncaa_d1_classification, enrich_schedule_context, load_player_stats_cache, add_odds_observation_timestamps
 
 
 class DailyScheduleTests(unittest.TestCase):
@@ -19,6 +19,20 @@ class DailyScheduleTests(unittest.TestCase):
         self.assertEqual(len(merged), 2)
         self.assertEqual(merged[0]["game_id"], "n1")
         self.assertEqual(merged[1]["game_id"], "espn:e2")
+
+    def test_market_quality_timestamp_fallback_preserves_provider_and_cache_times(self):
+        rows = [
+            {"book": "Provider", "captured_at": "2026-12-04T01:00:00Z"},
+            {"book": "Cached", "captured_at": None},
+            {"book": "Engine", "captured_at": "", "observed_at": "2026-12-04T00:50:00Z"},
+            {"book": "Missing"},
+        ]
+        prepared = add_odds_observation_timestamps(rows, "2026-12-04T02:00:00+00:00")
+        self.assertEqual(prepared[0]["captured_at"], "2026-12-04T01:00:00Z")
+        self.assertNotIn("observed_at", prepared[0])
+        self.assertEqual(prepared[1]["observed_at"], "2026-12-04T02:00:00+00:00")
+        self.assertEqual(prepared[2]["observed_at"], "2026-12-04T00:50:00Z")
+        self.assertEqual(prepared[3]["observed_at"], "2026-12-04T02:00:00+00:00")
 
     def test_aggregate_splits_are_filtered_to_eastern_slate_date(self):
         rows = [
