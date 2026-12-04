@@ -29,13 +29,29 @@ class InvestigativeResearchTests(unittest.TestCase):
         rows = build_investigative_research([game], history, [], {})
         self.assertEqual(len(rows), 1)
         row = rows[0]
-        self.assertEqual(row["home_rest_days_from_archive"], 2)
+        self.assertEqual(row["home_rest_days_from_archive"], 1)
         self.assertEqual(row["home_tip_bucket_record"], "1-0")
         self.assertEqual(row["home_tip_bucket_sample"], 1)
         self.assertEqual(row["travel_assessment"], "UNKNOWN_NO_VERIFIED_TEAM_AND_VENUE_COORDINATES")
         self.assertIn("CURRENT_SEASON_ARCHIVE", row["comparable_matchups"])
         self.assertEqual(row["availability_alert_count"], 0)
 
+
+    def test_rest_days_count_full_calendar_days_off(self):
+        history = [{
+            "game_id": "prior", "date": "12/03/2026", "tip_time": "7:00 PM ET",
+            "home_team": "Home U", "away_team": "Other U",
+            "home_score": 80, "away_score": 70, "status": "STATUS_FINAL",
+        }]
+        def rest_on(day):
+            game = {
+                "date": day, "tip_time": "7:00 PM ET",
+                "home_team": "Home U", "away_team": "Away U",
+            }
+            return build_investigative_research([game], history, [], {})[0]["home_rest_days_from_archive"]
+        self.assertEqual(rest_on("12/04/2026"), 0)  # back-to-back
+        self.assertEqual(rest_on("12/05/2026"), 1)  # one full day off
+        self.assertEqual(rest_on("12/06/2026"), 2)  # two full days off
 
     def test_attaches_four_factors_as_descriptive_context_only(self):
         game = {"date": "12/03/2026", "tip_time": "7:00 PM ET",
