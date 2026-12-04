@@ -178,7 +178,7 @@ def _latest_closing_snapshot(ticket, history, now_utc):
     lines = [float(r["line"]) for r in selected if pd.notna(r.get("line"))]
     valid_prices = [
         (float(r["odds"]), _snapshot_odds_format(r))
-        for r in selected if pd.notna(r.get("odds"))
+        for r in selected if pd.notna(r.get("odds")) and _snapshot_odds_format(r) in ("american", "decimal")
     ]
     implied_prices = [
         _implied_probability(price, odds_format)
