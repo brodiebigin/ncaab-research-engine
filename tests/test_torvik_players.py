@@ -45,11 +45,11 @@ class TorvikPlayerProfileTests(unittest.TestCase):
         result = parse_player_stats_csv(raw)
         self.assertEqual(result.loc[0, "player_name"], "Player, Jr.")
 
-    def test_rejects_unexpected_raw_export_width(self):
-        with self.assertRaises(ValueError):
-            parse_player_stats_csv(",".join(["x"] * 53) + "\n" + ",".join(["x"] * 53))
-        with self.assertRaises(ValueError):
-            parse_player_stats_csv(",".join(["x"] * 68) + "\n" + ",".join(["x"] * 68))
+    def test_rejects_any_non_67_field_raw_export_width(self):
+        for width in (53, 54, 66, 68):
+            raw = "\n".join([",".join(["x"] * width)] * 2)
+            with self.assertRaises(ValueError):
+                parse_player_stats_csv(raw)
 
     def test_rejects_missing_core_player_fields(self):
         frame = pd.DataFrame([{"player_name": "Player A", "team": "Example U"}] * 500)
