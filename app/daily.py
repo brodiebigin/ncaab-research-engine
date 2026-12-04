@@ -1406,7 +1406,8 @@ def main():
     REPORTS.mkdir(parents=True, exist_ok=True)
     try:
         ratings_replay_rows, ratings_replay_summary = evaluate_ratings_history_backtest(
-            DATA / "schedule_history.csv", DATA / "ratings_history.csv"
+            DATA / "schedule_history.csv", DATA / "ratings_history.csv",
+            DATA / "team_factors_history.csv",
         )
     except Exception as replay_exc:
         ratings_replay_rows = pd.DataFrame()
