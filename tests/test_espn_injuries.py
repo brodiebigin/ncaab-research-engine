@@ -43,6 +43,10 @@ class ESPNInjuryTests(unittest.TestCase):
         self.assertEqual(rows[0]["player"], "Example Player")
         self.assertEqual(rows[0]["status"], "Out")
         self.assertFalse(rows[0]["confirmed_available"])
+        self.assertEqual(rows[0]["source_class"], "SECONDARY_AGGREGATOR_REPORT")
+        self.assertEqual(rows[0]["availability_confirmation"], "NOT_CONFIRMED")
+        self.assertTrue(rows[0]["fetched_at_utc"])
+        self.assertTrue(rows[0]["source_url"].endswith("/injuries"))
 
 
 if __name__ == "__main__":
