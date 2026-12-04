@@ -165,6 +165,25 @@ class BacktestTests(unittest.TestCase):
         self.assertEqual(morning["total_bias"], -4.0)
         self.assertEqual(morning["minimum_games_for_interpretation"], 30)
 
+    def test_tip_time_buckets_parse_meridiem_and_11pm_correctly(self):
+        from app.backtest import _tip_time_bucket
+        cases = {
+            "11:00 AM ET": "MORNING",
+            "12:00 PM ET": "AFTERNOON",
+            "4:59 PM ET": "AFTERNOON",
+            "5:00 PM ET": "EVENING",
+            "11:00 PM ET": "EVENING",
+            "12:00 AM ET": "OVERNIGHT",
+            "3:30 AM ET": "OVERNIGHT",
+            "08:00": "MORNING",
+            "20:00": "EVENING",
+            "not a time": "UNKNOWN",
+            "13:00 PM ET": "UNKNOWN",
+        }
+        for value, expected in cases.items():
+            with self.subTest(value=value):
+                self.assertEqual(_tip_time_bucket(value), expected)
+
     def test_backtest_diagnostics_empty_input_is_schema_stable(self):
         from app.backtest import build_backtest_diagnostics
         result = build_backtest_diagnostics(pd.DataFrame())
