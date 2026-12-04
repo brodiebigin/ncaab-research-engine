@@ -1,2 +1,2 @@
-status,games,missing_snapshots
-NO_DATA,0,0
+status,games,settled_games_available,missing_snapshots,games_before_archive_start,archive_start_date,invalid_date_rows,v1_margin_mae,v1_total_mae,v2_interaction_margin_mae,v2_interaction_total_mae,v2_minus_v1_margin_mae,v2_minus_v1_total_mae,v2_margin_better_games,v2_total_better_games,snapshot_policy,four_factor_adjustments_included,parameter_fitting
+EVALUATION_ONLY,1286,1811,524,1,2026-11-01,0,11.648,14.101,11.602,13.932,-0.046,-0.169,825,687,prior_eastern_calendar_day_post_game_snapshot_only,False,False
