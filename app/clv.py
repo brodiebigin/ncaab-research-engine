@@ -308,8 +308,8 @@ def update_ticket_leg_clv_file(path: Path, history_path: Path, now_utc=None):
             clv = None
             clv_type = None
             if market in ("spread", "handicap", "total", "over_under", "ou", "team_total_home", "team_total_away"):
-                if snapshot["closing_line"] is not None and pd.notna(leg.get("line")):
-                    bet_line = _ticket_selected_line(leg)
+                bet_line = _ticket_selected_line(leg)
+                if snapshot["closing_line"] is not None and bet_line is not None:
                     close_line = snapshot["closing_line"]
                     if market in ("spread", "handicap"):
                         clv, clv_type = bet_line - close_line, "points"
