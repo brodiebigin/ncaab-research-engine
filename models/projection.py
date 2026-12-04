@@ -233,6 +233,23 @@ def _factor_value(row: dict, key: str):
         return None
 
 
+def build_factor_lookup(rows) -> dict:
+    """Build a collision-safe team Four Factors lookup using shared team aliases."""
+    lookup = {}
+    for row in rows:
+        name = str(row.get("team", "")).strip()
+        key = _norm_team(name)
+        if not key:
+            continue
+        if key in lookup:
+            raise ValueError(
+                f"Four Factors team alias collision: {lookup[key].get('team')!r} "
+                f"and {name!r} both normalize to {key!r}"
+            )
+        lookup[key] = row
+    return lookup
+
+
 def _four_factor_efficiency_adjustment(offense: dict, opponent: dict):
     """Conservative matchup adjustment in points per 100 possessions.
 
@@ -252,6 +269,16 @@ def _four_factor_efficiency_adjustment(offense: dict, opponent: dict):
     values = (own_efg, opp_efg_allowed, own_to, opp_to_forced,
               own_or, opp_dr, own_ftr, opp_ftr_allowed)
     if any(value is None for value in values):
+        return None
+    # Reject unit mismatches and impossible rates rather than applying a
+    # plausible-looking adjustment to malformed source data.
+    if not (30.0 <= own_efg <= 70.0 and 30.0 <= opp_efg_allowed <= 70.0):
+        return None
+    if not (5.0 <= own_to <= 35.0 and 5.0 <= opp_to_forced <= 35.0):
+        return None
+    if not (10.0 <= own_or <= 50.0 and 50.0 <= opp_dr <= 90.0):
+        return None
+    if not (0.10 <= own_ftr <= 0.60 and 0.10 <= opp_ftr_allowed <= 0.60):
         return None
 
     expected_efg = (own_efg + opp_efg_allowed) / 2.0
