@@ -15,7 +15,7 @@ def _number(value, default=0.0):
         return default
 
 
-def render_report(path: Path, games, odds, projections, evaluations, splits, divergence, movement, status, performance, availability=None, backtest_summary=None, legacy_summary=None, investigative_research=None, decision_ledger=None, market_quality=None, backtest_diagnostics=None, user_tickets=None):
+def render_report(path: Path, games, odds, projections, evaluations, splits, divergence, movement, status, performance, availability=None, backtest_summary=None, legacy_summary=None, investigative_research=None, decision_ledger=None, market_quality=None, backtest_diagnostics=None, user_tickets=None, backtest_outliers=None):
     now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     pregame_count = sum(1 for p in projections if str(p.get("pregame_eligible", True)).lower() in ("true", "1", "yes"))
     started_count = len(projections) - pregame_count
@@ -90,6 +90,9 @@ def render_report(path: Path, games, odds, projections, evaluations, splits, div
         "## Model error diagnostics — descriptive segments",
         (_table((backtest_diagnostics or [])[:60]) if backtest_diagnostics else "No segmented diagnostics available yet."),
         "Segments cover Eastern-listed tip-time buckets, absolute projected-margin bands, and projected-total bands. Each segment reports its own sample size; fewer than 30 games is explicitly below the minimum interpretation threshold. These are diagnostic descriptions, not betting rules.", "",
+        "## Largest settled projection misses — review queue",
+        (_table((backtest_outliers or [])[:40]) if backtest_outliers else "No settled projection outliers are available yet."),
+        "Errors are actual minus projected. These rows prioritize investigation of unusual misses; they do not justify changing V1 or V2 parameters on a small sample.", "",
 
         "## Market movement since previous engine snapshot", _table(movement), "",
         "## Cross-book market quality — observed provider sample",
