@@ -1,0 +1,2 @@
+status,games,settled_games_available,missing_snapshots,invalid_tip_rows,margin_mae,total_mae,strict_pre_tip_only,parameter_fitting
+WAITING_FOR_PRE_TIP_SNAPSHOTS,0,1811,1811,0,,,True,False
