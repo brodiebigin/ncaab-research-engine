@@ -50,18 +50,18 @@ def _eastern_tip_datetime(date_value, tip_time):
     played = _game_date({"date": date_value})
     if played is None:
         return None
-    raw = str(tip_time or "").strip().upper().replace(" ET", "")
-    match = re.search(r"(\\d{1,2}):(\\d{2})\\s*(AM|PM)", raw)
-    if match:
-        hour = int(match.group(1)) % 12 + (12 if match.group(3) == "PM" else 0)
-        minute = int(match.group(2))
+    raw = str(tip_time or "").strip().upper()
+    if raw.endswith(" ET"):
+        raw = raw[:-3].strip()
+    for fmt in ("%I:%M %p", "%I %p"):
         try:
+            clock = datetime.strptime(raw, fmt).time()
             return datetime(
-                played.year, played.month, played.day, hour, minute,
+                played.year, played.month, played.day, clock.hour, clock.minute,
                 tzinfo=ZoneInfo("America/New_York"),
             )
         except ValueError:
-            return None
+            continue
     try:
         parsed = datetime.fromisoformat(str(tip_time).replace("Z", "+00:00"))
         if parsed.tzinfo is None:
