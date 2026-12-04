@@ -58,7 +58,7 @@ class TorvikDailyArchiveTests(unittest.TestCase):
             rows, summary = evaluate_torvik_daily_archive_backtest(schedule, archive)
             self.assertEqual(summary["games"], 1)
             self.assertEqual(rows.iloc[0]["snapshot_date"], "2026-12-02")
-            self.assertEqual(summary["snapshot_policy"], "prior_eastern_calendar_day_morning_only")
+            self.assertEqual(summary["snapshot_policy"], "prior_eastern_calendar_day_post_game_snapshot_only")
             self.assertFalse(summary["four_factor_adjustments_included"])
             self.assertAlmostEqual(summary["v2_interaction_margin_mae"], rows.iloc[0]["v2_margin_abs_error"])
 

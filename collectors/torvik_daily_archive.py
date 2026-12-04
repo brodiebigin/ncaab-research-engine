@@ -1,15 +1,15 @@
 """Public daily Bart Torvik ratings archive for leakage-safe historical replay.
 
-The upstream archive stores one team row per date. Each dated snapshot represents
-the morning ratings for that date; a game uses only the snapshot from the prior
-Eastern calendar day, never same-day or future ratings.
+The upstream time-machine snapshot contains ratings after that date's games.
+A game uses only the prior Eastern calendar day's snapshot, never same-day or
+future ratings.
 """
 from io import BytesIO
 import pandas as pd
 
 from collectors.http import SESSION
 
-BASE_URL = "https://basketball-data.billmill.org/ncaam/torvik_ratings_daily"
+BASE_URL = "https://basketball-data.billmill.org/ncaam/torvik/torvik_ratings_daily"
 
 
 def validate_daily_archive(frame: pd.DataFrame, season: int) -> pd.DataFrame:
