@@ -26,7 +26,7 @@ class CLVTests(unittest.TestCase):
             "game_id": "provider-1", "date": "2026-12-04T03:00:00Z",
             "home_team": home, "away_team": away, "book": "fanduel",
             "period": "ft", "market": market, "side": side, "line": line,
-            "odds": odds, "odds_format": "decimal", "observed_at": "2026-12-04T02:50:00Z",
+            "odds": odds, "odds_format": "decimal", "source": "HoopsAPI", "observed_at": "2026-12-04T02:50:00Z",
         }
 
     def test_away_spread_clv_uses_selected_team_line(self):
