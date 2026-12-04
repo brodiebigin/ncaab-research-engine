@@ -392,6 +392,7 @@ def main():
             try:
                 meta = json.loads(factors_meta_path.read_text(encoding="utf-8"))
                 fetched = datetime.fromisoformat(meta["fetched_at_utc"].replace("Z", "+00:00"))
+                player_data_fetched_at = meta["fetched_at_utc"]
                 age_hours = (now - fetched).total_seconds() / 3600
                 if int(meta.get("season", 0)) == season and 0 <= age_hours <= 168:
                     team_factors = validate_team_factors(pd.read_csv(factors_cache_path))
@@ -421,6 +422,7 @@ def main():
     })
 
     player_lookup = {}
+    player_data_fetched_at = now.isoformat()
     try:
         player_stats = fetch_player_stats(season)
         player_stats.to_csv(DATA / "player_stats.csv", index=False)
@@ -459,6 +461,8 @@ def main():
         for row in player_stats.to_dict("records"):
             key = (_norm_team(row.get("team")), re.sub(r"[^a-z0-9]+", " ", str(row.get("player_name") or "").lower()).strip())
             if all(key):
+                row["_profile_source_status"] = player_status
+                row["_profile_fetched_at_utc"] = player_data_fetched_at
                 player_lookup[key] = row
     status.append({
         "feed": "Bart Torvik player-season profiles",
