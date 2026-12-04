@@ -1,6 +1,6 @@
 {
   "season": 2027,
-  "fetched_at_utc": "2026-12-04T20:53:50.167146+00:00",
+  "fetched_at_utc": "2026-12-04T20:59:10.037431+00:00",
   "source_updated_at_utc": "2026-12-04T11:31:22+00:00",
   "source_url": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_mens_college_basketball_team_boxscores/team_box_2027.parquet",
   "release_timestamp_url": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_mens_college_basketball_team_boxscores/timestamp.txt",
@@ -15,8 +15,8 @@
   "factor_team_rows": 419,
   "minimum_games": 2,
   "asset_size_bytes": 360499,
-  "freshness_age_hours": 9.37,
-  "as_of_utc": "2026-12-04T20:53:50.167146+00:00",
+  "freshness_age_hours": 9.46,
+  "as_of_utc": "2026-12-04T20:59:10.037431+00:00",
   "interpretation": "UNADJUSTED_SEASON_TO_DATE_BOX_SCORE_FACTORS_WITH_OPPONENT_SPLITS",
   "rated_d1_factor_team_rows": 363,
   "rated_d1_team_coverage_pct": 99.45

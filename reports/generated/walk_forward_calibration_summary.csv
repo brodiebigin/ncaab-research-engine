@@ -9,3 +9,11 @@ full_game,original_baseline_v1,spread,22,0,,,,,,,100,INSUFFICIENT_PRIOR_HISTORY,
 full_game,original_baseline_v1,team_total_away,22,0,,,,,,,100,INSUFFICIENT_PRIOR_HISTORY,False,False
 full_game,original_baseline_v1,team_total_home,22,0,,,,,,,100,INSUFFICIENT_PRIOR_HISTORY,False,False
 full_game,original_baseline_v1,total,22,0,,,,,,,100,INSUFFICIENT_PRIOR_HISTORY,False,False
+h1,experimental_interaction_v2,spread,22,0,,,,,,,100,INSUFFICIENT_PRIOR_HISTORY,False,False
+h1,experimental_interaction_v2,team_total_away,21,0,,,,,,,100,INSUFFICIENT_PRIOR_HISTORY,False,False
+h1,experimental_interaction_v2,team_total_home,21,0,,,,,,,100,INSUFFICIENT_PRIOR_HISTORY,False,False
+h1,experimental_interaction_v2,total,22,0,,,,,,,100,INSUFFICIENT_PRIOR_HISTORY,False,False
+h1,original_baseline_v1,spread,22,0,,,,,,,100,INSUFFICIENT_PRIOR_HISTORY,False,False
+h1,original_baseline_v1,team_total_away,21,0,,,,,,,100,INSUFFICIENT_PRIOR_HISTORY,False,False
+h1,original_baseline_v1,team_total_home,21,0,,,,,,,100,INSUFFICIENT_PRIOR_HISTORY,False,False
+h1,original_baseline_v1,total,22,0,,,,,,,100,INSUFFICIENT_PRIOR_HISTORY,False,False
