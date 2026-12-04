@@ -119,7 +119,7 @@ def build_market_quality(rows, now=None, stale_after_minutes=45):
             quote["_decimal_odds"] = _decimal_odds(quote.get("odds"), quote.get("odds_format"))
 
         fresh_quotes = [quote for quote in quotes if quote["_fresh"]]
-        fresh_lines, fresh_probabilities = [], []
+        fresh_lines = []
         for quote in fresh_quotes:
             try:
                 line = float(quote.get("line"))
@@ -127,8 +127,6 @@ def build_market_quality(rows, now=None, stale_after_minutes=45):
                     fresh_lines.append(line)
             except (TypeError, ValueError):
                 pass
-            if quote["_decimal_odds"] is not None:
-                fresh_probabilities.append(1.0 / quote["_decimal_odds"])
 
         median_line = _median(fresh_lines)
         line_range = max(fresh_lines) - min(fresh_lines) if len(fresh_lines) >= 2 else 0.0
