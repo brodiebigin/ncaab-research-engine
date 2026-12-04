@@ -164,7 +164,7 @@ class ESPNPlayerBoxTests(unittest.TestCase):
     def test_builds_as_of_four_factors_from_paired_team_boxes(self):
         rows = []
         for game_id, game_time in (
-            ("g1", "2026-12-01T19:00:00-05:00"),
+            ("g1", "2026-12-01T19:00:00.123456-05:00"),
             ("g2", "2026-12-02T19:00:00-05:00"),
             ("g3", "2026-12-04T10:00:00Z"),
         ):
