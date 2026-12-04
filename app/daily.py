@@ -33,8 +33,11 @@ from collectors.market_quality import build_market_quality
 from models.projection import build_team_lookup, project_game, project_game_v2, grade_market_rows, _norm_team
 from reports.render import render_report
 from .settle import settle_all, performance_summary
-from .backtest import (update_projection_history, evaluate_backtest, build_backtest_diagnostics, build_backtest_outliers,
-                       append_model_market_history, build_model_comparison)
+from .backtest import (
+    update_projection_history, evaluate_backtest, evaluate_market_probability_history,
+    build_backtest_diagnostics, build_backtest_outliers,
+    append_model_market_history, build_model_comparison,
+)
 from .clv import update_clv_all
 
 # Opponents verified not to be NCAA Division I. Their ratings are intentionally
@@ -1130,6 +1133,29 @@ def main():
     backtest_rows, backtest_summary = evaluate_backtest(DATA / "schedule_history.csv", projection_history)
     backtest_diagnostics = build_backtest_diagnostics(backtest_rows)
     backtest_outliers = build_backtest_outliers(backtest_rows, limit_per_group=5)
+    probability_results, probability_summary = evaluate_market_probability_history(
+        DATA / "model_market_history.csv", backtest_rows
+    )
+    save_csv(REPORTS / "backtest_probability_results.csv", probability_results.to_dict("records"))
+    save_csv(REPORTS / "backtest_probability_summary.csv", probability_summary.to_dict("records"))
+    if probability_summary.empty:
+        probability_status = "NO_SETTLED_MARKET_SNAPSHOTS"
+    else:
+        probability_status = (
+            "EVALUATION_ONLY"
+            if probability_summary["status"].eq("EVALUATION_ONLY").any()
+            else "INSUFFICIENT_SAMPLE"
+        )
+    status.append({
+        "feed": "Market probability score diagnostics",
+        "status": probability_status,
+        "rows": len(probability_results),
+        "detail": (
+            "Latest provider-captured pre-tip quote per book, collapsed to one median probability per "
+            "game/model/full-game market; pushes excluded. Brier/log-loss are retrospective diagnostics only; "
+            "no calibration fitting or official-card eligibility."
+        ),
+    })
     save_csv(REPORTS / "backtest_results.csv", backtest_rows.to_dict("records"))
     save_csv(REPORTS / "backtest_summary.csv", [backtest_summary])
     save_csv(REPORTS / "backtest_diagnostics.csv", backtest_diagnostics.to_dict("records"))
@@ -1158,7 +1184,7 @@ def main():
     legacy_summary = pd.read_csv(legacy_path).to_dict("records") if legacy_path.exists() else []
     save_csv(REPORTS / "performance.csv", performance)
     status.append({"feed":"Tracker settlement","status":"OK","rows":len(settled),"detail":"Only settled picks with verified final scores; B-tier remains 0u unless marked placed_by_user"})
-    render_report(REPORTS / "daily_report.md", games, odds_rows, projections, evaluations, split_rows, divergence, movement, status, performance, availability_rows, backtest_summary, legacy_summary, investigative_rows, decision_ledger, market_quality_rows, backtest_diagnostics.to_dict("records"), user_ticket_rows, backtest_outliers.to_dict("records"))
+    render_report(REPORTS / "daily_report.md", games, odds_rows, projections, evaluations, split_rows, divergence, movement, status, performance, availability_rows, backtest_summary, legacy_summary, investigative_rows, decision_ledger, market_quality_rows, backtest_diagnostics.to_dict("records"), user_ticket_rows, backtest_outliers.to_dict("records"), probability_summary.to_dict("records"))
     print(f"Settled picks this run: {len(settled)}")
     print(f"Generated report: {REPORTS / 'daily_report.md'}")
 
