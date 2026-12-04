@@ -78,7 +78,7 @@ def evaluate_historical_four_factor_ablation(
         try:
             factors = build_team_four_factors(
                 raw, int(season), as_of=tip.to_pydatetime(),
-                minimum_games=minimum_games,
+                minimum_games=minimum_games, exclude_same_eastern_day=True,
             )
         except Exception:
             missing_factor_snapshots += 1
