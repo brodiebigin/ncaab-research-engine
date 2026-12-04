@@ -133,3 +133,16 @@ PR #114's exact-paired V1/V2 market scorecard and PR #115's exploratory player-m
 
 
 PR #116 corrected the paired market evaluator to include moneyline markets, which have no numeric handicap line. The paired contract now requires the same game/date/market and settled outcome for moneyline, while spreads and totals still require the exact same numeric line. The next full daily run will regenerate the paired scorecard with moneyline included.
+
+
+## Paired market diagnostics — production validation, December 4, 2026
+
+The successful post-PR #116 daily run generated the exact-paired V1/V2 market scorecard, including moneyline. Every paired row has the same game, date, market, settled outcome, and (where applicable) exact numeric line; all eight market/period groups have zero unmatched rows, line mismatches, or outcome mismatches.
+
+- **Full game:** 22 paired games per market. V1 has the lower Brier score in moneyline, away team total, home team total, and full-game total. V2 is marginally better only on spread (Brier delta V2−V1 = -0.000178). V2 is worse on full-game total by +0.038302 Brier and +0.085538 log loss.
+- **First half:** 21–22 paired games per market. V2 has marginally lower Brier in spread, away team total, and H1 total; V1 is marginally better on home team total. Differences are small.
+- All groups remain INSUFFICIENT_SAMPLE. Twenty-two games is not enough to infer stable calibration, profitability, or a model winner. No probability fitting, weight change, or promotion is allowed; V1 remains the production baseline and V2 remains shadow-only.
+
+## Player-minute baseline diagnostic — production validation, December 4, 2026
+
+The new exploratory evaluator produced 21,244 player-game forecasts across 4,389 players and 1,211 target games. Season-to-date mean minutes MAE was 5.264 (RMSE 6.651, bias -0.404); last-five-game mean MAE was 5.252 (RMSE 6.650, bias -0.300). The 0.012-minute MAE difference is negligible and does not justify a recent-form weighting. The underlying player-box feed has no historical publication timestamps; strict Eastern game-date cutoffs reduce leakage but do not establish true timestamped as-of availability. This is not an expected-minutes model and must not alter projections or injury decisions.
