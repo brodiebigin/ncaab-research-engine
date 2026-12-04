@@ -515,7 +515,16 @@ def main():
                     DATA / "espn_player_profiles.csv",
                     season, now,
                 )
+                espn_cache_is_newer = False
                 if not espn_cache.empty:
+                    if torvik_cache.empty or not torvik_cached_at:
+                        espn_cache_is_newer = True
+                    elif espn_cached_at:
+                        espn_cache_is_newer = (
+                            pd.to_datetime(espn_cached_at, utc=True)
+                            >= pd.to_datetime(torvik_cached_at, utc=True)
+                        )
+                if espn_cache_is_newer:
                     player_stats = espn_cache
                     player_status = espn_cache_status
                     player_source = "ESPN_SPORTSDAVERSE"
@@ -530,8 +539,17 @@ def main():
                     player_data_fetched_at = torvik_cached_at or now.isoformat()
                     player_detail = (
                         f"Torvik live request failed: {str(torvik_exc)[:80]}; "
-                        f"ESPN live/cache unavailable: {str(espn_exc)[:80]}; "
+                        f"ESPN live/cache unavailable or older: {str(espn_exc)[:80]}; "
                         f"using stale Torvik cache ({torvik_cache_detail})"
+                    )
+                elif not espn_cache.empty:
+                    player_stats = espn_cache
+                    player_status = espn_cache_status
+                    player_source = "ESPN_SPORTSDAVERSE"
+                    player_data_fetched_at = espn_cached_at or now.isoformat()
+                    player_detail = (
+                        f"Torvik unavailable: {str(torvik_exc)[:80]}; "
+                        f"ESPN live unavailable: {str(espn_exc)[:80]}; {espn_cache_detail}"
                     )
                 else:
                     player_stats = pd.DataFrame()
