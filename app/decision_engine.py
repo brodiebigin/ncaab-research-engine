@@ -5,6 +5,7 @@ fit weights, or authorize official bets while calibration and evidence gates fai
 """
 from datetime import datetime, timezone
 import re
+import re
 
 
 def _number(value):
@@ -42,6 +43,17 @@ def _pair_key(row):
     return tuple(sorted(names))
 
 
+def _pair_key(row):
+    """Provider game IDs differ; canonical team pair is the safe cross-feed join."""
+    names = []
+    for field in ("home_team", "away_team"):
+        value = re.sub(r"[^a-z0-9]+", "", str(row.get(field) or "").lower())
+        if not value:
+            return None
+        names.append(value)
+    return tuple(sorted(names))
+
+
 def build_decision_ledger(evaluations, research_rows, projections, as_of_utc=None):
     """Create one auditable decision row per V1 market evaluation.
 
@@ -52,6 +64,8 @@ def build_decision_ledger(evaluations, research_rows, projections, as_of_utc=Non
     as_of = _parse_time(as_of_utc) or datetime.now(timezone.utc)
     research = {_game_key(row): row for row in (research_rows or [])}
     projection = {_game_key(row): row for row in (projections or [])}
+    research_by_pair = {_pair_key(row): row for row in (research_rows or []) if _pair_key(row)}
+    projection_by_pair = {_pair_key(row): row for row in (projections or []) if _pair_key(row)}
     research_by_pair = {_pair_key(row): row for row in (research_rows or []) if _pair_key(row)}
     projection_by_pair = {_pair_key(row): row for row in (projections or []) if _pair_key(row)}
     output = []
