@@ -1,7 +1,7 @@
 import unittest
 import pandas as pd
 
-from app.calibration import build_calibration_diagnostics, build_walk_forward_calibration_evaluation
+from app.calibration import (\n    build_calibration_diagnostics, build_walk_forward_calibration_evaluation,\n    combine_market_probability_periods,\n)
 
 
 class CalibrationDiagnosticsTests(unittest.TestCase):
@@ -67,6 +67,26 @@ class CalibrationDiagnosticsTests(unittest.TestCase):
     def test_invalid_thresholds_raise(self):
         with self.assertRaises(ValueError):
             build_calibration_diagnostics(pd.DataFrame(), bin_count=0)
+
+
+    def test_combined_calibration_data_explicitly_labels_each_period(self):
+        full_game = pd.DataFrame([
+            {"model_version": "v1", "market": "spread", "date": "2026-01-01",
+             "model_probability": 0.55, "outcome": 1, "game_id": "fg-1"}
+        ])
+        first_half = pd.DataFrame([
+            {"model_version": "v1", "market": "spread", "period": "full_game",
+             "date": "2026-01-01", "model_probability": 0.60,
+             "outcome": 0, "game_id": "h1-1"}
+        ])
+        combined = combine_market_probability_periods(full_game, first_half)
+        self.assertEqual(combined["period"].tolist(), ["full_game", "h1"])
+        _, summary = build_walk_forward_calibration_evaluation(
+            combined, minimum_training_observations=100
+        )
+        self.assertEqual(set(summary["period"]), {"full_game", "h1"})
+        self.assertTrue(summary["status"].eq("INSUFFICIENT_PRIOR_HISTORY").all())
+
 
     def test_walk_forward_calibration_uses_only_strictly_prior_dates(self):
         rows = []
