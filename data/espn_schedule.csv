@@ -1,13 +1,13 @@
 espn_event_id,date,tip_time,home_team,away_team,home_team_espn_id,away_team_espn_id,home_score,away_score,status,neutral_site,venue,venue_city,venue_state,venue_country,source
-401916292,2026-12-03,6:00 PM ET,Indiana,W Illinois,84,2710,59,31,STATUS_IN_PROGRESS,False,Simon Skjodt Assembly Hall,Bloomington,IN,,ESPN public scoreboard
-401920696,2026-12-03,6:00 PM ET,Vermont,Princeton,261,163,58,57,STATUS_IN_PROGRESS,False,Patrick Gymnasium,Burlington,VT,,ESPN public scoreboard
-401925752,2026-12-03,7:00 PM ET,C Connecticut,Mitchell,2115,108838,20,21,STATUS_IN_PROGRESS,False,Detrick Gymnasium,New Britain,CT,,ESPN public scoreboard
-401922225,2026-12-03,7:00 PM ET,North Florida,South Dakota,2454,233,12,13,STATUS_IN_PROGRESS,False,UNF Arena,Jacksonville,FL,,ESPN public scoreboard
-401922056,2026-12-03,7:00 PM ET,Radford,VA Lynchburg,2515,3229,28,14,STATUS_IN_PROGRESS,False,The Dedmon Center,Radford,VA,,ESPN public scoreboard
-401921143,2026-12-03,7:00 PM ET,Elon,James Madison,2210,256,21,13,STATUS_IN_PROGRESS,False,Schar Center,Elon,NC,,ESPN public scoreboard
-401920203,2026-12-03,7:00 PM ET,VCU,Coppin St,2670,2154,5,6,STATUS_IN_PROGRESS,False,Siegel Center,Richmond,VA,,ESPN public scoreboard
-401911281,2026-12-03,7:00 PM ET,Le Moyne,Binghamton,2330,2066,13,13,STATUS_IN_PROGRESS,False,Ted Grant Court,Syracuse,NY,,ESPN public scoreboard
-401911204,2026-12-03,7:00 PM ET,Fordham,St Francis IL,2230,2595,17,11,STATUS_IN_PROGRESS,False,Rose Hill Gym,Bronx,NY,,ESPN public scoreboard
+401916292,2026-12-03,6:00 PM ET,Indiana,W Illinois,84,2710,64,33,STATUS_IN_PROGRESS,False,Simon Skjodt Assembly Hall,Bloomington,IN,,ESPN public scoreboard
+401920696,2026-12-03,6:00 PM ET,Vermont,Princeton,261,163,58,59,STATUS_IN_PROGRESS,False,Patrick Gymnasium,Burlington,VT,,ESPN public scoreboard
+401925752,2026-12-03,7:00 PM ET,C Connecticut,Mitchell,2115,108838,20,23,STATUS_IN_PROGRESS,False,Detrick Gymnasium,New Britain,CT,,ESPN public scoreboard
+401922225,2026-12-03,7:00 PM ET,North Florida,South Dakota,2454,233,12,16,STATUS_IN_PROGRESS,False,UNF Arena,Jacksonville,FL,,ESPN public scoreboard
+401922056,2026-12-03,7:00 PM ET,Radford,VA Lynchburg,2515,3229,38,20,STATUS_IN_PROGRESS,False,The Dedmon Center,Radford,VA,,ESPN public scoreboard
+401921143,2026-12-03,7:00 PM ET,Elon,James Madison,2210,256,27,16,STATUS_IN_PROGRESS,False,Schar Center,Elon,NC,,ESPN public scoreboard
+401920203,2026-12-03,7:00 PM ET,VCU,Coppin St,2670,2154,12,10,STATUS_IN_PROGRESS,False,Siegel Center,Richmond,VA,,ESPN public scoreboard
+401911281,2026-12-03,7:00 PM ET,Le Moyne,Binghamton,2330,2066,16,16,STATUS_IN_PROGRESS,False,Ted Grant Court,Syracuse,NY,,ESPN public scoreboard
+401911204,2026-12-03,7:00 PM ET,Fordham,St Francis IL,2230,2595,25,11,STATUS_IN_PROGRESS,False,Rose Hill Gym,Bronx,NY,,ESPN public scoreboard
 401926155,2026-12-03,7:30 PM ET,SE Missouri,Mission,2546,405,0,0,STATUS_SCHEDULED,False,Show Me Center,Cape Girardeau,MO,,ESPN public scoreboard
 401919206,2026-12-03,7:30 PM ET,Green Bay,N Illinois,2739,2459,0,0,STATUS_SCHEDULED,False,Resch Center,Ashwaubenon,WI,,ESPN public scoreboard
 401928626,2026-12-03,8:00 PM ET,Arkansas St,Missouri St,2032,2623,0,0,STATUS_SCHEDULED,False,First National Bank Arena,Jonesboro,AR,,ESPN public scoreboard

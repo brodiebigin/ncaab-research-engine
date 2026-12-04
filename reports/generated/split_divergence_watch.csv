@@ -7,10 +7,10 @@ pbk_8cae6dd5dfa3627c214a,2026-12-04T00:00:00Z,Le Moyne Dolphins,Binghamton Bearc
 pbk_8cae6dd5dfa3627c214a,2026-12-04T00:00:00Z,Le Moyne Dolphins,Binghamton Bearcats,Playbook API aggregate splits,spread,home,54.0,36.0,-18.0,10,aggregate ticket-share lead,False
 pbk_8cae6dd5dfa3627c214a,2026-12-04T00:00:00Z,Le Moyne Dolphins,Binghamton Bearcats,Playbook API aggregate splits,total,over,48.0,72.0,24.0,10,aggregate money-share lead,False
 pbk_8cae6dd5dfa3627c214a,2026-12-04T00:00:00Z,Le Moyne Dolphins,Binghamton Bearcats,Playbook API aggregate splits,total,under,52.0,28.0,-24.0,10,aggregate ticket-share lead,False
-pbk_fd4645de5931ff6adc18,2026-12-04T00:00:00Z,Elon Phoenix,James Madison Dukes,Playbook API aggregate splits,total,over,60.0,76.0,16.0,12,aggregate money-share lead,False
-pbk_fd4645de5931ff6adc18,2026-12-04T00:00:00Z,Elon Phoenix,James Madison Dukes,Playbook API aggregate splits,total,under,40.0,24.0,-16.0,12,aggregate ticket-share lead,False
 pbk_fd527eae6f14635b31bf,2026-12-04T00:00:00Z,North Florida Ospreys,South Dakota Coyotes,Playbook API aggregate splits,spread,away,48.0,66.0,18.0,10,aggregate money-share lead,False
 pbk_fd527eae6f14635b31bf,2026-12-04T00:00:00Z,North Florida Ospreys,South Dakota Coyotes,Playbook API aggregate splits,spread,home,52.0,34.0,-18.0,10,aggregate ticket-share lead,False
+pbk_0a3f3df4b8eb7d2078c6,2026-12-04T00:04:07Z,Elon Phoenix,James Madison Dukes,Playbook API aggregate splits,total,over,60.0,76.0,16.0,12,aggregate money-share lead,False
+pbk_0a3f3df4b8eb7d2078c6,2026-12-04T00:04:07Z,Elon Phoenix,James Madison Dukes,Playbook API aggregate splits,total,under,40.0,24.0,-16.0,12,aggregate ticket-share lead,False
 pbk_c449c1873d9236c1c470,2026-12-04T00:30:00Z,Green Bay Phoenix,Northern Illinois Huskies,Playbook API aggregate splits,spread,away,52.0,67.0,15.0,10,aggregate money-share lead,False
 pbk_c449c1873d9236c1c470,2026-12-04T00:30:00Z,Green Bay Phoenix,Northern Illinois Huskies,Playbook API aggregate splits,spread,home,48.0,33.0,-15.0,10,aggregate ticket-share lead,False
 pbk_dab39203cc90386eaed8,2026-12-04T01:00:00Z,Arkansas St Red Wolves,Missouri St Bears,Playbook API aggregate splits,total,over,33.0,53.0,20.0,12,aggregate money-share lead,False
