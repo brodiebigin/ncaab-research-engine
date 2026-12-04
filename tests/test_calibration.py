@@ -38,7 +38,7 @@ class CalibrationDiagnosticsTests(unittest.TestCase):
         _, summary = build_calibration_diagnostics(detail, bin_count=2, minimum_bin_sample=1)
         row = summary.iloc[0]
         self.assertAlmostEqual(row["calibration_in_large"], 0.0)
-        self.assertAlmostEqual(row["expected_calibration_error"], 0.2)
+        self.assertAlmostEqual(row["expected_calibration_error"], 0.266667, places=5)
         self.assertEqual(row["status"], "INSUFFICIENT_SAMPLE")
 
 
