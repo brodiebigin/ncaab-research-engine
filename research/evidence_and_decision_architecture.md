@@ -24,6 +24,7 @@ Unknown is not neutral. An empty feed is not an all-clear. Conflicting sources r
 Verify D-I membership, opponent identity, aliases, game date, start time, venue, home/away/neutral status, tournament/event format, postponements, cancellations, reschedules, doubleheaders, and NCAA/ESPN/provider reconciliation. Exclude started games from pregame analysis. Keep source coverage and unresolved mismatches visible.
 
 ### 2. Team strength and style
+Collect offensive and defensive Four Factors (eFG%, turnover rate, offensive/defensive rebounding, free-throw rate) and shot-profile context when source coverage and freshness validate. Compare strengths to opponent defensive vulnerabilities with explicit sample and source metadata. Current Bart Torvik team-season factors are descriptive context only; they do not modify V1 margin, total, probability, or weights.
 Track adjusted offense/defense, tempo, opponent strength, Four Factors (effective FG%, turnover rate, offensive rebound rate, free-throw rate), shot distribution, rim/3-point profile, transition frequency, half-court efficiency, defensive scheme indicators, rebounding, foul rates, and recent form with regression toward season strength. Distinguish predictive pregame inputs from descriptive retrospective summaries.
 
 ### 3. Player, lineup, and rotation

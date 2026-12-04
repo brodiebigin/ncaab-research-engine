@@ -32,6 +32,7 @@ class DecisionEngineTests(unittest.TestCase):
         self.assertEqual(rows[0]["decision_tier"], "NOT_ELIGIBLE_FOR_OFFICIAL_CARD")
         self.assertIn("not proof of full player availability", rows[0]["decision_blockers"])
         self.assertIn("calibration", rows[0]["decision_blockers"])
+        self.assertIn("Four Factors profile unavailable", rows[0]["decision_blockers"])
 
     def test_disagreement_is_prioritized_and_stale_market_is_blocked(self):
         rows = build_decision_ledger(
@@ -97,6 +98,28 @@ class DecisionEngineTests(unittest.TestCase):
         self.assertEqual(rows[0]["schedule_game_id"], "ncaa-arkansas")
         self.assertEqual(rows[0]["v1_margin"], 5)
         self.assertEqual(rows[0]["research_status"], "PARTIAL_EVIDENCE_ONLY")
+
+    def test_does_not_join_reversed_home_away_orientation(self):
+        rows = build_decision_ledger(
+            [{
+                "game_id": "odds-oriented", "model_version": "original_baseline_v1",
+                "home_team": "Team A", "away_team": "Team B",
+                "expected_value_per_unit": 0.05, "captured_at": "2026-12-03T18:00:00+00:00",
+            }],
+            [{
+                "game_id": "schedule-reversed", "home_team": "Team B", "away_team": "Team A",
+                "qualitative_research_status": "PARTIAL_EVIDENCE_ONLY",
+            }],
+            [{
+                "game_id": "projection-reversed", "home_team": "Team B", "away_team": "Team A",
+                "pregame_eligible": True, "projected_margin_home": 7,
+            }],
+            "2026-12-03T18:10:00+00:00",
+        )
+        self.assertIsNone(rows[0]["schedule_game_id"])
+        self.assertIsNone(rows[0]["v1_margin"])
+        self.assertIn("No game-specific investigative dossier matched", rows[0]["decision_blockers"])
+        self.assertIn("No eligible pregame projection", rows[0]["decision_blockers"])
 
     def test_negative_ev_is_pass_and_missing_timestamp_is_unknown(self):
         rows = build_decision_ledger(

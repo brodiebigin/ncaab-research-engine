@@ -10,6 +10,7 @@ import pandas as pd
 
 from .config import DATA, REPORTS, TRACKER
 from collectors.torvik import fetch_ratings, validate_ratings
+from collectors.torvik_factors import fetch_team_factors, validate_team_factors
 from collectors.espn_injuries import fetch_injuries
 from collectors.availability_changes import fetch_availability_changes
 from collectors.investigative_research import build_investigative_research
@@ -370,6 +371,52 @@ def main():
                 status.append({"feed":"Bart Torvik ratings","status":"ERROR","rows":0,"detail":f"Live request failed; cache invalid: {str(cache_exc)[:120]}"})
         else:
             status.append({"feed":"Bart Torvik ratings","status":"ERROR","rows":0,"detail":str(exc)[:220]})
+
+    factors_lookup = {}
+    try:
+        team_factors = fetch_team_factors(season)
+        team_factors.to_csv(DATA / "team_factors.csv", index=False)
+        save_json(DATA / "team_factors_meta.json", {
+            "season": season, "fetched_at_utc": now.isoformat(),
+            "source": f"https://barttorvik.com/{season}_fffinal.csv",
+        })
+        factors_status = "OK"
+        factors_detail = "Free public Bart Torvik Four Factors export; team-season descriptive stats, not a V1 model adjustment."
+    except Exception as exc:
+        factors_meta_path = DATA / "team_factors_meta.json"
+        factors_cache_path = DATA / "team_factors.csv"
+        factors_detail = f"Live request failed: {str(exc)[:100]}"
+        if factors_meta_path.exists() and factors_cache_path.exists():
+            try:
+                meta = json.loads(factors_meta_path.read_text(encoding="utf-8"))
+                fetched = datetime.fromisoformat(meta["fetched_at_utc"].replace("Z", "+00:00"))
+                age_hours = (now - fetched).total_seconds() / 3600
+                if int(meta.get("season", 0)) == season and 0 <= age_hours <= 168:
+                    team_factors = validate_team_factors(pd.read_csv(factors_cache_path))
+                    factors_status = "CACHED" if age_hours <= 24 else "STALE_CACHE"
+                    factors_detail += f"; validated same-season cache aged {age_hours:.1f} hours."
+                else:
+                    team_factors = pd.DataFrame()
+                    factors_status = "ERROR"
+                    factors_detail += "; cache unavailable, wrong season, or older than 7 days."
+            except Exception as cache_exc:
+                team_factors = pd.DataFrame()
+                factors_status = "ERROR"
+                factors_detail += f"; cache invalid: {str(cache_exc)[:100]}"
+        else:
+            team_factors = pd.DataFrame()
+            factors_status = "ERROR"
+    if not team_factors.empty:
+        factors_lookup = {
+            _norm_team(row["team"]): row
+            for row in team_factors.to_dict("records")
+        }
+    status.append({
+        "feed": "Bart Torvik Four Factors",
+        "status": factors_status,
+        "rows": len(team_factors),
+        "detail": factors_detail,
+    })
 
     try:
         payload = fetch_day(slate_date.year, slate_date.month, slate_date.day)
@@ -761,7 +808,7 @@ def main():
     research_schedule_rows = enrich_schedule_context(schedule_rows, espn_schedule_rows)
     investigative_rows = build_investigative_research(
         research_schedule_rows, history_df.to_dict("records") if not history_df.empty else [],
-        availability_rows, lookup,
+        availability_rows, lookup, factors_lookup,
     )
     save_csv(REPORTS / "investigative_research.csv", investigative_rows)
     decision_ledger = build_decision_ledger(evaluations, investigative_rows, projections, now.isoformat())
