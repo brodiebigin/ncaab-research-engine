@@ -26,7 +26,7 @@ class CLVTests(unittest.TestCase):
             "game_id": "provider-1", "date": "2026-12-04T03:00:00Z",
             "home_team": home, "away_team": away, "book": "fanduel",
             "period": "ft", "market": market, "side": side, "line": line,
-            "odds": odds, "observed_at": "2026-12-04T02:50:00Z",
+            "odds": odds, "odds_format": "decimal", "observed_at": "2026-12-04T02:50:00Z",
         }
 
     def test_away_spread_clv_uses_selected_team_line(self):
@@ -51,6 +51,29 @@ class CLVTests(unittest.TestCase):
         updates, row = self._run(ticket, [self._history("total", "over", 146.5, 1.91)])
         self.assertEqual(updates, 1)
         self.assertAlmostEqual(float(row["clv"]), 2.0)
+
+    def test_cross_book_moneyline_clv_normalizes_mixed_odds_formats(self):
+        ticket = {
+            "date": "2026-12-03", "home_team": "Home U", "away_team": "Away U",
+            "market": "moneyline", "period": "ft", "side": "home",
+            "book": "UnavailableBook", "odds": -110, "odds_format": "american",
+        }
+        decimal = self._history("moneyline", "home", None, 2.0)
+        decimal["book"] = "BookDecimal"
+        american = self._history("moneyline", "home", None, -105)
+        american.update({"book": "BookAmerican", "odds_format": "american"})
+        updates, row = self._run(ticket, [decimal, american])
+        expected_close_probability = ((1 / 2.0) + (105 / 205)) / 2
+        expected_ticket_probability = 110 / 210
+        self.assertEqual(updates, 1)
+        self.assertEqual(row["closing_odds_format"], "MIXED")
+        self.assertTrue(pd.isna(row["closing_odds"]))
+        self.assertAlmostEqual(float(row["closing_implied_probability"]), expected_close_probability)
+        self.assertAlmostEqual(
+            float(row["clv"]),
+            expected_close_probability - expected_ticket_probability,
+            places=5,
+        )
 
     def test_moneyline_clv_compares_implied_probabilities(self):
         ticket = {

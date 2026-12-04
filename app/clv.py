@@ -156,10 +156,27 @@ def _latest_closing_snapshot(ticket, history, now_utc):
             latest_by_book[key] = row
     selected = list(latest_by_book.values())
     lines = [float(r["line"]) for r in selected if pd.notna(r.get("line"))]
-    prices = [float(r["odds"]) for r in selected if pd.notna(r.get("odds"))]
+    valid_prices = [
+        (float(r["odds"]), str(r.get("odds_format", "american")).lower())
+        for r in selected if pd.notna(r.get("odds"))
+    ]
+    implied_prices = [
+        _implied_probability(price, odds_format)
+        for price, odds_format in valid_prices
+    ]
+    implied_prices = [p for p in implied_prices if p is not None]
+    formats = {odds_format for _, odds_format in valid_prices}
+    # Raw prices are comparable only within one odds format. Cross-book CLV
+    # uses the median implied probability, which is format-independent.
+    homogeneous_price = (
+        float(pd.Series([price for price, _ in valid_prices]).median())
+        if valid_prices and len(formats) == 1 else None
+    )
     return {
         "closing_line": float(pd.Series(lines).median()) if lines else None,
-        "closing_odds": float(pd.Series(prices).median()) if prices else None,
+        "closing_odds": homogeneous_price,
+        "closing_odds_format": next(iter(formats)) if len(formats) == 1 else ("MIXED" if formats else None),
+        "closing_implied_probability": float(pd.Series(implied_prices).median()) if implied_prices else None,
         "closing_snapshot_at": max(r["_observed"] for r in selected).isoformat(),
         "closing_book": str(ticket.get("book") or "cross-book median"),
         "game_start_utc": selected[0]["_start"].isoformat(),
@@ -174,7 +191,7 @@ def update_clv_file(path: Path, history_path: Path, now_utc=None):
     if tickets.empty or history.empty:
         return 0
     now_utc = now_utc or datetime.now(timezone.utc)
-    for col in ("closing_line", "closing_odds", "closing_snapshot_at", "closing_book", "clv", "clv_type"):
+    for col in ("closing_line", "closing_odds", "closing_odds_format", "closing_implied_probability", "closing_snapshot_at", "closing_book", "clv", "clv_type"):
         if col not in tickets.columns:
             tickets[col] = pd.NA
 
@@ -201,10 +218,10 @@ def update_clv_file(path: Path, history_path: Path, now_utc=None):
             elif side == "under":
                 clv, clv_type = bet_line - close_line, "points"
         elif market in ("moneyline", "ml"):
-            if snapshot["closing_odds"] is None or pd.isna(ticket.get("odds")):
+            if snapshot["closing_implied_probability"] is None or pd.isna(ticket.get("odds")):
                 continue
             ticket_prob = _implied_probability(ticket.get("odds"), ticket.get("odds_format", "american"))
-            close_prob = _implied_probability(snapshot["closing_odds"], "decimal")
+            close_prob = snapshot["closing_implied_probability"]
             if ticket_prob is not None and close_prob is not None:
                 clv, clv_type = close_prob - ticket_prob, "raw_implied_probability"
         if clv is None:
