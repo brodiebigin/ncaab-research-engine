@@ -145,16 +145,28 @@ def load_census_places(session=requests):
     response = session.get(CENSUS_URL, headers={"User-Agent": USER_AGENT}, timeout=120)
     response.raise_for_status()
     places = parse_census_gazetteer_zip(response.content)
-    subdivisions_response = session.get(
-        CENSUS_COSUBS_URL, headers={"User-Agent": USER_AGENT}, timeout=120
-    )
-    subdivisions_response.raise_for_status()
-    subdivisions = parse_census_gazetteer_zip(
-        subdivisions_response.content,
-        source="US_CENSUS_2024_GAZETTEER_COUNTY_SUBDIVISION_INTERNAL_POINT",
-    )
-    for key, point in subdivisions.items():
-        places.setdefault(key, point)
+    try:
+        subdivisions_response = session.get(
+            CENSUS_COSUBS_URL, headers={"User-Agent": USER_AGENT}, timeout=120
+        )
+        subdivisions_response.raise_for_status()
+        subdivisions = parse_census_gazetteer_zip(
+            subdivisions_response.content,
+            source="US_CENSUS_2024_GAZETTEER_COUNTY_SUBDIVISION_INTERNAL_POINT",
+        )
+        for key, point in subdivisions.items():
+            places.setdefault(key, point)
+        places["__meta__"] = {
+            "county_subdivisions_status": "OK",
+            "county_subdivisions_places": len(subdivisions),
+        }
+    except Exception as exc:
+        # Preserve the working Places geocoder if the optional town fallback is down.
+        places["__meta__"] = {
+            "county_subdivisions_status": "UNAVAILABLE",
+            "county_subdivisions_places": 0,
+            "county_subdivisions_error": str(exc)[:160],
+        }
     return places
 
 
@@ -176,6 +188,7 @@ def load_curated_venue_places(session=requests):
             "latitude": lat, "longitude": lon,
             "source": "SPORTSDATAVERSE_CURATED_VENUE_PLACE",
             "matched_place": city,
+            "geo_note": str(row.get("note") or "").strip(),
             "country": row.get("country"),
         }
     return places
@@ -199,7 +212,8 @@ def load_curated_venue_overrides(session=requests):
         overrides[venue_id] = {
             "latitude": lat, "longitude": lon,
             "source": "SPORTSDATAVERSE_CURATED_EXACT_VENUE",
-            "matched_place": str(row.get("city") or row.get("note") or venue_id),
+            "matched_place": str(row.get("city") or venue_id),
+            "geo_note": str(row.get("note") or "").strip(),
         }
     return overrides
 
@@ -333,6 +347,7 @@ def build_travel_context(games, schedule, census_places, timezone_finder=None, v
             "travel_time_status": "NOT_AVAILABLE_NO_VERIFIED_ROUTING_DATA",
             "venue_geo_source": destination["source"],
             "venue_geo_place": destination.get("matched_place"),
+            "venue_geo_note": destination.get("geo_note"),
             "venue_timezone": destination_tz,
             "venue_local_tip_time": venue_local_tip,
             "tip_time_basis": (
@@ -345,6 +360,8 @@ def build_travel_context(games, schedule, census_places, timezone_finder=None, v
             "away_origin_city": None,
             "home_origin_venue_id": None,
             "away_origin_venue_id": None,
+            "home_origin_geo_note": None,
+            "away_origin_geo_note": None,
             "home_origin_state": None,
             "away_origin_state": None,
             "home_origin_timezone": None,
@@ -378,9 +395,10 @@ def build_travel_context(games, schedule, census_places, timezone_finder=None, v
             result[f"{side}_origin_state"] = origin["state"]
             result[f"{side}_origin_timezone"] = origin_tz
             result[f"{side}_origin_geo_source"] = origin_point["source"]
+            result[f"{side}_origin_geo_note"] = origin_point.get("geo_note")
             result[f"{side}_timezone_shift_hours"] = shift
         if result["home_travel_distance_km"] is not None and result["away_travel_distance_km"] is not None:
-            result["travel_assessment"] = "CITY_CENTROID_DISTANCE_CONTEXT"
+            result["travel_assessment"] = "VERIFIED_GEO_POINT_DISTANCE_CONTEXT"
             rows_with_both += 1
         elif result["home_travel_distance_km"] is not None or result["away_travel_distance_km"] is not None:
             result["travel_assessment"] = "PARTIAL_HOME_OR_AWAY_TRAVEL_CONTEXT"
@@ -412,7 +430,9 @@ def fetch_travel_context(games, season=None):
     except Exception:
         overrides = {}
     finder = TimezoneFinder(in_memory=True) if TimezoneFinder is not None else None
+    geo_source_meta = places.pop("__meta__", {})
     lookup, meta = build_travel_context(games, schedule, places, finder, overrides)
+    meta.update(geo_source_meta)
     meta["curated_place_points"] = len(curated_places)
     meta["exact_venue_overrides"] = len(overrides)
     return lookup, meta
