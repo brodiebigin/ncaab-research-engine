@@ -313,13 +313,18 @@ def build_odds_matchup_summary(odds_rows):
 
 def canonicalize_odds_rows_to_schedule(odds_rows, schedule_rows, pair_to_ids):
     """Unify duplicate provider IDs and orient quotes to canonical schedule home/away."""
-    schedule_by_pair = {}
+    schedule_candidates = {}
     for game in schedule_rows or []:
         key = (_schedule_date_key(game), tuple(sorted((
             _norm_team(game.get("home_team", "")), _norm_team(game.get("away_team", ""))
         ))))
         if all(key[1]):
-            schedule_by_pair[key] = game
+            schedule_candidates.setdefault(key, []).append(game)
+    # Never pick an arbitrary orientation when the canonical schedule itself
+    # contains multiple rows for the same date/matchup.
+    schedule_by_pair = {
+        key: games[0] for key, games in schedule_candidates.items() if len(games) == 1
+    }
 
     output = []
     for source in odds_rows or []:
@@ -336,8 +341,13 @@ def canonicalize_odds_rows_to_schedule(odds_rows, schedule_rows, pair_to_ids):
             row["game_id"] = ids[0]
         schedule_game = schedule_by_pair.get(key)
         if schedule_game:
+            row["schedule_alignment_status"] = "UNIQUE_SCHEDULE_MATCHUP"
             output.extend(align_odds_rows_to_game(schedule_game, [row]))
         else:
+            if key in schedule_candidates and len(schedule_candidates[key]) > 1:
+                row["schedule_alignment_status"] = "AMBIGUOUS_SCHEDULE_MATCHUP"
+            else:
+                row["schedule_alignment_status"] = "NO_SCHEDULE_MATCHUP"
             output.append(row)
     return output
 
