@@ -290,6 +290,17 @@ def build_team_four_factors(
     return result.reset_index(drop=True)
 
 
+def _parse_release_timestamp(value: str) -> datetime:
+    """Parse SportsDataverse timestamps as Eastern local time or preserve explicit offsets."""
+    raw_timestamp = str(value).strip().splitlines()[0].strip()
+    if raw_timestamp.upper().endswith((" EST", " EDT")):
+        raw_timestamp = raw_timestamp.rsplit(" ", 1)[0].strip()
+    parsed_timestamp = pd.to_datetime(raw_timestamp, errors="raise")
+    if parsed_timestamp.tzinfo is None:
+        parsed_timestamp = parsed_timestamp.tz_localize("America/New_York")
+    return parsed_timestamp.tz_convert("UTC").to_pydatetime()
+
+
 def fetch_team_four_factors(
     season: int, now: datetime | None = None, max_age_hours: float = 48.0,
     minimum_games: int = 2,
@@ -307,17 +318,7 @@ def fetch_team_four_factors(
     if not timestamp_text:
         raise ValueError("SportsDataverse team-box release timestamp sidecar is empty")
     try:
-        raw_timestamp = timestamp_text.splitlines()[0].strip()
-        # The publisher currently appends the ambiguous EST/EDT abbreviation
-        # rather than an offset. Strip it and localize by date in New York.
-        if raw_timestamp.upper().endswith((" EST", " EDT")):
-            raw_timestamp = raw_timestamp.rsplit(" ", 1)[0].strip()
-        parsed_timestamp = pd.to_datetime(raw_timestamp, errors="raise")
-        # Naive publisher timestamps use America/New_York; explicit offsets
-        # are retained. Both paths are normalized to UTC below.
-        if parsed_timestamp.tzinfo is None:
-            parsed_timestamp = parsed_timestamp.tz_localize("America/New_York")
-        updated = parsed_timestamp.tz_convert("UTC").to_pydatetime()
+        updated = _parse_release_timestamp(timestamp_text)
     except Exception as exc:
         raise ValueError(f"Invalid SportsDataverse release timestamp sidecar: {timestamp_text[:80]}") from exc
     age_hours = (current - updated).total_seconds() / 3600.0
