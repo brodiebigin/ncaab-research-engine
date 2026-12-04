@@ -298,3 +298,33 @@ No model weights, probability calibration, official-card gates or V1/V2 promotio
 ## Integrated pipeline verification request — December 4, 2026
 
 A tagged full daily run is requested after the secondary odds fallback and injury provenance changes. It must validate report generation, candidate discovery, stale-primary behavior, secondary-key visibility, and saved research artifacts. If THE_ODDS_API_KEY is not configured, the report must show the fallback as not configured rather than implying live redundancy. A successful unit-test-only run does not count as full integration verification.
+
+## Final integrated verification — December 4, 2026, 22:09 UTC
+
+Tagged production workflow #1651 (`5e754fe6`) completed successfully. All steps passed: dependency installation, unit tests, full daily research generation, report artifact publication, and commit of generated data/report snapshots. The artifact `ncaab-daily-research-report` was published and retained through 2026-12-18. The generated report and data are committed on main at `66a69d7bd38d992b2f0d879c12098bbdad452c24`.
+
+### What the integrated run verified
+
+- 21 NCAA D-I schedule rows reconciled with 21 ESPN rows, zero discrepancies; 21/21 venue metadata and neutral-site statuses were known.
+- 18 matchups had HoopsAPI rows, but the feed was in a six-hour HTTP 429 cooldown; the retained same-slate quote cache was 5.3 hours old and therefore stale for decision use.
+- The Odds API fallback was correctly reported `NOT_CONFIGURED` because `THE_ODDS_API_KEY` was not present in the Actions environment. No live independent price fallback was established.
+- Market-quality status was `STALE`; 1,994 retained quote rows do not mean 1,994 current prices. Three scheduled games had no odds coverage.
+- 17 games were pregame projection-eligible; three opponents were correctly classified outside NCAA D-I and not projected; one game had already started.
+- ESPN injuries returned an empty feed, explicitly treated as unknown coverage. Tip-Off Status returned 12 selected-conference alert entries; none triggered automatic player adjustments.
+- Candidate funnel: 961 PASS, 374 DISAGREEMENT_REVIEW, 303 WATCHLIST_REPRICE_REQUIRED. There were no B_TIER_RESEARCH rows because the available prices were stale. No official recommendations were authorized.
+- Current V2 Four-Factor matchup version has zero settled outcomes. The older interaction V2 comparison has 22 paired settled games; V1 has 24. V1 margin MAE 9.840 vs interaction V2 9.816 (paired 95% interval for V2-minus-V1: -0.033 to +0.037); total MAE 9.769 vs 11.245 (paired interval: +0.019 to +1.796). This does not demonstrate a V2 improvement.
+- Walk-forward probability calibration remains `INSUFFICIENT_PRIOR_HISTORY` across full-game and H1 groups (100 prior observations required; 22 current matched observations per full-game market and 21–22 H1). Model-market CLV summary remains empty: no qualifying same-book near-tip close snapshots were captured.
+
+### Release decision
+
+**Engineering pipeline: operational and integrated-run verified. Model release: NO-GO for V2 promotion or official betting authorization.** V1 remains the production projection baseline; V2 remains shadow/diagnostic. This is not a code-build failure: it is the correct fail-closed outcome given stale market prices, missing secondary API credentials, inadequate probability-calibration samples, zero settled outcomes for the current V2 Four-Factor version, no qualifying CLV observations, and incomplete authoritative availability coverage.
+
+### Remaining external evidence dependencies
+
+1. Add `THE_ODDS_API_KEY` as a GitHub Actions repository secret, then run a tagged daily workflow to verify independent live pricing. The GitHub integration available to this session cannot create or inspect repository secrets.
+2. Restore primary odds-provider availability or allow its six-hour cooldown to expire; verify a new provider-timestamped quote capture before considering prices actionable.
+3. Accumulate prospective timestamped predictions, paired market prices and near-close snapshots. No code change can create historical close observations retroactively.
+4. Accumulate at least 100 prior settled observations per probability market/period before calibration review; this is a minimum review gate, not automatic promotion.
+5. Add authoritative, timestamped team/conference/player availability sources and validate player identity, role, and expected minutes before impact adjustments.
+
+Do not describe the project as a calibrated positive-EV betting model until these evidence gates are met. The current production run demonstrates the system can collect, classify, report, and fail closed—not that its picks are profitable.
