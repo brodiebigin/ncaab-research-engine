@@ -186,7 +186,7 @@ def evaluate_backtest(schedule_path: Path, projection_path: Path):
 def _tip_time_bucket(value) -> str:
     """Classify the explicitly listed clock time without substring heuristics."""
     text = str(value or "").strip().upper()
-    match = re.search(r"(?<!\\d)(\\d{1,2}):([0-5]\\d)\\s*([AP]M)?", text)
+    match = re.search(r"(?<!\d)(\d{1,2}):([0-5]\d)\s*([AP]M)?", text)
     if not match:
         return "UNKNOWN"
     hour = int(match.group(1))
