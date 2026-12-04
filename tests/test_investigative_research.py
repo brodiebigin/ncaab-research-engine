@@ -45,6 +45,28 @@ class InvestigativeResearchTests(unittest.TestCase):
         self.assertEqual(row["availability_alert_count"], 1)
         self.assertIn("Player X", row["availability_alerts"])
 
+    def test_comparable_opponents_use_current_season_style_profiles(self):
+        game = {"date": "12/03/2026", "tip_time": "7:00 PM ET",
+                "home_team": "Home U", "away_team": "Target Opp"}
+        ratings = {
+            "target opp": {"adjoe": 110, "adjde": 95, "adjt": 68},
+            "similar opp": {"adjoe": 111, "adjde": 96, "adjt": 69},
+            "different opp": {"adjoe": 95, "adjde": 110, "adjt": 60},
+        }
+        history = [
+            {"date": "12/01/2026", "tip_time": "7:00 PM ET",
+             "home_team": "Home U", "away_team": "Similar Opp",
+             "home_score": 80, "away_score": 70, "status": "STATUS_FINAL"},
+            {"date": "11/29/2026", "tip_time": "7:00 PM ET",
+             "home_team": "Different Opp", "away_team": "Home U",
+             "home_score": 90, "away_score": 65, "status": "STATUS_FINAL"},
+        ]
+        row = build_investigative_research([game], history, [], ratings)[0]
+        self.assertEqual(row["home_vs_opponents_similar_to_away_style_count"], 1)
+        self.assertEqual(row["home_vs_similar_style_record"], "1-0")
+        self.assertEqual(row["home_vs_similar_style_avg_margin"], 10.0)
+        self.assertIn("Similar Opp", row["home_comparable_opponent_results"])
+
 
 if __name__ == "__main__":
     unittest.main()
