@@ -991,7 +991,7 @@ def evaluate_first_half_market_probability_history(
         return empty_detail, empty_summary
     required_results = {
         "event_id", "date", "home_team", "away_team",
-        "home_first_half_score", "away_first_half_score",
+        "home_first_half_score", "away_first_half_score", "score_basis",
     }
     if not required_results.issubset(results.columns):
         return empty_detail, empty_summary
@@ -1004,6 +1004,9 @@ def evaluate_first_half_market_probability_history(
     # supplied. Relabel only this isolated H1 subset for that internal call.
     market["period"] = "ft"
 
+    results = results[results["score_basis"].astype(str) == "ESPN_PERIOD_1_FIRST_HALF_ONLY"].copy()
+    if results.empty:
+        return empty_detail, empty_summary
     results["event_id"] = results["event_id"].astype(str).str.strip()
     results = results[results["event_id"].ne("")].copy()
     if "observed_at_utc" in results.columns:
