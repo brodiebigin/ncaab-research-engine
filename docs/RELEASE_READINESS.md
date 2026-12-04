@@ -1,5 +1,22 @@
 # Release Readiness — December 4, 2026
 
+## Current mainline validation snapshot — December 4, 2026
+
+The latest full production research run after the historical venue and midnight-join fixes was run **#1543** (workflow conclusion: success). Its key model-evaluation results are:
+
+- **Venue-aware walk-forward sample:** 1,238 settled games from the public daily Torvik archive, using only the prior Eastern calendar day's post-game ratings snapshot. ESPN matched 1,503 of 1,811 settled schedule rows; five games required a near-midnight date rollover match. Unknown neutral-site status remains excluded (308 schedule rows unknown; 48 otherwise eligible games excluded for unknown venue).
+- **V1 vs V2 interaction:** V1 margin MAE 11.584; V2 margin MAE 11.537 (only 0.047 points better). After matching home-court treatment, V2's total-MAE difference is 0.000 (95% CI -0.007 to +0.008). The interaction feature is not a meaningful demonstrated improvement.
+- **Walk-forward home-court residual correction:** margin MAE 11.443 vs V1 11.584 (improvement 0.142; paired 95% CI 0.038 to 0.246 points), but winner accuracy falls from 73.7% to 72.5%. Keep this diagnostic shadow-only.
+- **Walk-forward linear margin calibration:** prior-date-only, 50%-shrunk OLS calibration reduces V1 margin MAE to 10.466 (improvement 1.118; paired 95% CI 0.920 to 1.318) and V2 margin MAE to 10.445 (improvement 1.092; paired 95% CI 0.894 to 1.286). This is a promising margin-forecast calibration result, not evidence of betting profitability or market edge. It remains evaluation-only pending prospective shadow validation.
+- **Four-Factor ablation:** only 22 settled paired games; confidence intervals still include zero. No production feature promotion.
+- **Player-minute baseline:** 21,244 forecasts across 1,211 target games; season-to-date mean MAE 5.264 minutes and last-five mean MAE 5.252 minutes. Difference is negligible; provider logs are not timestamped historical snapshots, so minutes remain exploratory and do not adjust projections.
+- **Market validation:** no qualifying same-book near-close pre-tip observations in the strict CLV archive. Betting ROI, CLV, and positive-EV claims remain unverified.
+
+**Release decision:** V1 remains the production projection baseline. V2 interaction, HCA correction, and linear margin calibration remain separate shadow/evaluation diagnostics. Do not promote a model or authorize wagers from margin MAE alone. Keep the full-game/H1 market, injury, and official-pick guardrails active.
+
+The SportsDataverse player-box release-sidecar change (PR #138) is merged to avoid unauthenticated GitHub Releases API rate limits; a post-merge full daily run is still required to verify that direct asset download path end-to-end.
+
+
 ## Operational status
 
 The automated research pipeline is operational on the repository's main branch.
@@ -15,9 +32,9 @@ The automated research pipeline is operational on the repository's main branch.
 
 **V1 remains the production projection baseline. V2 remains shadow-only.**
 
-This is deliberate. The earlier V2 interaction model has only 22 paired settled games, with essentially tied margin MAE and worse total MAE than V1. The new Four Factors V2 version has no eligible settled games in the strict as-of archive yet. The 1,811 older settled games predate the first archived pre-tip ratings snapshot and cannot be backfilled without future-data leakage.
+This is deliberate. The strict timestamped projection archive still contains only 24 settled V1 games and 22 paired V2 games, which is too small for robust model-selection conclusions. Separately, the public dated Torvik archive now enables a larger 1,238-game prior-day walk-forward projection replay. V2's interaction feature is only 0.047 points better on margin MAE and shows no apples-to-apples total improvement. The linear margin calibration overlay improves historical margin MAE, but it is evaluation-only and must be shadow-tested prospectively before any promotion discussion.
 
-The new walk-forward process is now collecting the evidence required for a valid future comparison. A 100-game threshold is the minimum review gate for calibration/promotion discussions, not a promise of profitability or an automatic promotion rule.
+A 100-game threshold is a minimum review gate for calibration discussions, not a promise of profitability or an automatic promotion rule. Market-level validation, CLV, probability calibration, and prospective results remain required.
 
 ## Guardrails that remain active
 
@@ -33,7 +50,10 @@ The new walk-forward process is now collecting the evidence required for a valid
 
 | Domain | Status | Release consequence |
 |---|---|---|
-| Timestamped V1/V2 replay | Operational; accumulating eligible settled games | No performance conclusion until sample grows |
+| Timestamped pre-tip V1/V2 archive | Operational; 24 V1 and 22 paired V2 settled projections | Too small for robust model comparison; separate 1,238-game prior-day Torvik replay is diagnostic only |
+| Walk-forward margin calibration | Prior-date-only OLS overlay, 50% shrinkage, 100-game minimum, +/-5-point cap; improves MAE in current replay | Shadow-only; no production projection changes until prospective validation |
+| Venue-aware Torvik replay | 1,238 games; 1,503/1,811 ESPN schedule matches; 5 midnight rollovers | 308 neutral-site statuses remain unknown; 48 otherwise eligible games excluded |
+| CLV / betting ROI | No qualifying near-close same-book pre-tip sample | No verified CLV, ROI, or positive-EV claims |
 | Probability calibration | Insufficient sample (prior archive: 22 observations per market) | No calibration claims or model-weight tuning |
 | Four Factors coverage | Partial (363 of 365 rated teams in latest source audit) | Missing teams remain unknown; V2 stays shadow-only |
 | Player availability | Sparse public coverage; player profiles are descriptive; player-minute baseline evaluation is exploratory and not timestamped-as-of | No automatic injury point adjustment or expected-minutes use until source timing and out-of-sample performance are validated |
