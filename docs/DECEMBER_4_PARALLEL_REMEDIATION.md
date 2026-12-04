@@ -25,3 +25,13 @@
 ## Release decision
 
 The repository pipeline is operational, but the research evidence is not yet sufficient for V2 production promotion or official betting authorization. A successful Actions run proves software execution, not calibration, market edge, completed qualitative handicapping, or profitability. The next full run must refresh all available feeds, preserve unavailable/stale states, freeze eligible pregame V1/V2 predictions, and publish the complete diagnostic report.
+
+## Implemented engineering fix — per-quote odds-cache freshness
+
+The odds-cache reader previously validated the newest timestamp in a CSV but returned every row in that file. A fresh quote could therefore allow stale, invalid-timestamp, or future-dated rows from the same cache file to flow downstream. The cache reader now validates each row independently against the requested age window, returns only valid fresh quotes, and reports accepted/rejected row counts. Daily feed status details surface the rejected count for both normal cache reuse and stale fallback. Regression tests cover mixed-age rows, invalid timestamps, and future timestamps.
+
+- Code: `collectors/odds_cache.py`
+- Tests: `tests/test_odds_cache_row_freshness.py`
+- Report integration: `app/daily.py`
+- Initial post-fix unit-test run #1619: passed (the new regression test file is included in the next queued test run).
+- Full pipeline validation: scheduled by the following `[daily-run]` commit; results must be checked before marking the integration verified.
