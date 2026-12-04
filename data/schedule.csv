@@ -21,10 +21,10 @@ game_id,date,tip_time,home_team,away_team,venue,neutral_site,status,home_score,a
 6655975,12/03/2026,8:00 PM ET,Howard,Grambling,,,final,81,71,NCAA.com scoreboard via ncaa-api.henrygd.me
 6650162,12/03/2026,8:30 PM ET,Southern Utah,Idaho St.,,,final,70,86,NCAA.com scoreboard via ncaa-api.henrygd.me
 6652431,12/03/2026,9:00 PM ET,Utah Tech,Weber St.,,,final,82,77,NCAA.com scoreboard via ncaa-api.henrygd.me
-6653695,12/03/2026,9:30 PM ET,CSU Bakersfield,UC Santa Barbara,,,live,70,67,NCAA.com scoreboard via ncaa-api.henrygd.me
-6649129,12/03/2026,10:00 PM ET,Cal St. Fullerton,Sacramento St.,,,live,70,66,NCAA.com scoreboard via ncaa-api.henrygd.me
-6651754,12/03/2026,10:00 PM ET,CSUN,Cal Poly,,,live,86,72,NCAA.com scoreboard via ncaa-api.henrygd.me
-6653424,12/03/2026,10:00 PM ET,Long Beach St.,Utah Valley,,,live,61,62,NCAA.com scoreboard via ncaa-api.henrygd.me
-6654401,12/03/2026,10:00 PM ET,UC Irvine,UC Riverside,,,live,71,55,NCAA.com scoreboard via ncaa-api.henrygd.me
-6655015,12/03/2026,10:00 PM ET,Portland St.,Eastern Wash.,,,live,67,49,NCAA.com scoreboard via ncaa-api.henrygd.me
-6648948,12/03/2026,10:30 PM ET,UC San Diego,California Baptist,,,live,41,43,NCAA.com scoreboard via ncaa-api.henrygd.me
+6653695,12/03/2026,9:30 PM ET,CSU Bakersfield,UC Santa Barbara,,,final,72,67,NCAA.com scoreboard via ncaa-api.henrygd.me
+6649129,12/03/2026,10:00 PM ET,Cal St. Fullerton,Sacramento St.,,,live,77,73,NCAA.com scoreboard via ncaa-api.henrygd.me
+6651754,12/03/2026,10:00 PM ET,CSUN,Cal Poly,,,live,92,83,NCAA.com scoreboard via ncaa-api.henrygd.me
+6653424,12/03/2026,10:00 PM ET,Long Beach St.,Utah Valley,,,live,71,66,NCAA.com scoreboard via ncaa-api.henrygd.me
+6654401,12/03/2026,10:00 PM ET,UC Irvine,UC Riverside,,,live,75,66,NCAA.com scoreboard via ncaa-api.henrygd.me
+6655015,12/03/2026,10:00 PM ET,Portland St.,Eastern Wash.,,,live,72,60,NCAA.com scoreboard via ncaa-api.henrygd.me
+6648948,12/03/2026,10:30 PM ET,UC San Diego,California Baptist,,,live,43,45,NCAA.com scoreboard via ncaa-api.henrygd.me
