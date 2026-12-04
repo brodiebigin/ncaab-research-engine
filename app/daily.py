@@ -22,6 +22,7 @@ from collectors.investigative_research import build_investigative_research
 from collectors.travel_context import fetch_travel_context
 from .decision_engine import build_decision_ledger
 from collectors.hoopsapi import fetch_games, normalize_odds, filter_odds_rows_to_date
+from collectors.the_odds_api import fetch_odds as fetch_secondary_odds
 from collectors.odds_cache import load_same_day_odds, load_odds_attempt, save_odds_attempt
 from collectors.playbook import (
     fetch_splits, load_splits_cache, save_splits_cache,
@@ -1251,6 +1252,59 @@ def main():
                 odds_rows = []
                 status_name = "RATE_LIMITED_COOLDOWN" if "RATE_LIMITED" in fetch_error else "ERROR_COOLDOWN" if "cooldown" in fetch_error.lower() else "ERROR"
                 status.append({"feed":"HoopsAPI odds","status":status_name,"rows":0,"detail":(fetch_error + " No usable same-slate cache.")[:220]})
+
+    # Secondary live provider: use only when the primary has no usable
+    # quotes for this slate. Preserve bookmaker update timestamps and American
+    # odds; do not label request time as quote time.
+    secondary_key = os.getenv("THE_ODDS_API_KEY", "")
+    if not odds_rows and secondary_key:
+        try:
+            secondary_rows, secondary_meta = fetch_secondary_odds(
+                secondary_key, target_slate_date, timezone_name="America/New_York"
+            )
+            secondary_rows = filter_odds_rows_to_date(secondary_rows, target_slate_date)
+            if secondary_rows:
+                odds_rows = secondary_rows
+                odds_fetched_live = True
+                secondary_frame = pd.DataFrame(odds_rows)
+                games = (
+                    secondary_frame[["game_id", "date", "home_team", "away_team"]]
+                    .drop_duplicates("game_id").to_dict("records")
+                )
+                save_csv(DATA / "odds_secondary.csv", odds_rows)
+                save_json(DATA / "odds_secondary_meta.json", secondary_meta)
+                status.append({
+                    "feed": "The Odds API secondary odds",
+                    "status": "OK",
+                    "rows": len(odds_rows),
+                    "detail": (
+                        f"Primary provider supplied no usable quotes. Secondary provider "
+                        f"returned {secondary_meta.get('events_returned', 0)} events and "
+                        f"{len(odds_rows)} quote rows. Bookmaker market-update timestamps "
+                        "are retained; verify freshness per quote."
+                    ),
+                })
+            else:
+                status.append({
+                    "feed": "The Odds API secondary odds",
+                    "status": secondary_meta.get("status", "EMPTY"),
+                    "rows": 0,
+                    "detail": "Secondary provider returned no usable quotes for the requested Eastern slate date.",
+                })
+        except Exception as secondary_exc:
+            status.append({
+                "feed": "The Odds API secondary odds",
+                "status": "ERROR",
+                "rows": 0,
+                "detail": f"Secondary live odds unavailable: {str(secondary_exc)[:180]}",
+            })
+    elif not odds_rows:
+        status.append({
+            "feed": "The Odds API secondary odds",
+            "status": "NOT_CONFIGURED",
+            "rows": 0,
+            "detail": "Set THE_ODDS_API_KEY in GitHub Actions secrets to enable independent live fallback pricing.",
+        })
 
     # HoopsAPI prices are decimal. Older same-day CSV caches predate the
     # explicit odds_format column, so normalize them before EV calculations.
