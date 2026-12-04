@@ -120,7 +120,7 @@ class ESPNPlayerBoxTests(unittest.TestCase):
             build_player_profiles(clean, team_box), 2027, minimum_rows=5
         )
         star = profiles.loc[profiles["player_id"].eq("1")].iloc[0]
-        self.assertIsNone(star["usage"])
+        self.assertTrue(pd.isna(star["usage"]))
         self.assertGreater(star["usage_raw"], 100)
         self.assertEqual(star["usage_quality"], "OUT_OF_RANGE")
         self.assertEqual(star["uses_per40"], 63.76)
