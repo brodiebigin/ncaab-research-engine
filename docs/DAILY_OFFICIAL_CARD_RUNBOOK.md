@@ -1,0 +1,43 @@
+# Daily NCAA Official-Card Runbook
+
+## Purpose
+
+Use this procedure to generate the current full-slate research package and evaluate whether any V1 recommendation clears the existing evidence gates. This is a decision-support workflow, not an automatic betting authorization.
+
+## Run the pipeline
+
+1. Open **Actions → Daily NCAAB Research** in this repository.
+2. Select **Run workflow**, choose the `main` branch, and confirm.
+3. Wait for the `research` job to complete. The job runs unit tests, generates the daily research package, publishes the report artifact, and commits data snapshots/report outputs.
+4. Open the completed run and download the `ncaab-daily-research-report` artifact, or inspect `reports/generated/daily_report.md` on main.
+
+A main-branch code push whose commit message contains `[daily-run]` also executes the full collection/generation path. Ordinary code pushes run tests only.
+
+## Required outputs to inspect
+
+- `reports/generated/daily_report.md`: full schedule, data health, market coverage/freshness, research and decision summary.
+- `reports/generated/decision_ledger.csv`: one row per V1 market evaluation, including quoted book/line/odds, provider capture time, quote age, raw model EV, quality checks, blockers, and authorization flag.
+- `reports/experimental/*_v1_v2_shadow_predictions.csv`: separate V2 shadow predictions; never merge these into the V1 official card.
+- `tracker/official_picks.csv`: persistent official-pick tracking. Only record a wager as official after it is explicitly approved and its exact book, line, odds, timestamp, and stake are captured.
+
+## Official-card release rules
+
+- V1 is the production projection baseline. V2 and diagnostic overlays remain shadow/evaluation-only until prospective evidence supports promotion.
+- Treat a price as actionable only when its sportsbook/provider capture timestamp is present, its quote is no more than 45 minutes old at decision time, and the exact market/side/line is corroborated by market-quality checks.
+- Missing or empty injury feeds mean availability is unknown, not that all players are healthy.
+- A raw model EV screen is not a calibrated betting edge. Do not authorize a wager while probability calibration, availability/rotation review, or required source-backed game research remains unresolved.
+- Missing schedule, venue, market, or projection coverage must be called out; never silently drop a game.
+- If any required evidence gate fails, publish **PASS / NO OFFICIAL BET** for that candidate or slate. Keep research leans separate as B-tier/watchlist and track them at 0 official units unless the user confirms a placed wager.
+
+## Current release status — December 4, 2026
+
+- Pipeline generation and CI are operational; the December 4 full run #1622 succeeded.
+- V1 remains the production baseline; V2 remains shadow-only.
+- The current strict timestamped archive has 24 settled V1 observations and 22 paired V2 observations. This is insufficient for robust probability calibration or model selection.
+- No qualifying same-book near-close pre-tip CLV sample is established.
+- Player-minute forecasts and player-box ingestion are descriptive/exploratory; they do not establish timestamped availability or validated player-impact adjustments.
+- Therefore the pipeline is ready to generate the research package, but the current evidence does **not** support automatic official-bet authorization. A PASS is a valid and expected outcome until those gates are met.
+
+## Postgame
+
+Grade official recommendations separately from B-tier research and user-placed wagers. Preserve the pregame price and timestamp, final result, closing price where available, CLV, units, and reason for any override. Never backfill a pregame quote or claim CLV without a timestamped source record.
