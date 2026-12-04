@@ -80,7 +80,8 @@ def render_report(path: Path, games, odds, projections, evaluations, splits, div
         _table(investigative_research or []),
         "Full CSV: reports/investigative_research.csv. Unknown fields must be researched; they must not be interpreted as neutral or all-clear.",
         "## Required qualitative handicapping protocol", "Complete the source-backed injury, travel, tip-time, comparable-matchup, coaching/tactical, schedule, and market review for every game using research/qualitative_research_protocol.md. A projection or positive EV row alone does not mean a game is fully handicapped.", "",
-        "## Integrated decision engine — research queue, not betting card",
+        "## Candidate discovery and official decision gates
+Candidate discovery is intentionally separate from official approval. `B_TIER_RESEARCH` preserves a positive raw-EV candidate when the quote is fresh and a pregame projection exists, even if secondary research remains incomplete. `WATCHLIST_REPRICE_REQUIRED` preserves a candidate whose quote is stale or unverified. `WATCHLIST_NO_MARKET_QUOTE` preserves a pregame projection when no usable sportsbook line exists; no edge or EV is claimed. `research_gaps` are follow-up work, not automatic candidate deletion. Official authorization remains fail-closed while calibration and essential evidence gates are unmet.",
         "V1 remains the protected baseline. This queue prioritizes markets for deeper work; raw EV is not a verified edge. Every row remains blocked from official-card eligibility until calibration, current pricing, availability, and source-backed matchup review are satisfied. V2 is diagnostic only.",
         _table((decision_ledger or [])[:40]),
         "Full decision ledger: reports/generated/decision_ledger.csv. Review blockers before considering any market; a PASS is not upgraded by narrative.", "",
