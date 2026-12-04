@@ -618,7 +618,7 @@ def build_backtest_diagnostics(joined: pd.DataFrame) -> pd.DataFrame:
          "margin_error_home", "total_error"),
     ]
     if {"v2_margin_error_home", "v2_total_error"}.issubset(work.columns):
-        legacy_label = "legacy_first_v2_snapshot"
+        legacy_label = "experimental_interaction_v2"
         if "v2_model" in work and work["v2_model"].notna().any():
             legacy_label = str(work["v2_model"].dropna().iloc[0])
         legacy_margin_projection = (
