@@ -169,10 +169,12 @@ def evaluate_historical_four_factor_ablation(
             "four_factor_total_delta_ci95_high": total_ci["ci_high"],
             "four_factor_margin_better_games": int((margin_delta < 0).sum()),
             "four_factor_total_better_games": int((total_delta < 0).sum()),
-            "snapshot_policy": "strict_game_tip_utc_cutoff",
+            "snapshot_policy": "prior_eastern_calendar_day_only",
             "minimum_prior_games_per_team": int(minimum_games),
             "feature_source": "ESPN team-game box scores via SportsDataverse",
             "feature_adjustment_only": True,
+            "same_day_games_excluded": True,
+            "same_day_games_excluded": True,
             "parameter_fitting": False,
             "betting_roi_claimed": False,
         }
