@@ -21,8 +21,6 @@ Automated NCAA Division I men's basketball research pipeline.
 - Persistent prior-day results archive, wager settlement, and first-projection-per-game out-of-sample backtest.
 - `reports/generated/backtest_diagnostics.csv` segments V1 and paired V2 margin/total errors by listed tip-time bucket, projected margin and projected total; segment sample sizes and a minimum interpretation threshold are shown.
 - `tracker/user_placed_tickets.csv` stores parlays as one ticket with leg-level settlement detail, so parlay legs are never counted as separate wagers.
-- `reports/generated/backtest_diagnostics.csv` segments V1 and paired V2 margin/total errors by listed tip-time bucket, projected margin and projected total; segment sample sizes and a minimum interpretation threshold are shown.
-- `tracker/user_placed_tickets.csv` stores parlays as one ticket with leg-level settlement detail, so parlay legs are never counted as separate wagers.
 - A separate experimental efficiency-interaction model, compared against the original baseline rather than silently replacing it.
 - Append-only `data/model_market_history.csv` preserves every V1/V2 market evaluation by game, book, market, side, line, price and capture timestamp; identical snapshots are deduplicated.
 - `reports/generated/model_comparison.csv` records paired V1/V2 pregame score, margin and total projections for each eligible game, with the differences shown in the daily report.
@@ -41,6 +39,10 @@ The decision ledger is a research-prioritization layer, not a betting-card gener
 
 ## Qualitative handicapping standard
 The daily engine's situational CSV is supporting evidence, not a completed qualitative handicap. Every matchup must still receive source-backed review of availability and player impact, travel/rest/local tip time, current-season comparable opponents, coaching/tactical interaction, venue/schedule context, and market behavior. Follow [the required qualitative research protocol](research/qualitative_research_protocol.md). Unknowns remain unknown; qualitative observations do not change model weights without out-of-sample evidence.
+
+## Release readiness
+
+The automated software pipeline is operational, while V1 remains the production baseline and V2 remains experimental pending leakage-safe out-of-sample validation. See [release readiness and remaining validation gates](docs/RELEASE_READINESS.md) and the [model validation status](docs/MODEL_VALIDATION_STATUS.md).
 
 ## Important limits
 The original baseline formula is preserved as model v1. An experimental interaction model v2 is evaluated alongside it; v2 does not replace v1. The out-of-sample pipeline saves the first pregame projection for each game and grades it against later final scores. The live report shows the current V1 settled count and paired V2 count; both remain descriptive until at least 100 verified settled games are available for calibration review. Neither model is calibrated or a proven positive-EV system. Do not issue official bets until at least 100 settled games are available for calibration review, market freshness is confirmed, and relevant player availability is independently verified. The ESPN public injury endpoint is sparse; an empty feed is not confirmation that players are available. Missing inputs are reported, never guessed. The situational research dossier does not change V1/V2 projections; travel remains unknown until verified team/venue coordinates are available, and coaching/tactical research remains a source-backed manual-review task. Public split divergence is not proof of professional or large-wager activity.
