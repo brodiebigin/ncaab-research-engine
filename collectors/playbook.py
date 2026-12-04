@@ -29,7 +29,7 @@ def _utc(value):
 
 def sanitize_splits_error(error):
     """Redact API credentials that requests may include in a failed URL."""
-    return re.sub(r"(?i)([?&]api_key=)[^&\\s]+", r"\\1[REDACTED]", str(error))
+    return re.sub(r"(?i)([?&]api_key=)[^&\s]+", r"\1[REDACTED]", str(error))
 
 
 def load_splits_attempt(path: Path, now=None, cooldown_hours: float = 6.0):
