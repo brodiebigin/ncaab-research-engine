@@ -328,3 +328,9 @@ Tagged production workflow #1651 (`5e754fe6`) completed successfully. All steps 
 5. Add authoritative, timestamped team/conference/player availability sources and validate player identity, role, and expected minutes before impact adjustments.
 
 Do not describe the project as a calibrated positive-EV betting model until these evidence gates are met. The current production run demonstrates the system can collect, classify, report, and fail closed—not that its picks are profitable.
+
+## Post-credential secondary-odds verification — December 4, 2026
+
+The repository owner reports that the GitHub Actions secret `THE_ODDS_API_KEY` has now been configured. A tagged full daily run is being triggered after this configuration to verify the secret is available to the workflow, the secondary provider returns bookmaker quotes, provider capture timestamps pass the freshness checks, and the report records source-level market coverage. A configured secret alone is not proof of successful provider access. If the provider returns an authentication, quota, or coverage error, preserve the exact failure state and keep the market-quality/official-bet gates fail-closed.
+
+This smoke test verifies data connectivity and quote provenance only. It does not validate prediction calibration, positive expected value, profitability, CLV, or V2 promotion. Those still require prospective timestamped predictions, same-book near-close observations, and settled outcomes.
