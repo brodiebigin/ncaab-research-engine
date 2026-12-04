@@ -199,6 +199,37 @@ class InvestigativeResearchTests(unittest.TestCase):
         )
         self.assertIn("usage_pct=22.5", row["availability_alert_player_profiles"])
 
+    def test_structured_rss_team_and_player_attach_exact_profile(self):
+        game = {
+            "date": "12/04/2026", "tip_time": "7:00 PM ET",
+            "home_team": "Washington", "away_team": "USC",
+        }
+        alerts = [{
+            "team": "Washington", "player": "Lathan Sommerville",
+            "status": "Questionable → Available",
+            "title": "#24 Lathan Sommerville (Washington): Questionable → Available",
+            "source": "Tip-Off Status RSS",
+        }]
+        profiles = {
+            ("washington", "lathan sommerville"): {
+                "min_pct": 76.0, "usage": 24.0, "games": 8,
+                "_profile_source_status": "ESPN_FALLBACK_OK",
+                "_profile_fetched_at_utc": "2026-12-04T11:31:22+00:00",
+            }
+        }
+        row = build_investigative_research([game], [], alerts, {}, None, profiles)[0]
+        self.assertEqual(row["availability_alert_count"], 1)
+        self.assertEqual(row["availability_alert_player_profile_matches"], 1)
+        self.assertEqual(
+            row["availability_alert_player_profile_match_methods"],
+            "EXACT_NORMALIZED_NAME_AND_TEAM",
+        )
+        self.assertIn("Lathan Sommerville", row["availability_alert_player_profiles"])
+        self.assertEqual(
+            row["player_profile_interpretation"],
+            "SEASON_ROLE_CONTEXT_ONLY_NOT_EXPECTED_MINUTES_OR_INJURY_IMPACT",
+        )
+
     def test_id_mismatch_does_not_fall_back_to_name_match(self):
         game = {"date": "12/03/2026", "tip_time": "7:00 PM ET",
                 "home_team": "Home U", "away_team": "Away U"}
