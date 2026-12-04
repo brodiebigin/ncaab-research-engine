@@ -130,3 +130,6 @@ This is not a production expected-minutes model: provider historical publication
 ## Post-merge production verification queue — December 4, 2026
 
 PR #114's exact-paired V1/V2 market scorecard and PR #115's exploratory player-minute walk-forward diagnostics are merged and have passed the complete unit-test suite. The next full daily run must validate their report outputs against the current provider snapshots. Player-minute scores remain exploratory because the source does not provide timestamped historical publication snapshots; no expected-minutes, injury, or projection adjustment is enabled.
+
+
+PR #116 corrected the paired market evaluator to include moneyline markets, which have no numeric handicap line. The paired contract now requires the same game/date/market and settled outcome for moneyline, while spreads and totals still require the exact same numeric line. The next full daily run will regenerate the paired scorecard with moneyline included.
