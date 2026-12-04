@@ -128,6 +128,8 @@ class TorvikDailyArchiveTests(unittest.TestCase):
             self.assertIn("v1_hca_neutral_total_abs_error", rows.columns)
             self.assertIsNotNone(summary["v1_hca_neutral_total_mae"])
             self.assertIsNone(summary["v2_minus_v1_hca_neutral_total_mae_ci95_low"])
+            self.assertEqual(rows.iloc[0]["hca_adjustment_points"], 0.0)
+            self.assertEqual(summary["walk_forward_hca_adjusted_margin_mae"], summary["v1_margin_mae"])
             self.assertEqual(summary["paired_uncertainty_method"], "paired_game_bootstrap_percentile_95pct")
             self.assertIsNone(summary["v2_minus_v1_margin_mae_ci95_low"])
             self.assertAlmostEqual(summary["v2_interaction_margin_mae"], rows.iloc[0]["v2_margin_abs_error"])
