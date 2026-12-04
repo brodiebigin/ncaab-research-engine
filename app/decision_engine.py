@@ -54,8 +54,6 @@ def build_decision_ledger(evaluations, research_rows, projections, as_of_utc=Non
     projection = {_game_key(row): row for row in (projections or [])}
     research_by_pair = {_pair_key(row): row for row in (research_rows or []) if _pair_key(row)}
     projection_by_pair = {_pair_key(row): row for row in (projections or []) if _pair_key(row)}
-    research_by_pair = {_pair_key(row): row for row in (research_rows or []) if _pair_key(row)}
-    projection_by_pair = {_pair_key(row): row for row in (projections or []) if _pair_key(row)}
     output = []
 
     for market in evaluations or []:
