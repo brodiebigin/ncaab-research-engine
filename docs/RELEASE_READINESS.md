@@ -125,3 +125,8 @@ PR #110 is merged and its unit tests pass. The first post-merge production workf
 The ESPN/SportsDataverse fallback can optionally expose validated per-game player logs after profile aggregation. The new diagnostic evaluates season-to-date mean minutes and last-five-game mean minutes on target games with at least three strictly prior Eastern game dates. DNP rows with zero minutes are retained, same-day and future games are excluded, and only player rows whose opponent team boxes show reciprocal final scores and opposite winner flags are admitted.
 
 This is not a production expected-minutes model: provider historical publication timestamps are unavailable, completely absent player rows cannot be evaluated, and the current diagnostic is not used for injury adjustments, projections, or official-card decisions. The report labels small samples insufficient and performs no parameter fitting.
+
+
+## Post-merge production verification queue — December 4, 2026
+
+PR #114's exact-paired V1/V2 market scorecard and PR #115's exploratory player-minute walk-forward diagnostics are merged and have passed the complete unit-test suite. The next full daily run must validate their report outputs against the current provider snapshots. Player-minute scores remain exploratory because the source does not provide timestamped historical publication snapshots; no expected-minutes, injury, or projection adjustment is enabled.
