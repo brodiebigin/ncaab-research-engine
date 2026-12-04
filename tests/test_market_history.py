@@ -41,6 +41,13 @@ class MarketHistoryTests(unittest.TestCase):
             changes, _ = append_and_compare([self._row(-3.5, -110, odds_format="american")], path, "2026-12-04T01:05:00Z")
         self.assertIsNone(changes[0]["odds_change_same_format"])
 
+    def test_blank_provider_timestamps_are_treated_as_missing(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "history.csv"
+            append_and_compare([self._row(2.5, 1.91, captured_at="")], path, "2026-12-04T01:00:00Z")
+            changes, _ = append_and_compare([self._row(3.0, 1.91, captured_at="")], path, "2026-12-04T01:10:00Z")
+        self.assertEqual(changes[0]["source_timestamp_basis"], "ENGINE_OBSERVATION_TIMESTAMPS_ONLY")
+
     def test_marks_engine_observation_only_when_provider_timestamps_missing(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "history.csv"
