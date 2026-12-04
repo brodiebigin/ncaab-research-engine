@@ -165,3 +165,9 @@ PR #118 is merged. The daily pipeline writes full-game and first-half fixed-widt
 
 The new model-market CLV layer evaluates only the model's positive-edge side at the first captured quote and compares it with the latest same-book pre-tip quote within 60 minutes of scheduled tip. No-vig probability CLV is compared only when the entry and closing quotes have the same line; if the line moves, only line-point CLV is reported. Each no-vig price requires both sides at the same book, timestamp, market, and line. Post-tip quotes, stale closes, single-snapshot games, cross-book substitutions, and incomplete opposite-side pairs are excluded. This is a close proxy rather than verified true close, does not infer placed bets or ROI, and has a 100-observation review threshold. No model or official-card rules change. A post-merge `[daily-run]` production run will verify actual generated coverage and report outputs before this diagnostic is considered operational.
 
+
+
+## Market snapshot cadence for CLV coverage — December 4, 2026
+
+The first production run after adding model-market CLV diagnostics completed successfully but produced zero qualifying close observations: the existing daily snapshot cadence did not provide a second same-book quote within 60 minutes of tip. The schedule is therefore expanded to ten UTC runs (12:00, then hourly from 16:00 through 00:00). The 45-minute odds cache limits this to at most ten HoopsAPI odds requests per day. This is intended to create a first quote plus a recent pre-tip quote for more of the slate; GitHub scheduled-run delays and provider coverage can still leave gaps. True close is not claimed. Verify actual capture coverage and CLV sample counts over successive production days before using the metric for model selection.
+
