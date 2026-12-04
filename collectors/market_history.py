@@ -17,7 +17,7 @@ def _normalized_join_key(series, key):
     if key == "game_id":
         # CSV history may infer numeric IDs while a live provider returns strings.
         # Normalize integer-valued floats without changing meaningful leading zeros.
-        values = values.str.replace(r"^(-?\\d+)\\.0+$", r"\\1", regex=True)
+        values = values.str.replace(r"^(-?\d+)\.0+$", r"\1", regex=True)
         return values
     return values.str.casefold()
 
