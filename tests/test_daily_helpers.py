@@ -49,7 +49,7 @@ class DailyScheduleTests(unittest.TestCase):
             },
             {
                 "game_id": "event-a", "date": "2026-12-04T23:00:00Z",
-                "home_team": "Tennessee State", "away_team": "Grambling St.",
+                "home_team": "Tennessee State", "away_team": "Grambling",
                 "market": "moneyline", "side": "home", "book": "Book A",
             },
         ]
