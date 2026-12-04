@@ -29,7 +29,7 @@ class ModelMarketCLVTests(unittest.TestCase):
         result,summary=self.run_rows(rows)
         self.assertEqual(len(result),1)
         self.assertGreater(result.iloc[0].no_vig_probability_clv,0)
-        self.assertTrue(pd.isna(result.iloc[0].point_clv))
+        self.assertAlmostEqual(result.iloc[0].point_clv,0.0)
         self.assertEqual(int(summary.iloc[0].no_vig_probability_observations),1)
 
     def test_stale_close_excluded(self):
