@@ -12,6 +12,7 @@ from .config import DATA, REPORTS, TRACKER
 from collectors.torvik import fetch_ratings, validate_ratings
 from collectors.espn_injuries import fetch_injuries
 from collectors.availability_changes import fetch_availability_changes
+from collectors.investigative_research import build_investigative_research
 from collectors.hoopsapi import fetch_games, normalize_odds, filter_odds_rows_to_date
 from collectors.odds_cache import load_same_day_odds
 from collectors.playbook import fetch_splits
@@ -688,6 +689,11 @@ def main():
             "detail":f"Secondary availability monitor unavailable; ESPN and official team checks remain separate: {str(exc)[:180]}",
         })
     save_csv(DATA / "availability.csv", availability_rows)
+    investigative_rows = build_investigative_research(
+        schedule_rows, history_df.to_dict("records") if not history_df.empty else [],
+        availability_rows, lookup,
+    )
+    save_csv(REPORTS / "investigative_research.csv", investigative_rows)
     pregame_projections = [p for p in projections if p.get("pregame_eligible") is True]
     for projection in pregame_projections:
         projection.setdefault("projected_at_utc", now.isoformat())
@@ -715,7 +721,7 @@ def main():
     legacy_summary = pd.read_csv(legacy_path).to_dict("records") if legacy_path.exists() else []
     save_csv(REPORTS / "performance.csv", performance)
     status.append({"feed":"Tracker settlement","status":"OK","rows":len(settled),"detail":"Only settled picks with verified final scores; B-tier remains 0u unless marked placed_by_user"})
-    render_report(REPORTS / "daily_report.md", games, odds_rows, projections, evaluations, split_rows, divergence, movement, status, performance, availability_rows, backtest_summary, legacy_summary)
+    render_report(REPORTS / "daily_report.md", games, odds_rows, projections, evaluations, split_rows, divergence, movement, status, performance, availability_rows, backtest_summary, legacy_summary, investigative_rows)
     print(f"Settled picks this run: {len(settled)}")
     print(f"Generated report: {REPORTS / 'daily_report.md'}")
 
