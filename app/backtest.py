@@ -319,7 +319,9 @@ def build_backtest_outliers(joined: pd.DataFrame, limit_per_group: int = 5) -> p
                 "matchup": f"{away} @ {home}",
                 "projected": round(float(row[projected_col]), 3),
                 "actual": round(float(row[actual_col]), 3),
-                "signed_error": round(float(row[error_col]), 3),
+                # evaluate_backtest stores projected-minus-actual for bias;
+                # this review-facing field is explicitly actual-minus-projected.
+                "signed_error": round(-float(row[error_col]), 3),
                 "absolute_error": round(float(row["_absolute_error"]), 3),
                 "score_source": _first_present_text(row, "source"),
             })

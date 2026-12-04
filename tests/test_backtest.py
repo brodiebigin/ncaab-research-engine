@@ -198,24 +198,24 @@ class BacktestTests(unittest.TestCase):
                 "game_id": "g1", "date_pred": "2026-12-03", "tip_time_pred": "7:00 PM ET",
                 "home_team_pred": "Le Moyne", "away_team_pred": "Binghamton",
                 "projected_margin_home": 1.7, "actual_margin_home": -1.0,
-                "margin_error_home": -2.7, "projected_total": 149.1,
-                "actual_total": 119.0, "total_error": -30.1,
-                "v2_projected_margin_home": 1.6, "v2_margin_error_home": -2.6,
-                "v2_projected_total": 146.6, "v2_total_error": -27.6,
+                "margin_error_home": 2.7, "projected_total": 149.1,
+                "actual_total": 119.0, "total_error": 30.1,
+                "v2_projected_margin_home": 1.6, "v2_margin_error_home": 2.6,
+                "v2_projected_total": 146.6, "v2_total_error": 27.6,
                 "source": "NCAA scoreboard",
             },
             {
                 "game_id": "g2", "date_pred": "2026-12-03", "tip_time_pred": "8:00 PM ET",
                 "home_team_pred": "Home B", "away_team_pred": "Away B",
                 "projected_margin_home": 4.0, "actual_margin_home": 8.0,
-                "margin_error_home": 4.0, "projected_total": 145.0,
-                "actual_total": 150.0, "total_error": 5.0,
-                "v2_projected_margin_home": 3.0, "v2_margin_error_home": 5.0,
-                "v2_projected_total": 147.0, "v2_total_error": 3.0,
+                "margin_error_home": -4.0, "projected_total": 145.0,
+                "actual_total": 150.0, "total_error": -5.0,
+                "v2_projected_margin_home": 3.0, "v2_margin_error_home": -5.0,
+                "v2_projected_total": 147.0, "v2_total_error": -3.0,
                 "source": "NCAA scoreboard",
             },
         ])
-        result = build_backtest_outliers(rows, limit_per_group=1)
+        result = build_backtest_outliers(rows, limit_per_group=5)
         v1_total = result[
             (result["model_version"] == "original_baseline_v1")
             & (result["metric"] == "total")
@@ -226,6 +226,18 @@ class BacktestTests(unittest.TestCase):
         self.assertEqual(v1_total["actual"], 119.0)
         self.assertEqual(v1_total["signed_error"], -30.1)
         self.assertEqual(v1_total["absolute_error"], 30.1)
+        v1_margin = result[
+            (result["model_version"] == "original_baseline_v1")
+            & (result["metric"] == "margin")
+            & (result["game_id"] == "g1")
+        ].iloc[0]
+        self.assertEqual(v1_margin["signed_error"], -2.7)
+        v2_total = result[
+            (result["model_version"] == "experimental_interaction_v2")
+            & (result["metric"] == "total")
+            & (result["game_id"] == "g1")
+        ].iloc[0]
+        self.assertEqual(v2_total["signed_error"], -27.6)
 
     def test_backtest_outliers_fall_back_when_result_metadata_is_pandas_na(self):
         from app.backtest import build_backtest_outliers
