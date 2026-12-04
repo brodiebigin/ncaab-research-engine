@@ -60,6 +60,8 @@ def _median(values):
 def _same_line(left, right):
     try:
         a, b = float(left), float(right)
+        if math.isnan(a) and math.isnan(b):
+            return True
         return math.isfinite(a) and math.isfinite(b) and abs(a - b) < 1e-9
     except (TypeError, ValueError):
         return left is None and right is None
