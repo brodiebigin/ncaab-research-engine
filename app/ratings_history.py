@@ -229,6 +229,20 @@ def evaluate_ratings_history_backtest(
         })
     results = pd.DataFrame(rows)
     games = len(results)
+    factor_applied = (
+        results["v2_four_factor_status"].eq("APPLIED")
+        if games else pd.Series(dtype=bool)
+    )
+    factor_games = int(factor_applied.sum()) if games else 0
+
+    def _mae_delta(v2_column: str, v1_column: str, mask=None):
+        if not games:
+            return None
+        subset = results.loc[mask] if mask is not None else results
+        if subset.empty:
+            return None
+        return round(float(subset[v2_column].mean() - subset[v1_column].mean()), 3)
+
     summary = {
         "status": "INSUFFICIENT_SAMPLE" if games < 100 else "EVALUATION_ONLY",
         "games": games,
@@ -242,14 +256,32 @@ def evaluate_ratings_history_backtest(
         "v2_games": int(results["v2_margin_abs_error"].notna().sum()) if games else 0,
         "v2_margin_mae": round(float(results["v2_margin_abs_error"].mean()), 3) if games else None,
         "v2_total_mae": round(float(results["v2_total_abs_error"].mean()), 3) if games else None,
-        "v2_four_factor_games": int(results["v2_four_factor_status"].eq("APPLIED").sum()) if games else 0,
+        "v2_margin_mae_delta_vs_v1": _mae_delta("v2_margin_abs_error", "margin_abs_error"),
+        "v2_total_mae_delta_vs_v1": _mae_delta("v2_total_abs_error", "total_abs_error"),
+        "v2_margin_better_games": int((results["v2_margin_abs_error"] < results["margin_abs_error"]).sum()) if games else 0,
+        "v2_total_better_games": int((results["v2_total_abs_error"] < results["total_abs_error"]).sum()) if games else 0,
+        "v2_four_factor_games": factor_games,
+        "v2_four_factor_v1_margin_mae": (
+            round(float(results.loc[factor_applied, "margin_abs_error"].mean()), 3)
+            if factor_games else None
+        ),
+        "v2_four_factor_v1_total_mae": (
+            round(float(results.loc[factor_applied, "total_abs_error"].mean()), 3)
+            if factor_games else None
+        ),
         "v2_four_factor_margin_mae": (
-            round(float(results.loc[results["v2_four_factor_status"].eq("APPLIED"), "v2_margin_abs_error"].mean()), 3)
-            if games and results["v2_four_factor_status"].eq("APPLIED").any() else None
+            round(float(results.loc[factor_applied, "v2_margin_abs_error"].mean()), 3)
+            if factor_games else None
         ),
         "v2_four_factor_total_mae": (
-            round(float(results.loc[results["v2_four_factor_status"].eq("APPLIED"), "v2_total_abs_error"].mean()), 3)
-            if games and results["v2_four_factor_status"].eq("APPLIED").any() else None
+            round(float(results.loc[factor_applied, "v2_total_abs_error"].mean()), 3)
+            if factor_games else None
+        ),
+        "v2_four_factor_margin_mae_delta_vs_v1": _mae_delta(
+            "v2_margin_abs_error", "margin_abs_error", factor_applied
+        ),
+        "v2_four_factor_total_mae_delta_vs_v1": _mae_delta(
+            "v2_total_abs_error", "total_abs_error", factor_applied
         ),
         "strict_pre_tip_only": True,
         "parameter_fitting": False,

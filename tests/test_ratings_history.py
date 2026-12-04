@@ -101,6 +101,19 @@ class RatingsHistoryTests(unittest.TestCase):
             self.assertEqual(rows.iloc[0]["away_factor_snapshot_at_utc"], "2026-12-04T15:00:00Z")
             self.assertEqual(summary["v2_four_factor_games"], 1)
             self.assertIsNotNone(summary["v2_margin_mae"])
+            self.assertIsNotNone(summary["v2_margin_mae_delta_vs_v1"])
+            self.assertIsNotNone(summary["v2_total_mae_delta_vs_v1"])
+            self.assertEqual(summary["v2_margin_better_games"], int(
+                rows.iloc[0]["v2_margin_abs_error"] < rows.iloc[0]["margin_abs_error"]
+            ))
+            self.assertEqual(
+                summary["v2_four_factor_v1_margin_mae"],
+                summary["margin_mae"],
+            )
+            self.assertAlmostEqual(
+                summary["v2_four_factor_margin_mae_delta_vs_v1"],
+                round(summary["v2_four_factor_margin_mae"] - summary["v2_four_factor_v1_margin_mae"], 3),
+            )
 
 
     def test_tip_parser_converts_eastern_clock_to_utc(self):
