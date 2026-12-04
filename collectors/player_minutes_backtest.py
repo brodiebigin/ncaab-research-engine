@@ -106,3 +106,87 @@ def evaluate_player_minutes_walk_forward(
             "cutoff_basis": "STRICT_PRIOR_EASTERN_GAME_DATE; SAME_DAY_EXCLUDED; NOT_TIMESTAMPED_ASOF",
         })
     return detail, pd.DataFrame(summaries, columns=summary_columns)
+
+
+def build_player_minutes_error_slices(detail: pd.DataFrame, minimum_slice_rows: int = 100):
+    """Summarize baseline errors by prior-history depth, expected role, and DNP outcome.
+
+    These are descriptive slices of the same strict-prior-date forecasts; they do
+    not fit parameters or feed production projections. Small slices are explicitly
+    marked rather than interpreted as reliable evidence.
+    """
+    columns = [
+        "slice_dimension", "slice", "baseline", "observations", "unique_players",
+        "unique_target_games", "mae_minutes", "rmse_minutes", "bias_minutes",
+        "mean_actual_minutes", "mean_predicted_minutes", "status",
+    ]
+    required = {
+        "athlete_id", "game_id", "prior_games", "actual_minutes",
+        "season_average_minutes", "last5_average_minutes",
+    }
+    if detail is None or detail.empty or not required.issubset(detail.columns):
+        return pd.DataFrame(columns=columns)
+
+    frame = detail.copy()
+    numeric = [
+        "prior_games", "actual_minutes", "season_average_minutes",
+        "last5_average_minutes",
+    ]
+    for column in numeric:
+        frame[column] = pd.to_numeric(frame[column], errors="coerce")
+    frame = frame.dropna(subset=numeric + ["athlete_id", "game_id"]).copy()
+    if frame.empty:
+        return pd.DataFrame(columns=columns)
+
+    frame["prior_history_band"] = pd.cut(
+        frame["prior_games"], bins=[0, 5, 8, 13, float("inf")],
+        labels=["3-4", "5-7", "8-12", "13+"], right=False,
+    )
+    rows = []
+    dimensions = [
+        ("prior_history_depth", "prior_history_band"),
+        ("expected_minutes_role", None),
+        ("zero_minute_outcome", None),
+    ]
+    for baseline, prediction_column in (
+        ("season_to_date_mean", "season_average_minutes"),
+        ("last_five_games_mean", "last5_average_minutes"),
+    ):
+        role_bands = pd.cut(
+            frame[prediction_column],
+            bins=[-float("inf"), 5, 10, 20, 30, float("inf")],
+            labels=["under_5", "5_to_under_10", "10_to_under_20",
+                    "20_to_under_30", "30_plus"],
+            right=False,
+        )
+        frame["_expected_role_band"] = role_bands
+        frame["_zero_minute_outcome"] = frame["actual_minutes"].eq(0).map(
+            {True: "zero_minutes", False: "played_minutes"}
+        )
+        for dimension, column in dimensions:
+            group_column = {
+                "prior_history_depth": "prior_history_band",
+                "expected_minutes_role": "_expected_role_band",
+                "zero_minute_outcome": "_zero_minute_outcome",
+            }[dimension]
+            for label, group in frame.groupby(group_column, observed=True, dropna=True):
+                error = group[prediction_column] - group["actual_minutes"]
+                count = int(len(group))
+                rows.append({
+                    "slice_dimension": dimension,
+                    "slice": str(label),
+                    "baseline": baseline,
+                    "observations": count,
+                    "unique_players": int(group["athlete_id"].nunique()),
+                    "unique_target_games": int(group["game_id"].nunique()),
+                    "mae_minutes": round(float(error.abs().mean()), 3),
+                    "rmse_minutes": round(math.sqrt(float((error ** 2).mean())), 3),
+                    "bias_minutes": round(float(error.mean()), 3),
+                    "mean_actual_minutes": round(float(group["actual_minutes"].mean()), 3),
+                    "mean_predicted_minutes": round(float(group[prediction_column].mean()), 3),
+                    "status": (
+                        "DESCRIPTIVE_SLICE"
+                        if count >= minimum_slice_rows else "LOW_SAMPLE"
+                    ),
+                })
+    return pd.DataFrame(rows, columns=columns)
