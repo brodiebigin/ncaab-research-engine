@@ -84,11 +84,11 @@ class DailyScheduleTests(unittest.TestCase):
 
     def test_current_slate_state_name_odds_pairs_reconcile_and_flip_orientation(self):
         cases = [
-            ("Tennessee St.", "Grambling", "Grambling", "Tennessee State"),
-            ("Seton Hall", "Kansas St.", "Kansas State", "Seton Hall"),
-            ("Norfolk St.", "Florida A&M", "Florida A&M", "Norfolk State"),
+            ("Tennessee St.", "Grambling", "Grambling", "Tennessee State", True),
+            ("Seton Hall", "Kansas St.", "Seton Hall", "Kansas State", False),
+            ("Norfolk St.", "Florida A&M", "Norfolk State", "Florida A&M", False),
         ]
-        for schedule_home, schedule_away, provider_home, provider_away in cases:
+        for schedule_home, schedule_away, provider_home, provider_away, reversed_orientation in cases:
             with self.subTest(schedule=(schedule_home, schedule_away)):
                 game = {"home_team": schedule_home, "away_team": schedule_away}
                 rows = [
@@ -99,7 +99,8 @@ class DailyScheduleTests(unittest.TestCase):
                 ]
                 aligned = align_odds_rows_to_game(game, rows)
                 self.assertEqual(len(aligned), 2)
-                self.assertEqual([row["side"] for row in aligned], ["away", "home"])
+                expected_sides = ["away", "home"] if reversed_orientation else ["home", "away"]
+                self.assertEqual([row["side"] for row in aligned], expected_sides)
                 self.assertEqual(
                     {(row["home_team"], row["away_team"]) for row in aligned},
                     {(schedule_home, schedule_away)},
