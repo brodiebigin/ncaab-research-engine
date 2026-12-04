@@ -81,7 +81,7 @@ def evaluate_historical_four_factor_ablation(
         try:
             factors = build_team_four_factors(
                 raw, int(season), as_of=tip.to_pydatetime(),
-                minimum_games=minimum_games,
+                minimum_games=minimum_games, exclude_same_eastern_day=True,
             )
         except Exception:
             missing_factor_snapshots += 1
@@ -196,10 +196,11 @@ def evaluate_historical_four_factor_ablation(
             "v2_four_factor_total_better_than_v1_games": int((v2ff_total_delta_v1 < 0).sum()),
             "four_factor_margin_better_games": int((margin_delta < 0).sum()),
             "four_factor_total_better_games": int((total_delta < 0).sum()),
-            "snapshot_policy": "strict_game_tip_utc_cutoff",
+            "snapshot_policy": "prior_eastern_calendar_day_only",
             "minimum_prior_games_per_team": int(minimum_games),
             "feature_source": "ESPN team-game box scores via SportsDataverse",
             "feature_adjustment_only": True,
+            "same_day_games_excluded": True,
             "parameter_fitting": False,
             "betting_roi_claimed": False,
         }
