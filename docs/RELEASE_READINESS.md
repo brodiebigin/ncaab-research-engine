@@ -79,7 +79,7 @@ The latest run mapped 370 home-venue city/state locations from 383 registered te
 
 PR #113 adds a descriptive team-local clock layer. The current Eastern scoreboard tip is converted into each team's registered home timezone. Historical completed games are converted into the same team-home timezone, and only games strictly before the target tip are included (earlier same-day games may count; later same-day games are excluded). The dossier reports each team's local tip time/bucket, prior sample size, W-L record, and average margin for that bucket.
 
-This is a home-timezone clock proxy, not an individual-player circadian model or a travel-acclimation model. Samples under five are labeled LOW_SAMPLE. The Eastern-clock buckets remain for comparison. No projection or wager adjustment is enabled. The next production run must confirm that all current games receive correct local times and that the historical samples are correctly filtered.
+This is a home-timezone clock proxy, not an individual-player circadian model or a travel-acclimation model. Samples under five are labeled LOW_SAMPLE. The Eastern-clock buckets remain for comparison. No projection or wager adjustment is enabled. The post-PR #113 production run (#47386384746) succeeded: all 21 games have home- and away-team local tip times, timezones, and MORNING/AFTERNOON/EVENING buckets. It matched 117 home-team and 107 away-team historical observations in the current local-time buckets across the slate. Samples below five are LOW_SAMPLE; the counts are descriptive and do not justify a betting adjustment.
 
 ## Definition of done
 
