@@ -40,7 +40,7 @@ from .backtest import (
 )
 from .clv import update_clv_all
 from .feature_history import append_team_factor_snapshot
-from .ratings_history import append_ratings_snapshot
+from .ratings_history import append_ratings_snapshot, evaluate_ratings_history_backtest
 
 # Opponents verified not to be NCAA Division I. Their ratings are intentionally
 # not fabricated or borrowed from an NCAA-DI team. Sources are retained in reports.
@@ -1404,6 +1404,29 @@ def main():
         DATA / "model_market_history.csv", backtest_rows
     )
     REPORTS.mkdir(parents=True, exist_ok=True)
+    try:
+        ratings_replay_rows, ratings_replay_summary = evaluate_ratings_history_backtest(
+            DATA / "schedule_history.csv", DATA / "ratings_history.csv"
+        )
+    except Exception as replay_exc:
+        ratings_replay_rows = pd.DataFrame()
+        ratings_replay_summary = {
+            "status": "ERROR", "games": 0, "missing_snapshots": 0,
+            "detail": str(replay_exc)[:180],
+        }
+    ratings_replay_rows.to_csv(REPORTS / "ratings_history_backtest.csv", index=False)
+    save_csv(REPORTS / "ratings_history_backtest_summary.csv", [ratings_replay_summary])
+    status.append({
+        "feed": "Strict as-of adjusted-ratings replay",
+        "status": ratings_replay_summary.get("status", "NO_DATA"),
+        "rows": ratings_replay_summary.get("games", 0),
+        "detail": (
+            f"Settled games available: {ratings_replay_summary.get('settled_games_available', 0)}; "
+            f"games without both pre-tip team snapshots: {ratings_replay_summary.get('missing_snapshots', 0)}. "
+            "Reconstructs the V1 efficiency baseline from each team's latest same-season snapshot strictly before tip; "
+            "no future ratings, parameter fitting, or market edge claims."
+        ),
+    })
     probability_results.to_csv(REPORTS / "backtest_probability_results.csv", index=False)
     probability_summary.to_csv(REPORTS / "backtest_probability_summary.csv", index=False)
     if probability_summary.empty:
