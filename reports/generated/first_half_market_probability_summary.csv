@@ -1,1 +1,9 @@
 model_version,market,observations,pushes_excluded,brier_score,log_loss,mean_predicted_probability,observed_win_rate,probability_bias,median_books,status,parameter_fitting,period
+experimental_interaction_v2,spread,22,0,0.255365,0.699382,0.467092,0.5,-0.032908,4.0,INSUFFICIENT_SAMPLE,False,h1
+experimental_interaction_v2,team_total_away,21,0,0.238679,0.667222,0.588865,0.571429,0.017437,3.0,INSUFFICIENT_SAMPLE,False,h1
+experimental_interaction_v2,team_total_home,21,0,0.297854,0.792024,0.545324,0.571429,-0.026104,3.0,INSUFFICIENT_SAMPLE,False,h1
+experimental_interaction_v2,total,22,0,0.250198,0.691946,0.580429,0.545455,0.034975,3.0,INSUFFICIENT_SAMPLE,False,h1
+original_baseline_v1,spread,22,0,0.255464,0.699493,0.467332,0.5,-0.032668,4.0,INSUFFICIENT_SAMPLE,False,h1
+original_baseline_v1,team_total_away,21,0,0.240824,0.671961,0.619862,0.571429,0.048434,3.0,INSUFFICIENT_SAMPLE,False,h1
+original_baseline_v1,team_total_home,21,0,0.29747,0.791816,0.576919,0.571429,0.00549,3.0,INSUFFICIENT_SAMPLE,False,h1
+original_baseline_v1,total,22,0,0.255703,0.702219,0.622035,0.545455,0.07658,3.0,INSUFFICIENT_SAMPLE,False,h1
