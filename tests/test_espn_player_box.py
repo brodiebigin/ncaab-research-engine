@@ -140,6 +140,23 @@ class ESPNPlayerBoxTests(unittest.TestCase):
                 fetch_player_profiles(2027, now=now, max_age_hours=48)
         download.assert_not_called()
 
+    def test_profile_cache_marks_older_than_24_hours_stale_and_rejects_wrong_season(self):
+        profiles = build_player_profiles(validate_player_box(large_box(), 2027))
+        now = datetime(2026, 12, 4, 4, 30, tzinfo=timezone.utc)
+        with tempfile.TemporaryDirectory() as tmp:
+            meta_path, cache_path = Path(tmp) / "meta.json", Path(tmp) / "profiles.csv"
+            cache_path.write_text(profiles.to_csv(index=False), encoding="utf-8")
+            meta_path.write_text(json.dumps({
+                "season": 2027,
+                "source_updated_at_utc": "2026-12-02T20:00:00+00:00",
+            }), encoding="utf-8")
+            loaded, status, _, _ = load_profile_cache(meta_path, cache_path, 2027, now)
+            self.assertEqual(len(loaded), 500)
+            self.assertEqual(status, "STALE_CACHE")
+            wrong_season, wrong_status, _, _ = load_profile_cache(meta_path, cache_path, 2026, now)
+            self.assertTrue(wrong_season.empty)
+            self.assertEqual(wrong_status, "ERROR")
+
     def test_loads_only_same_season_profile_cache_and_preserves_source_timestamp(self):
         profiles = build_player_profiles(validate_player_box(large_box(), 2027))
         now = datetime(2026, 12, 4, 4, 30, tzinfo=timezone.utc)
