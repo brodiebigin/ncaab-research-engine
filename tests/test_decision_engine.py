@@ -32,6 +32,7 @@ class DecisionEngineTests(unittest.TestCase):
         self.assertEqual(rows[0]["decision_tier"], "NOT_ELIGIBLE_FOR_OFFICIAL_CARD")
         self.assertIn("not proof of full player availability", rows[0]["decision_blockers"])
         self.assertIn("calibration", rows[0]["decision_blockers"])
+        self.assertIn("Four Factors profile unavailable", rows[0]["decision_blockers"])
 
     def test_disagreement_is_prioritized_and_stale_market_is_blocked(self):
         rows = build_decision_ledger(
