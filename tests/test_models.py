@@ -283,8 +283,6 @@ class ModelTests(unittest.TestCase):
         })
         self.assertEqual(partial["v2_four_factor_status"], "MISSING_TEAM_FACTORS")
 
-if __name__ == "__main__":
-    unittest.main()
 
 
     def test_four_factor_lookup_rejects_alias_collisions_and_implausible_units(self):
@@ -305,3 +303,6 @@ if __name__ == "__main__":
         self.assertIsNotNone(adjustment(valid, opponent))
         invalid = {**valid, "ftr": 30.0}
         self.assertIsNone(adjustment(invalid, opponent))
+
+if __name__ == "__main__":
+    unittest.main()
