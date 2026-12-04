@@ -5,6 +5,7 @@ from datetime import date, datetime, timezone, timedelta
 from zoneinfo import ZoneInfo
 from pathlib import Path
 import json
+import math
 import os
 import re
 import pandas as pd
@@ -252,12 +253,24 @@ def _schedule_date_key(row):
         return raw
 
 
+def has_valid_final_score(row):
+    """A basketball final requires two finite, positive team scores."""
+    try:
+        home = float(row.get("home_score"))
+        away = float(row.get("away_score"))
+    except (TypeError, ValueError):
+        return False
+    return math.isfinite(home) and math.isfinite(away) and home > 0 and away > 0
+
+
 def merge_schedule_history(*row_groups):
     """Merge snapshots by ID, then collapse cross-source duplicate games by date/team pair."""
     by_id = {}
     for rows in row_groups:
         for source in rows:
             row = dict(source)
+            if "final" in str(row.get("status", "")).lower() and not has_valid_final_score(row):
+                row["status"] = "RESULT_UNVERIFIED_SCORE"
             game_id = row.get("game_id")
             if game_id is None or pd.isna(game_id):
                 continue
@@ -270,8 +283,8 @@ def merge_schedule_history(*row_groups):
                 continue
             old_final = "final" in str(previous.get("status", "")).lower()
             new_final = "final" in str(row.get("status", "")).lower()
-            old_scores = pd.notna(previous.get("home_score")) and pd.notna(previous.get("away_score"))
-            new_scores = pd.notna(row.get("home_score")) and pd.notna(row.get("away_score"))
+            old_scores = has_valid_final_score(previous)
+            new_scores = has_valid_final_score(row)
             if old_final and old_scores and not (new_final and new_scores):
                 continue
             if (new_final and new_scores) or (new_scores and not old_scores) or (not old_final and not new_final):
@@ -293,7 +306,7 @@ def merge_schedule_history(*row_groups):
         canonical = [r for r in rows if not str(r.get("game_id", "")).startswith("espn:")]
         chosen = canonical[0] if canonical else rows[0]
         final_rows = [r for r in rows if "final" in str(r.get("status", "")).lower()
-                      and pd.notna(r.get("home_score")) and pd.notna(r.get("away_score"))]
+                      and has_valid_final_score(r)]
         merged_row = dict(chosen)
         # Fill blank metadata from the other feed without changing canonical teams/ID.
         for row in rows:
@@ -323,7 +336,7 @@ def merge_schedule_history(*row_groups):
 def is_pregame_game(game: dict, now_utc: datetime) -> bool:
     """Reject live, final, or already-tipped games from pregame EV/backtest samples."""
     status_value = str(game.get("status", "")).strip().lower()
-    if any(token in status_value for token in ("live", "in progress", "final", "completed")):
+    if any(token in status_value for token in ("live", "in progress", "final", "completed", "unverified")):
         return False
     date_value = str(game.get("date", "")).strip()
     tip_value = str(game.get("tip_time", "")).strip()
