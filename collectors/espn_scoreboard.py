@@ -73,6 +73,7 @@ def normalize_espn_scoreboard(payload):
             "status": status.get("name") or status.get("detail"),
             "neutral_site": competition.get("neutralSite"),
             "venue": venue.get("fullName"),
+            "venue_id": venue.get("id"),
             "venue_city": (venue.get("address") or {}).get("city"),
             "venue_state": (venue.get("address") or {}).get("state"),
             "venue_country": (venue.get("address") or {}).get("country"),
