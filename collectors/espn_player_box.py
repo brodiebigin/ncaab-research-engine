@@ -238,6 +238,10 @@ def build_team_four_factors(
         opp_dreb=("opp_dreb", "sum"),
         opp_turnovers=("opp_turnovers", "sum"),
     ).reset_index()
+    if sums["team"].astype(str).str.lower().duplicated(keep=False).any() and "team_display_name" in paired:
+        display_names = paired.groupby("team_id", sort=False)["team_display_name"].first()
+        duplicate_names = sums["team"].astype(str).str.lower().duplicated(keep=False)
+        sums.loc[duplicate_names, "team"] = sums.loc[duplicate_names, "team_id"].map(display_names)
     sums = sums[sums["games_played"].ge(minimum_games)].copy()
     sums = sums[
         sums["fga"].gt(0) & sums["opp_fga"].gt(0)
