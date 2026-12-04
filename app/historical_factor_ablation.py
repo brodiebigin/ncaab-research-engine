@@ -54,6 +54,7 @@ def evaluate_historical_four_factor_ablation(
         "home_team_result", "away_team_result", "date_result", "tip_time_result",
         "v2_projected_margin_home", "v2_projected_total", "v2_projected_pace",
         "actual_margin_home", "actual_total",
+        "projected_margin_home", "projected_total",
     }
     missing = required - set(backtest_rows.columns)
     if missing:
@@ -66,6 +67,8 @@ def evaluate_historical_four_factor_ablation(
     missing_factor_snapshots = 0
     invalid_tips = 0
     already_adjusted = 0
+    missing_v2_projection_rows = 0
+    invalid_projection_rows = 0
     for game in backtest_rows.to_dict("records"):
         model_name = str(game.get("v2_model", "")).lower()
         if "four_factor" in model_name:
@@ -102,13 +105,15 @@ def evaluate_historical_four_factor_ablation(
             actual_margin = float(game["actual_margin_home"])
             actual_total = float(game["actual_total"])
         except (TypeError, ValueError):
-            missing_factor_snapshots += 1
+            missing_v2_projection_rows += 1
             continue
         if (
-            home_adjustment is None or away_adjustment is None
-            or not np.isfinite([pace, base_margin, base_total, actual_margin, actual_total]).all()
+            not np.isfinite([pace, base_margin, base_total, actual_margin, actual_total]).all()
             or pace <= 0
         ):
+            invalid_projection_rows += 1
+            continue
+        if home_adjustment is None or away_adjustment is None:
             missing_factor_snapshots += 1
             continue
         home_delta = pace * home_adjustment / 100.0
@@ -126,12 +131,16 @@ def evaluate_historical_four_factor_ablation(
             "away_factor_games": away_factor.get("games_played"),
             "home_factor_adjustment_per100": round(float(home_adjustment), 4),
             "away_factor_adjustment_per100": round(float(away_adjustment), 4),
+            "v1_projected_margin_home": float(game["projected_margin_home"]),
+            "v1_projected_total": float(game["projected_total"]),
             "base_v2_projected_margin": base_margin,
             "base_v2_projected_total": base_total,
             "v2_four_factor_projected_margin": round(adjusted_margin, 3),
             "v2_four_factor_projected_total": round(adjusted_total, 3),
             "actual_margin_home": actual_margin,
             "actual_total": actual_total,
+            "v1_margin_abs_error": abs(float(game["projected_margin_home"]) - actual_margin),
+            "v1_total_abs_error": abs(float(game["projected_total"]) - actual_total),
             "base_v2_margin_abs_error": abs(base_margin - actual_margin),
             "base_v2_total_abs_error": abs(base_total - actual_total),
             "v2_four_factor_margin_abs_error": abs(adjusted_margin - actual_margin),
@@ -151,12 +160,22 @@ def evaluate_historical_four_factor_ablation(
         )
         margin_ci = _paired_bootstrap_mean_ci(margin_delta, seed=20261207)
         total_ci = _paired_bootstrap_mean_ci(total_delta, seed=20261208)
+        v1_margin_mae = float(results["v1_margin_abs_error"].mean())
+        v1_total_mae = float(results["v1_total_abs_error"].mean())
+        v2ff_margin_delta_v1 = results["v2_four_factor_margin_abs_error"] - results["v1_margin_abs_error"]
+        v2ff_total_delta_v1 = results["v2_four_factor_total_abs_error"] - results["v1_total_abs_error"]
+        v1_margin_ci = _paired_bootstrap_mean_ci(v2ff_margin_delta_v1, seed=20261209)
+        v1_total_ci = _paired_bootstrap_mean_ci(v2ff_total_delta_v1, seed=20261210)
         summary = {
             "status": "INSUFFICIENT_SAMPLE" if games < 100 else "EVALUATION_ONLY",
             "games": games,
             "missing_factor_snapshots": int(missing_factor_snapshots),
+            "missing_v2_projection_rows": int(missing_v2_projection_rows),
+            "invalid_projection_rows": int(invalid_projection_rows),
             "invalid_tip_rows": int(invalid_tips),
             "already_four_factor_adjusted_rows_skipped": int(already_adjusted),
+            "v1_margin_mae_same_games": round(v1_margin_mae, 3),
+            "v1_total_mae_same_games": round(v1_total_mae, 3),
             "v2_interaction_margin_mae": round(float(results["base_v2_margin_abs_error"].mean()), 3),
             "v2_interaction_total_mae": round(float(results["base_v2_total_abs_error"].mean()), 3),
             "v2_four_factor_margin_mae": round(float(results["v2_four_factor_margin_abs_error"].mean()), 3),
@@ -167,6 +186,14 @@ def evaluate_historical_four_factor_ablation(
             "four_factor_margin_delta_ci95_high": margin_ci["ci_high"],
             "four_factor_total_delta_ci95_low": total_ci["ci_low"],
             "four_factor_total_delta_ci95_high": total_ci["ci_high"],
+            "v2_four_factor_margin_mae_delta_vs_v1": round(float(v2ff_margin_delta_v1.mean()), 3),
+            "v2_four_factor_total_mae_delta_vs_v1": round(float(v2ff_total_delta_v1.mean()), 3),
+            "v2_four_factor_margin_delta_vs_v1_ci95_low": v1_margin_ci["ci_low"],
+            "v2_four_factor_margin_delta_vs_v1_ci95_high": v1_margin_ci["ci_high"],
+            "v2_four_factor_total_delta_vs_v1_ci95_low": v1_total_ci["ci_low"],
+            "v2_four_factor_total_delta_vs_v1_ci95_high": v1_total_ci["ci_high"],
+            "v2_four_factor_margin_better_than_v1_games": int((v2ff_margin_delta_v1 < 0).sum()),
+            "v2_four_factor_total_better_than_v1_games": int((v2ff_total_delta_v1 < 0).sum()),
             "four_factor_margin_better_games": int((margin_delta < 0).sum()),
             "four_factor_total_better_games": int((total_delta < 0).sum()),
             "snapshot_policy": "strict_game_tip_utc_cutoff",
