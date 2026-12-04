@@ -1088,12 +1088,19 @@ def main():
         })
     odds_only_rows = [
         {
-            "date": date_key, "provider_game_ids": ";".join(game_ids),
-            "provider_event_id_count": len(game_ids),
+            "date": matchup["date"], "home_team": matchup["home_team"],
+            "away_team": matchup["away_team"],
+            "provider_game_ids": matchup["provider_game_ids"],
+            "provider_event_id_count": matchup["provider_event_id_count"],
             "status": "ODDS_GAME_NOT_ON_NCAA_DAILY_SCHEDULE",
         }
-        for (date_key, pair), game_ids in odds_pairs.items()
-        if (date_key, pair) not in schedule_pairs
+        for matchup in games
+        if (
+            matchup["date"],
+            tuple(sorted((
+                _norm_team(matchup["home_team"]), _norm_team(matchup["away_team"])
+            ))),
+        ) not in schedule_pairs
     ]
     save_csv(REPORTS / "schedule_odds_reconciliation.csv", odds_coverage_rows)
     save_csv(REPORTS / "odds_only_games.csv", odds_only_rows)
