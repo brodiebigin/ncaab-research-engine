@@ -1471,6 +1471,24 @@ def main():
         availability_rows, lookup, factors_lookup, player_lookup, travel_lookup,
     )
     save_csv(REPORTS / "investigative_research.csv", investigative_rows)
+    local_tip_rows = sum(
+        bool(row.get("home_team_local_tip_time") and row.get("away_team_local_tip_time"))
+        for row in investigative_rows
+    )
+    local_tip_home_samples = sum(int(row.get("home_team_local_tip_history_sample") or 0) for row in investigative_rows)
+    local_tip_away_samples = sum(int(row.get("away_team_local_tip_history_sample") or 0) for row in investigative_rows)
+    status.append({
+        "feed": "Team-local tip-time history",
+        "status": "DESCRIPTIVE_ONLY" if local_tip_rows else "HOME_TIMEZONE_CONTEXT_UNAVAILABLE",
+        "rows": local_tip_rows,
+        "detail": (
+            "Current Eastern scoreboard tip converted to each team's registered home timezone; "
+            "historical completed games converted to the same team-local clock with a strict pre-tip cutoff. "
+            f"Matched historical samples: home={local_tip_home_samples}, away={local_tip_away_samples}. "
+            "Per-game W-L and average margin are descriptive; samples under 5 are LOW_SAMPLE. "
+            "No projection or betting adjustment."
+        ),
+    })
     decision_ledger = build_decision_ledger(
         evaluations, investigative_rows, projections, now.isoformat(), market_quality_rows
     )
