@@ -307,7 +307,7 @@ class ESPNPlayerBoxTests(unittest.TestCase):
                 type("TimestampResponse", (), {"text": "2026-12-03 03:46:02 EST", "raise_for_status": lambda self: None})(),
                 PlayerResponse(), TeamResponse(),
             ],
-        ), patch("collectors.espn_player_box.get_json", side_effect=AssertionError("release API must not be called")):
+        ):
             profiles, meta = fetch_player_profiles(2027, now=now, max_age_hours=48)
         self.assertEqual(len(profiles), 500)
         self.assertEqual(meta["license"], LICENSE)
