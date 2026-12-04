@@ -171,6 +171,7 @@ def enrich_schedule_with_espn_venue(schedule_rows, espn_rows):
     neutral_false = 0
     neutral_unknown = 0
     settled_games = 0
+    reversed_orientation_games = 0
     for source in schedule_rows or []:
         row = dict(source)
         is_settled = "final" in str(row.get("status", "")).lower()
@@ -183,6 +184,24 @@ def enrich_schedule_with_espn_venue(schedule_rows, espn_rows):
             other = matches[0]
             if is_settled:
                 matched += 1
+            same_orientation = (
+                _norm_team(row.get("home_team", "")) == _norm_team(other.get("home_team", ""))
+                and _norm_team(row.get("away_team", "")) == _norm_team(other.get("away_team", ""))
+            )
+            reverse_orientation = (
+                _norm_team(row.get("home_team", "")) == _norm_team(other.get("away_team", ""))
+                and _norm_team(row.get("away_team", "")) == _norm_team(other.get("home_team", ""))
+            )
+            if reverse_orientation and not same_orientation:
+                row["home_team"], row["away_team"] = row.get("away_team"), row.get("home_team")
+                row["home_score"], row["away_score"] = row.get("away_score"), row.get("home_score")
+                row["team_orientation_source"] = "ESPN historical scoreboard"
+                if is_settled:
+                    reversed_orientation_games += 1
+            elif same_orientation:
+                row["team_orientation_source"] = "ESPN historical scoreboard"
+            else:
+                row["team_orientation_source"] = "AMBIGUOUS_ESPN_ORIENTATION"
             for field in VENUE_FIELDS:
                 value = other.get(field)
                 if field == "neutral_site":
@@ -211,6 +230,7 @@ def enrich_schedule_with_espn_venue(schedule_rows, espn_rows):
         "schedule_rows_total": len(enriched),
         "espn_match_games": matched,
         "ambiguous_games": ambiguous,
+        "reversed_orientation_games": reversed_orientation_games,
         "neutral_site_true": neutral_true,
         "neutral_site_false": neutral_false,
         "neutral_site_unknown": neutral_unknown,
