@@ -59,6 +59,36 @@ class HistoricalSettlementTests(unittest.TestCase):
             self.assertEqual(len(updates), 1)
             self.assertEqual(updates[0]["result"], "win")
 
+    def test_zero_zero_false_final_is_not_settled_by_id_or_pair(self):
+        from app.settle import _valid_final_score
+        self.assertFalse(_valid_final_score({"home_score": 0, "away_score": 0}))
+        self.assertFalse(_valid_final_score({"home_score": None, "away_score": 70}))
+        self.assertTrue(_valid_final_score({"home_score": 1, "away_score": 2}))
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            data, tracker = root / "data", root / "tracker"
+            data.mkdir()
+            tracker.mkdir()
+            pd.DataFrame([{
+                "game_id": 123, "status": "final", "home_team": "Home U",
+                "away_team": "Away U", "home_score": 0, "away_score": 0,
+            }]).to_csv(data / "schedule_history.csv", index=False)
+            pd.DataFrame([{
+                "game_id": 123, "home_team": "Home U", "away_team": "Away U",
+                "market": "moneyline", "side": "home", "odds": -110,
+                "stake_units": 1.0, "result": "pending",
+            }]).to_csv(tracker / "official_picks.csv", index=False)
+            for name, headers in [
+                ("b_tier_picks.csv", ["game_id", "result", "placed_by_user"]),
+                ("user_placed_bets.csv", ["game_id", "result"]),
+            ]:
+                pd.DataFrame(columns=headers).to_csv(tracker / name, index=False)
+            with patch("app.settle.DATA", data), patch("app.settle.TRACKER", tracker):
+                updates = settle_all()
+            self.assertEqual(updates, [])
+            settled = pd.read_csv(tracker / "official_picks.csv")
+            self.assertEqual(settled.loc[0, "result"], "pending")
+
     def test_decimal_odds_profit(self):
         self.assertAlmostEqual(_profit(0.5, 1.91, "win", "decimal"), 0.455, places=6)
         self.assertAlmostEqual(_profit(0.5, 1.91, "loss", "decimal"), -0.5, places=6)

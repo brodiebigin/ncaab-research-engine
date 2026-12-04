@@ -1,5 +1,6 @@
 """Settle tracked wagers only when the NCAA schedule provides final scores."""
 from pathlib import Path
+import math
 import pandas as pd
 from models.projection import _norm_team
 from .config import DATA, TRACKER
@@ -28,6 +29,15 @@ def _profit(units, odds, result, odds_format="american"):
             raise ValueError("Decimal odds must be greater than 1.0")
         return float(units) * (price - 1.0)
     return float(units) * (100/abs(price) if price < 0 else price/100)
+
+def _valid_final_score(score):
+    try:
+        home = float(score["home_score"])
+        away = float(score["away_score"])
+    except (KeyError, TypeError, ValueError):
+        return False
+    return math.isfinite(home) and math.isfinite(away) and home > 0 and away > 0
+
 
 def _settle(row, score):
     market = str(row.get("market", "")).lower()
@@ -89,7 +99,7 @@ def settle_file(path: Path, scores: dict, scores_by_pair: dict | None = None, de
                     reverse = scores_by_pair.get((away_name, home_name))
                     if reverse is not None:
                         score = {"home_score": reverse["away_score"], "away_score": reverse["home_score"]}
-        if not score:
+        if not score or not _valid_final_score(score):
             continue
         result = _settle(row.to_dict(), score)
         if not result:
@@ -119,9 +129,11 @@ def settle_all():
     scores = {}
     for g in games.to_dict("records"):
         status = str(g.get("status", "")).lower()
-        if "final" not in status or pd.isna(g.get("home_score")) or pd.isna(g.get("away_score")):
+        if "final" not in status:
             continue
-        score = {"home_score":g["home_score"],"away_score":g["away_score"]}
+        score = {"home_score":g.get("home_score"),"away_score":g.get("away_score")}
+        if not _valid_final_score(score):
+            continue
         keys = [_game_key(g.get("game_id"))]
         aliases = g.get("alternate_game_ids", "")
         if pd.notna(aliases):
@@ -135,7 +147,10 @@ def settle_all():
     pair_candidates = {}
     for g in games.to_dict("records"):
         status = str(g.get("status", "")).lower()
-        if "final" not in status or pd.isna(g.get("home_score")) or pd.isna(g.get("away_score")):
+        if "final" not in status:
+            continue
+        score = {"home_score":g.get("home_score"),"away_score":g.get("away_score")}
+        if not _valid_final_score(score):
             continue
         home_name, away_name = _norm_team(g.get("home_team", "")), _norm_team(g.get("away_team", ""))
         if home_name and away_name:
