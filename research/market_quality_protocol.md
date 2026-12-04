@@ -1,0 +1,21 @@
+# Market quality intelligence
+
+The market-quality layer evaluates the quality of the odds sample before treating a quoted price as actionable.
+
+## Current diagnostics
+- Latest quote per sportsbook within each game / period / market / side.
+- Observed book count and median line / line range.
+- Best available decimal price in the observed provider sample.
+- Raw implied-probability dispersion (not de-vigged and not a true fair probability).
+- Quote age and explicit missing/future/stale timestamp flags.
+- Outlier line flags (1.0 point spread; 1.5 points full-game total; 1.0 point team total).
+- Low book coverage and interpretation caveats.
+
+## Guardrails
+- A single-provider sample is never described as market-wide consensus.
+- Best price is only best among captured rows, not all sportsbooks.
+- Missing timestamps are unknown, not fresh.
+- Large price differences are not labeled sharp action, steam, reverse line movement, or whale money.
+- No line movement is inferred from cross-sectional quotes; movement requires sequential timestamped observations for the same book and market.
+- Spread/total line conventions must be normalized by the upstream collector before comparing prices. This layer does not infer a side-specific line from an undocumented convention.
+- These diagnostics do not alter V1/V2 projections, weights, or eligibility by themselves.
