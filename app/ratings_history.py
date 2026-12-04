@@ -330,7 +330,9 @@ def evaluate_torvik_daily_archive_backtest(
     archive["_date"] = pd.to_datetime(archive["date"], errors="coerce").dt.date
     archive["_team_key"] = archive["team"].map(_norm_team)
     archive = archive.dropna(subset=["season", "_date", "adj_oe", "adj_de", "adj_tempo"])
-    archive = archive.drop_duplicates(["season", "_date", "_team_key"], keep="last")
+    archive = archive.drop_duplicates(["season", "_date", "team"], keep="last")
+    if archive.duplicated(["season", "_date", "_team_key"]).any():
+        raise ValueError("Torvik archive contains normalized team-name collisions on a snapshot date")
     archive_start = archive["_date"].min()
     settled = schedule[
         schedule["status"].astype(str).str.lower().str.contains("final", na=False)
@@ -348,6 +350,10 @@ def evaluate_torvik_daily_archive_backtest(
         if pd.isna(game_date):
             invalid_tips += 1
             continue
+        # Scoreboard timestamps may be UTC instants; the schedule's game date
+        # and the archive's date key are Eastern-local calendar dates.
+        if getattr(game_date, "tzinfo", None) is not None:
+            game_date = game_date.tz_convert("America/New_York")
         game_date = game_date.date()
         snapshot_date = game_date - timedelta(days=1)
         season_value = game.get("season")
@@ -370,8 +376,10 @@ def evaluate_torvik_daily_archive_backtest(
         lookup = {}
         for row in snapshot.to_dict("records"):
             key = row["_team_key"]
-            if not key or key in lookup:
+            if not key:
                 continue
+            if key in lookup:
+                raise ValueError("Torvik archive contains duplicate normalized team names for one date")
             lookup[key] = {
                 **row,
                 "adjoe": row["adj_oe"],
