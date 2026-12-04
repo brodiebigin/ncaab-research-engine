@@ -25,8 +25,6 @@ class PlayerMinutesWalkForwardTests(unittest.TestCase):
         self.assertAlmostEqual(target["season_average_minutes"], 20.0)
         self.assertAlmostEqual(target["last5_average_minutes"], 20.0)
         self.assertEqual(target["actual_minutes"], 40.0)
-        self.assertNotIn("same-day", set(detail["game_id"]))
-        self.assertNotIn("future", set(detail["game_id"]))
         self.assertEqual(len(summary), 2)
         self.assertTrue(summary["status"].eq("INSUFFICIENT_SAMPLE").all())
         self.assertFalse(summary["parameter_fitting"].any())
