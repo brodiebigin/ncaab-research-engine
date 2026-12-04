@@ -32,6 +32,20 @@ class ModelMarketCLVTests(unittest.TestCase):
         self.assertAlmostEqual(result.iloc[0].point_clv,0.0)
         self.assertEqual(int(summary.iloc[0].no_vig_probability_observations),1)
 
+    def test_multiple_books_count_as_one_game_in_summary(self):
+        rows=[self.row("over",140.5,-110,"2026-12-04T18:00:00Z",book="A"),
+          self.row("under",140.5,-110,"2026-12-04T18:00:00Z",book="A"),
+          self.row("over",140.5,-105,"2026-12-04T18:00:00Z",book="B"),
+          self.row("under",140.5,-115,"2026-12-04T18:00:00Z",book="B"),
+          self.row("over",140.5,-120,"2026-12-05T00:30:00Z",book="A"),
+          self.row("under",140.5,100,"2026-12-05T00:30:00Z",book="A"),
+          self.row("over",140.5,-125,"2026-12-05T00:30:00Z",book="B"),
+          self.row("under",140.5,105,"2026-12-05T00:30:00Z",book="B")]
+        result,summary=self.run_rows(rows)
+        self.assertEqual(len(result),2)
+        self.assertEqual(int(summary.iloc[0].observations),1)
+        self.assertEqual(int(summary.iloc[0].book_level_rows),2)
+
     def test_stale_close_excluded(self):
         rows=[self.row("over",140.5,-110,"2026-12-04T18:00:00Z"),self.row("under",140.5,-110,"2026-12-04T18:00:00Z"),
           self.row("over",141.5,-110,"2026-12-04T22:00:00Z"),self.row("under",141.5,-110,"2026-12-04T22:00:00Z")]
