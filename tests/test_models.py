@@ -201,6 +201,8 @@ class ModelTests(unittest.TestCase):
             ("LMU (CA)", "Loyola Marymount"),
             ("LMU", "Loyola Marymount"),
             ("UNI", "Northern Iowa"),
+            ("Prairie View", "Prairie View A&M"),
+            ("Jarvis Chrstn", "Jarvis Christian"),
         ]
         for scoreboard_name, ratings_name in pairs:
             with self.subTest(scoreboard_name=scoreboard_name):
