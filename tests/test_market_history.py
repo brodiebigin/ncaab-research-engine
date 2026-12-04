@@ -34,6 +34,22 @@ class MarketHistoryTests(unittest.TestCase):
         self.assertEqual(changes[0]["source_timestamp_basis"], "PROVIDER_CAPTURE_TIMESTAMPS_PRESENT")
         self.assertEqual(len(history), 2)
 
+    def test_matches_numeric_history_game_ids_to_string_provider_ids(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "history.csv"
+            previous = self._row(-3.5, 1.91, "2026-12-04T01:00:00Z")
+            previous["game_id"] = 6654944
+            current = self._row(-4.5, 1.95, "2026-12-04T01:20:00Z")
+            current["game_id"] = "6654944"
+            append_and_compare([previous], path, "2026-12-04T01:00:00Z")
+            changes, history = append_and_compare(
+                [current], path, "2026-12-04T01:20:00Z"
+            )
+        self.assertEqual(len(changes), 1)
+        self.assertEqual(changes[0]["line_change"], -1.0)
+        self.assertEqual(changes[0]["game_id"], "6654944")
+        self.assertEqual(len(history), 2)
+
     def test_does_not_subtract_different_odds_formats(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "history.csv"
