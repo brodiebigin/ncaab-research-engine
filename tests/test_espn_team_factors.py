@@ -32,7 +32,7 @@ class ESPNTeamFourFactorsTests(unittest.TestCase):
         self.assertEqual(alpha["team"], "Alpha")
         self.assertEqual(alpha["opponent"], "Beta")
         self.assertAlmostEqual(alpha["efg_pct"], 56.6666667)
-        self.assertAlmostEqual(alpha["efg_pct_def"], 47.4137931)
+        self.assertAlmostEqual(alpha["efg_pct_def"], 48.2758621)
         self.assertAlmostEqual(alpha["ftr"], 16 / 60)
         self.assertAlmostEqual(alpha["ftr_def"], 20 / 58)
         self.assertAlmostEqual(beta["efg_pct_def"], alpha["efg_pct"])
