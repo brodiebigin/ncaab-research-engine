@@ -303,7 +303,7 @@ def _parse_release_timestamp(value: str) -> datetime:
 
 def fetch_team_four_factors(
     season: int, now: datetime | None = None, max_age_hours: float = 48.0,
-    minimum_games: int = 2,
+    minimum_games: int = 2, raw_cache_path: str | Path | None = None,
 ):
     """Fetch current-season team boxes and derive a fresh, as-of Four Factors table."""
     current = now or datetime.now(timezone.utc)
@@ -331,6 +331,10 @@ def fetch_team_four_factors(
     if len(response.content) < 1024 or len(response.content) > 100 * 1024 * 1024:
         raise ValueError(f"ESPN team-box asset size outside expected bounds: {len(response.content)} bytes")
     raw = pd.read_parquet(BytesIO(response.content))
+    if raw_cache_path is not None:
+        raw_path = Path(raw_cache_path)
+        raw_path.parent.mkdir(parents=True, exist_ok=True)
+        raw.to_csv(raw_path, index=False)
     factors = build_team_four_factors(raw, season, as_of=current, minimum_games=minimum_games)
     meta = {
         "season": int(season),
@@ -344,6 +348,7 @@ def fetch_team_four_factors(
         "license_url": LICENSE_URL,
         "attribution": ATTRIBUTION,
         "team_box_source_rows": int(len(raw)),
+        "raw_cache_path": str(raw_cache_path) if raw_cache_path is not None else None,
         "paired_team_games": int(len(raw) - raw["game_id"].nunique()) if "game_id" in raw else 0,
         "factor_team_rows": int(len(factors)),
         "minimum_games": int(minimum_games),
