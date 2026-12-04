@@ -18,7 +18,7 @@ from collectors.odds_cache import load_same_day_odds
 from collectors.playbook import fetch_splits
 from collectors.ncaa import fetch_day, normalize_scoreboard
 from collectors.espn_scoreboard import fetch_scoreboard, normalize_espn_scoreboard, is_complete_schedule_crosscheck
-from collectors.espn_season import fetch_season_scoreboard
+from collectors.ncaa_season import fetch_season_results
 from collectors.market_history import append_and_compare
 from models.projection import build_team_lookup, project_game, project_game_v2, grade_market_rows, _norm_team
 from reports.render import render_report
@@ -416,40 +416,44 @@ def main():
         status.append({"feed":"ESPN prior-day results archive","status":prior_merge_status,"rows":len(prior_espn_rows),"detail":f"Fetched prior-day ESPN results; pair-match ratio {prior_pair_ratio:.0%}; added {prior_espn_added} ESPN-only games to the results archive."})
     except Exception as exc:
         status.append({"feed":"ESPN prior-day results archive","status":"ERROR","rows":0,"detail":f"Prior-day ESPN results unavailable: {str(exc)[:160]}"})
-    # Full-season ESPN game log supplies current-season comparable-opponent evidence.
-    # Cache for 12 hours because the daily workflow runs multiple times per day.
+    # Full-season NCAA game log supplies current-season comparable-opponent evidence.
+    # Cache for 20 hours; re-fetch the full season once daily, while the prior-day
+    # scoreboard above continues to refresh more frequently for settlement.
     season_history_rows = []
-    season_cache_path = DATA / "raw" / "espn_season_scoreboard.json"
-    season_payload = None
+    season_cache_path = DATA / "raw" / "ncaa_season_archive.json"
+    season_errors = []
     try:
+        cached_season_rows = []
         if season_cache_path.exists():
             cached = json.loads(season_cache_path.read_text(encoding="utf-8"))
             cached_at = datetime.fromisoformat(cached.get("fetched_at_utc", "").replace("Z", "+00:00"))
             cache_age_hours = (now - cached_at).total_seconds() / 3600
-            if 0 <= cache_age_hours < 12 and isinstance(cached.get("payload"), dict):
-                season_payload = cached["payload"]
-        if season_payload is None:
+            if 0 <= cache_age_hours < 20 and isinstance(cached.get("rows"), list):
+                cached_season_rows = cached["rows"]
+        if cached_season_rows:
+            season_history_rows = cached_season_rows
+            cache_detail = f"20-hour cache, age {cache_age_hours:.1f} hours"
+        else:
             season_start = date(season - 1, 11, 1)
-            season_payload = fetch_season_scoreboard(season_start, slate_date)
+            season_history_rows, season_errors = fetch_season_results(season_start, slate_date)
             save_json(season_cache_path, {
                 "fetched_at_utc": now.isoformat(),
                 "start_date": season_start.isoformat(),
                 "end_date": slate_date.isoformat(),
-                "payload": season_payload,
+                "rows": season_history_rows,
+                "errors": season_errors,
             })
-            cache_detail = "fresh public ESPN date-range archive"
-        else:
-            cache_detail = f"12-hour cache, age {cache_age_hours:.1f} hours"
-        season_history_rows = normalize_espn_scoreboard(season_payload)
+            cache_detail = "fresh NCAA.com season-to-date archive"
+        archive_status = "OK" if season_history_rows and not season_errors else ("PARTIAL" if season_history_rows else "CHECK")
         status.append({
-            "feed": "ESPN current-season completed-game archive",
-            "status": "OK" if season_history_rows else "CHECK",
+            "feed": "NCAA current-season completed-game archive",
+            "status": archive_status,
             "rows": len(season_history_rows),
-            "detail": f"Season-to-date public scoreboard game log ({cache_detail}); results are descriptive research evidence, not retroactive model inputs.",
+            "detail": f"Season-to-date public NCAA scoreboard game log ({cache_detail}); {len(season_errors)} date fetch errors. Comparable results are descriptive research evidence, not retroactive model inputs.",
         })
     except Exception as exc:
         status.append({
-            "feed": "ESPN current-season completed-game archive",
+            "feed": "NCAA current-season completed-game archive",
             "status": "ERROR",
             "rows": 0,
             "detail": f"Comparable-opponent and historical situational samples may be incomplete: {str(exc)[:180]}",
