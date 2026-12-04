@@ -391,6 +391,9 @@ def load_team_four_factors_cache(
         frame[column] = pd.to_numeric(frame[column], errors="coerce")
     if frame[numeric].isna().any().any():
         raise ValueError("ESPN team Four Factors cache contains missing numeric values")
+    minimum_games = int(meta.get("minimum_games", 0))
+    if minimum_games < 1 or frame["games_played"].lt(minimum_games).any():
+        raise ValueError("ESPN team Four Factors cache does not meet its recorded game-sample minimum")
     meta["cache_age_hours"] = round(age_hours, 2)
     return frame.reset_index(drop=True), meta
 
