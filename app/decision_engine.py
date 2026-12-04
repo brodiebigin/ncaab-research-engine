@@ -4,6 +4,7 @@ This layer ranks research workload and explains gates. It does not alter V1/V2,
 fit weights, or authorize official bets while calibration and evidence gates fail.
 """
 from datetime import datetime, timezone
+import re
 
 
 def _number(value):
@@ -30,6 +31,17 @@ def _game_key(row):
     return str(row.get("game_id") or "")
 
 
+def _pair_key(row):
+    """Provider game IDs differ; canonical team pair is the safe cross-feed join."""
+    names = []
+    for field in ("home_team", "away_team"):
+        value = re.sub(r"[^a-z0-9]+", "", str(row.get(field) or "").lower())
+        if not value:
+            return None
+        names.append(value)
+    return tuple(sorted(names))
+
+
 def build_decision_ledger(evaluations, research_rows, projections, as_of_utc=None):
     """Create one auditable decision row per V1 market evaluation.
 
@@ -40,14 +52,18 @@ def build_decision_ledger(evaluations, research_rows, projections, as_of_utc=Non
     as_of = _parse_time(as_of_utc) or datetime.now(timezone.utc)
     research = {_game_key(row): row for row in (research_rows or [])}
     projection = {_game_key(row): row for row in (projections or [])}
+    research_by_pair = {_pair_key(row): row for row in (research_rows or []) if _pair_key(row)}
+    projection_by_pair = {_pair_key(row): row for row in (projections or []) if _pair_key(row)}
     output = []
 
     for market in evaluations or []:
         if market.get("model_version") != "original_baseline_v1":
             continue
         game_id = _game_key(market)
-        dossier = research.get(game_id, {})
-        proj = projection.get(game_id, {})
+        pair_key = _pair_key(market)
+        dossier = research.get(game_id) or research_by_pair.get(pair_key) or {}
+        proj = projection.get(game_id) or projection_by_pair.get(pair_key) or {}
+        schedule_game_id = _game_key(proj) or _game_key(dossier)
         ev = _number(market.get("expected_value_per_unit"))
         gap = _number(market.get("model_market_gap_points"))
         captured = _parse_time(market.get("captured_at") or market.get("timestamp"))
@@ -90,6 +106,7 @@ def build_decision_ledger(evaluations, research_rows, projections, as_of_utc=Non
             screen = "LOW_EDGE_WATCH"
         output.append({
             "game_id": game_id,
+            "schedule_game_id": schedule_game_id or None,
             "date": market.get("date"),
             "home_team": market.get("home_team"),
             "away_team": market.get("away_team"),
