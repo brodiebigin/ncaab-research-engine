@@ -62,6 +62,13 @@ TEAM_ALIASES = {
     "grambling": "grambling st",
     "grambling state": "grambling st",
     "grambling st": "grambling st",
+    # State-name variants observed in NCAA schedule vs HoopsAPI market feeds.
+    "tennessee state": "tennessee st",
+    "tennessee st": "tennessee st",
+    "kansas state": "kansas st",
+    "kansas st": "kansas st",
+    "norfolk state": "norfolk st",
+    "norfolk st": "norfolk st",
     # HoopsAPI abbreviations and regional school-name variants.
     "coppin state": "coppin st",
     "wisc green bay": "green bay",
