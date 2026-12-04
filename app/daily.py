@@ -935,7 +935,11 @@ def main():
     games = []
     odds_cache_path = DATA / "odds.csv"
     odds_observed_at = now.isoformat()
-    cached_odds = load_same_day_odds(odds_cache_path, now, max_age_hours=3.5)
+    # Decision-quality quotes go stale after 45 minutes. Reuse the cache only
+    # within that same window; older same-day data triggers a live refresh.
+    # If the provider is unavailable, the separate 6-hour fallback remains
+    # visible as STALE and cannot be used for official-card authorization.
+    cached_odds = load_same_day_odds(odds_cache_path, now, max_age_hours=0.75)
     odds_fetched_live = False
     cached_rows_for_slate = filter_cached_odds_to_slate(cached_odds, target_slate_date)
     if cached_odds and cached_rows_for_slate is None:
