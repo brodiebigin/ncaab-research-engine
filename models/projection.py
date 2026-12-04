@@ -292,6 +292,13 @@ def _four_factor_efficiency_adjustment(offense: dict, opponent: dict):
         + 0.35 * (expected_or - 30.0)
         + 35.0 * (expected_ftr - 0.30)
     )
+    # Raw team-box factors are noisy early in the season. Shrink the matchup
+    # signal toward zero using the smaller sample of the two opponents.
+    own_games = _factor_value(offense, "games_played")
+    opponent_games = _factor_value(opponent, "games_played")
+    if own_games is not None and opponent_games is not None:
+        paired_games = max(0.0, min(own_games, opponent_games))
+        adjustment *= paired_games / (paired_games + 3.0)
     return max(-4.0, min(4.0, adjustment))
 
 
