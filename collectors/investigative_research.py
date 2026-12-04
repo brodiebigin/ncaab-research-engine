@@ -21,8 +21,14 @@ def _game_date(row):
         except ValueError:
             pass
     try:
-        return datetime.fromisoformat(raw.replace("Z", "+00:00")).date()
-    except (TypeError, ValueError):
+        parsed = datetime.fromisoformat(raw.replace("Z", "+00:00"))
+        # Scoreboard/history timestamps can be UTC instants. All game-date
+        # comparisons in this research layer use the NCAA's Eastern-local
+        # calendar date, not the UTC date (which differs for late tips).
+        if parsed.tzinfo is not None:
+            parsed = parsed.astimezone(ZoneInfo("America/New_York"))
+        return parsed.date()
+    except (TypeError, ValueError, OverflowError):
         return None
 
 
