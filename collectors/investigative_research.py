@@ -243,12 +243,15 @@ def build_investigative_research(games, schedule_history, availability, ratings_
         home_comps = _comparable_opponent_summary(home, away, target_date, history, ratings_lookup) if target_date else {"count": 0, "record": "DATE_UNAVAILABLE", "avg_margin": None, "opponents": ""}
         away_comps = _comparable_opponent_summary(away, home, target_date, history, ratings_lookup) if target_date else {"count": 0, "record": "DATE_UNAVAILABLE", "avg_margin": None, "opponents": ""}
         matched_alerts = []
+        game_team_keys = {_norm_team(home), _norm_team(away)}
         for alert in alerts:
             text = " ".join(str(alert.get(k) or "") for k in ("team", "title", "details", "raw_text")).lower()
-            if any(name and name.lower() in text for name in (home, away)):
+            alert_team = _norm_team(alert.get("team") or "")
+            text_team_match = any(name and name.lower() in text for name in (home, away))
+            structured_team_match = bool(alert_team and alert_team in game_team_keys)
+            if text_team_match or structured_team_match:
                 item = dict(alert)
                 player_name = re.sub(r"[^a-z0-9]+", " ", str(alert.get("player") or "").lower()).strip()
-                alert_team = _norm_team(alert.get("team") or "")
                 athlete_id = str(alert.get("athlete_id") or "").strip()
                 team_id = str(alert.get("team_id") or "").strip()
                 profile = None
@@ -257,7 +260,7 @@ def build_investigative_research(games, schedule_history, availability, ratings_
                     profile = (player_lookup or {}).get(("espn_id", athlete_id, team_id))
                     if profile:
                         match_method = "EXACT_ESPN_ATHLETE_AND_TEAM_ID"
-                elif player_name:
+                elif player_name and alert_team:
                     profile = (player_lookup or {}).get((alert_team, player_name))
                     if profile:
                         match_method = "EXACT_NORMALIZED_NAME_AND_TEAM"
