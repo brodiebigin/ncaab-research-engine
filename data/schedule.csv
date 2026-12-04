@@ -1,12 +1,12 @@
 game_id,date,tip_time,home_team,away_team,venue,neutral_site,status,home_score,away_score,source
 6652737,12/03/2026,6:00 PM ET,Indiana,Western Ill.,,,live,54,29,NCAA.com scoreboard via ncaa-api.henrygd.me
-6653516,12/03/2026,6:00 PM ET,Vermont,Princeton,,,live,51,51,NCAA.com scoreboard via ncaa-api.henrygd.me
-6649063,12/03/2026,7:00 PM ET,VCU,Coppin St.,,,live,5,2,NCAA.com scoreboard via ncaa-api.henrygd.me
+6653516,12/03/2026,6:00 PM ET,Vermont,Princeton,,,live,51,53,NCAA.com scoreboard via ncaa-api.henrygd.me
+6649063,12/03/2026,7:00 PM ET,VCU,Coppin St.,,,live,5,4,NCAA.com scoreboard via ncaa-api.henrygd.me
 6649754,12/03/2026,7:00 PM ET,Elon,James Madison,,,live,11,10,NCAA.com scoreboard via ncaa-api.henrygd.me
 6651992,12/03/2026,7:00 PM ET,North Florida,South Dakota,,,live,8,11,NCAA.com scoreboard via ncaa-api.henrygd.me
-6653995,12/03/2026,7:00 PM ET,Le Moyne,Binghamton,,,live,10,9,NCAA.com scoreboard via ncaa-api.henrygd.me
-6654202,12/03/2026,7:00 PM ET,Radford,Virginia-Lynchburg,,,live,21,12,NCAA.com scoreboard via ncaa-api.henrygd.me
-6660575,12/03/2026,7:00 PM ET,Central Conn. St.,Mitchell,,,live,13,13,NCAA.com scoreboard via ncaa-api.henrygd.me
+6653995,12/03/2026,7:00 PM ET,Le Moyne,Binghamton,,,live,11,9,NCAA.com scoreboard via ncaa-api.henrygd.me
+6654202,12/03/2026,7:00 PM ET,Radford,Virginia-Lynchburg,,,live,22,12,NCAA.com scoreboard via ncaa-api.henrygd.me
+6660575,12/03/2026,7:00 PM ET,Central Conn. St.,Mitchell,,,live,15,13,NCAA.com scoreboard via ncaa-api.henrygd.me
 6663377,12/03/2026,7:00 PM ET,Fordham,St. Francis (IL),,,live,15,9,NCAA.com scoreboard via ncaa-api.henrygd.me
 6655481,12/03/2026,7:30 PM ET,Green Bay,NIU,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me
 6656355,12/03/2026,7:30 PM ET,Southeast Mo. St.,Mission U.,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me

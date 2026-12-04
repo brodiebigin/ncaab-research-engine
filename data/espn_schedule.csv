@@ -1,5 +1,5 @@
 espn_event_id,date,tip_time,home_team,away_team,home_team_espn_id,away_team_espn_id,home_score,away_score,status,neutral_site,venue,venue_city,venue_state,venue_country,source
-401916292,2026-12-03,6:00 PM ET,Indiana,W Illinois,84,2710,54,29,STATUS_IN_PROGRESS,False,Simon Skjodt Assembly Hall,Bloomington,IN,,ESPN public scoreboard
+401916292,2026-12-03,6:00 PM ET,Indiana,W Illinois,84,2710,55,29,STATUS_IN_PROGRESS,False,Simon Skjodt Assembly Hall,Bloomington,IN,,ESPN public scoreboard
 401920696,2026-12-03,6:00 PM ET,Vermont,Princeton,261,163,53,53,STATUS_IN_PROGRESS,False,Patrick Gymnasium,Burlington,VT,,ESPN public scoreboard
 401925752,2026-12-03,7:00 PM ET,C Connecticut,Mitchell,2115,108838,15,13,STATUS_IN_PROGRESS,False,Detrick Gymnasium,New Britain,CT,,ESPN public scoreboard
 401922225,2026-12-03,7:00 PM ET,North Florida,South Dakota,2454,233,8,11,STATUS_IN_PROGRESS,False,UNF Arena,Jacksonville,FL,,ESPN public scoreboard
