@@ -41,7 +41,7 @@ def build_model_market_clv(history_path: Path, close_window_minutes: int=60, min
       "entry_no_vig_probability","close_no_vig_probability","no_vig_probability_clv",
       "entry_model_probability","entry_edge_probability","entry_odds","entry_odds_format",
       "close_odds","close_odds_format","close_basis"]
-    sums=["model_version","period","market","observations","positive_no_vig_clv","negative_no_vig_clv",
+    sums=["model_version","period","market","observations","no_vig_probability_observations","point_clv_observations","positive_no_vig_clv","negative_no_vig_clv",
       "zero_no_vig_clv","mean_no_vig_probability_clv","median_no_vig_probability_clv",
       "positive_no_vig_clv_pct","mean_point_clv","positive_point_clv_pct","close_window_minutes",
       "status","true_close_verified","bet_roi_inferred"]
@@ -104,7 +104,7 @@ def build_model_market_clv(history_path: Path, close_window_minutes: int=60, min
           "close_age_minutes":round(age,2),"entry_line":el,"close_line":cl,
           "point_clv":round(pclv,6) if pclv is not None else None,
           "entry_no_vig_probability":round(ep,8),"close_no_vig_probability":round(cp,8),
-          "no_vig_probability_clv":round(cp-ep,8),
+          "no_vig_probability_clv":round(cp-ep,8) if entry["_linekey"]==close["_linekey"] else None,
           "entry_model_probability":_number(entry.get("model_probability")),
           "entry_edge_probability":entry_edge,
           "entry_odds":_number(entry.get("odds")),"entry_odds_format":str(entry.get("odds_format","")),
@@ -117,7 +117,8 @@ def build_model_market_clv(history_path: Path, close_window_minutes: int=60, min
         p=pd.to_numeric(g.no_vig_probability_clv,errors="coerce").dropna()
         pts=pd.to_numeric(g.point_clv,errors="coerce").dropna(); n=len(p)
         pos=int((p>0).sum()); neg=int((p<0).sum()); zero=int((p==0).sum())
-        out.append({"model_version":model,"period":period,"market":market,"observations":n,
+        out.append({"model_version":model,"period":period,"market":market,"observations":len(g),
+          "no_vig_probability_observations":n,"point_clv_observations":len(pts),
           "positive_no_vig_clv":pos,"negative_no_vig_clv":neg,"zero_no_vig_clv":zero,
           "mean_no_vig_probability_clv":round(float(p.mean()),8) if n else None,
           "median_no_vig_probability_clv":round(float(p.median()),8) if n else None,
@@ -125,6 +126,6 @@ def build_model_market_clv(history_path: Path, close_window_minutes: int=60, min
           "mean_point_clv":round(float(pts.mean()),6) if not pts.empty else None,
           "positive_point_clv_pct":round(100*float((pts>0).mean()),3) if not pts.empty else None,
           "close_window_minutes":close_window_minutes,
-          "status":"INSUFFICIENT_SAMPLE" if n<minimum_review_sample else "REVIEW_ONLY",
+          "status":"INSUFFICIENT_SAMPLE" if max(n,len(pts))<minimum_review_sample else "REVIEW_ONLY",
           "true_close_verified":False,"bet_roi_inferred":False})
     return result,pd.DataFrame(out,columns=sums)
