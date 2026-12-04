@@ -751,6 +751,7 @@ def main():
 
     player_lookup = {}
     player_box_history = pd.DataFrame()
+    player_box_log_status = "NOT_AVAILABLE_NO_LIVE_ESPN_PLAYER_BOX"
     player_data_fetched_at = now.isoformat()
     player_source = "BART_TORVIK"
     try:
@@ -785,6 +786,7 @@ def main():
                     "ESPN_FALLBACK_OK" if espn_meta["freshness_age_hours"] <= 24 else "STALE_CACHE"
                 )
                 player_source = "ESPN_SPORTSDAVERSE"
+                player_box_log_status = espn_meta.get("completed_player_game_log_status", "UNKNOWN")
                 player_data_fetched_at = espn_meta["source_updated_at_utc"]
                 player_detail = (
                     f"Torvik player feed unavailable: {str(torvik_exc)[:90]}; "
@@ -880,8 +882,9 @@ def main():
         if player_minutes_summary.empty:
             player_minutes_status = "NO_RAW_PLAYER_GAME_LOG"
             player_minutes_description = (
-                "No live validated ESPN player-game log was available; profile averages "
-                "are not treated as historical game-level forecasts."
+                f"No verified completed ESPN player-game log was available "
+                f"({player_box_log_status}); season/profile averages are not treated "
+                "as historical game-level forecasts."
             )
         else:
             player_minutes_status = (
