@@ -121,10 +121,6 @@ class ESPNFirstHalfTests(unittest.TestCase):
         self.assertIsNone(extract_first_half_scores({"header": {"competitions": []}}))
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
     def test_archive_is_idempotent_and_preserves_score_corrections(self):
         from collectors.espn_first_half import append_first_half_results
         row = {
@@ -148,3 +144,7 @@ if __name__ == "__main__":
             self.assertEqual(second["appended"], 0)
             self.assertEqual(third["appended"], 1)
             self.assertEqual(third["total_observations"], 2)
+
+
+if __name__ == "__main__":
+    unittest.main()
