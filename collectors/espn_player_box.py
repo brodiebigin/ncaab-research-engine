@@ -552,7 +552,10 @@ def validate_player_profiles(frame: pd.DataFrame, season: int, minimum_rows: int
     return clean.reset_index(drop=True)
 
 
-def fetch_player_profiles(season: int, now: datetime | None = None, max_age_hours: float = 48.0):
+def fetch_player_profiles(
+    season: int, now: datetime | None = None, max_age_hours: float = 48.0,
+    return_game_logs: bool = False,
+):
     current = now or datetime.now(timezone.utc)
     current = current.astimezone(timezone.utc) if current.tzinfo else current.replace(tzinfo=timezone.utc)
     player_release = get_json(RELEASE_API)
@@ -622,6 +625,8 @@ def fetch_player_profiles(season: int, now: datetime | None = None, max_age_hour
         "freshness_age_hours": round(max(player_age_hours, team_age_hours), 2),
         "profile_interpretation": "SEASON_ROLE_CONTEXT_ONLY_NOT_EXPECTED_MINUTES_OR_INJURY_IMPACT",
     }
+    if return_game_logs:
+        return profiles, meta, clean.copy()
     return profiles, meta
 
 
