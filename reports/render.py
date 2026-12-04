@@ -73,6 +73,10 @@ def render_report(path: Path, games, odds, projections, evaluations, splits, div
                 "leg1_clv_type": row.get("leg1_clv_type"),
                 "leg2_closing_line": row.get("leg2_closing_line"), "leg2_clv": row.get("leg2_clv"),
                 "leg2_clv_type": row.get("leg2_clv_type"),
+                "leg3_closing_line": row.get("leg3_closing_line"), "leg3_clv": row.get("leg3_clv"),
+                "leg3_clv_type": row.get("leg3_clv_type"),
+                "leg4_closing_line": row.get("leg4_closing_line"), "leg4_clv": row.get("leg4_clv"),
+                "leg4_clv_type": row.get("leg4_clv_type"),
             } for row in (user_tickets or [])[-20:]])
             if user_tickets else "No user-placed tickets have been recorded."
         ),
