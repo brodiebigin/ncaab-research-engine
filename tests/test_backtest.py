@@ -481,5 +481,44 @@ class BacktestTests(unittest.TestCase):
         self.assertEqual(total["actual"], 160.0)
         self.assertEqual(total["signed_error"], -10.0)
 
+    def test_backtest_excludes_post_tip_and_non_pregame_predictions(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            schedule = root / "schedule.csv"
+            projections = root / "projections.csv"
+            pd.DataFrame([
+                {"game_id": "pre", "date": "12/04/2026", "tip_time": "6:00 PM ET",
+                 "status": "final", "home_score": 80, "away_score": 70},
+                {"game_id": "post", "date": "12/04/2026", "tip_time": "6:00 PM ET",
+                 "status": "final", "home_score": 90, "away_score": 80},
+                {"game_id": "flagged", "date": "12/04/2026", "tip_time": "6:00 PM ET",
+                 "status": "final", "home_score": 75, "away_score": 70},
+                {"game_id": "v2post", "date": "12/04/2026", "tip_time": "6:00 PM ET",
+                 "status": "final", "home_score": 78, "away_score": 72},
+            ]).to_csv(schedule, index=False)
+            pd.DataFrame([
+                {"game_id": "pre", "projected_margin_home": 5, "projected_total": 145,
+                 "projected_at_utc": "2026-12-04T22:00:00Z", "pregame_eligible": True,
+                 "v2_projected_margin_home": 4, "v2_projected_total": 144,
+                 "v2_projected_at_utc": "2026-12-04T22:30:00Z", "v2_model": "v2-test"},
+                {"game_id": "post", "projected_margin_home": 5, "projected_total": 145,
+                 "projected_at_utc": "2026-12-04T23:30:00Z", "pregame_eligible": True},
+                {"game_id": "flagged", "projected_margin_home": 5, "projected_total": 145,
+                 "projected_at_utc": "2026-12-04T22:00:00Z", "pregame_eligible": False},
+                {"game_id": "v2post", "projected_margin_home": 5, "projected_total": 145,
+                 "projected_at_utc": "2026-12-04T22:00:00Z", "pregame_eligible": True,
+                 "v2_projected_margin_home": 4, "v2_projected_total": 144,
+                 "v2_projected_at_utc": "2026-12-04T23:30:00Z", "v2_model": "v2-test"},
+            ]).to_csv(projections, index=False)
+
+            rows, summary = evaluate_backtest(schedule, projections)
+            self.assertEqual(set(rows["game_id"]), {"pre", "v2post"})
+            self.assertEqual(summary["games"], 2)
+            self.assertTrue(summary["pregame_filter_applied"])
+            self.assertEqual(summary["post_tip_v1_rows_excluded"], 1)
+            self.assertEqual(summary["pregame_rows_excluded"], 2)
+            self.assertEqual(summary["experimental_v2_games"], 1)
+
+
 if __name__ == "__main__":
     unittest.main()

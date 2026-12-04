@@ -163,6 +163,79 @@ def _directional_accuracy(predicted, actual):
     }
 
 
+def _pregame_tip_utc(date_value, tip_value):
+    """Parse a listed Eastern tip time into an aware UTC timestamp."""
+    if pd.isna(date_value) or pd.isna(tip_value):
+        return pd.NaT
+    clock = re.sub(r"\s+(ET|EST|EDT)$", "", str(tip_value).strip(), flags=re.I)
+    local = pd.to_datetime(f"{str(date_value).strip()} {clock}", errors="coerce")
+    if pd.isna(local):
+        return pd.NaT
+    try:
+        return local.tz_localize(
+            "America/New_York", ambiguous="NaT", nonexistent="NaT"
+        ).tz_convert("UTC")
+    except (TypeError, ValueError):
+        return pd.NaT
+
+
+def _enforce_pregame_only(joined: pd.DataFrame):
+    """Exclude post-tip V1 rows and independently invalidate post-tip V2 versions."""
+    result = joined.copy()
+    before = len(result)
+    has_tip = (
+        ("date_result" in result or "date_pred" in result or "date" in result)
+        and ("tip_time_result" in result or "tip_time_pred" in result or "tip_time" in result)
+    )
+    if "pregame_eligible" in result:
+        flag = result["pregame_eligible"].astype(str).str.strip().str.lower()
+        result = result[~flag.isin({"false", "0", "no", "n"})].copy()
+
+    excluded_v1 = 0
+    if has_tip:
+        date_col = next(c for c in ("date_result", "date_pred", "date") if c in result)
+        tip_col = next(c for c in ("tip_time_result", "tip_time_pred", "tip_time") if c in result)
+        tips = pd.Series(
+            [_pregame_tip_utc(d, t) for d, t in zip(result[date_col], result[tip_col])],
+            index=result.index, dtype="datetime64[ns, UTC]",
+        )
+        projected = pd.to_datetime(
+            result.get("projected_at_utc", pd.Series(pd.NaT, index=result.index)),
+            format="mixed", utc=True, errors="coerce",
+        )
+        valid = tips.notna() & projected.notna() & projected.lt(tips)
+        excluded_v1 = int((~valid).sum())
+        result = result.loc[valid].copy()
+        tips = tips.loc[valid]
+
+        # V2 is audited separately: a valid V1 timestamp must not legitimize
+        # a V2 snapshot captured at or after tip.
+        v2_pairs = []
+        if {"v2_projected_margin_home", "v2_projected_total"}.issubset(result.columns):
+            v2_pairs.append(("v2_projected_at_utc", "v2_projected_margin_home", "v2_projected_total"))
+        for margin_col in [
+            c for c in result.columns
+            if c.startswith("v2model_") and c.endswith("_projected_margin_home")
+        ]:
+            prefix = margin_col[:-len("projected_margin_home")]
+            total_col, time_col = prefix + "projected_total", prefix + "projected_at_utc"
+            if total_col in result:
+                v2_pairs.append((time_col, margin_col, total_col))
+        for time_col, margin_col, total_col in v2_pairs:
+            if time_col not in result:
+                result.loc[:, [margin_col, total_col]] = float("nan")
+                continue
+            v2_time = pd.to_datetime(result[time_col], format="mixed", utc=True, errors="coerce")
+            valid_v2 = v2_time.notna() & v2_time.lt(tips)
+            result.loc[~valid_v2, [margin_col, total_col]] = float("nan")
+
+    return result, {
+        "pregame_filter_applied": bool(has_tip or "pregame_eligible" in joined),
+        "pregame_rows_excluded": int(before - len(result)),
+        "post_tip_v1_rows_excluded": excluded_v1,
+    }
+
+
 def evaluate_backtest(schedule_path: Path, projection_path: Path):
     empty = pd.DataFrame()
     if not schedule_path.exists() or not projection_path.exists():
@@ -179,6 +252,7 @@ def evaluate_backtest(schedule_path: Path, projection_path: Path):
         scores = scores[scores["status"].astype(str).str.lower().str.contains("final", na=False)]
     scores = scores.drop_duplicates("game_id", keep="last")
     joined = preds.merge(scores, on="game_id", how="inner", suffixes=("_pred", "_result"))
+    joined, pregame_audit = _enforce_pregame_only(joined)
     joined["home_score"] = pd.to_numeric(joined.get("home_score"), errors="coerce")
     joined["away_score"] = pd.to_numeric(joined.get("away_score"), errors="coerce")
     joined = joined.dropna(
@@ -190,7 +264,8 @@ def evaluate_backtest(schedule_path: Path, projection_path: Path):
     if "status" in joined:
         joined = joined[joined["status"].astype(str).str.lower().str.contains("final", na=False)]
     if joined.empty:
-        return empty, {"status": "NO_SETTLED_GAMES", "games": 0}
+        return empty, {"status": "NO_PREGAME_PROJECTIONS" if pregame_audit["pregame_filter_applied"] else "NO_SETTLED_GAMES",
+                       "games": 0, **pregame_audit}
 
     joined["actual_margin_home"] = joined["home_score"] - joined["away_score"]
     joined["actual_total"] = joined["home_score"] + joined["away_score"]
@@ -211,6 +286,7 @@ def evaluate_backtest(schedule_path: Path, projection_path: Path):
         "baseline_v1_total_rmse": round(float(joined["squared_total_error"].mean() ** 0.5), 3),
         "baseline_v1_total_bias": round(float(joined["total_error"].mean()), 3),
         "parameter_fitting": False,
+        **pregame_audit,
     }
 
     v1_direction = _directional_accuracy(
