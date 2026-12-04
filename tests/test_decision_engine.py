@@ -1,0 +1,62 @@
+import unittest
+
+from app.decision_engine import build_decision_ledger
+
+
+class DecisionEngineTests(unittest.TestCase):
+    def test_positive_ev_is_research_priority_never_official_without_gates(self):
+        rows = build_decision_ledger(
+            [{
+                "game_id": "g1", "model_version": "original_baseline_v1",
+                "expected_value_per_unit": 0.08, "model_probability": 0.58,
+                "break_even_probability": 0.52, "edge_probability": 0.06,
+                "market": "spread", "side": "home", "line": -3.5,
+                "odds": -110, "captured_at": "2026-12-03T18:00:00+00:00",
+            }, {
+                "game_id": "g1", "model_version": "experimental_interaction_v2",
+                "expected_value_per_unit": 0.20,
+            }],
+            [{
+                "game_id": "g1", "qualitative_research_status": "PARTIAL_EVIDENCE_ONLY",
+                "availability_alert_count": 0,
+                "travel_assessment": "UNKNOWN_NO_VERIFIED_TEAM_AND_VENUE_COORDINATES",
+                "venue_metadata_source": "NOT_AVAILABLE",
+            }],
+            [{"game_id": "g1", "pregame_eligible": True,
+              "projected_margin_home": 4, "v2_projected_margin_home": 5}],
+            "2026-12-03T18:10:00+00:00",
+        )
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["screen_status"], "RESEARCH_PRIORITY")
+        self.assertFalse(rows[0]["official_bet_authorized"])
+        self.assertEqual(rows[0]["decision_tier"], "NOT_ELIGIBLE_FOR_OFFICIAL_CARD")
+        self.assertIn("not proof of full player availability", rows[0]["decision_blockers"])
+        self.assertIn("calibration", rows[0]["decision_blockers"])
+
+    def test_disagreement_is_prioritized_and_stale_market_is_blocked(self):
+        rows = build_decision_ledger(
+            [{
+                "game_id": "g2", "model_version": "original_baseline_v1",
+                "expected_value_per_unit": 0.05, "model_market_gap_points": 14,
+                "market_gap_review": True, "captured_at": "2026-12-03T15:00:00+00:00",
+            }],
+            [], [{"game_id": "g2", "pregame_eligible": True}],
+            "2026-12-03T18:00:00+00:00",
+        )
+        self.assertEqual(rows[0]["screen_status"], "DISAGREEMENT_REVIEW")
+        self.assertIn("older than 90 minutes", rows[0]["decision_blockers"])
+
+    def test_negative_ev_is_pass_and_missing_timestamp_is_unknown(self):
+        rows = build_decision_ledger(
+            [{"game_id": "g3", "model_version": "original_baseline_v1",
+              "expected_value_per_unit": -0.02}],
+            [], [{"game_id": "g3", "pregame_eligible": True}],
+            "2026-12-03T18:00:00+00:00",
+        )
+        self.assertEqual(rows[0]["screen_status"], "PASS_MODEL_SCREEN")
+        self.assertIn("timestamp unavailable", rows[0]["decision_blockers"])
+        self.assertFalse(rows[0]["official_bet_authorized"])
+
+
+if __name__ == "__main__":
+    unittest.main()
