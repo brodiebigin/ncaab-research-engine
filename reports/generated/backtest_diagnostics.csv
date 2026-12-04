@@ -6,10 +6,17 @@ original_baseline_v1,absolute_projected_margin,7_TO_12,1,1.47,-1.47,17.57,-17.57
 original_baseline_v1,absolute_projected_margin,UNDER_3,13,8.925,2.771,11.366,-2.325,30
 original_baseline_v1,projected_total_band,135_TO_150,14,9.227,1.347,9.876,-3.755,30
 original_baseline_v1,projected_total_band,150_TO_165,10,10.699,-4.135,9.618,-3.634,30
-experimental_interaction_v2,tip_time_bucket,EVENING,22,9.816,-0.593,11.245,-6.218,30
-experimental_interaction_v2,absolute_projected_margin,12_PLUS,1,24.65,-24.65,4.22,-4.22,30
-experimental_interaction_v2,absolute_projected_margin,3_TO_7,8,9.885,-2.143,10.005,-7.498,30
-experimental_interaction_v2,absolute_projected_margin,7_TO_12,1,1.42,-1.42,20.02,-20.02,30
-experimental_interaction_v2,absolute_projected_margin,UNDER_3,12,9.234,2.514,11.926,-4.381,30
-experimental_interaction_v2,projected_total_band,135_TO_150,12,9.058,2.382,11.799,-6.399,30
-experimental_interaction_v2,projected_total_band,150_TO_165,10,10.726,-4.162,10.58,-6.0,30
+Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware,tip_time_bucket,EVENING,22,9.816,-0.593,11.245,-6.218,30
+Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware,absolute_projected_margin,12_PLUS,1,24.65,-24.65,4.22,-4.22,30
+Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware,absolute_projected_margin,3_TO_7,8,9.885,-2.143,10.005,-7.498,30
+Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware,absolute_projected_margin,7_TO_12,1,1.42,-1.42,20.02,-20.02,30
+Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware,absolute_projected_margin,UNDER_3,12,9.234,2.514,11.926,-4.381,30
+Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware,projected_total_band,135_TO_150,16,10.426,0.556,10.281,-4.863,30
+Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware,projected_total_band,150_TO_165,6,8.192,-3.655,13.815,-9.832,30
+Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware,tip_time_bucket,EVENING,22,9.816,-0.593,11.245,-6.218,30
+Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware,absolute_projected_margin,12_PLUS,1,24.65,-24.65,4.22,-4.22,30
+Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware,absolute_projected_margin,3_TO_7,8,9.885,-2.143,10.005,-7.498,30
+Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware,absolute_projected_margin,7_TO_12,1,1.42,-1.42,20.02,-20.02,30
+Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware,absolute_projected_margin,UNDER_3,12,9.234,2.514,11.926,-4.381,30
+Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware,projected_total_band,135_TO_150,16,10.426,0.556,10.281,-4.863,30
+Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware,projected_total_band,150_TO_165,6,8.192,-3.655,13.815,-9.832,30
