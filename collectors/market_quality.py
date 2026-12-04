@@ -203,3 +203,22 @@ def build_market_quality(rows, now=None, stale_after_minutes=45):
         str(row.get("game_id")), str(row.get("market")),
         str(row.get("side")), str(row.get("book")),
     ))
+
+
+def market_quality_feed_status(rows):
+    """Summarize whether the observed odds snapshot is usable as a current market view."""
+    if not rows:
+        return "NO_MARKET_ROWS"
+    flag_sets = [
+        {flag for flag in str(row.get("market_quality_flags") or "").split("|") if flag}
+        for row in rows
+    ]
+    fresh_rows = [
+        flags for flags in flag_sets
+        if "STALE_OR_FUTURE_TIMESTAMP" not in flags and "UNKNOWN_TIMESTAMP" not in flags
+    ]
+    if not fresh_rows:
+        return "STALE"
+    if any(flags for flags in flag_sets):
+        return "CHECK"
+    return "OK"
