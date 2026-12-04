@@ -5,7 +5,10 @@ from pathlib import Path
 import pandas as pd
 
 from collectors.torvik_daily_archive import validate_daily_archive, update_daily_archive
-from app.ratings_history import evaluate_torvik_daily_archive_backtest
+from app.ratings_history import (
+    _apply_walk_forward_hca_residual_adjustment,
+    evaluate_torvik_daily_archive_backtest,
+)
 
 
 class TorvikDailyArchiveTests(unittest.TestCase):
@@ -55,6 +58,43 @@ class TorvikDailyArchiveTests(unittest.TestCase):
         self.assertEqual(summary["games"], 0)
         self.assertEqual(summary["unknown_neutral_site_excluded"], 1)
         self.assertEqual(summary["status"], "WAITING_FOR_VENUE_METADATA")
+
+
+    def test_walk_forward_hca_adjustment_uses_only_strictly_prior_dates(self):
+        rows = []
+        for index in range(50):
+            rows.append({
+                "date": "12/01/2026", "neutral_site": False,
+                "projected_margin_home": 0.0, "actual_margin_home": 5.0,
+            })
+        for index in range(20):
+            rows.append({
+                "date": "12/01/2026", "neutral_site": True,
+                "projected_margin_home": 0.0, "actual_margin_home": 0.0,
+            })
+        # Extreme same-day residuals must not enter the target game's training set.
+        for index in range(50):
+            rows.append({
+                "date": "12/02/2026", "neutral_site": False,
+                "projected_margin_home": 0.0, "actual_margin_home": 100.0,
+            })
+        rows.extend([
+            {"date": "12/02/2026", "neutral_site": False,
+             "projected_margin_home": 0.0, "actual_margin_home": 5.0,
+             "game_id": "target-home"},
+            {"date": "12/02/2026", "neutral_site": True,
+             "projected_margin_home": 0.0, "actual_margin_home": 0.0,
+             "game_id": "target-neutral"},
+        ])
+        adjusted = _apply_walk_forward_hca_residual_adjustment(pd.DataFrame(rows))
+        home = adjusted.loc[adjusted.get("game_id").eq("target-home")].iloc[0]
+        neutral = adjusted.loc[adjusted.get("game_id").eq("target-neutral")].iloc[0]
+        expected = 5.0 * (50 / 150) * (20 / 60)
+        self.assertEqual(home["hca_training_home_games"], 50)
+        self.assertEqual(home["hca_training_neutral_games"], 20)
+        self.assertAlmostEqual(home["hca_adjustment_points"], expected, places=6)
+        self.assertEqual(neutral["hca_adjustment_points"], 0.0)
+        self.assertEqual(neutral["hca_adjusted_projected_margin_home"], 0.0)
 
 
     def test_backtest_uses_only_prior_calendar_day_snapshot_and_scores_v1_v2(self):
