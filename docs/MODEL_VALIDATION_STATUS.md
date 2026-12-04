@@ -64,6 +64,13 @@ This infrastructure begins collecting valid future training/evaluation data. It 
 - This is a forward-only replay beginning when the timestamped archive started. It cannot produce a full-season historical backtest from today's ratings.
 - The replay is diagnostic only; it does not tune coefficients, change production projections, or authorize wagers.
 
+## Replay coverage interpretation (Dec. 4, 2026)
+
+- The initial replay evaluated 1,811 settled schedule rows, all of which predated the first archived ratings snapshot at 2026-12-04 15:31 UTC. None can be reconstructed without future-data leakage.
+- The evaluator now reports these as `games_before_archive_start`, separately from genuine `missing_snapshots`, and records `archive_start_utc`.
+- Eastern tip parsing is regression-tested, including the 6:00 PM ET to 23:00 UTC conversion.
+- A usable settled-game sample can only begin after timestamped snapshots have been captured before tip on subsequent dates. Historical games will not be backfilled using current ratings.
+
 ## Promotion rule
 
 Do not promote V2 because it has more features, a better-looking projection, or a short run of wins. Promote only after a paired, leakage-safe, walk-forward evaluation shows a repeatable improvement in the relevant margin, total, probability-calibration, and market-betting metrics. If evidence is insufficient, keep V1 as baseline and V2 in shadow mode.
