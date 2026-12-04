@@ -32,7 +32,7 @@ class ReportTicketOutcomeTests(unittest.TestCase):
             self.assertIn("NIU +3.5 / Binghamton +5.5", report)
             self.assertIn("leg1:win|leg2:win", report)
             self.assertIn("leg1_clv", report)
-            self.assertIn("2.0", report)
+            self.assertIn("|          2 | points", report)
             self.assertIn("profit and ROI are unknown", report)
             self.assertIn("23 settled pregame games", report)
             self.assertNotIn("no settled prediction sample is available yet", report.lower())
