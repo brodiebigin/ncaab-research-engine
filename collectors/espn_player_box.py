@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from collectors.http import SESSION, get_json
+from collectors.http import SESSION
 
 PLAYER_RELEASE_TAG = "espn_mens_college_basketball_player_boxscores"
 TEAM_RELEASE_TAG = "espn_mens_college_basketball_team_boxscores"
@@ -667,8 +667,6 @@ def fetch_player_profiles(
         "team_box_release_tag": TEAM_RELEASE_TAG,
         "release_timestamp_url": player_timestamp_url,
         "team_box_release_timestamp_url": team_timestamp_url,
-        "release_tag": PLAYER_RELEASE_TAG,
-        "team_box_release_tag": TEAM_RELEASE_TAG,
         "source": "ESPN men's college basketball player and team box scores mirrored by SportsDataverse hoopR-mbb-data",
         "license": LICENSE,
         "license_url": LICENSE_URL,
