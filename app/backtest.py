@@ -1128,7 +1128,7 @@ def build_paired_market_probability_comparison(
                 "period": period, "market": market, "paired_games": 0,
                 "v1_only": v1_only, "v2_only": v2_only,
                 "line_mismatch": line_mismatch, "outcome_mismatch": outcome_mismatch,
-                "status": "NO_EXACT_PAIRED_OUTCOMES", "parameter_fitting": False,
+                "status": "INSUFFICIENT_SAMPLE", "parameter_fitting": False,
             })
             continue
         y = paired["v1_outcome"].astype(float)
