@@ -44,6 +44,18 @@ class MarketQualityTests(unittest.TestCase):
         self.assertLess(by_book["Book A"]["raw_implied_probability_range"], 0.04)
         self.assertEqual(by_book["Book B"]["raw_implied_probability_range"], 0.0)
 
+    def test_stale_moneyline_quotes_are_not_counted_as_current_comparable_books(self):
+        rows = [
+            self.row("Book A", line=None, odds=1.90, odds_format="decimal", market="moneyline", side="home", captured="2026-12-04T01:00:00Z"),
+            self.row("Book B", line=None, odds=2.00, odds_format="decimal", market="moneyline", side="home", captured="2026-12-04T01:05:00Z"),
+        ]
+        result = build_market_quality(rows, now=self.NOW)
+        self.assertEqual(len(result), 2)
+        self.assertTrue(all(row["observed_book_count"] == 2 for row in result))
+        self.assertTrue(all(row["book_count"] == 0 for row in result))
+        self.assertTrue(all(row["comparable_book_count"] == 0 for row in result))
+        self.assertTrue(all("STALE_OR_FUTURE_TIMESTAMP" in row["market_quality_flags"] for row in result))
+
     def test_moneyline_quotes_with_missing_line_are_comparable_across_books(self):
         rows = [
             self.row("Book A", line=None, odds=1.90, odds_format="decimal", market="moneyline", side="home"),
