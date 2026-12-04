@@ -599,7 +599,7 @@ def evaluate_market_probability_history(market_history_path: Path, settled_resul
 
 
 def build_backtest_diagnostics(joined: pd.DataFrame) -> pd.DataFrame:
-    """Descriptive error segments; small samples are never treated as calibrated edges."""
+    """Descriptive error segments using each model's own pregame projections."""
     columns = [
         "model_version", "segment_type", "segment", "games",
         "margin_mae", "margin_bias", "total_mae", "total_bias",
@@ -609,34 +609,66 @@ def build_backtest_diagnostics(joined: pd.DataFrame) -> pd.DataFrame:
         return pd.DataFrame(columns=columns)
 
     work = joined.copy()
-    work["tip_bucket"] = work.get("tip_time_pred", pd.Series("", index=work.index)).map(_tip_time_bucket)
-    margin = pd.to_numeric(work.get("projected_margin_home"), errors="coerce").abs()
-    total = pd.to_numeric(work.get("projected_total"), errors="coerce")
-    work["margin_band"] = pd.cut(
-        margin, bins=[-0.001, 3, 7, 12, float("inf")],
-        labels=["UNDER_3", "3_TO_7", "7_TO_12", "12_PLUS"],
-    ).astype("string").fillna("UNKNOWN")
-    work["total_band"] = pd.cut(
-        total, bins=[-float("inf"), 135, 150, 165, float("inf")],
-        labels=["UNDER_135", "135_TO_150", "150_TO_165", "165_PLUS"],
-    ).astype("string").fillna("UNKNOWN")
+    work["tip_bucket"] = work.get(
+        "tip_time_pred", pd.Series("", index=work.index)
+    ).map(_tip_time_bucket)
 
-    specs = [
-        ("tip_time_bucket", "tip_bucket"),
-        ("absolute_projected_margin", "margin_band"),
-        ("projected_total_band", "total_band"),
-    ]
-    output = []
     model_specs = [
-        ("original_baseline_v1", "margin_error_home", "total_error"),
-        ("experimental_interaction_v2", "v2_margin_error_home", "v2_total_error"),
+        ("original_baseline_v1", "projected_margin_home", "projected_total",
+         "margin_error_home", "total_error"),
     ]
-    for model, margin_col, total_col in model_specs:
-        if margin_col not in work or total_col not in work:
+    if {"v2_projected_margin_home", "v2_projected_total",
+        "v2_margin_error_home", "v2_total_error"}.issubset(work.columns):
+        legacy_label = "legacy_first_v2_snapshot"
+        if "v2_model" in work and work["v2_model"].notna().any():
+            legacy_label = str(work["v2_model"].dropna().iloc[0])
+        model_specs.append((
+            legacy_label, "v2_projected_margin_home", "v2_projected_total",
+            "v2_margin_error_home", "v2_total_error",
+        ))
+
+    for margin_projection in [
+        col for col in work.columns
+        if col.startswith("v2model_") and col.endswith("_projected_margin_home")
+    ]:
+        prefix = margin_projection[:-len("projected_margin_home")]
+        total_projection = prefix + "projected_total"
+        margin_error = prefix + "margin_error_home"
+        total_error = prefix + "total_error"
+        model_column = prefix + "model"
+        if not {total_projection, margin_error, total_error}.issubset(work.columns):
             continue
-        model_rows = work.dropna(subset=[margin_col, total_col]).copy()
+        label = (
+            str(work[model_column].dropna().iloc[0])
+            if model_column in work and work[model_column].notna().any()
+            else prefix.removeprefix("v2model_").rstrip("_")
+        )
+        model_specs.append((label, margin_projection, total_projection,
+                            margin_error, total_error))
+
+    output = []
+    for model, projected_margin_col, projected_total_col, margin_error_col, total_error_col in model_specs:
+        required = {projected_margin_col, projected_total_col, margin_error_col, total_error_col}
+        if not required.issubset(work.columns):
+            continue
+        model_rows = work.dropna(subset=list(required)).copy()
         if model_rows.empty:
             continue
+        margin = pd.to_numeric(model_rows[projected_margin_col], errors="coerce").abs()
+        total = pd.to_numeric(model_rows[projected_total_col], errors="coerce")
+        model_rows["margin_band"] = pd.cut(
+            margin, bins=[-0.001, 3, 7, 12, float("inf")],
+            labels=["UNDER_3", "3_TO_7", "7_TO_12", "12_PLUS"],
+        ).astype("string").fillna("UNKNOWN")
+        model_rows["total_band"] = pd.cut(
+            total, bins=[-float("inf"), 135, 150, 165, float("inf")],
+            labels=["UNDER_135", "135_TO_150", "150_TO_165", "165_PLUS"],
+        ).astype("string").fillna("UNKNOWN")
+        specs = [
+            ("tip_time_bucket", "tip_bucket"),
+            ("absolute_projected_margin", "margin_band"),
+            ("projected_total_band", "total_band"),
+        ]
         for segment_type, field in specs:
             for segment, group in model_rows.groupby(field, dropna=False, observed=True):
                 if pd.isna(segment) or str(segment) == "UNKNOWN":
@@ -646,10 +678,10 @@ def build_backtest_diagnostics(joined: pd.DataFrame) -> pd.DataFrame:
                     "segment_type": segment_type,
                     "segment": str(segment),
                     "games": int(len(group)),
-                    "margin_mae": round(float(pd.to_numeric(group[margin_col]).abs().mean()), 3),
-                    "margin_bias": round(float(pd.to_numeric(group[margin_col]).mean()), 3),
-                    "total_mae": round(float(pd.to_numeric(group[total_col]).abs().mean()), 3),
-                    "total_bias": round(float(pd.to_numeric(group[total_col]).mean()), 3),
+                    "margin_mae": round(float(pd.to_numeric(group[margin_error_col]).abs().mean()), 3),
+                    "margin_bias": round(float(pd.to_numeric(group[margin_error_col]).mean()), 3),
+                    "total_mae": round(float(pd.to_numeric(group[total_error_col]).abs().mean()), 3),
+                    "total_bias": round(float(pd.to_numeric(group[total_error_col]).mean()), 3),
                     "minimum_games_for_interpretation": 30,
                 })
     return pd.DataFrame(output, columns=columns)
