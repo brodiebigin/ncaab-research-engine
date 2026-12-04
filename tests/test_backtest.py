@@ -335,5 +335,127 @@ class BacktestTests(unittest.TestCase):
         self.assertIn("absolute_error", result.columns)
 
 
+
+
+    def test_backtest_reports_v1_and_v2_winner_direction_accuracy(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            schedule = root / "schedule.csv"
+            projections = root / "projections.csv"
+            pd.DataFrame([
+                {"game_id": "1", "status": "final", "home_score": 80, "away_score": 70},
+                {"game_id": "2", "status": "final", "home_score": 65, "away_score": 75},
+                {"game_id": "3", "status": "final", "home_score": 60, "away_score": 70},
+            ]).to_csv(schedule, index=False)
+            pd.DataFrame([
+                {"game_id": "1", "projected_margin_home": 5, "projected_total": 150,
+                 "v2_projected_margin_home": 1, "v2_projected_total": 149},
+                {"game_id": "2", "projected_margin_home": -4, "projected_total": 140,
+                 "v2_projected_margin_home": 3, "v2_projected_total": 141},
+                {"game_id": "3", "projected_margin_home": 2, "projected_total": 130,
+                 "v2_projected_margin_home": 1, "v2_projected_total": 131},
+            ]).to_csv(projections, index=False)
+
+            _, summary = evaluate_backtest(schedule, projections)
+            self.assertEqual(summary["baseline_v1_winner_correct"], 2)
+            self.assertEqual(summary["baseline_v1_winner_incorrect"], 1)
+            self.assertEqual(summary["baseline_v1_winner_games"], 3)
+            self.assertEqual(summary["baseline_v1_winner_accuracy_pct"], 66.67)
+            self.assertEqual(summary["experimental_v2_winner_correct"], 1)
+            self.assertEqual(summary["experimental_v2_winner_incorrect"], 2)
+            self.assertEqual(summary["experimental_v2_winner_games"], 3)
+            self.assertEqual(summary["experimental_v2_winner_accuracy_pct"], 33.33)
+
+
+
+
+    def test_projection_history_preserves_multiple_v2_model_versions(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "projection_history.csv"
+            baseline = {
+                "game_id": "42", "projected_margin_home": 3.0,
+                "projected_total": 145.0, "projected_at_utc": "2026-12-04T10:00:00Z",
+            }
+            old = {
+                **baseline, "v2_projected_margin_home": 2.0,
+                "v2_projected_total": 144.0, "v2_model": "legacy_interaction_v2",
+                "projected_at_utc": "2026-12-04T10:01:00Z",
+            }
+            update_projection_history(path, [old])
+            new = {
+                **baseline, "v2_projected_margin_home": 5.0,
+                "v2_projected_total": 150.0,
+                "v2_model": "v2_four_factor_matchup_prior_v1",
+                "v2_home_four_factor_adjustment_per100": 1.2,
+                "projected_at_utc": "2026-12-04T11:00:00Z",
+            }
+            saved = update_projection_history(path, [new])
+            row = saved.iloc[0]
+            self.assertEqual(row["projected_margin_home"], 3.0)
+            self.assertEqual(row["v2_projected_margin_home"], 2.0)
+            self.assertEqual(row["v2model_legacy_interaction_v2_projected_margin_home"], 2.0)
+            self.assertEqual(row["v2model_v2_four_factor_matchup_prior_v1_projected_margin_home"], 5.0)
+            self.assertEqual(row["v2model_v2_four_factor_matchup_prior_v1_projected_total"], 150.0)
+            self.assertEqual(row["v2model_v2_four_factor_matchup_prior_v1_home_four_factor_adjustment_per100"], 1.2)
+
+    def test_backtest_reports_versioned_v2_metrics_separately(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            schedule = root / "schedule.csv"
+            projections = root / "projections.csv"
+            pd.DataFrame([
+                {"game_id": "1", "status": "final", "home_score": 80, "away_score": 70},
+                {"game_id": "2", "status": "final", "home_score": 65, "away_score": 75},
+            ]).to_csv(schedule, index=False)
+            pd.DataFrame([
+                {"game_id": "1", "projected_margin_home": 5, "projected_total": 150,
+                 "v2_projected_margin_home": 4, "v2_projected_total": 149,
+                 "v2model_legacy_interaction_v2_projected_margin_home": 4,
+                 "v2model_legacy_interaction_v2_projected_total": 149,
+                 "v2model_legacy_interaction_v2_model": "legacy_interaction_v2",
+                 "v2model_v2_four_factor_matchup_prior_v1_projected_margin_home": 8,
+                 "v2model_v2_four_factor_matchup_prior_v1_projected_total": 151,
+                 "v2model_v2_four_factor_matchup_prior_v1_model": "v2_four_factor_matchup_prior_v1"},
+                {"game_id": "2", "projected_margin_home": -4, "projected_total": 140,
+                 "v2_projected_margin_home": -3, "v2_projected_total": 142,
+                 "v2model_legacy_interaction_v2_projected_margin_home": -3,
+                 "v2model_legacy_interaction_v2_projected_total": 142,
+                 "v2model_legacy_interaction_v2_model": "legacy_interaction_v2",
+                 "v2model_v2_four_factor_matchup_prior_v1_projected_margin_home": 2,
+                 "v2model_v2_four_factor_matchup_prior_v1_projected_total": 145,
+                 "v2model_v2_four_factor_matchup_prior_v1_model": "v2_four_factor_matchup_prior_v1"},
+            ]).to_csv(projections, index=False)
+
+            _, summary = evaluate_backtest(schedule, projections)
+            self.assertEqual(summary["v2_version_legacy_interaction_v2_games"], 2)
+            self.assertEqual(summary["v2_version_legacy_interaction_v2_winner_accuracy_pct"], 100.0)
+            self.assertEqual(summary["v2_version_v2_four_factor_matchup_prior_v1_games"], 2)
+            self.assertEqual(summary["v2_version_v2_four_factor_matchup_prior_v1_winner_accuracy_pct"], 50.0)
+            self.assertEqual(summary["experimental_v2_latest_version"], "v2_four_factor_matchup_prior_v1")
+            self.assertEqual(summary["experimental_v2_latest_version_games"], 2)
+
+
+    def test_diagnostics_use_each_v2_version_own_projection_bands(self):
+        from app.backtest import build_backtest_diagnostics
+        rows = pd.DataFrame([
+            {
+                "tip_time_pred": "8:00 PM ET",
+                "projected_margin_home": 2.0, "projected_total": 145.0,
+                "margin_error_home": 1.0, "total_error": 2.0,
+                "v2model_v2_four_factor_matchup_prior_v1_projected_margin_home": 14.0,
+                "v2model_v2_four_factor_matchup_prior_v1_projected_total": 170.0,
+                "v2model_v2_four_factor_matchup_prior_v1_margin_error_home": 3.0,
+                "v2model_v2_four_factor_matchup_prior_v1_total_error": 4.0,
+                "v2model_v2_four_factor_matchup_prior_v1_model": "v2_four_factor_matchup_prior_v1",
+            },
+        ])
+        diagnostics = build_backtest_diagnostics(rows)
+        v2 = diagnostics[diagnostics["model_version"] == "v2_four_factor_matchup_prior_v1"]
+        margin_band = v2[v2["segment_type"] == "absolute_projected_margin"]
+        total_band = v2[v2["segment_type"] == "projected_total_band"]
+        self.assertEqual(margin_band.iloc[0]["segment"], "12_PLUS")
+        self.assertEqual(total_band.iloc[0]["segment"], "165_PLUS")
+        self.assertEqual(int(margin_band.iloc[0]["games"]), 1)
+
 if __name__ == "__main__":
     unittest.main()

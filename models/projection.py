@@ -225,12 +225,85 @@ def project_game(home: str, away: str, lookup: dict, neutral_site: bool = False)
     }
 
 
-def project_game_v2(home: str, away: str, lookup: dict, neutral_site: bool = False) -> dict | None:
-    """Experimental interaction model; kept separate from the original baseline.
+def _factor_value(row: dict, key: str):
+    try:
+        value = float(row[key])
+        return value if math.isfinite(value) else None
+    except (KeyError, TypeError, ValueError):
+        return None
 
-    Torvik adjusted offense/defense are indexed around 100. The model starts
-    with the baseline offense/opponent-defense midpoint and adds a small,
-    shrunken interaction term. Neutral sites remove home-court advantage.
+
+def build_factor_lookup(rows) -> dict:
+    """Build a collision-safe team Four Factors lookup using shared team aliases."""
+    lookup = {}
+    for row in rows:
+        name = str(row.get("team", "")).strip()
+        key = _norm_team(name)
+        if not key:
+            continue
+        if key in lookup:
+            raise ValueError(
+                f"Four Factors team alias collision: {lookup[key].get('team')!r} "
+                f"and {name!r} both normalize to {key!r}"
+            )
+        lookup[key] = row
+    return lookup
+
+
+def _four_factor_efficiency_adjustment(offense: dict, opponent: dict):
+    """Conservative matchup adjustment in points per 100 possessions.
+
+    Rates use the Torvik export's native units: eFG/TO/OR are percentage points;
+    FTR is a ratio. These are transparent research priors, not fitted coefficients.
+    The total adjustment is tightly capped until walk-forward evidence supports
+    learning or widening the weights.
+    """
+    own_efg = _factor_value(offense, "efg_pct")
+    opp_efg_allowed = _factor_value(opponent, "efg_pct_def")
+    own_to = _factor_value(offense, "to_pct")
+    opp_to_forced = _factor_value(opponent, "to_pct_def")
+    own_or = _factor_value(offense, "or_pct")
+    opp_dr = _factor_value(opponent, "dr_pct")
+    own_ftr = _factor_value(offense, "ftr")
+    opp_ftr_allowed = _factor_value(opponent, "ftr_def")
+    values = (own_efg, opp_efg_allowed, own_to, opp_to_forced,
+              own_or, opp_dr, own_ftr, opp_ftr_allowed)
+    if any(value is None for value in values):
+        return None
+    # Reject unit mismatches and impossible rates rather than applying a
+    # plausible-looking adjustment to malformed source data.
+    if not (30.0 <= own_efg <= 70.0 and 30.0 <= opp_efg_allowed <= 70.0):
+        return None
+    if not (5.0 <= own_to <= 35.0 and 5.0 <= opp_to_forced <= 35.0):
+        return None
+    if not (10.0 <= own_or <= 50.0 and 50.0 <= opp_dr <= 90.0):
+        return None
+    if not (0.10 <= own_ftr <= 0.60 and 0.10 <= opp_ftr_allowed <= 0.60):
+        return None
+
+    expected_efg = (own_efg + opp_efg_allowed) / 2.0
+    expected_to = (own_to + opp_to_forced) / 2.0
+    expected_or = (own_or + (100.0 - opp_dr)) / 2.0
+    expected_ftr = (own_ftr + opp_ftr_allowed) / 2.0
+
+    adjustment = (
+        1.10 * (expected_efg - 50.0)
+        + 0.90 * (18.0 - expected_to)
+        + 0.35 * (expected_or - 30.0)
+        + 35.0 * (expected_ftr - 0.30)
+    )
+    return max(-4.0, min(4.0, adjustment))
+
+
+def project_game_v2(
+    home: str, away: str, lookup: dict, neutral_site: bool = False,
+    factor_lookup: dict | None = None,
+) -> dict | None:
+    """Experimental efficiency/interaction model with optional Four Factors.
+
+    V1 is unchanged. V2 uses conservative, capped Four Factors matchup priors
+    only when both teams have complete validated feature rows. Missing factors
+    are explicitly reported and never silently treated as neutral evidence.
     """
     h, a = lookup.get(_norm_team(home)), lookup.get(_norm_team(away))
     if not h or not a:
@@ -241,14 +314,28 @@ def project_game_v2(home: str, away: str, lookup: dict, neutral_site: bool = Fal
     except (TypeError, ValueError, KeyError):
         return None
     pace = (h_t + a_t) / 2.0
-    # Retain the standard offense-vs-opponent-defense midpoint, then
-    # add a small, explicitly experimental interaction term. Multiplying
-    # the full ratings directly exaggerates mismatches because AdjDE is an
-    # opponent-points-allowed index, not a pure multiplicative factor.
     h_eff = (h_o + a_d) / 2.0 + 0.15 * ((h_o - 100.0) * (a_d - 100.0) / 100.0)
     a_eff = (a_o + h_d) / 2.0 + 0.15 * ((a_o - 100.0) * (h_d - 100.0) / 100.0)
+
+    factor_status = "UNAVAILABLE"
+    h_factor_adj = a_factor_adj = 0.0
+    if factor_lookup:
+        hf = factor_lookup.get(_norm_team(home))
+        af = factor_lookup.get(_norm_team(away))
+        if hf is not None and af is not None:
+            h_adj = _four_factor_efficiency_adjustment(hf, af)
+            a_adj = _four_factor_efficiency_adjustment(af, hf)
+            if h_adj is not None and a_adj is not None:
+                h_factor_adj, a_factor_adj = h_adj, a_adj
+                factor_status = "APPLIED"
+            else:
+                factor_status = "INCOMPLETE_TEAM_FACTORS"
+        else:
+            factor_status = "MISSING_TEAM_FACTORS"
+
+    h_eff += h_factor_adj
+    a_eff += a_factor_adj
     hca = 0.0 if neutral_site else HOME_COURT_POINTS
-    # Home-court advantage shifts the expected margin, not the game's total.
     home_pts = pace * h_eff / 100.0 + hca / 2.0
     away_pts = pace * a_eff / 100.0 - hca / 2.0
     return {
@@ -257,7 +344,10 @@ def project_game_v2(home: str, away: str, lookup: dict, neutral_site: bool = Fal
         "v2_projected_margin_home": round(home_pts-away_pts, 2),
         "v2_projected_total": round(home_pts+away_pts, 2),
         "v2_projected_pace": round(pace, 2),
-        "v2_model": "Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware",
+        "v2_home_four_factor_adjustment_per100": round(h_factor_adj, 4),
+        "v2_away_four_factor_adjustment_per100": round(a_factor_adj, 4),
+        "v2_four_factor_status": factor_status,
+        "v2_model": ("v2_four_factor_matchup_prior_v1" if factor_status == "APPLIED" else "v2_interaction_fallback_v1"),
     }
 
 def normal_cdf(x: float, mean: float, sd: float) -> float:

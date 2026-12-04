@@ -11,6 +11,9 @@ V2_FIELDS = (
     "v2_projected_margin_home",
     "v2_projected_total",
     "v2_projected_pace",
+    "v2_home_four_factor_adjustment_per100",
+    "v2_away_four_factor_adjustment_per100",
+    "v2_four_factor_status",
     "v2_model",
 )
 
@@ -28,18 +31,23 @@ def _game_key(value):
     return text
 
 
-def update_projection_history(path: Path, projections: list[dict]) -> pd.DataFrame:
-    """Keep the first pregame baseline and first pregame V2 projection independently.
+def _v2_version_slug(value) -> str:
+    label = str(value or "UNVERSIONED").strip()
+    return re.sub(r"[^a-z0-9]+", "_", label.lower()).strip("_") or "unknown"
 
-    V2 was added after baseline history collection began. A later pre-tip run may
-    therefore enrich an existing game's V2 fields without overwriting its original
-    baseline prediction. Each model retains its own timestamp to make this explicit.
+
+def update_projection_history(path: Path, projections: list[dict]) -> pd.DataFrame:
+    """Keep first V1 baseline and first V2 snapshot for every model version.
+
+    Legacy v2_* columns remain a backward-compatible first-V2 snapshot. Additional
+    versions receive namespaced columns, preventing a new V2 release from overwriting
+    or being pooled into the prior V2 model's historical predictions.
     """
     path.parent.mkdir(parents=True, exist_ok=True)
     new = pd.DataFrame(projections)
     if path.exists():
         old = pd.read_csv(path)
-        combined = pd.concat([old, new], ignore_index=True)
+        combined = pd.concat([old, new], ignore_index=True, sort=False)
     else:
         combined = new
     if combined.empty:
@@ -59,6 +67,7 @@ def update_projection_history(path: Path, projections: list[dict]) -> pd.DataFra
     )
 
     rows = []
+    v2_required = {"v2_projected_margin_home", "v2_projected_total"}
     for game_id, group in combined.groupby("game_id", sort=False):
         baseline_candidates = group.dropna(
             subset=["projected_margin_home", "projected_total"]
@@ -68,9 +77,10 @@ def update_projection_history(path: Path, projections: list[dict]) -> pd.DataFra
         else:
             base = baseline_candidates.iloc[0].drop(labels=["_projection_time"]).to_dict()
 
-        v2_candidates = group.dropna(
-            subset=["v2_projected_margin_home", "v2_projected_total"]
-        ).copy() if {"v2_projected_margin_home", "v2_projected_total"}.issubset(group.columns) else pd.DataFrame()
+        if v2_required.issubset(group.columns):
+            v2_candidates = group.dropna(subset=list(v2_required)).copy()
+        else:
+            v2_candidates = pd.DataFrame()
 
         if not v2_candidates.empty:
             if "v2_projected_at_utc" in v2_candidates:
@@ -83,16 +93,42 @@ def update_projection_history(path: Path, projections: list[dict]) -> pd.DataFra
             v2_candidates["_v2_time"] = pd.to_datetime(
                 v2_candidates["_v2_time"], utc=True, errors="coerce"
             )
-            v2 = v2_candidates.sort_values(
+            if "v2_model" in v2_candidates:
+                v2_candidates["_v2_version"] = v2_candidates["v2_model"].fillna(
+                    "UNVERSIONED"
+                ).astype(str)
+            else:
+                v2_candidates["_v2_version"] = "UNVERSIONED"
+
+            for version, version_group in v2_candidates.groupby(
+                "_v2_version", sort=False
+            ):
+                snapshot = version_group.sort_values(
+                    "_v2_time", na_position="last", kind="stable"
+                ).iloc[0]
+                slug = _v2_version_slug(version)
+                prefix = f"v2model_{slug}_"
+                for field in V2_FIELDS:
+                    if field in snapshot.index and pd.notna(snapshot[field]):
+                        suffix = field[3:] if field.startswith("v2_") else field
+                        base[f"{prefix}{suffix}"] = snapshot[field]
+                base[f"{prefix}projected_at_utc"] = (
+                    snapshot.get("v2_projected_at_utc")
+                    if pd.notna(snapshot.get("v2_projected_at_utc"))
+                    else snapshot.get("projected_at_utc")
+                )
+
+            # Preserve original v2_* columns as the first observed V2 version.
+            first = v2_candidates.sort_values(
                 "_v2_time", na_position="last", kind="stable"
             ).iloc[0]
             for field in V2_FIELDS:
-                if field in v2.index and pd.notna(v2[field]):
-                    base[field] = v2[field]
+                if field in first.index and pd.notna(first[field]):
+                    base[field] = first[field]
             base["v2_projected_at_utc"] = (
-                v2.get("v2_projected_at_utc")
-                if pd.notna(v2.get("v2_projected_at_utc"))
-                else v2.get("projected_at_utc")
+                first.get("v2_projected_at_utc")
+                if pd.notna(first.get("v2_projected_at_utc"))
+                else first.get("projected_at_utc")
             )
         elif "v2_projected_at_utc" not in base:
             base["v2_projected_at_utc"] = pd.NA
@@ -103,6 +139,25 @@ def update_projection_history(path: Path, projections: list[dict]) -> pd.DataFra
     result = pd.DataFrame(rows)
     result.to_csv(path, index=False)
     return result
+
+
+def _directional_accuracy(predicted, actual):
+    """Score predicted game-winner direction; ties and missing values are excluded."""
+    frame = pd.DataFrame({
+        "predicted": pd.to_numeric(predicted, errors="coerce"),
+        "actual": pd.to_numeric(actual, errors="coerce"),
+    }).dropna()
+    frame = frame[(frame["predicted"] != 0) & (frame["actual"] != 0)]
+    if frame.empty:
+        return {"correct": 0, "incorrect": 0, "games": 0, "accuracy_pct": None}
+    correct = int(((frame["predicted"] > 0) == (frame["actual"] > 0)).sum())
+    games = int(len(frame))
+    return {
+        "correct": correct,
+        "incorrect": games - correct,
+        "games": games,
+        "accuracy_pct": round(100.0 * correct / games, 2),
+    }
 
 
 def evaluate_backtest(schedule_path: Path, projection_path: Path):
@@ -155,6 +210,16 @@ def evaluate_backtest(schedule_path: Path, projection_path: Path):
         "parameter_fitting": False,
     }
 
+    v1_direction = _directional_accuracy(
+        joined["projected_margin_home"], joined["actual_margin_home"]
+    )
+    summary.update({
+        "baseline_v1_winner_correct": v1_direction["correct"],
+        "baseline_v1_winner_incorrect": v1_direction["incorrect"],
+        "baseline_v1_winner_games": v1_direction["games"],
+        "baseline_v1_winner_accuracy_pct": v1_direction["accuracy_pct"],
+    })
+
     required_v2 = {"v2_projected_margin_home", "v2_projected_total"}
     if required_v2.issubset(joined.columns):
         v2_rows = joined.dropna(subset=list(required_v2)).copy()
@@ -167,7 +232,44 @@ def evaluate_backtest(schedule_path: Path, projection_path: Path):
             )
             v2_margin_mae = float(v2_rows["v2_margin_error_home"].abs().mean())
             v2_total_mae = float(v2_rows["v2_total_error"].abs().mean())
+            v2_direction = _directional_accuracy(
+                v2_rows["v2_projected_margin_home"], v2_rows["actual_margin_home"]
+            )
+            # Keep metrics separated by V2 implementation. A new model version
+            # must never inherit the old version's historical record.
+            version_metrics = {}
+            if "v2_model" in v2_rows.columns:
+                version_labels = v2_rows["v2_model"].fillna("UNVERSIONED").astype(str)
+            else:
+                version_labels = pd.Series("UNVERSIONED", index=v2_rows.index)
+            for version in sorted(version_labels.unique()):
+                group = v2_rows.loc[version_labels == version]
+                slug = re.sub(r"[^a-z0-9]+", "_", version.lower()).strip("_") or "unknown"
+                margin_errors = pd.to_numeric(group["v2_margin_error_home"], errors="coerce").dropna()
+                total_errors = pd.to_numeric(group["v2_total_error"], errors="coerce").dropna()
+                direction = _directional_accuracy(
+                    group["v2_projected_margin_home"], group["actual_margin_home"]
+                )
+                version_metrics[version] = {
+                    "games": int(len(group)),
+                    "winner_correct": direction["correct"],
+                    "winner_incorrect": direction["incorrect"],
+                    "winner_accuracy_pct": direction["accuracy_pct"],
+                    "margin_mae": round(float(margin_errors.abs().mean()), 3) if not margin_errors.empty else None,
+                    "total_mae": round(float(total_errors.abs().mean()), 3) if not total_errors.empty else None,
+                }
+                summary[f"v2_version_{slug}_games"] = int(len(group))
+                summary[f"v2_version_{slug}_winner_accuracy_pct"] = direction["accuracy_pct"]
+                summary[f"v2_version_{slug}_margin_mae"] = version_metrics[version]["margin_mae"]
+                summary[f"v2_version_{slug}_total_mae"] = version_metrics[version]["total_mae"]
+            summary["experimental_v2_model_versions"] = ";".join(sorted(version_metrics))
+            summary["experimental_v2_version_metrics"] = str(version_metrics)
+
             summary.update({
+                "experimental_v2_winner_correct": v2_direction["correct"],
+                "experimental_v2_winner_incorrect": v2_direction["incorrect"],
+                "experimental_v2_winner_games": v2_direction["games"],
+                "experimental_v2_winner_accuracy_pct": v2_direction["accuracy_pct"],
                 "experimental_v2_games": len(v2_rows),
                 "experimental_v2_margin_mae": round(v2_margin_mae, 3),
                 "experimental_v2_margin_rmse": round(float((v2_rows["v2_margin_error_home"] ** 2).mean() ** 0.5), 3),
@@ -183,6 +285,102 @@ def evaluate_backtest(schedule_path: Path, projection_path: Path):
                 v2_rows[["game_id", "v2_margin_error_home", "v2_total_error"]],
                 on="game_id", how="left",
             )
+    # Evaluate every persisted V2 implementation separately. This prevents
+    # projections from a retired formula being counted as evidence for a newer one.
+    version_margin_columns = [
+        column for column in joined.columns
+        if column.startswith("v2model_") and column.endswith("_projected_margin_home")
+    ]
+    latest_v2_versions = []
+    for margin_column in version_margin_columns:
+        prefix = margin_column[:-len("projected_margin_home")]
+        total_column = prefix + "projected_total"
+        model_column = prefix + "model"
+        if total_column not in joined.columns:
+            continue
+        version_rows = joined.dropna(subset=[margin_column, total_column]).copy()
+        if version_rows.empty:
+            continue
+        version_rows["_version_margin_error"] = (
+            pd.to_numeric(version_rows[margin_column], errors="coerce")
+            - version_rows["actual_margin_home"]
+        )
+        version_rows["_version_total_error"] = (
+            pd.to_numeric(version_rows[total_column], errors="coerce")
+            - version_rows["actual_total"]
+        )
+        version_rows = version_rows.dropna(
+            subset=["_version_margin_error", "_version_total_error"]
+        )
+        if version_rows.empty:
+            continue
+        version_label = (
+            str(version_rows[model_column].dropna().iloc[0])
+            if model_column in version_rows and version_rows[model_column].notna().any()
+            else prefix.removeprefix("v2model_").rstrip("_")
+        )
+        slug = _v2_version_slug(version_label)
+        time_column = prefix + "projected_at_utc"
+        version_time = (
+            pd.to_datetime(version_rows[time_column], utc=True, errors="coerce").max()
+            if time_column in version_rows else pd.NaT
+        )
+        latest_v2_versions.append((version_time, version_label, len(version_rows)))
+        direction = _directional_accuracy(
+            version_rows[margin_column], version_rows["actual_margin_home"]
+        )
+        paired_v1_direction = _directional_accuracy(
+            version_rows["projected_margin_home"], version_rows["actual_margin_home"]
+        )
+        v1_margin_mae = float(pd.to_numeric(version_rows["margin_error_home"]).abs().mean())
+        v1_total_mae = float(pd.to_numeric(version_rows["total_error"]).abs().mean())
+        summary.update({
+            f"v2_version_{slug}_games": int(len(version_rows)),
+            f"v2_version_{slug}_winner_correct": direction["correct"],
+            f"v2_version_{slug}_winner_incorrect": direction["incorrect"],
+            f"v2_version_{slug}_winner_accuracy_pct": direction["accuracy_pct"],
+            f"v2_version_{slug}_margin_mae": round(
+                float(version_rows["_version_margin_error"].abs().mean()), 3
+            ),
+            f"v2_version_{slug}_total_mae": round(
+                float(version_rows["_version_total_error"].abs().mean()), 3
+            ),
+            f"v2_version_{slug}_margin_mae_delta_vs_v1": round(
+                float(version_rows["_version_margin_error"].abs().mean()) - v1_margin_mae, 3
+            ),
+            f"v2_version_{slug}_total_mae_delta_vs_v1": round(
+                float(version_rows["_version_total_error"].abs().mean()) - v1_total_mae, 3
+            ),
+            f"v2_version_{slug}_winner_accuracy_delta_vs_v1_pp": (
+                round(direction["accuracy_pct"] - paired_v1_direction["accuracy_pct"], 2)
+                if direction["accuracy_pct"] is not None and paired_v1_direction["accuracy_pct"] is not None
+                else None
+            ),
+        })
+        joined = joined.merge(
+            version_rows[["game_id", "_version_margin_error", "_version_total_error"]].rename(
+                columns={
+                    "_version_margin_error": f"{prefix}margin_error_home",
+                    "_version_total_error": f"{prefix}total_error",
+                }
+            ),
+            on="game_id", how="left",
+        )
+    if latest_v2_versions:
+        latest_v2_versions.sort(
+            key=lambda item: item[0] if pd.notna(item[0]) else pd.Timestamp.min.tz_localize("UTC")
+        )
+        _, latest_label, latest_games = latest_v2_versions[-1]
+        summary["experimental_v2_latest_version"] = latest_label
+        summary["experimental_v2_latest_version_games"] = latest_games
+    elif "v2_model" in joined and joined["v2_model"].notna().any():
+        summary["experimental_v2_latest_version"] = str(joined["v2_model"].dropna().iloc[0])
+        summary["experimental_v2_latest_version_games"] = int(
+            joined.dropna(subset=["v2_projected_margin_home", "v2_projected_total"]).shape[0]
+        )
+    elif "experimental_v2_games" in summary:
+        summary["experimental_v2_latest_version"] = "legacy_unversioned_v2"
+        summary["experimental_v2_latest_version_games"] = summary["experimental_v2_games"]
     return joined, summary
 
 def _tip_time_bucket(value) -> str:
@@ -423,7 +621,7 @@ def evaluate_market_probability_history(market_history_path: Path, settled_resul
 
 
 def build_backtest_diagnostics(joined: pd.DataFrame) -> pd.DataFrame:
-    """Descriptive error segments; small samples are never treated as calibrated edges."""
+    """Descriptive error segments using each model's own pregame projections."""
     columns = [
         "model_version", "segment_type", "segment", "games",
         "margin_mae", "margin_bias", "total_mae", "total_bias",
@@ -433,34 +631,73 @@ def build_backtest_diagnostics(joined: pd.DataFrame) -> pd.DataFrame:
         return pd.DataFrame(columns=columns)
 
     work = joined.copy()
-    work["tip_bucket"] = work.get("tip_time_pred", pd.Series("", index=work.index)).map(_tip_time_bucket)
-    margin = pd.to_numeric(work.get("projected_margin_home"), errors="coerce").abs()
-    total = pd.to_numeric(work.get("projected_total"), errors="coerce")
-    work["margin_band"] = pd.cut(
-        margin, bins=[-0.001, 3, 7, 12, float("inf")],
-        labels=["UNDER_3", "3_TO_7", "7_TO_12", "12_PLUS"],
-    ).astype("string").fillna("UNKNOWN")
-    work["total_band"] = pd.cut(
-        total, bins=[-float("inf"), 135, 150, 165, float("inf")],
-        labels=["UNDER_135", "135_TO_150", "150_TO_165", "165_PLUS"],
-    ).astype("string").fillna("UNKNOWN")
+    work["tip_bucket"] = work.get(
+        "tip_time_pred", pd.Series("", index=work.index)
+    ).map(_tip_time_bucket)
 
-    specs = [
-        ("tip_time_bucket", "tip_bucket"),
-        ("absolute_projected_margin", "margin_band"),
-        ("projected_total_band", "total_band"),
-    ]
-    output = []
     model_specs = [
-        ("original_baseline_v1", "margin_error_home", "total_error"),
-        ("experimental_interaction_v2", "v2_margin_error_home", "v2_total_error"),
+        ("original_baseline_v1", "projected_margin_home", "projected_total",
+         "margin_error_home", "total_error"),
     ]
-    for model, margin_col, total_col in model_specs:
-        if margin_col not in work or total_col not in work:
+    if {"v2_margin_error_home", "v2_total_error"}.issubset(work.columns):
+        legacy_label = "experimental_interaction_v2"
+        if "v2_model" in work and work["v2_model"].notna().any():
+            legacy_label = str(work["v2_model"].dropna().iloc[0])
+        legacy_margin_projection = (
+            "v2_projected_margin_home" if "v2_projected_margin_home" in work
+            else "projected_margin_home"
+        )
+        legacy_total_projection = (
+            "v2_projected_total" if "v2_projected_total" in work
+            else "projected_total"
+        )
+        model_specs.append((
+            legacy_label, legacy_margin_projection, legacy_total_projection,
+            "v2_margin_error_home", "v2_total_error",
+        ))
+
+    for margin_projection in [
+        col for col in work.columns
+        if col.startswith("v2model_") and col.endswith("_projected_margin_home")
+    ]:
+        prefix = margin_projection[:-len("projected_margin_home")]
+        total_projection = prefix + "projected_total"
+        margin_error = prefix + "margin_error_home"
+        total_error = prefix + "total_error"
+        model_column = prefix + "model"
+        if not {total_projection, margin_error, total_error}.issubset(work.columns):
             continue
-        model_rows = work.dropna(subset=[margin_col, total_col]).copy()
+        label = (
+            str(work[model_column].dropna().iloc[0])
+            if model_column in work and work[model_column].notna().any()
+            else prefix.removeprefix("v2model_").rstrip("_")
+        )
+        model_specs.append((label, margin_projection, total_projection,
+                            margin_error, total_error))
+
+    output = []
+    for model, projected_margin_col, projected_total_col, margin_error_col, total_error_col in model_specs:
+        required = {projected_margin_col, projected_total_col, margin_error_col, total_error_col}
+        if not required.issubset(work.columns):
+            continue
+        model_rows = work.dropna(subset=list(required)).copy()
         if model_rows.empty:
             continue
+        margin = pd.to_numeric(model_rows[projected_margin_col], errors="coerce").abs()
+        total = pd.to_numeric(model_rows[projected_total_col], errors="coerce")
+        model_rows["margin_band"] = pd.cut(
+            margin, bins=[-0.001, 3, 7, 12, float("inf")],
+            labels=["UNDER_3", "3_TO_7", "7_TO_12", "12_PLUS"],
+        ).astype("string").fillna("UNKNOWN")
+        model_rows["total_band"] = pd.cut(
+            total, bins=[-float("inf"), 135, 150, 165, float("inf")],
+            labels=["UNDER_135", "135_TO_150", "150_TO_165", "165_PLUS"],
+        ).astype("string").fillna("UNKNOWN")
+        specs = [
+            ("tip_time_bucket", "tip_bucket"),
+            ("absolute_projected_margin", "margin_band"),
+            ("projected_total_band", "total_band"),
+        ]
         for segment_type, field in specs:
             for segment, group in model_rows.groupby(field, dropna=False, observed=True):
                 if pd.isna(segment) or str(segment) == "UNKNOWN":
@@ -470,10 +707,10 @@ def build_backtest_diagnostics(joined: pd.DataFrame) -> pd.DataFrame:
                     "segment_type": segment_type,
                     "segment": str(segment),
                     "games": int(len(group)),
-                    "margin_mae": round(float(pd.to_numeric(group[margin_col]).abs().mean()), 3),
-                    "margin_bias": round(float(pd.to_numeric(group[margin_col]).mean()), 3),
-                    "total_mae": round(float(pd.to_numeric(group[total_col]).abs().mean()), 3),
-                    "total_bias": round(float(pd.to_numeric(group[total_col]).mean()), 3),
+                    "margin_mae": round(float(pd.to_numeric(group[margin_error_col]).abs().mean()), 3),
+                    "margin_bias": round(float(pd.to_numeric(group[margin_error_col]).mean()), 3),
+                    "total_mae": round(float(pd.to_numeric(group[total_error_col]).abs().mean()), 3),
+                    "total_bias": round(float(pd.to_numeric(group[total_error_col]).mean()), 3),
                     "minimum_games_for_interpretation": 30,
                 })
     return pd.DataFrame(output, columns=columns)

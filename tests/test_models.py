@@ -1,5 +1,5 @@
 import unittest
-from models.projection import american_to_implied, ev_per_unit, decimal_to_implied, ev_per_unit_decimal, grade_market_rows, project_game, project_game_v2, build_team_lookup, _norm_team
+from models.projection import american_to_implied, ev_per_unit, decimal_to_implied, ev_per_unit_decimal, grade_market_rows, project_game, project_game_v2, build_team_lookup, build_factor_lookup, _norm_team
 
 class ModelTests(unittest.TestCase):
     def test_implied_probability(self):
@@ -245,6 +245,64 @@ class ModelTests(unittest.TestCase):
         for scoreboard_name, ratings_name in pairs:
             with self.subTest(scoreboard_name=scoreboard_name):
                 self.assertEqual(_norm_team(scoreboard_name), _norm_team(ratings_name))
+
+
+
+    def test_v2_uses_four_factors_and_reports_missing_data(self):
+        import pandas as pd
+        ratings = pd.DataFrame([
+            {"team": "Home U", "adjoe": 110, "adjde": 95, "adjt": 68},
+            {"team": "Away U", "adjoe": 105, "adjde": 100, "adjt": 66},
+        ])
+        lookup = build_team_lookup(ratings)
+        factors = {
+            _norm_team("Home U"): {
+                "efg_pct": 54.0, "efg_pct_def": 48.0, "ftr": .34,
+                "ftr_def": .28, "or_pct": 34.0, "dr_pct": 72.0,
+                "to_pct": 15.0, "to_pct_def": 21.0,
+            },
+            _norm_team("Away U"): {
+                "efg_pct": 50.0, "efg_pct_def": 50.0, "ftr": .30,
+                "ftr_def": .30, "or_pct": 30.0, "dr_pct": 70.0,
+                "to_pct": 18.0, "to_pct_def": 18.0,
+            },
+        }
+        without = project_game_v2("Home U", "Away U", lookup)
+        with_factors = project_game_v2("Home U", "Away U", lookup, factor_lookup=factors)
+        self.assertEqual(with_factors["v2_four_factor_status"], "APPLIED")
+        self.assertNotEqual(with_factors["v2_projected_margin_home"], without["v2_projected_margin_home"])
+        self.assertNotEqual(with_factors["v2_projected_total"], without["v2_projected_total"])
+        self.assertLessEqual(abs(with_factors["v2_home_four_factor_adjustment_per100"]), 4.0)
+        self.assertLessEqual(abs(with_factors["v2_away_four_factor_adjustment_per100"]), 4.0)
+
+        missing = project_game_v2("Home U", "Away U", lookup, factor_lookup={})
+        self.assertEqual(missing["v2_four_factor_status"], "UNAVAILABLE")
+        self.assertEqual(missing["v2_projected_margin_home"], without["v2_projected_margin_home"])
+        partial = project_game_v2("Home U", "Away U", lookup, factor_lookup={
+            _norm_team("Home U"): factors[_norm_team("Home U")]
+        })
+        self.assertEqual(partial["v2_four_factor_status"], "MISSING_TEAM_FACTORS")
+
+
+
+    def test_four_factor_lookup_rejects_alias_collisions_and_implausible_units(self):
+        import pandas as pd
+        with self.assertRaises(ValueError):
+            build_factor_lookup([
+                {"team": "Miami", "efg_pct": 50},
+                {"team": "Miami FL", "efg_pct": 51},
+            ])
+        adjustment = __import__("models.projection", fromlist=["_four_factor_efficiency_adjustment"])._four_factor_efficiency_adjustment
+        valid = {
+            "efg_pct": 52.0, "to_pct": 18.0, "or_pct": 30.0, "ftr": .30,
+        }
+        opponent = {
+            "efg_pct_def": 50.0, "to_pct_def": 18.0,
+            "dr_pct": 70.0, "ftr_def": .30,
+        }
+        self.assertIsNotNone(adjustment(valid, opponent))
+        invalid = {**valid, "ftr": 30.0}
+        self.assertIsNone(adjustment(invalid, opponent))
 
 if __name__ == "__main__":
     unittest.main()
