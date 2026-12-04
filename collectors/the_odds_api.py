@@ -3,7 +3,7 @@
 Requires THE_ODDS_API_KEY. Quotes retain bookmaker market update timestamps;
 the collector never labels request time as provider quote time.
 """
-from datetime import datetime, timezone
+from datetime import datetime, time, timezone
 from zoneinfo import ZoneInfo
 
 from collectors.http import get_json
@@ -41,16 +41,10 @@ def normalize_events(events):
                 captured_at = _iso_utc(market.get("last_update"))
                 outcomes = market.get("outcomes") or []
                 base = {
-                    "game_id": event.get("id"),
-                    "date": event_date,
-                    "home_team": home,
-                    "away_team": away,
-                    "book": book,
-                    "period": "ft",
-                    "captured_at": captured_at,
-                    "observed_at": "",
-                    "source": "The Odds API",
-                    "odds_format": "american",
+                    "game_id": event.get("id"), "date": event_date,
+                    "home_team": home, "away_team": away, "book": book,
+                    "period": "ft", "captured_at": captured_at, "observed_at": "",
+                    "source": "The Odds API", "odds_format": "american",
                 }
                 if market_key == "h2h":
                     for outcome in outcomes:
@@ -82,18 +76,13 @@ def fetch_odds(api_key, target_date, timezone_name="America/New_York"):
     if not api_key:
         return [], {"status": "MISSING_KEY", "source": "The Odds API"}
     zone = ZoneInfo(timezone_name)
-    start = datetime.combine(target_date, datetime.min.time(), tzinfo=zone)
-    end = datetime.combine(target_date.replace(day=target_date.day), datetime.max.time(), tzinfo=zone)
-    # The API accepts UTC RFC3339 bounds. The local date is converted explicitly
-    # so late-night games are not accidentally assigned to the next slate.
+    start = datetime.combine(target_date, time.min, tzinfo=zone)
+    end = datetime.combine(target_date, time.max, tzinfo=zone)
     payload = get_json(
         f"{BASE}/sports/{SPORT}/odds",
         params={
-            "apiKey": api_key,
-            "regions": "us",
-            "markets": ",".join(MARKETS),
-            "oddsFormat": "american",
-            "dateFormat": "iso",
+            "apiKey": api_key, "regions": "us", "markets": ",".join(MARKETS),
+            "oddsFormat": "american", "dateFormat": "iso",
             "commenceTimeFrom": start.astimezone(timezone.utc).isoformat(),
             "commenceTimeTo": end.astimezone(timezone.utc).isoformat(),
         },
@@ -101,13 +90,8 @@ def fetch_odds(api_key, target_date, timezone_name="America/New_York"):
     if not isinstance(payload, list):
         raise ValueError("The Odds API returned a non-list event payload")
     rows = normalize_events(payload)
-    meta = {
-        "status": "OK" if rows else "EMPTY",
-        "source": "The Odds API",
+    return rows, {
+        "status": "OK" if rows else "EMPTY", "source": "The Odds API",
         "fetched_at_utc": datetime.now(timezone.utc).isoformat(),
-        "events_returned": len(payload),
-        "quote_rows": len(rows),
-        "requests_remaining": None,
-        "requests_used": None,
+        "events_returned": len(payload), "quote_rows": len(rows),
     }
-    return rows, meta
