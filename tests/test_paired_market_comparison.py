@@ -6,6 +6,20 @@ from app.backtest import build_paired_market_probability_comparison
 
 
 class PairedMarketComparisonTests(unittest.TestCase):
+    def test_pairs_moneyline_without_a_numeric_line(self):
+        frame = pd.DataFrame([
+            {"model_version":"original_baseline_v1","game_id":"ml1","date":"2026-12-03","market":"moneyline","line":None,"model_probability":0.61,"outcome":1},
+            {"model_version":"experimental_interaction_v2","game_id":"ml1","date":"2026-12-03","market":"moneyline","line":None,"model_probability":0.59,"outcome":1},
+            {"model_version":"original_baseline_v1","game_id":"ml2","date":"2026-12-03","market":"moneyline","line":None,"model_probability":0.42,"outcome":0},
+            {"model_version":"experimental_interaction_v2","game_id":"ml2","date":"2026-12-03","market":"moneyline","line":None,"model_probability":0.40,"outcome":0},
+        ])
+        result = build_paired_market_probability_comparison(frame, period="full_game")
+        self.assertEqual(len(result), 1)
+        self.assertEqual(result.iloc[0]["market"], "moneyline")
+        self.assertEqual(result.iloc[0]["paired_games"], 2)
+        self.assertEqual(result.iloc[0]["line_mismatch"], 0)
+        self.assertEqual(result.iloc[0]["outcome_mismatch"], 0)
+
     def test_only_identical_game_market_line_and_outcome_are_paired(self):
         rows = [
             # Exact pairs: two eligible games.
