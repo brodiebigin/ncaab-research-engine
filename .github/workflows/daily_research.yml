@@ -12,7 +12,9 @@ on:
       - 'collectors/**'
       - 'models/**'
       - 'reports/**'
+      - 'research/**'
       - 'tests/**'
+      - 'README.md'
       - 'requirements.txt'
   pull_request:
     paths:
@@ -21,7 +23,9 @@ on:
       - 'collectors/**'
       - 'models/**'
       - 'reports/**'
+      - 'research/**'
       - 'tests/**'
+      - 'README.md'
       - 'requirements.txt'
   workflow_dispatch:
   schedule:
