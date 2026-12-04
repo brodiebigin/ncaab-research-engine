@@ -324,6 +324,8 @@ def build_travel_context(games, schedule, census_places, timezone_finder=None, v
             "away_travel_distance_km": None,
             "home_origin_city": None,
             "away_origin_city": None,
+            "home_origin_venue_id": None,
+            "away_origin_venue_id": None,
             "home_origin_state": None,
             "away_origin_state": None,
             "home_origin_timezone": None,
@@ -352,7 +354,8 @@ def build_travel_context(games, schedule, census_places, timezone_finder=None, v
             if origin_offset is not None and destination_offset is not None:
                 shift = round(destination_offset - origin_offset, 2)
             result[f"{side}_travel_distance_km"] = round(distance, 1)
-            result[f"{side}_origin_city"] = origin["city"]\n            result[f"{side}_origin_venue_id"] = origin["home_venue_id"]
+            result[f"{side}_origin_city"] = origin["city"]
+            result[f"{side}_origin_venue_id"] = origin["home_venue_id"]
             result[f"{side}_origin_state"] = origin["state"]
             result[f"{side}_origin_timezone"] = origin_tz
             result[f"{side}_origin_geo_source"] = origin_point["source"]
