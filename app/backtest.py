@@ -199,6 +199,36 @@ def evaluate_backtest(schedule_path: Path, projection_path: Path):
             v2_direction = _directional_accuracy(
                 v2_rows["v2_projected_margin_home"], v2_rows["actual_margin_home"]
             )
+            # Keep metrics separated by V2 implementation. A new model version
+            # must never inherit the old version's historical record.
+            version_metrics = {}
+            if "v2_model" in v2_rows.columns:
+                version_labels = v2_rows["v2_model"].fillna("UNVERSIONED").astype(str)
+            else:
+                version_labels = pd.Series("UNVERSIONED", index=v2_rows.index)
+            for version in sorted(version_labels.unique()):
+                group = v2_rows.loc[version_labels == version]
+                slug = re.sub(r"[^a-z0-9]+", "_", version.lower()).strip("_") or "unknown"
+                margin_errors = pd.to_numeric(group["v2_margin_error_home"], errors="coerce").dropna()
+                total_errors = pd.to_numeric(group["v2_total_error"], errors="coerce").dropna()
+                direction = _directional_accuracy(
+                    group["v2_projected_margin_home"], group["actual_margin_home"]
+                )
+                version_metrics[version] = {
+                    "games": int(len(group)),
+                    "winner_correct": direction["correct"],
+                    "winner_incorrect": direction["incorrect"],
+                    "winner_accuracy_pct": direction["accuracy_pct"],
+                    "margin_mae": round(float(margin_errors.abs().mean()), 3) if not margin_errors.empty else None,
+                    "total_mae": round(float(total_errors.abs().mean()), 3) if not total_errors.empty else None,
+                }
+                summary[f"v2_version_{slug}_games"] = int(len(group))
+                summary[f"v2_version_{slug}_winner_accuracy_pct"] = direction["accuracy_pct"]
+                summary[f"v2_version_{slug}_margin_mae"] = version_metrics[version]["margin_mae"]
+                summary[f"v2_version_{slug}_total_mae"] = version_metrics[version]["total_mae"]
+            summary["experimental_v2_model_versions"] = ";".join(sorted(version_metrics))
+            summary["experimental_v2_version_metrics"] = str(version_metrics)
+
             summary.update({
                 "experimental_v2_winner_correct": v2_direction["correct"],
                 "experimental_v2_winner_incorrect": v2_direction["incorrect"],
