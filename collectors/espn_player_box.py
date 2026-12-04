@@ -571,15 +571,15 @@ def filter_completed_player_game_logs(
         teams["team_score"].gt(0) & teams["opponent_team_score"].gt(0)
     ].copy()
     opponent = teams.rename(columns={
-        "team_id": "opponent_team_id",
-        "opponent_team_id": "team_id",
+        "team_id": "opponent_id",
         "team_score": "opponent_row_team_score",
         "opponent_team_score": "opponent_row_opponent_score",
         "team_winner": "opponent_row_winner",
     })
     paired = teams.merge(
         opponent,
-        on=["game_id", "opponent_team_id"],
+        left_on=["game_id", "opponent_team_id"],
+        right_on=["game_id", "opponent_id"],
         how="inner",
         validate="one_to_one",
     )
