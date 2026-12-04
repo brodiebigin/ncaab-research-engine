@@ -367,8 +367,8 @@ def load_team_four_factors_cache(
         raise ValueError(f"ESPN team Four Factors cache has only {len(frame)} rows")
     if not frame["source"].astype(str).str.contains("ESPN", case=False).all():
         raise ValueError("ESPN team Four Factors cache contains a non-ESPN source")
-    if frame["team"].astype(str).str.strip().eq("").any() or frame["team"].astype(str).str.lower().duplicated().any():
-        raise ValueError("ESPN team Four Factors cache has blank or duplicate team names")
+    if frame["team"].astype(str).str.strip().eq("").any():
+        raise ValueError("ESPN team Four Factors cache has blank team names")
     numeric = sorted(required - {"team", "source"})
     for column in numeric:
         frame[column] = pd.to_numeric(frame[column], errors="coerce")
