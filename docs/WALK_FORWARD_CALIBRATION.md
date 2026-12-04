@@ -11,7 +11,7 @@ Neither layer changes V1/V2 projections, live probabilities, EV, or official-bet
 
 ## Data contract
 
-- Full-game and first-half observations are evaluated separately.
+- Full-game and first-half observations are evaluated separately, with period included in the calibration grouping key alongside model version and market. Missing period labels in full-game rows are explicitly normalized to `full_game`.
 - Model versions and market types are evaluated separately; markets are not pooled.
 - Input probabilities originate from provider-captured pre-tip market-history snapshots and are collapsed to one comparable same-line median probability per game/model/market by the existing market scorer.
 - Pushes, missing values, non-binary outcomes, invalid probabilities, and post-tip snapshots are excluded upstream or at the calibration boundary.
