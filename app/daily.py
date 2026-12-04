@@ -1630,7 +1630,8 @@ def main():
         "rows": historical_factor_summary.get("games", 0),
         "detail": (
             f"Eligible games: {historical_factor_summary.get('games', 0)}; "
-            f"missing prior-to-tip factor snapshots: {historical_factor_summary.get('missing_factor_snapshots', 0)}. "
+            f"missing prior-to-tip factor snapshots: {historical_factor_summary.get('missing_factor_snapshots', 0)}; "
+            f"missing V2 projections: {historical_factor_summary.get('missing_v2_projection_rows', 0)}. "
             "Applies ESPN team-box Four Factors strictly before each game's tip to stored interaction-only V2 projections; "
             "isolates the feature adjustment without reconstructing Torvik ratings or fitting parameters."
         ),
