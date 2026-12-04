@@ -1715,7 +1715,12 @@ def main():
             f"V2-minus-V1 total MAE delta after matching HCA convention: "
             f"{torvik_archive_summary.get('v2_minus_v1_hca_neutral_total_mae')} "
             f"(95% CI {torvik_archive_summary.get('v2_minus_v1_hca_neutral_total_mae_ci95_low')} to "
-            f"{torvik_archive_summary.get('v2_minus_v1_hca_neutral_total_mae_ci95_high')}). "
+            f"{torvik_archive_summary.get('v2_minus_v1_hca_neutral_total_mae_ci95_high')}); "
+            f"walk-forward HCA-calibrated margin MAE: "
+            f"{torvik_archive_summary.get('walk_forward_hca_adjusted_margin_mae')} "
+            f"(delta vs V1 {torvik_archive_summary.get('walk_forward_hca_adjusted_margin_mae_delta_vs_v1')}, "
+            f"95% CI {torvik_archive_summary.get('walk_forward_hca_adjusted_margin_mae_delta_ci95_low')} to "
+            f"{torvik_archive_summary.get('walk_forward_hca_adjusted_margin_mae_delta_ci95_high')}). "
             "Uses only the previous Eastern calendar day's post-game Torvik ratings snapshot; "
             "Four-Factor adjustments are excluded from this replay; no fitting or betting ROI claims."
         ),
