@@ -9,7 +9,7 @@ The quantitative engine is the starting point, not the entire handicap. Every sc
    - Check official team availability/injury information, conference reports, and credible beat reporters.
    - Record player, status, source URL, publication/update time, expected role/minutes, and whether the information is confirmed or unconfirmed.
    - Explain the basketball impact: usage, creation, rim protection, rebounding, spacing, defensive assignment, and replacement depth.
-   - Use fresh Torvik player profiles when available. If the Torvik player endpoint/cache is unavailable, use the CC BY 4.0 ESPN/SportsDataverse player-box fallback only when its source asset is at most 48 hours old; show minutes share, starts, recent five-game minutes, and box-score-estimated usage separately from impact ratings.
+   - Use fresh Torvik player profiles when available. If the Torvik player endpoint/cache is unavailable, use the CC BY 4.0 ESPN/SportsDataverse player-box fallback only when its source asset is at most 48 hours old; assets older than 24 hours are marked stale and block profile confidence. Show minutes share, starts, recent five-game minutes, and box-score-estimated usage separately from impact ratings.
    - ESPN injury alerts must match exact athlete and team IDs when present; otherwise require exact normalized player and team names. A mismatch stays unresolved.
    - The ESPN fallback has no BPM or offensive rating. Do not infer either, and do not convert season role stats into expected minutes or an injury point adjustment.
    - An empty injury feed is UNKNOWN, never an all-clear. Do not assign a point adjustment without a defensible player-impact estimate.
