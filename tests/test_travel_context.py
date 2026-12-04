@@ -311,8 +311,14 @@ class TravelContextTests(unittest.TestCase):
                 "geo_note": "Verified point and source URL",
             }
         }
+        schedule = schedule_fixture()
+        schedule.loc[len(schedule)] = {
+            "home_id": 2634, "home_venue_id": 2113, "venue_id": 999,
+            "venue_address_city": "Neutral City", "venue_address_state": "TN",
+            "away_id": 20, "away_venue_id": 202,
+        }
         lookup, _ = build_travel_context(
-            [game], schedule_fixture(), census_fixture(), FakeTimezoneFinder(),
+            [game], schedule, census_fixture(), FakeTimezoneFinder(),
             team_home_overrides=manual,
         )
         row = lookup["manual-origin"]
