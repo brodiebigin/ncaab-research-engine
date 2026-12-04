@@ -193,17 +193,17 @@ def _latest_closing_snapshot(ticket, history, now_utc):
     for row in selected:
         odds_format = _snapshot_odds_format(row)
         price = _finite_float(row.get("odds"))
-        if price is not None and odds_format in ("american", "decimal"):
-            valid_prices.append((price, odds_format))
-    implied_prices = [
-        probability for price, odds_format in valid_prices
-        if (probability := _implied_probability(price, odds_format)) is not None
-    ]
-    formats = {odds_format for _, odds_format in valid_prices}
+        if price is None or odds_format not in ("american", "decimal"):
+            continue
+        probability = _implied_probability(price, odds_format)
+        if probability is not None:
+            valid_prices.append((price, odds_format, probability))
+    implied_prices = [probability for _, _, probability in valid_prices]
+    formats = {odds_format for _, odds_format, _ in valid_prices}
     # Raw prices are comparable only within one odds format. Cross-book CLV
     # uses the median implied probability, which is format-independent.
     homogeneous_price = (
-        float(pd.Series([price for price, _ in valid_prices]).median())
+        float(pd.Series([price for price, _, _ in valid_prices]).median())
         if valid_prices and len(formats) == 1 else None
     )
     return {
