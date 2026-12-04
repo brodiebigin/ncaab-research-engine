@@ -167,6 +167,32 @@ def build_calibration_diagnostics(
     )
 
 
+
+def combine_market_probability_periods(
+    full_game_detail: pd.DataFrame,
+    first_half_detail: pd.DataFrame,
+) -> pd.DataFrame:
+    """Combine calibration observations while explicitly preserving market period.
+
+    The full-game evaluator predates the period column, while the H1 evaluator
+    emits it. Assign period at this boundary rather than relying on optional
+    upstream columns: H1 observations must never default into full-game groups.
+    """
+    frames = []
+    for detail, period in (
+        (full_game_detail, "full_game"),
+        (first_half_detail, "h1"),
+    ):
+        if detail is None or detail.empty:
+            continue
+        frame = detail.copy()
+        frame["period"] = period
+        frames.append(frame)
+    if not frames:
+        return pd.DataFrame()
+    return pd.concat(frames, ignore_index=True, sort=False)
+
+
 def build_walk_forward_calibration_evaluation(
     detail: pd.DataFrame,
     minimum_training_observations: int = 100,
