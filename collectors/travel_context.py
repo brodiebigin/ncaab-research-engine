@@ -1,0 +1,313 @@
+"""Evidence-only travel context using ESPN home-venue metadata and Census city centroids.
+
+Distances are great-circle city-centroid proxies, not road or flight times. This
+module never changes projections. Missing or ambiguous locations remain unknown.
+"""
+from __future__ import annotations
+
+import csv
+import io
+import math
+import re
+import unicodedata
+import zipfile
+from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
+
+import pandas as pd
+import requests
+
+try:
+    from timezonefinder import TimezoneFinder
+except ImportError:  # distance context remains usable without timezone polygons
+    TimezoneFinder = None
+
+SCHEDULE_URL = (
+    "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/"
+    "espn_mens_college_basketball_schedules/mbb_schedule_{season}.parquet"
+)
+CENSUS_URL = (
+    "https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2024_Gazetteer/"
+    "2024_Gaz_place_national.zip"
+)
+USER_AGENT = "NCAABResearchEngine/0.1 (travel context; source: SportsDataverse and US Census)"
+STATE_NAMES = {
+    "alabama":"AL","alaska":"AK","arizona":"AZ","arkansas":"AR","california":"CA",
+    "colorado":"CO","connecticut":"CT","delaware":"DE","district of columbia":"DC",
+    "florida":"FL","georgia":"GA","hawaii":"HI","idaho":"ID","illinois":"IL",
+    "indiana":"IN","iowa":"IA","kansas":"KS","kentucky":"KY","louisiana":"LA",
+    "maine":"ME","maryland":"MD","massachusetts":"MA","michigan":"MI","minnesota":"MN",
+    "mississippi":"MS","missouri":"MO","montana":"MT","nebraska":"NE","nevada":"NV",
+    "new hampshire":"NH","new jersey":"NJ","new mexico":"NM","new york":"NY",
+    "north carolina":"NC","north dakota":"ND","ohio":"OH","oklahoma":"OK","oregon":"OR",
+    "pennsylvania":"PA","rhode island":"RI","south carolina":"SC","south dakota":"SD",
+    "tennessee":"TN","texas":"TX","utah":"UT","vermont":"VT","virginia":"VA",
+    "washington":"WA","west virginia":"WV","wisconsin":"WI","wyoming":"WY",
+}
+_SUFFIX = re.compile(
+    r"\\s+(city and borough|consolidated government(?: \\(balance\\))?|"
+    r"municipality|city(?: \\(balance\\))?|township|town|village|borough|cdp)$",
+    re.IGNORECASE,
+)
+
+
+def normalize_place(value):
+    raw = unicodedata.normalize("NFKD", str(value or "")).encode("ascii", "ignore").decode().lower()
+    raw = raw.replace("&", " and ").replace("-", " ").replace("'", "")
+    raw = re.sub(r"[^a-z0-9 ]+", " ", raw)
+    return " ".join(raw.split())
+
+
+def normalize_state(value):
+    raw = str(value or "").strip()
+    if len(raw) == 2:
+        return raw.upper()
+    return STATE_NAMES.get(normalize_place(raw), raw.upper())
+
+
+def haversine_km(lat1, lon1, lat2, lon2):
+    """Great-circle distance in kilometres."""
+    p1, p2 = math.radians(float(lat1)), math.radians(float(lat2))
+    dlat = p2 - p1
+    dlon = math.radians(float(lon2) - float(lon1))
+    a = math.sin(dlat / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dlon / 2) ** 2
+    return 6371.0088 * 2 * math.asin(math.sqrt(min(1.0, a)))
+
+
+def parse_census_gazetteer_zip(content):
+    """Return exact (normalized city, state) -> city-centroid coordinates."""
+    with zipfile.ZipFile(io.BytesIO(content)) as archive:
+        names = [name for name in archive.namelist() if name.lower().endswith(".txt")]
+        if not names:
+            raise ValueError("Census Gazetteer ZIP contains no TXT file")
+        text = archive.read(names[0]).decode("utf-8", errors="replace")
+    reader = csv.DictReader(io.StringIO(text), delimiter="\\t")
+    best = {}
+    for row in reader:
+        state = normalize_state(row.get("USPS"))
+        name = str(row.get("NAME") or "").strip()
+        base = _SUFFIX.sub("", name).strip()
+        city_key = normalize_place(base)
+        try:
+            lat = float(row.get("INTPTLAT"))
+            lon = float(row.get("INTPTLONG"))
+            land = float(row.get("ALAND") or 0)
+        except (TypeError, ValueError):
+            continue
+        if not city_key or not state or not (-90 <= lat <= 90 and -180 <= lon <= 180):
+            continue
+        key = (city_key, state)
+        # When Census has same-name place variants, use the largest land area.
+        if key not in best or land > best[key]["land_area"]:
+            best[key] = {
+                "latitude": lat, "longitude": lon, "land_area": land,
+                "source": "US_CENSUS_2024_GAZETTEER_CITY_INTERNAL_POINT",
+                "matched_place": name,
+            }
+    return best
+
+
+def load_mbb_schedule(season, session=requests):
+    response = session.get(
+        SCHEDULE_URL.format(season=int(season)),
+        headers={"User-Agent": USER_AGENT},
+        timeout=120,
+    )
+    response.raise_for_status()
+    frame = pd.read_parquet(io.BytesIO(response.content))
+    required = {
+        "venue_id", "venue_address_city", "venue_address_state",
+        "home_id", "home_venue_id", "away_id", "away_venue_id",
+    }
+    missing = sorted(required - set(frame.columns))
+    if missing:
+        raise ValueError(f"SportsDataverse MBB schedule missing required columns: {missing}")
+    return frame
+
+
+def load_census_places(session=requests):
+    response = session.get(CENSUS_URL, headers={"User-Agent": USER_AGENT}, timeout=120)
+    response.raise_for_status()
+    return parse_census_gazetteer_zip(response.content)
+
+
+def build_team_home_venues(schedule):
+    """Map ESPN team id to its most frequently registered home venue and city/state."""
+    required = {"home_id", "home_venue_id", "venue_id", "venue_address_city", "venue_address_state"}
+    if not required.issubset(schedule.columns):
+        return {}
+    venue_locations = {}
+    venue_rows = schedule.dropna(subset=["venue_id"]).copy()
+    for venue_id, group in venue_rows.groupby("venue_id"):
+        cities = group[["venue_address_city", "venue_address_state"]].dropna()
+        if cities.empty:
+            continue
+        counts = cities.astype(str).value_counts()
+        city, state = counts.index[0]
+        venue_locations[str(int(float(venue_id)))] = {
+            "city": city, "state": normalize_state(state),
+        }
+
+    team_home = {}
+    teams = schedule.dropna(subset=["home_id", "home_venue_id"])
+    for team_id, group in teams.groupby("home_id"):
+        counts = group["home_venue_id"].dropna().astype(str).value_counts()
+        if counts.empty:
+            continue
+        raw_venue_id = counts.index[0]
+        try:
+            venue_id = str(int(float(raw_venue_id)))
+        except (TypeError, ValueError):
+            continue
+        location = venue_locations.get(venue_id)
+        if location:
+            team_home[str(int(float(team_id)))] = {
+                "home_venue_id": venue_id,
+                **location,
+                "source": "SPORTSDATAVERSE_MBB_SCHEDULE_HOME_VENUE_ID",
+            }
+    return team_home
+
+
+def _tip_datetime_eastern(game):
+    date_value = str(game.get("date") or "").strip()
+    tip = str(game.get("tip_time") or "").strip().upper().replace(" ET", "")
+    if not date_value or not tip:
+        return None
+    parsed_date = None
+    for fmt in ("%m/%d/%Y", "%Y-%m-%d"):
+        try:
+            parsed_date = datetime.strptime(date_value[:10], fmt).date()
+            break
+        except ValueError:
+            pass
+    if parsed_date is None:
+        try:
+            parsed_date = datetime.fromisoformat(date_value.replace("Z", "+00:00")).date()
+        except ValueError:
+            return None
+    for fmt in ("%I:%M %p", "%I %p"):
+        try:
+            clock = datetime.strptime(tip, fmt).time()
+            return datetime.combine(parsed_date, clock, tzinfo=ZoneInfo("America/New_York")).astimezone(timezone.utc)
+        except ValueError:
+            pass
+    return None
+
+
+def _timezone_name(finder, point):
+    if finder is None or not point:
+        return None
+    try:
+        return finder.timezone_at(lat=point["latitude"], lng=point["longitude"])
+    except Exception:
+        return None
+
+
+def _offset_hours(zone_name, instant_utc):
+    if not zone_name or instant_utc is None:
+        return None
+    try:
+        offset = instant_utc.astimezone(ZoneInfo(zone_name)).utcoffset()
+        return round(offset.total_seconds() / 3600, 2) if offset is not None else None
+    except Exception:
+        return None
+
+
+def build_travel_context(games, schedule, census_places, timezone_finder=None):
+    """Build descriptive travel proxies keyed by the canonical schedule game_id.
+
+    Origins are teams' registered home venues. Destinations are the actual game's
+    ESPN venue city/state. Both are Census city internal points, not arena pins.
+    """
+    home_venues = build_team_home_venues(schedule)
+    lookup = {}
+    rows_with_both = 0
+    for game in games or []:
+        game_id = str(game.get("game_id") or "").strip()
+        if not game_id:
+            continue
+        venue_city = str(game.get("venue_city") or "").strip()
+        venue_state = normalize_state(game.get("venue_state"))
+        destination = census_places.get((normalize_place(venue_city), venue_state))
+        if not destination:
+            continue
+        instant_utc = _tip_datetime_eastern(game)
+        destination_tz = _timezone_name(timezone_finder, destination)
+        venue_local_tip = (
+            instant_utc.astimezone(ZoneInfo(destination_tz)).isoformat()
+            if instant_utc and destination_tz else None
+        )
+        result = {
+            "travel_assessment": "PARTIAL_UNKNOWN_HOME_ORIGIN",
+            "travel_distance_basis": "GREAT_CIRCLE_DISTANCE_BETWEEN_CENSUS_CITY_INTERNAL_POINTS",
+            "travel_time_status": "NOT_AVAILABLE_NO_VERIFIED_ROUTING_DATA",
+            "venue_geo_source": destination["source"],
+            "venue_geo_place": destination.get("matched_place"),
+            "venue_timezone": destination_tz,
+            "venue_local_tip_time": venue_local_tip,
+            "tip_time_basis": (
+                "ESPN_EASTERN_TIP_CONVERTED_TO_VENUE_IANA_TIMEZONE"
+                if venue_local_tip else "EASTERN_SCOREBOARD_CLOCK_ONLY"
+            ),
+            "home_travel_distance_km": None,
+            "away_travel_distance_km": None,
+            "home_origin_city": None,
+            "away_origin_city": None,
+            "home_origin_state": None,
+            "away_origin_state": None,
+            "home_origin_timezone": None,
+            "away_origin_timezone": None,
+            "home_timezone_shift_hours": None,
+            "away_timezone_shift_hours": None,
+            "travel_adjustment": "DESCRIPTIVE_ONLY_NO_MODEL_ADJUSTMENT",
+        }
+        home_id = str(game.get("home_team_espn_id") or "").strip()
+        away_id = str(game.get("away_team_espn_id") or "").strip()
+        for side, team_id in (("home", home_id), ("away", away_id)):
+            origin = home_venues.get(team_id)
+            if not origin:
+                continue
+            origin_point = census_places.get((normalize_place(origin["city"]), origin["state"]))
+            if not origin_point:
+                continue
+            distance = haversine_km(
+                origin_point["latitude"], origin_point["longitude"],
+                destination["latitude"], destination["longitude"],
+            )
+            origin_tz = _timezone_name(timezone_finder, origin_point)
+            shift = None
+            origin_offset = _offset_hours(origin_tz, instant_utc)
+            destination_offset = _offset_hours(destination_tz, instant_utc)
+            if origin_offset is not None and destination_offset is not None:
+                shift = round(destination_offset - origin_offset, 2)
+            result[f"{side}_travel_distance_km"] = round(distance, 1)
+            result[f"{side}_origin_city"] = origin["city"]
+            result[f"{side}_origin_state"] = origin["state"]
+            result[f"{side}_origin_timezone"] = origin_tz
+            result[f"{side}_timezone_shift_hours"] = shift
+        if result["home_travel_distance_km"] is not None and result["away_travel_distance_km"] is not None:
+            result["travel_assessment"] = "CITY_CENTROID_DISTANCE_AND_TIMEZONE_CONTEXT"
+            rows_with_both += 1
+        elif result["home_travel_distance_km"] is not None or result["away_travel_distance_km"] is not None:
+            result["travel_assessment"] = "PARTIAL_HOME_OR_AWAY_TRAVEL_CONTEXT"
+        lookup[game_id] = result
+    return lookup, {
+        "games_with_destination_geocode": len(lookup),
+        "games_with_both_team_origins": rows_with_both,
+        "team_home_venues_matched": len(home_venues),
+        "schedule_rows": len(schedule),
+        "timezonefinder_available": timezone_finder is not None,
+    }
+
+
+def fetch_travel_context(games, season=None):
+    """Fetch the public current-season schedule and Census place centroids, then build travel proxies."""
+    from datetime import date as date_type
+    current = date_type.today()
+    if season is None:
+        season = current.year + 1 if current.month >= 7 else current.year
+    schedule = load_mbb_schedule(season)
+    places = load_census_places()
+    finder = TimezoneFinder(in_memory=True) if TimezoneFinder is not None else None
+    return build_travel_context(games, schedule, places, finder)
