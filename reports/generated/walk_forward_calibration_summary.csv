@@ -1,0 +1,11 @@
+period,model_version,market,observations,calibrated_observations,raw_brier_score,calibrated_brier_score,brier_improvement,raw_log_loss,calibrated_log_loss,log_loss_improvement,minimum_training_observations,status,parameter_fitting
+nan,experimental_interaction_v2,moneyline,22,0,,,,,,,100,INSUFFICIENT_PRIOR_HISTORY,False
+nan,experimental_interaction_v2,spread,22,0,,,,,,,100,INSUFFICIENT_PRIOR_HISTORY,False
+nan,experimental_interaction_v2,team_total_away,22,0,,,,,,,100,INSUFFICIENT_PRIOR_HISTORY,False
+nan,experimental_interaction_v2,team_total_home,22,0,,,,,,,100,INSUFFICIENT_PRIOR_HISTORY,False
+nan,experimental_interaction_v2,total,22,0,,,,,,,100,INSUFFICIENT_PRIOR_HISTORY,False
+nan,original_baseline_v1,moneyline,22,0,,,,,,,100,INSUFFICIENT_PRIOR_HISTORY,False
+nan,original_baseline_v1,spread,22,0,,,,,,,100,INSUFFICIENT_PRIOR_HISTORY,False
+nan,original_baseline_v1,team_total_away,22,0,,,,,,,100,INSUFFICIENT_PRIOR_HISTORY,False
+nan,original_baseline_v1,team_total_home,22,0,,,,,,,100,INSUFFICIENT_PRIOR_HISTORY,False
+nan,original_baseline_v1,total,22,0,,,,,,,100,INSUFFICIENT_PRIOR_HISTORY,False

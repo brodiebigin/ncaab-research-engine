@@ -1,0 +1,1 @@
+period,model_version,market,game_id,target_date,training_through_date,training_observations,raw_probability,calibrated_probability,outcome,calibration_intercept,calibration_slope
