@@ -14,11 +14,9 @@ from collectors.travel_context import (
 
 class FakeTimezoneFinder:
     def timezone_at(self, *, lat, lng):
-        if lng <= -100:
+        if lng <= -90:
             return "America/Chicago"
-        if lng >= -80:
-            return "America/New_York"
-        return "America/Chicago"
+        return "America/New_York"
 
 
 def census_fixture():
