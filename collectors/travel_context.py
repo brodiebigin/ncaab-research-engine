@@ -71,6 +71,16 @@ def normalize_state(value):
     return STATE_NAMES.get(normalize_place(raw), raw.upper())
 
 
+def canonical_venue_id(value):
+    raw = str(value or "").strip()
+    if not raw:
+        return ""
+    try:
+        return str(int(float(raw)))
+    except (TypeError, ValueError, OverflowError):
+        return raw
+
+
 def haversine_km(lat1, lon1, lat2, lon2):
     """Great-circle distance in kilometres."""
     p1, p2 = math.radians(float(lat1)), math.radians(float(lat2))
@@ -200,7 +210,7 @@ def load_curated_venue_overrides(session=requests):
     response.raise_for_status()
     overrides = {}
     for row in csv.DictReader(io.StringIO(response.text)):
-        venue_id = str(row.get("venue_id") or "").strip()
+        venue_id = canonical_venue_id(row.get("venue_id"))
         if not venue_id:
             continue
         try:
@@ -326,7 +336,7 @@ def build_travel_context(games, schedule, census_places, timezone_finder=None, v
         game_id = str(game.get("game_id") or "").strip()
         if not game_id:
             continue
-        venue_id = str(game.get("venue_id") or "").strip()
+        venue_id = canonical_venue_id(game.get("venue_id"))
         overrides = venue_overrides or {}
         destination = overrides.get(venue_id)
         venue_city = str(game.get("venue_city") or "").strip()
