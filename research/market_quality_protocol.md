@@ -5,7 +5,8 @@ The market-quality layer evaluates the quality of the odds sample before treatin
 ## Current diagnostics
 - Latest quote per sportsbook within each game / period / market / side.
 - Observed book count and median line / line range.
-- Best available decimal price in the observed provider sample.
+- Best available decimal price only among books quoting the identical line and side; prices at different spreads/totals are not treated as directly comparable.
+- Raw implied-probability dispersion only among quotes at the identical line and side.
 - Raw implied-probability dispersion (not de-vigged and not a true fair probability).
 - Quote age and explicit missing/future/stale timestamp flags.
 - Timestamp provenance: provider-supplied capture time versus engine-observation time. Engine-observation time may establish when the engine last saw a quote, but must never be presented as a sportsbook/provider capture timestamp.
