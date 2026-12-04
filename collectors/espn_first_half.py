@@ -125,7 +125,7 @@ def extract_first_half_scores_from_scoreboard(payload: dict) -> list[dict]:
         if result is None:
             continue
         result["date"] = event.get("date")
-        result["source"] = "ESPN public scoreboard competitor period line scores"
+        result["source"] = "ESPN public scoreboard period 1 first-half line score"
         rows.append(result)
     return rows
 
