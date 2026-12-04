@@ -191,5 +191,48 @@ class BacktestTests(unittest.TestCase):
         self.assertTrue(result.empty)
 
 
+    def test_backtest_outliers_rank_actual_minus_projected_errors(self):
+        from app.backtest import build_backtest_outliers
+        rows = pd.DataFrame([
+            {
+                "game_id": "g1", "date_pred": "2026-12-03", "tip_time_pred": "7:00 PM ET",
+                "home_team_pred": "Le Moyne", "away_team_pred": "Binghamton",
+                "projected_margin_home": 1.7, "actual_margin_home": -1.0,
+                "margin_error_home": -2.7, "projected_total": 149.1,
+                "actual_total": 119.0, "total_error": -30.1,
+                "v2_projected_margin_home": 1.6, "v2_margin_error_home": -2.6,
+                "v2_projected_total": 146.6, "v2_total_error": -27.6,
+                "source": "NCAA scoreboard",
+            },
+            {
+                "game_id": "g2", "date_pred": "2026-12-03", "tip_time_pred": "8:00 PM ET",
+                "home_team_pred": "Home B", "away_team_pred": "Away B",
+                "projected_margin_home": 4.0, "actual_margin_home": 8.0,
+                "margin_error_home": 4.0, "projected_total": 145.0,
+                "actual_total": 150.0, "total_error": 5.0,
+                "v2_projected_margin_home": 3.0, "v2_margin_error_home": 5.0,
+                "v2_projected_total": 147.0, "v2_total_error": 3.0,
+                "source": "NCAA scoreboard",
+            },
+        ])
+        result = build_backtest_outliers(rows, limit_per_group=1)
+        v1_total = result[
+            (result["model_version"] == "original_baseline_v1")
+            & (result["metric"] == "total")
+        ].iloc[0]
+        self.assertEqual(v1_total["game_id"], "g1")
+        self.assertEqual(v1_total["matchup"], "Binghamton @ Le Moyne")
+        self.assertEqual(v1_total["projected"], 149.1)
+        self.assertEqual(v1_total["actual"], 119.0)
+        self.assertEqual(v1_total["signed_error"], -30.1)
+        self.assertEqual(v1_total["absolute_error"], 30.1)
+
+    def test_backtest_outliers_empty_input_has_stable_columns(self):
+        from app.backtest import build_backtest_outliers
+        result = build_backtest_outliers(pd.DataFrame())
+        self.assertTrue(result.empty)
+        self.assertIn("absolute_error", result.columns)
+
+
 if __name__ == "__main__":
     unittest.main()

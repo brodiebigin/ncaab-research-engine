@@ -12,6 +12,13 @@ class ReportTicketOutcomeTests(unittest.TestCase):
             render_report(
                 path, [], [], [], [], [], [], [], [], [],
                 backtest_summary={"games": 23, "experimental_v2_games": 21},
+                backtest_outliers=[{
+                    "model_version": "original_baseline_v1", "metric": "total",
+                    "game_id": "g1", "date": "2026-12-03", "tip_time": "7:00 PM ET",
+                    "matchup": "Binghamton @ Le Moyne", "projected": 149.1,
+                    "actual": 119.0, "signed_error": -30.1, "absolute_error": 30.1,
+                    "score_source": "NCAA scoreboard",
+                }],
                 user_tickets=[{
                     "date": "2026-12-03",
                     "ticket_id": "2026-12-03-T2",
@@ -39,6 +46,9 @@ class ReportTicketOutcomeTests(unittest.TestCase):
             self.assertIn("points", report)
             self.assertIn("profit and ROI are unknown", report)
             self.assertIn("23 settled pregame games", report)
+            self.assertIn("Largest settled projection misses", report)
+            self.assertIn("Binghamton @ Le Moyne", report)
+            self.assertIn("-30.1", report)
             self.assertNotIn("no settled prediction sample is available yet", report.lower())
 
 
