@@ -1,0 +1,89 @@
+import tempfile
+import unittest
+from pathlib import Path
+
+import pandas as pd
+
+from app.historical_factor_ablation import evaluate_historical_four_factor_ablation
+
+
+def team_row(game_id, date_time, team_id, opponent_id, team_name, score, opp_score,
+             winner, fgm, fga, tpm, fta, oreb, dreb, turnovers):
+    return {
+        "game_id": game_id,
+        "season": 2027,
+        "game_date_time": date_time,
+        "team_id": team_id,
+        "opponent_team_id": opponent_id,
+        "team_name": team_name,
+        "team_score": score,
+        "opponent_team_score": opp_score,
+        "team_winner": winner,
+        "field_goals_made": fgm,
+        "field_goals_attempted": fga,
+        "three_point_field_goals_made": tpm,
+        "free_throws_attempted": fta,
+        "offensive_rebounds": oreb,
+        "defensive_rebounds": dreb,
+        "total_turnovers": turnovers,
+    }
+
+
+class HistoricalFactorAblationTests(unittest.TestCase):
+    def test_four_factor_adjustment_uses_only_box_scores_before_tip(self):
+        prior = [
+            team_row("g1", "2026-12-01T22:00:00Z", "H", "O1", "Home U",
+                     88, 75, True, 30, 60, 8, 20, 10, 20, 10),
+            team_row("g1", "2026-12-01T22:00:00Z", "O1", "H", "Opponent One",
+                     75, 88, False, 24, 60, 5, 18, 8, 18, 15),
+            team_row("g2", "2026-12-02T22:00:00Z", "A", "O2", "Away U",
+                     80, 72, True, 26, 60, 7, 16, 9, 19, 14),
+            team_row("g2", "2026-12-02T22:00:00Z", "O2", "A", "Opponent Two",
+                     72, 80, False, 25, 60, 6, 20, 9, 20, 12),
+            # This later game must not influence the 12/03 6 PM ET projection.
+            team_row("g3", "2026-12-04T01:00:00Z", "H", "O2", "Home U",
+                     100, 60, True, 35, 60, 10, 20, 12, 20, 8),
+            team_row("g3", "2026-12-04T01:00:00Z", "O2", "H", "Opponent Two",
+                     60, 100, False, 20, 60, 4, 15, 7, 18, 18),
+        ]
+        backtest = pd.DataFrame([{
+            "game_id": "target",
+            "home_team_result": "Home U",
+            "away_team_result": "Away U",
+            "date_result": "12/03/2026",
+            "tip_time_result": "6:00 PM ET",
+            "v2_model": "Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware",
+            "v2_projected_margin_home": 4.0,
+            "v2_projected_total": 150.0,
+            "v2_projected_pace": 68.0,
+            "actual_margin_home": 7.0,
+            "actual_total": 147.0,
+        }])
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "team_box.csv"
+            pd.DataFrame(prior).to_csv(path, index=False)
+            rows, summary = evaluate_historical_four_factor_ablation(
+                backtest, path, 2027, minimum_games=1
+            )
+        self.assertEqual(summary["games"], 1)
+        self.assertEqual(rows.iloc[0]["tip_time_utc"], "2026-12-03T23:00:00+00:00")
+        self.assertEqual(rows.iloc[0]["home_factor_games"], 1)
+        self.assertEqual(rows.iloc[0]["away_factor_games"], 1)
+        self.assertNotEqual(rows.iloc[0]["home_factor_adjustment_per100"], 0.0)
+        self.assertTrue(pd.notna(rows.iloc[0]["v2_four_factor_projected_total"]))
+        self.assertFalse(summary["parameter_fitting"])
+        self.assertFalse(summary["betting_roi_claimed"])
+
+    def test_empty_backtest_fails_closed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "team_box.csv"
+            pd.DataFrame([{"unused": 1}]).to_csv(path, index=False)
+            rows, summary = evaluate_historical_four_factor_ablation(
+                pd.DataFrame(), path, 2027
+            )
+        self.assertTrue(rows.empty)
+        self.assertEqual(summary["status"], "NO_DATA")
+
+
+if __name__ == "__main__":
+    unittest.main()
