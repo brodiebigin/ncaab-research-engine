@@ -274,6 +274,18 @@ class ModelTests(unittest.TestCase):
         self.assertNotEqual(with_factors["v2_projected_total"], without["v2_projected_total"])
         self.assertLessEqual(abs(with_factors["v2_home_four_factor_adjustment_per100"]), 4.0)
         self.assertLessEqual(abs(with_factors["v2_away_four_factor_adjustment_per100"]), 4.0)
+        early_sample = {
+            key: {**value, "games_played": 2}
+            for key, value in factors.items()
+        }
+        shrunk = project_game_v2(
+            "Home U", "Away U", lookup, factor_lookup=early_sample
+        )
+        self.assertAlmostEqual(
+            shrunk["v2_home_four_factor_adjustment_per100"],
+            with_factors["v2_home_four_factor_adjustment_per100"] * 0.4,
+            places=4,
+        )
 
         missing = project_game_v2("Home U", "Away U", lookup, factor_lookup={})
         self.assertEqual(missing["v2_four_factor_status"], "UNAVAILABLE")
