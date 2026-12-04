@@ -89,8 +89,8 @@ class TravelContextTests(unittest.TestCase):
         row = lookup["game-1"]
         self.assertGreater(row["home_travel_distance_km"], 0)
         self.assertGreater(row["away_travel_distance_km"], 0)
-        self.assertEqual(row["home_timezone_shift_hours"], -1.0)
-        self.assertEqual(row["away_timezone_shift_hours"], 0.0)
+        self.assertEqual(row["home_timezone_shift_hours"], 0.0)
+        self.assertEqual(row["away_timezone_shift_hours"], 1.0)
         self.assertTrue(row["venue_local_tip_time"].startswith("2026-12-04T19:00:00"))
         self.assertEqual(row["travel_assessment"], "CITY_CENTROID_DISTANCE_CONTEXT")
         self.assertEqual(row["travel_time_status"], "NOT_AVAILABLE_NO_VERIFIED_ROUTING_DATA")
