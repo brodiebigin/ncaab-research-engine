@@ -369,6 +369,52 @@ class TravelContextTests(unittest.TestCase):
         self.assertEqual(row["home_origin_location_status"], "GEO_POINT_RESOLVED")
         self.assertGreater(row["home_travel_distance_km"], 0)
 
+
+    def test_city_state_only_manual_override_resolves_via_census_geography(self):
+        import tempfile
+        from pathlib import Path
+
+        payload = (
+            "team_espn_id,team_name,home_venue_id,home_venue_name,city,state,latitude,longitude,geo_source,source_url,source_note\\n"
+            "62,Hawai'i,540,Bankoh Arena at Stan Sheriff Center,Honolulu,HI,,,MANUAL_CURATED_TEAM_HOME_VENUE_CITY_STATE,https://hawaiiathletics.com/sports/2008/5/14/stan_sheriff_center.aspx,Official home venue city only\\n"
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "team_home_venue_overrides.csv"
+            path.write_text(payload, encoding="utf-8")
+            manual = load_team_home_venue_overrides(path)
+        self.assertIsNone(manual["62"]["latitude"])
+        self.assertEqual(manual["62"]["home_venue_id"], "540")
+
+        schedule = schedule_fixture()
+        schedule.loc[len(schedule)] = {
+            "home_id": 62, "home_venue_id": 540, "venue_id": 999,
+            "venue_address_city": "Neutral City", "venue_address_state": "TN",
+            "away_id": 20, "away_venue_id": 202,
+        }
+        places = census_fixture()
+        places[("honolulu", "HI")] = {
+            "latitude": 21.3, "longitude": -157.8,
+            "source": "US_CENSUS_2024_GAZETTEER_COUNTY_SUBDIVISION_INTERNAL_POINT",
+            "matched_place": "Honolulu",
+        }
+        game = {
+            "game_id": "hawaii-origin", "date": "12/04/2026", "tip_time": "7:00 PM ET",
+            "home_team_espn_id": "62", "away_team_espn_id": "20",
+            "venue_city": "Neutral City", "venue_state": "TN", "neutral_site": True,
+        }
+        lookup, _ = build_travel_context(
+            [game], schedule, places, FakeTimezoneFinder(),
+            team_home_overrides=manual,
+        )
+        row = lookup["hawaii-origin"]
+        self.assertGreater(row["home_travel_distance_km"], 0)
+        self.assertEqual(row["home_origin_venue_id"], "540")
+        self.assertEqual(row["home_origin_venue_name"], "Bankoh Arena at Stan Sheriff Center")
+        self.assertEqual(
+            row["home_origin_geo_source"],
+            "US_CENSUS_2024_GAZETTEER_COUNTY_SUBDIVISION_INTERNAL_POINT",
+        )
+
     def test_manual_team_home_override_does_not_replace_automatic_mapping(self):
         game = {
             "game_id": "automatic-wins", "date": "12/04/2026", "tip_time": "7:00 PM ET",
