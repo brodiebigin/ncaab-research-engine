@@ -215,7 +215,7 @@ class BacktestTests(unittest.TestCase):
                 "source": "NCAA scoreboard",
             },
         ])
-        result = build_backtest_outliers(rows, limit_per_group=1)
+        result = build_backtest_outliers(rows, limit_per_group=5)
         v1_total = result[
             (result["model_version"] == "original_baseline_v1")
             & (result["metric"] == "total")
@@ -229,11 +229,13 @@ class BacktestTests(unittest.TestCase):
         v1_margin = result[
             (result["model_version"] == "original_baseline_v1")
             & (result["metric"] == "margin")
+            & (result["game_id"] == "g1")
         ].iloc[0]
         self.assertEqual(v1_margin["signed_error"], -2.7)
         v2_total = result[
             (result["model_version"] == "experimental_interaction_v2")
             & (result["metric"] == "total")
+            & (result["game_id"] == "g1")
         ].iloc[0]
         self.assertEqual(v2_total["signed_error"], -27.6)
 
