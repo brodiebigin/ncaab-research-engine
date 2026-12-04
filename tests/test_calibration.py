@@ -91,6 +91,22 @@ class CalibrationDiagnosticsTests(unittest.TestCase):
         self.assertTrue(summary["status"].eq("INSUFFICIENT_PRIOR_HISTORY").all())
 
 
+    def test_period_aware_walk_forward_includes_h1_and_full_game_independently(self):
+        from app.calibration import build_period_aware_walk_forward_calibration_evaluation
+        full_rows = []
+        h1_rows = []
+        for index in range(3):
+            full_rows.append({"model_version": "v1", "market": "spread", "model_probability": 0.55, "outcome": index % 2, "date": f"2026-01-0{index + 1}", "game_id": f"fg-{index}"})
+            h1_rows.append({"model_version": "v1", "market": "total", "model_probability": 0.60, "outcome": (index + 1) % 2, "date": f"2026-01-0{index + 1}", "game_id": f"h1-{index}"})
+        detail, summary = build_period_aware_walk_forward_calibration_evaluation(
+            pd.DataFrame(full_rows), pd.DataFrame(h1_rows),
+            minimum_training_observations=100,
+        )
+        self.assertEqual(set(summary["period"]), {"full_game", "h1"})
+        self.assertEqual(set(summary["market"]), {"spread", "total"})
+        self.assertTrue(summary["status"].eq("INSUFFICIENT_PRIOR_HISTORY").all())
+        self.assertTrue(detail.empty)
+
     def test_walk_forward_calibration_uses_only_strictly_prior_dates(self):
         rows = []
         for index in range(100):
