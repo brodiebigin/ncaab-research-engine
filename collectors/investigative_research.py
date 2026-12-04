@@ -192,6 +192,8 @@ def build_investigative_research(games, schedule_history, availability, ratings_
             "away_origin_city": None,
             "home_origin_venue_id": None,
             "away_origin_venue_id": None,
+            "home_origin_location_status": "NO_REGISTERED_HOME_VENUE_ID",
+            "away_origin_location_status": "NO_REGISTERED_HOME_VENUE_ID",
             "home_origin_geo_note": None,
             "away_origin_geo_note": None,
             "home_origin_state": None,
