@@ -172,7 +172,7 @@ class ESPNPlayerBoxTests(unittest.TestCase):
                 {
                     "game_id": game_id, "season": 2027, "game_date_time": game_time,
                     "team_id": 100, "team_name": "Alpha", "opponent_team_id": 200,
-                    "team_score": 80, "opponent_team_score": 70,
+                    "team_score": 80, "opponent_team_score": 70, "team_winner": True,
                     "field_goals_made": 20, "field_goals_attempted": 40,
                     "three_point_field_goals_made": 8, "free_throws_attempted": 10,
                     "offensive_rebounds": 8, "defensive_rebounds": 20,
@@ -181,13 +181,31 @@ class ESPNPlayerBoxTests(unittest.TestCase):
                 {
                     "game_id": game_id, "season": 2027, "game_date_time": game_time,
                     "team_id": 200, "team_name": "Beta", "opponent_team_id": 100,
-                    "team_score": 70, "opponent_team_score": 80,
+                    "team_score": 70, "opponent_team_score": 80, "team_winner": False,
                     "field_goals_made": 15, "field_goals_attempted": 40,
                     "three_point_field_goals_made": 4, "free_throws_attempted": 8,
                     "offensive_rebounds": 6, "defensive_rebounds": 18,
                     "total_turnovers": 12,
                 },
             ])
+        rows.extend([
+            {
+                "game_id": "g4", "season": 2027, "game_date_time": "2026-12-03T19:00:00Z",
+                "team_id": 100, "team_name": "Alpha", "opponent_team_id": 200,
+                "team_score": 80, "opponent_team_score": 70, "team_winner": False,
+                "field_goals_made": 20, "field_goals_attempted": 40,
+                "three_point_field_goals_made": 8, "free_throws_attempted": 10,
+                "offensive_rebounds": 8, "defensive_rebounds": 20, "total_turnovers": 10,
+            },
+            {
+                "game_id": "g4", "season": 2027, "game_date_time": "2026-12-03T19:00:00Z",
+                "team_id": 200, "team_name": "Beta", "opponent_team_id": 100,
+                "team_score": 70, "opponent_team_score": 80, "team_winner": False,
+                "field_goals_made": 15, "field_goals_attempted": 40,
+                "three_point_field_goals_made": 4, "free_throws_attempted": 8,
+                "offensive_rebounds": 6, "defensive_rebounds": 18, "total_turnovers": 12,
+            },
+        ])
         factors = build_team_four_factors(
             pd.DataFrame(rows), 2027,
             as_of=datetime(2026, 12, 4, 12, 0, tzinfo=timezone.utc),
@@ -252,7 +270,7 @@ class ESPNPlayerBoxTests(unittest.TestCase):
                 {
                     "game_id": game_id, "season": 2027, "game_date_time": game_time,
                     "team_id": 100, "team_name": "Alpha", "opponent_team_id": 200,
-                    "team_score": 80, "opponent_team_score": 70,
+                    "team_score": 80, "opponent_team_score": 70, "team_winner": True,
                     "field_goals_made": 20, "field_goals_attempted": 40,
                     "three_point_field_goals_made": 8, "free_throws_attempted": 10,
                     "offensive_rebounds": 8, "defensive_rebounds": 20,
@@ -261,7 +279,7 @@ class ESPNPlayerBoxTests(unittest.TestCase):
                 {
                     "game_id": game_id, "season": 2027, "game_date_time": game_time,
                     "team_id": 200, "team_name": "Beta", "opponent_team_id": 100,
-                    "team_score": 70, "opponent_team_score": 80,
+                    "team_score": 70, "opponent_team_score": 80, "team_winner": False,
                     "field_goals_made": 15, "field_goals_attempted": 40,
                     "three_point_field_goals_made": 4, "free_throws_attempted": 8,
                     "offensive_rebounds": 6, "defensive_rebounds": 18,
