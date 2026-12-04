@@ -23,12 +23,16 @@ class ReportTicketOutcomeTests(unittest.TestCase):
                     "ticket_odds": "",
                     "ticket_price_text": "",
                     "profit_units": "",
+                    "leg1_closing_line": 146.5, "leg1_clv": 2.0, "leg1_clv_type": "points",
+                    "leg2_closing_line": 4.5, "leg2_clv": 2.0, "leg2_clv_type": "points",
                 }],
             )
             report = path.read_text(encoding="utf-8")
             self.assertIn("User-placed ticket outcomes", report)
             self.assertIn("NIU +3.5 / Binghamton +5.5", report)
             self.assertIn("leg1:win|leg2:win", report)
+            self.assertIn("leg1_clv", report)
+            self.assertIn("2.0", report)
             self.assertIn("profit and ROI are unknown", report)
             self.assertIn("23 settled pregame games", report)
             self.assertNotIn("no settled prediction sample is available yet", report.lower())
