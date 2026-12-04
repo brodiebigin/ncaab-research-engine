@@ -14,6 +14,10 @@ RELEASE_API = (
     "https://api.github.com/repos/sportsdataverse/sportsdataverse-data/"
     "releases/tags/espn_mens_college_basketball_player_boxscores"
 )
+TEAM_RELEASE_API = (
+    "https://api.github.com/repos/sportsdataverse/sportsdataverse-data/"
+    "releases/tags/espn_mens_college_basketball_team_boxscores"
+)
 LICENSE = "CC BY 4.0"
 LICENSE_URL = "https://creativecommons.org/licenses/by/4.0/"
 ATTRIBUTION = "hoopR-mbb-data / SportsDataverse; upstream source: ESPN men's college basketball API"
@@ -82,7 +86,61 @@ def validate_player_box(
     return clean.reset_index(drop=True)
 
 
-def build_player_profiles(frame: pd.DataFrame) -> pd.DataFrame:
+def validate_team_box(
+    frame: pd.DataFrame, season: int, minimum_rows: int = 100, minimum_teams: int = 100,
+) -> pd.DataFrame:
+    clean = frame.copy()
+    required = {"game_id", "season", "team_id", "field_goals_attempted", "free_throws_attempted"}
+    missing = required - set(clean.columns)
+    if missing:
+        raise ValueError(f"ESPN team-box schema missing fields: {sorted(missing)}")
+    clean["season"] = pd.to_numeric(clean["season"], errors="coerce")
+    if clean["season"].isna().any() or not clean["season"].eq(int(season)).all():
+        raise ValueError(f"ESPN team-box season mismatch; expected {season}")
+    for column in ("field_goals_attempted", "free_throws_attempted", "total_turnovers", "turnovers", "team_turnovers"):
+        if column in clean:
+            clean[column] = pd.to_numeric(clean[column], errors="coerce")
+    fallback_turnovers = clean["turnovers"].fillna(0.0) if "turnovers" in clean else None
+    if fallback_turnovers is not None and "team_turnovers" in clean:
+        fallback_turnovers = fallback_turnovers + clean["team_turnovers"].fillna(0.0)
+    if "total_turnovers" in clean:
+        clean["team_turnovers_for_usage"] = clean["total_turnovers"]
+        if fallback_turnovers is not None:
+            clean["team_turnovers_for_usage"] = clean["team_turnovers_for_usage"].fillna(fallback_turnovers)
+        else:
+            clean["team_turnovers_for_usage"] = clean["team_turnovers_for_usage"].fillna(0.0)
+    elif fallback_turnovers is not None:
+        clean["team_turnovers_for_usage"] = fallback_turnovers
+    else:
+        raise ValueError("ESPN team-box schema has no usable turnover total")
+    for column in ("game_id", "team_id"):
+        clean[column] = clean[column].astype("string").str.strip()
+    clean = clean.dropna(subset=[
+        "game_id", "team_id", "field_goals_attempted",
+        "free_throws_attempted", "team_turnovers_for_usage",
+    ])
+    clean = clean[clean["game_id"].ne("") & clean["team_id"].ne("")].copy()
+    if clean.duplicated(["game_id", "team_id"]).any():
+        raise ValueError("ESPN team-box contains duplicate game/team rows")
+    if len(clean) < minimum_rows or clean["team_id"].nunique() < minimum_teams:
+        raise ValueError("ESPN team-box coverage is unexpectedly small")
+    if (
+        clean["field_goals_attempted"].lt(0).any()
+        or clean["free_throws_attempted"].lt(0).any()
+        or clean["team_turnovers_for_usage"].lt(0).any()
+    ):
+        raise ValueError("ESPN team-box possession inputs contain negative values")
+    clean["team_uses"] = (
+        clean["field_goals_attempted"]
+        + 0.44 * clean["free_throws_attempted"]
+        + clean["team_turnovers_for_usage"]
+    )
+    if clean["team_uses"].le(0).any():
+        raise ValueError("ESPN team-box has non-positive team possession inputs")
+    return clean[["game_id", "team_id", "team_uses"]].reset_index(drop=True)
+
+
+def build_player_profiles(frame: pd.DataFrame, team_box_frame: pd.DataFrame) -> pd.DataFrame:
     """Aggregate ESPN player-game boxes into descriptive current-season profiles."""
     work = frame.copy()
     for column in NUMERIC_COLUMNS:
@@ -97,12 +155,18 @@ def build_player_profiles(frame: pd.DataFrame) -> pd.DataFrame:
         + 0.44 * work["free_throws_attempted"]
         + work["turnovers"]
     )
-    team_game = (
+    team_minutes = (
         work.groupby(["game_id", "team_id"], dropna=False)
-        .agg(team_minutes=("minutes", "sum"), team_uses=("player_uses", "sum"))
+        .agg(team_minutes=("minutes", "sum"))
         .reset_index()
     )
-    work = work.merge(team_game, on=["game_id", "team_id"], how="left", validate="many_to_one")
+    team_box = team_box_frame[["game_id", "team_id", "team_uses"]].copy()
+    work = work.merge(team_minutes, on=["game_id", "team_id"], how="left", validate="many_to_one")
+    work = work.merge(team_box, on=["game_id", "team_id"], how="left", validate="many_to_one")
+    valid_team_game = work["team_uses"].notna() & work["team_minutes"].between(150, 260)
+    if valid_team_game.mean() < 0.95:
+        raise ValueError("ESPN matched team-box / plausible team-minute coverage below 95 percent")
+    work = work[valid_team_game].copy()
     work["usage_numerator"] = work["player_uses"] * (work["team_minutes"] / 5.0)
     work["usage_denominator"] = work["minutes"] * work["team_uses"]
 
@@ -150,7 +214,7 @@ def build_player_profiles(frame: pd.DataFrame) -> pd.DataFrame:
             "recent_5g_games": int(len(recent)),
             "min_pct": round(100.0 * player_minutes / team_minutes, 2) if team_minutes > 0 else None,
             "usage": round(usage, 2) if usage is not None else None,
-            "usage_method": "BOX_SCORE_ESTIMATE",
+            "usage_method": "BOX_SCORE_ESTIMATE_TEAM_TOTALS",
             "o_rtg": None,
             "bpm": None,
             "e_fg": round(efg, 2) if efg is not None else None,
@@ -204,41 +268,67 @@ def validate_player_profiles(frame: pd.DataFrame, season: int, minimum_rows: int
 def fetch_player_profiles(season: int, now: datetime | None = None, max_age_hours: float = 48.0):
     current = now or datetime.now(timezone.utc)
     current = current.astimezone(timezone.utc) if current.tzinfo else current.replace(tzinfo=timezone.utc)
-    release = get_json(RELEASE_API)
-    asset_name = f"player_box_{int(season)}.parquet"
-    asset = next((item for item in release.get("assets", []) if item.get("name") == asset_name), None)
-    if not asset:
-        raise ValueError(f"SportsDataverse release missing {asset_name}")
-    updated = _utc_datetime(asset.get("updated_at"))
-    age_hours = (current - updated).total_seconds() / 3600.0
-    if age_hours < 0 or age_hours > max_age_hours:
-        raise ValueError(f"ESPN player-box asset stale or future-dated: {age_hours:.1f} hours")
-    url = asset.get("browser_download_url")
-    if not url:
-        raise ValueError("SportsDataverse player-box asset has no download URL")
-    response = SESSION.get(url, timeout=60)
-    response.raise_for_status()
-    if len(response.content) < 1024 or len(response.content) > 100 * 1024 * 1024:
-        raise ValueError(f"ESPN player-box asset size outside expected bounds: {len(response.content)} bytes")
-    frame = pd.read_parquet(BytesIO(response.content))
-    clean = validate_player_box(frame, season)
-    profiles = validate_player_profiles(build_player_profiles(clean), season)
+    player_release = get_json(RELEASE_API)
+    team_release = get_json(TEAM_RELEASE_API)
+    player_asset_name = f"player_box_{int(season)}.parquet"
+    team_asset_name = f"team_box_{int(season)}.parquet"
+    player_asset = next((item for item in player_release.get("assets", []) if item.get("name") == player_asset_name), None)
+    team_asset = next((item for item in team_release.get("assets", []) if item.get("name") == team_asset_name), None)
+    if not player_asset or not team_asset:
+        raise ValueError("SportsDataverse release is missing the season's player-box or team-box Parquet asset")
+    player_updated = _utc_datetime(player_asset.get("updated_at"))
+    team_updated = _utc_datetime(team_asset.get("updated_at"))
+    player_age_hours = (current - player_updated).total_seconds() / 3600.0
+    team_age_hours = (current - team_updated).total_seconds() / 3600.0
+    if player_age_hours < 0 or player_age_hours > max_age_hours:
+        raise ValueError(f"ESPN player-box asset stale or future-dated: {player_age_hours:.1f} hours")
+    if team_age_hours < 0 or team_age_hours > max_age_hours:
+        raise ValueError(f"ESPN team-box asset stale or future-dated: {team_age_hours:.1f} hours")
+    player_url = player_asset.get("browser_download_url")
+    team_url = team_asset.get("browser_download_url")
+    if not player_url or not team_url:
+        raise ValueError("SportsDataverse player/team box asset has no download URL")
+    player_response = SESSION.get(player_url, timeout=60)
+    player_response.raise_for_status()
+    team_response = SESSION.get(team_url, timeout=60)
+    team_response.raise_for_status()
+    for label, payload in (("player-box", player_response.content), ("team-box", team_response.content)):
+        if len(payload) < 1024 or len(payload) > 100 * 1024 * 1024:
+            raise ValueError(f"ESPN {label} asset size outside expected bounds: {len(payload)} bytes")
+    clean = validate_player_box(pd.read_parquet(BytesIO(player_response.content)), season)
+    team_box = validate_team_box(pd.read_parquet(BytesIO(team_response.content)), season)
+    team_game_keys = clean[["game_id", "team_id"]].drop_duplicates()
+    matched_team_games = team_game_keys.merge(
+        team_box[["game_id", "team_id"]].drop_duplicates(),
+        on=["game_id", "team_id"], how="inner",
+    )
+    team_box_match_rate = len(matched_team_games) / max(1, len(team_game_keys))
+    profiles = validate_player_profiles(build_player_profiles(clean, team_box), season)
     meta = {
         "season": int(season),
         "fetched_at_utc": current.isoformat(),
-        "source_updated_at_utc": updated.isoformat(),
-        "source_url": url,
+        "source_updated_at_utc": min(player_updated, team_updated).isoformat(),
+        "source_url": player_url,
+        "team_box_source_url": team_url,
         "release_api": RELEASE_API,
+        "team_box_release_api": TEAM_RELEASE_API,
         "release_tag": "espn_mens_college_basketball_player_boxscores",
-        "source": "ESPN men's college basketball player box scores mirrored by SportsDataverse hoopR-mbb-data",
+        "team_box_release_tag": "espn_mens_college_basketball_team_boxscores",
+        "source": "ESPN men's college basketball player and team box scores mirrored by SportsDataverse hoopR-mbb-data",
         "license": LICENSE,
         "license_url": LICENSE_URL,
         "attribution": ATTRIBUTION,
         "source_rows": int(len(clean)),
         "profile_rows": int(len(profiles)),
-        "asset_size_bytes": int(len(response.content)),
-        "asset_updated_at_utc": updated.isoformat(),
-        "freshness_age_hours": round(age_hours, 2),
+        "player_box_asset_size_bytes": int(len(player_response.content)),
+        "team_box_asset_size_bytes": int(len(team_response.content)),
+        "asset_updated_at_utc": player_updated.isoformat(),
+        "team_box_asset_updated_at_utc": team_updated.isoformat(),
+        "team_box_source_rows": int(len(team_box)),
+        "team_box_match_rate": round(team_box_match_rate, 4),
+        "player_box_freshness_age_hours": round(player_age_hours, 2),
+        "team_box_freshness_age_hours": round(team_age_hours, 2),
+        "freshness_age_hours": round(max(player_age_hours, team_age_hours), 2),
         "profile_interpretation": "SEASON_ROLE_CONTEXT_ONLY_NOT_EXPECTED_MINUTES_OR_INJURY_IMPACT",
     }
     return profiles, meta
