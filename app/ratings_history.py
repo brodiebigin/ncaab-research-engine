@@ -435,6 +435,7 @@ def evaluate_torvik_daily_archive_backtest(
             "venue_city": game.get("venue_city"),
             "venue_state": game.get("venue_state"),
             "venue_metadata_source": game.get("venue_metadata_source"),
+            "team_orientation_source": game.get("team_orientation_source"),
             "actual_margin_home": actual_margin,
             "projected_margin_home": v1["projected_margin_home"],
             "margin_abs_error": abs(v1["projected_margin_home"] - actual_margin),
