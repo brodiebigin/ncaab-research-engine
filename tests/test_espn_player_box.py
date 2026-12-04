@@ -243,6 +243,55 @@ class ESPNPlayerBoxTests(unittest.TestCase):
         self.assertTrue(profiles["usage"].isna().all())
         self.assertEqual(meta["source_updated_at_utc"], "2026-12-03T08:46:02+00:00")
 
+    def test_fetch_team_four_factors_uses_fresh_release_asset(self):
+        rows = []
+        for index in range(12):
+            game_id = f"factor-game-{index}"
+            game_time = f"2026-12-{index + 1:02d}T18:00:00Z"
+            rows.extend([
+                {
+                    "game_id": game_id, "season": 2027, "game_date_time": game_time,
+                    "team_id": 100, "team_name": "Alpha", "opponent_team_id": 200,
+                    "team_score": 80, "opponent_team_score": 70,
+                    "field_goals_made": 20, "field_goals_attempted": 40,
+                    "three_point_field_goals_made": 8, "free_throws_attempted": 10,
+                    "offensive_rebounds": 8, "defensive_rebounds": 20,
+                    "total_turnovers": 10,
+                },
+                {
+                    "game_id": game_id, "season": 2027, "game_date_time": game_time,
+                    "team_id": 200, "team_name": "Beta", "opponent_team_id": 100,
+                    "team_score": 70, "opponent_team_score": 80,
+                    "field_goals_made": 15, "field_goals_attempted": 40,
+                    "three_point_field_goals_made": 4, "free_throws_attempted": 8,
+                    "offensive_rebounds": 6, "defensive_rebounds": 18,
+                    "total_turnovers": 12,
+                },
+            ])
+        buffer = BytesIO()
+        pd.DataFrame(rows).to_parquet(buffer, index=False)
+        now = datetime(2026, 12, 4, 14, 30, tzinfo=timezone.utc)
+        release = {"assets": [{
+            "name": "team_box_2027.parquet",
+            "updated_at": "2026-12-04T11:31:22Z",
+            "browser_download_url": "https://example.test/team_box_2027.parquet",
+        }]}
+
+        class Response:
+            content = buffer.getvalue()
+            def raise_for_status(self):
+                return None
+
+        with patch("collectors.espn_player_box.get_json", return_value=release), patch(
+            "collectors.espn_player_box.SESSION.get", return_value=Response()
+        ):
+            factors, meta = fetch_team_four_factors(2027, now=now, minimum_games=2)
+        self.assertEqual(set(factors["team"]), {"Alpha", "Beta"})
+        self.assertEqual(meta["license"], LICENSE)
+        self.assertEqual(meta["minimum_games"], 2)
+        self.assertEqual(meta["paired_team_games"], 12)
+        self.assertLess(meta["freshness_age_hours"], 4.0)
+
     def test_rejects_stale_release_asset_before_download(self):
         now = datetime(2026, 12, 4, 4, 30, tzinfo=timezone.utc)
         player_release = {"assets": [{
