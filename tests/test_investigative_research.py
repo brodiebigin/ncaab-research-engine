@@ -82,6 +82,44 @@ class InvestigativeResearchTests(unittest.TestCase):
         self.assertEqual(row["player_profile_source_status"], "OK")
         self.assertEqual(row["player_profile_fetched_at_utc"], "2026-12-03T18:00:00+00:00")
 
+    def test_espn_player_profile_matches_by_exact_athlete_and_team_ids(self):
+        game = {"date": "12/03/2026", "tip_time": "7:00 PM ET",
+                "home_team": "Home U", "away_team": "Away U"}
+        alerts = [{
+            "team": "Home U", "team_id": "100", "player": "Alternate Name",
+            "athlete_id": "12345", "status": "Questionable", "source": "ESPN",
+        }]
+        profiles = {
+            ("espn_id", "12345", "100"): {
+                "player_name": "Canonical Player Name", "min_pct": 71.0,
+                "usage": 22.5, "bpm": None, "games": 8,
+                "_profile_source_status": "ESPN_FALLBACK_OK",
+                "_profile_fetched_at_utc": "2026-12-03T08:46:48+00:00",
+            }
+        }
+        row = build_investigative_research([game], [], alerts, {}, None, profiles)[0]
+        self.assertEqual(row["availability_alert_player_profile_matches"], 1)
+        self.assertEqual(
+            row["availability_alert_player_profile_match_methods"],
+            "EXACT_ESPN_ATHLETE_AND_TEAM_ID",
+        )
+        self.assertIn("usage=22.5", row["availability_alert_player_profiles"])
+
+    def test_id_mismatch_does_not_fall_back_to_name_match(self):
+        game = {"date": "12/03/2026", "tip_time": "7:00 PM ET",
+                "home_team": "Home U", "away_team": "Away U"}
+        alerts = [{
+            "team": "Home U", "team_id": "100", "player": "Player X",
+            "athlete_id": "wrong-id", "status": "Questionable", "source": "ESPN",
+        }]
+        profiles = {
+            ("espn_id", "correct-id", "100"): {"min_pct": 74.0, "usage": 25.5, "bpm": 6.2, "games": 9},
+            ("home u", "player x"): {"min_pct": 74.0, "usage": 25.5, "bpm": 6.2, "games": 9},
+        }
+        row = build_investigative_research([game], [], alerts, {}, None, profiles)[0]
+        self.assertEqual(row["availability_alert_player_profile_matches"], 0)
+        self.assertEqual(row["player_profile_interpretation"], "NO_EXACT_PLAYER_PROFILE_MATCH")
+
     def test_comparable_opponents_use_current_season_style_profiles(self):
         game = {"date": "12/03/2026", "tip_time": "7:00 PM ET",
                 "home_team": "Home U", "away_team": "Target Opp"}
