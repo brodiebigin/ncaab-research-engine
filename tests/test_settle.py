@@ -123,5 +123,62 @@ class HistoricalSettlementTests(unittest.TestCase):
             self.assertAlmostEqual(settled.loc[0, "profit_units"], 100/110, places=4)
 
 
+    def test_parlay_ticket_settles_once_with_unknown_profit_when_stake_and_odds_missing(self):
+        from app.settle import settle_ticket_file
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "user_placed_tickets.csv"
+            pd.DataFrame([{
+                "ticket_id": "T-1", "result": "pending",
+                "leg1_game_id": "game-a", "leg1_home_team": "Le Moyne",
+                "leg1_away_team": "Binghamton", "leg1_market": "total",
+                "leg1_side": "over", "leg1_line": 137.5,
+                "leg1_line_convention": "selected_side",
+                "leg2_game_id": "game-b", "leg2_home_team": "Green Bay",
+                "leg2_away_team": "NIU", "leg2_market": "spread",
+                "leg2_side": "away", "leg2_line": 6.5,
+                "leg2_line_convention": "selected_side",
+                "stake_units": None, "ticket_odds": None, "profit_units": None,
+            }]).to_csv(path, index=False)
+            scores = {
+                "game-a": {"home_score": 59, "away_score": 60},
+                "game-b": {"home_score": 71, "away_score": 74},
+            }
+            updates = settle_ticket_file(path, scores)
+            self.assertEqual(len(updates), 1)
+            self.assertEqual(updates[0]["result"], "loss")
+            self.assertEqual(updates[0]["leg_results"], "leg1:loss|leg2:win")
+            self.assertIsNone(updates[0]["profit_units"])
+            settled = pd.read_csv(path)
+            self.assertEqual(settled.loc[0, "result"], "loss")
+            self.assertTrue(pd.isna(settled.loc[0, "profit_units"]))
+
+    def test_winning_two_leg_ticket_and_ticket_performance_are_not_leg_counted(self):
+        from app.settle import settle_ticket_file, performance_summary
+        with tempfile.TemporaryDirectory() as tmp:
+            tracker = Path(tmp)
+            path = tracker / "user_placed_tickets.csv"
+            pd.DataFrame([{
+                "ticket_id": "T-2", "result": "pending",
+                "leg1_game_id": "game-a", "leg1_home_team": "Le Moyne",
+                "leg1_away_team": "Binghamton", "leg1_market": "spread",
+                "leg1_side": "away", "leg1_line": 5.5,
+                "leg1_line_convention": "selected_side",
+                "leg2_game_id": "game-b", "leg2_home_team": "Green Bay",
+                "leg2_away_team": "NIU", "leg2_market": "spread",
+                "leg2_side": "away", "leg2_line": 3.5,
+                "leg2_line_convention": "selected_side",
+                "stake_units": None, "ticket_odds": None, "profit_units": None,
+            }]).to_csv(path, index=False)
+            scores = {
+                "game-a": {"home_score": 59, "away_score": 60},
+                "game-b": {"home_score": 71, "away_score": 74},
+            }
+            settle_ticket_file(path, scores)
+            with patch("app.settle.TRACKER", tracker):
+                summaries = performance_summary()
+            ticket_summary = next(x for x in summaries if x["bucket"] == "User-placed tickets")
+            self.assertEqual((ticket_summary["wins"], ticket_summary["losses"]), (1, 0))
+            self.assertIsNone(ticket_summary["net_units"])
+
 if __name__ == "__main__":
     unittest.main()
