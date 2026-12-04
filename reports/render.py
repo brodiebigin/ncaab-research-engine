@@ -15,7 +15,7 @@ def _number(value, default=0.0):
         return default
 
 
-def render_report(path: Path, games, odds, projections, evaluations, splits, divergence, movement, status, performance, availability=None, backtest_summary=None, legacy_summary=None, investigative_research=None):
+def render_report(path: Path, games, odds, projections, evaluations, splits, divergence, movement, status, performance, availability=None, backtest_summary=None, legacy_summary=None, investigative_research=None, decision_ledger=None):
     now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     pregame_count = sum(1 for p in projections if str(p.get("pregame_eligible", True)).lower() in ("true", "1", "yes"))
     started_count = len(projections) - pregame_count
@@ -52,6 +52,10 @@ def render_report(path: Path, games, odds, projections, evaluations, splits, div
         _table(investigative_research or []),
         "Full CSV: reports/investigative_research.csv. Unknown fields must be researched; they must not be interpreted as neutral or all-clear.",
         "## Required qualitative handicapping protocol", "Complete the source-backed injury, travel, tip-time, comparable-matchup, coaching/tactical, schedule, and market review for every game using research/qualitative_research_protocol.md. A projection or positive EV row alone does not mean a game is fully handicapped.", "",
+        "## Integrated decision engine — research queue, not betting card",
+        "V1 remains the protected baseline. This queue prioritizes markets for deeper work; raw EV is not a verified edge. Every row remains blocked from official-card eligibility until calibration, current pricing, availability, and source-backed matchup review are satisfied. V2 is diagnostic only.",
+        _table((decision_ledger or [])[:40]),
+        "Full decision ledger: reports/generated/decision_ledger.csv. Review blockers before considering any market; a PASS is not upgraded by narrative.", "",
         "## Performance tracker (separate buckets)", _table(performance), "",
         "## Historical tracker baseline (user-reported aggregates; not pick-level verified)",
         (_table(legacy_summary) if legacy_summary else "No legacy aggregate history imported."), "",
