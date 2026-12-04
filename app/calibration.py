@@ -1,6 +1,7 @@
-"""Leakage-safe reliability diagnostics for persisted pregame probabilities.
+"""Leakage-safe reliability and proper-scoring diagnostics for pregame probabilities.
 
-These summaries describe calibration; they do not fit or apply a calibration map.
+These summaries evaluate already-settled predictions. They do not fit or apply
+calibration maps, and must not be interpreted as proof of betting profitability.
 """
 import math
 import pandas as pd
@@ -11,12 +12,14 @@ def build_calibration_diagnostics(
     period: str = "full_game",
     bin_count: int = 5,
     minimum_bin_sample: int = 20,
+    minimum_group_sample: int = 100,
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Build fixed-width reliability bins and calibration summaries.
+    """Build fixed-width reliability bins and proper-scoring summaries.
 
-    Only already-settled binary outcomes are scored. Pushes, missing values,
-    non-finite values, and probabilities outside [0, 1] are excluded. Bins
-    are fixed-width and reported as descriptive diagnostics only.
+    Only settled binary outcomes are scored. Pushes, missing/non-finite values,
+    and probabilities outside [0, 1] are excluded. Bins are fixed-width.
+    Brier score and log loss are descriptive proper scores; no parameters are
+    fitted. A group below minimum_group_sample remains explicitly underpowered.
     """
     bin_columns = [
         "period", "model_version", "market", "bin_index", "bin_lower",
@@ -25,12 +28,13 @@ def build_calibration_diagnostics(
         "status",
     ]
     summary_columns = [
-        "period", "model_version", "market", "observations",
+        "period", "model_version", "market", "observations", "wins", "losses",
         "mean_predicted_probability", "observed_win_rate",
-        "calibration_in_large", "expected_calibration_error",
-        "maximum_bin_calibration_error", "populated_bins",
-        "underpowered_bins", "bin_count", "minimum_bin_sample",
-        "status", "parameter_fitting",
+        "calibration_in_large", "brier_score", "log_loss",
+        "expected_calibration_error", "maximum_bin_calibration_error",
+        "populated_bins", "underpowered_bins", "bin_count",
+        "minimum_bin_sample", "minimum_group_sample", "status",
+        "parameter_fitting",
     ]
     empty_bins = pd.DataFrame(columns=bin_columns)
     empty_summary = pd.DataFrame(columns=summary_columns)
@@ -78,6 +82,11 @@ def build_calibration_diagnostics(
         n = len(group)
         mean_probability = float(group["model_probability"].mean())
         observed_rate = float(group["outcome"].mean())
+        outcomes = group["outcome"].astype(float)
+        probabilities = group["model_probability"].astype(float).clip(1e-15, 1 - 1e-15)
+        brier = float(((probabilities - outcomes) ** 2).mean())
+        log_loss = float((-(outcomes * probabilities.map(math.log)
+                            + (1 - outcomes) * (1 - probabilities).map(math.log))).mean())
         weighted_error = sum(
             row["observations"] * row["absolute_calibration_gap"] for row in group_bins
         ) / n
@@ -86,9 +95,13 @@ def build_calibration_diagnostics(
             "model_version": model,
             "market": market,
             "observations": n,
+            "wins": int(outcomes.sum()),
+            "losses": int(n - outcomes.sum()),
             "mean_predicted_probability": round(mean_probability, 6),
             "observed_win_rate": round(observed_rate, 6),
             "calibration_in_large": round(mean_probability - observed_rate, 6),
+            "brier_score": round(brier, 6),
+            "log_loss": round(log_loss, 6),
             "expected_calibration_error": round(weighted_error, 6),
             "maximum_bin_calibration_error": round(
                 max(row["absolute_calibration_gap"] for row in group_bins), 6
@@ -97,7 +110,8 @@ def build_calibration_diagnostics(
             "underpowered_bins": sum(row["observations"] < minimum_bin_sample for row in group_bins),
             "bin_count": bin_count,
             "minimum_bin_sample": minimum_bin_sample,
-            "status": "INSUFFICIENT_SAMPLE" if n < 100 else "REVIEW_ONLY",
+            "minimum_group_sample": minimum_group_sample,
+            "status": "INSUFFICIENT_SAMPLE" if n < minimum_group_sample else "REVIEW_ONLY",
             "parameter_fitting": False,
         })
     return (
