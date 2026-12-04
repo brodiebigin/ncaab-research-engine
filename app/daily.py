@@ -12,7 +12,6 @@ import pandas as pd
 
 from .config import DATA, REPORTS, TRACKER
 from collectors.torvik import fetch_ratings, validate_ratings
-from collectors.torvik_daily_archive import fetch_daily_archive, update_daily_archive
 from collectors.torvik_factors import fetch_team_factors, validate_team_factors
 from collectors.torvik_players import fetch_player_stats, validate_player_stats
 from collectors.espn_player_box import fetch_player_profiles as fetch_espn_player_profiles, fetch_team_four_factors as fetch_espn_team_four_factors, load_team_four_factors_cache as load_espn_team_factors_cache, load_profile_cache as load_espn_profile_cache
@@ -46,7 +45,7 @@ from .calibration import build_calibration_diagnostics
 from .clv import update_clv_all
 from .model_market_clv import build_model_market_clv
 from .feature_history import append_team_factor_snapshot
-from .ratings_history import append_ratings_snapshot, evaluate_ratings_history_backtest, evaluate_torvik_daily_archive_backtest
+from .ratings_history import append_ratings_snapshot, evaluate_ratings_history_backtest
 from collectors.player_minutes_backtest import evaluate_player_minutes_walk_forward
 
 # Opponents verified not to be NCAA Division I. Their ratings are intentionally
@@ -651,7 +650,8 @@ def main():
         try:
             try:
                 espn_team_factors, espn_factors_meta = fetch_espn_team_four_factors(
-                    season, now=now, max_age_hours=48.0, minimum_games=2
+                    season, now=now, max_age_hours=48.0, minimum_games=2,
+                    raw_cache_path=DATA / "espn_team_box_history.csv",
                 )
                 # Preserve the full source cache before limiting the model input to D-I.
                 save_csv(DATA / "espn_team_factors.csv", espn_team_factors.to_dict("records"))
@@ -1610,67 +1610,6 @@ def main():
         [full_calibration_summary, h1_calibration_summary], ignore_index=True
     )
     REPORTS.mkdir(parents=True, exist_ok=True)
-    # Pull the independently maintained daily Torvik time-machine archive.
-    # It is date-keyed as a morning snapshot, so the replay uses only D-1 for
-    # games on D and never invents an observation timestamp.
-    torvik_daily_archive_path = DATA / "torvik_daily_archive.csv"
-    torvik_archive_fetch_status = "ERROR"
-    torvik_archive_fetch_detail = ""
-    try:
-        incoming_archive = fetch_daily_archive(season)
-        saved_archive = update_daily_archive(torvik_daily_archive_path, incoming_archive)
-        torvik_archive_fetch_status = "OK"
-        torvik_archive_fetch_detail = (
-            f"Validated {len(saved_archive)} season/date/team rows across "
-            f"{saved_archive['date'].nunique()} snapshot dates."
-        )
-    except Exception as archive_exc:
-        if torvik_daily_archive_path.exists():
-            try:
-                saved_archive = pd.read_csv(torvik_daily_archive_path)
-                torvik_archive_fetch_status = "STALE_CACHE"
-                torvik_archive_fetch_detail = (
-                    f"Live archive unavailable; retained {len(saved_archive)} cached rows. "
-                    f"{str(archive_exc)[:140]}"
-                )
-            except Exception as cache_exc:
-                torvik_archive_fetch_detail = (
-                    f"Live archive unavailable and cache invalid: {str(cache_exc)[:140]}"
-                )
-        else:
-            torvik_archive_fetch_detail = f"Public archive unavailable: {str(archive_exc)[:180]}"
-    status.append({
-        "feed": "Historical Torvik daily ratings archive",
-        "status": torvik_archive_fetch_status,
-        "rows": len(saved_archive) if "saved_archive" in locals() and isinstance(saved_archive, pd.DataFrame) else 0,
-        "detail": torvik_archive_fetch_detail,
-    })
-    try:
-        torvik_archive_rows, torvik_archive_summary = evaluate_torvik_daily_archive_backtest(
-            DATA / "schedule_history.csv", torvik_daily_archive_path
-        )
-    except Exception as archive_replay_exc:
-        torvik_archive_rows = pd.DataFrame()
-        torvik_archive_summary = {
-            "status": "ERROR", "games": 0, "missing_snapshots": 0,
-            "detail": str(archive_replay_exc)[:180],
-        }
-    torvik_archive_rows.to_csv(REPORTS / "torvik_daily_archive_backtest.csv", index=False)
-    save_csv(REPORTS / "torvik_daily_archive_backtest_summary.csv", [torvik_archive_summary])
-    status.append({
-        "feed": "Historical Torvik daily archive walk-forward backtest",
-        "status": torvik_archive_summary.get("status", "NO_DATA"),
-        "rows": torvik_archive_summary.get("games", 0),
-        "detail": (
-            f"Settled games: {torvik_archive_summary.get('settled_games_available', 0)}; "
-            f"replayed: {torvik_archive_summary.get('games', 0)}; "
-            f"missing prior-day snapshots: {torvik_archive_summary.get('missing_snapshots', 0)}. "
-            "Uses previous Eastern calendar day's morning Torvik ratings only; "
-            "V2 is interaction-only because daily Four Factors are not in this archive; "
-            "no fitting or betting ROI claims."
-        ),
-    })
-
     try:
         ratings_replay_rows, ratings_replay_summary = evaluate_ratings_history_backtest(
             DATA / "schedule_history.csv", DATA / "ratings_history.csv",
