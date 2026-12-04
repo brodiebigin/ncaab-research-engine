@@ -552,6 +552,50 @@ def validate_player_profiles(frame: pd.DataFrame, season: int, minimum_rows: int
     return clean.reset_index(drop=True)
 
 
+
+def filter_completed_player_game_logs(
+    player_frame: pd.DataFrame, team_box_frame: pd.DataFrame
+) -> tuple[pd.DataFrame, str]:
+    """Keep only player rows whose opponent team boxes prove a completed result."""
+    required = {
+        "game_id", "team_id", "opponent_team_id", "team_score",
+        "opponent_team_score", "team_winner",
+    }
+    if not required.issubset(team_box_frame.columns):
+        return player_frame.iloc[0:0].copy(), "UNAVAILABLE_MISSING_SETTLED_TEAM_BOX_FIELDS"
+    teams = team_box_frame[list(required)].copy()
+    teams["team_score"] = pd.to_numeric(teams["team_score"], errors="coerce")
+    teams["opponent_team_score"] = pd.to_numeric(teams["opponent_team_score"], errors="coerce")
+    teams = teams.dropna(subset=list(required))
+    teams = teams[
+        teams["team_score"].gt(0) & teams["opponent_team_score"].gt(0)
+    ].copy()
+    opponent = teams.rename(columns={
+        "team_id": "opponent_team_id",
+        "opponent_team_id": "team_id",
+        "team_score": "opponent_row_team_score",
+        "opponent_team_score": "opponent_row_opponent_score",
+        "team_winner": "opponent_row_winner",
+    })
+    paired = teams.merge(
+        opponent,
+        on=["game_id", "opponent_team_id"],
+        how="inner",
+        validate="one_to_one",
+    )
+    paired = paired[
+        paired["team_score"].eq(paired["opponent_row_opponent_score"])
+        & paired["opponent_team_score"].eq(paired["opponent_row_team_score"])
+        & paired["team_winner"].ne(paired["opponent_row_winner"])
+    ].copy()
+    if paired.empty:
+        return player_frame.iloc[0:0].copy(), "NO_VERIFIED_COMPLETED_OPPONENT_PAIRS"
+    keys = paired[["game_id", "team_id"]].drop_duplicates()
+    clean = player_frame.merge(
+        keys, on=["game_id", "team_id"], how="inner", validate="many_to_one"
+    )
+    return clean.reset_index(drop=True), "VERIFIED_COMPLETED_TEAM_BOX_PAIRS"
+
 def fetch_player_profiles(
     season: int, now: datetime | None = None, max_age_hours: float = 48.0,
     return_game_logs: bool = False,
@@ -594,6 +638,7 @@ def fetch_player_profiles(
     )
     team_box_match_rate = len(matched_team_games) / max(1, len(team_game_keys))
     profiles = validate_player_profiles(build_player_profiles(clean, team_box), season)
+    completed_game_logs, game_log_status = filter_completed_player_game_logs(clean, team_box)
     usage_quality_counts = {
         str(key): int(value) for key, value in profiles["usage_quality"].value_counts(dropna=False).items()
     }
@@ -624,9 +669,12 @@ def fetch_player_profiles(
         "team_box_freshness_age_hours": round(team_age_hours, 2),
         "freshness_age_hours": round(max(player_age_hours, team_age_hours), 2),
         "profile_interpretation": "SEASON_ROLE_CONTEXT_ONLY_NOT_EXPECTED_MINUTES_OR_INJURY_IMPACT",
+        "completed_player_game_log_status": game_log_status,
+        "completed_player_game_log_rows": int(len(completed_game_logs)),
+        "completed_player_game_log_games": int(completed_game_logs["game_id"].nunique()),
     }
     if return_game_logs:
-        return profiles, meta, clean.copy()
+        return profiles, meta, completed_game_logs.copy()
     return profiles, meta
 
 
