@@ -143,9 +143,9 @@ def build_market_quality(rows, now=None, stale_after_minutes=45):
                 flags.append("UNKNOWN_TIMESTAMP")
             elif age < 0 or age > stale_after_minutes:
                 flags.append("STALE_OR_FUTURE_TIMESTAMP")
-            if threshold is not None and median_line is not None and line is not None and abs(line - median_line) >= threshold:
+            if quote["_fresh"] and threshold is not None and median_line is not None and line is not None and abs(line - median_line) >= threshold:
                 flags.append("LINE_OUTLIER")
-            if probability_range >= 0.04:
+            if quote["_fresh"] and probability_range >= 0.04:
                 flags.append("WIDE_PRICE_DISPERSION")
 
             output.append({
