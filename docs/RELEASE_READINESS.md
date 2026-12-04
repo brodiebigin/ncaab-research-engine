@@ -294,3 +294,7 @@ The adapter's normalization, date-boundary, quote-timestamp, cache-freshness and
 ESPN injury rows now retain endpoint identity, collection timestamp and an explicit unconfirmed-availability classification. This improves provenance but does not add a comprehensive official injury source. Empty ESPN or Tip-Off Status feeds remain unknown, not an all-clear.
 
 No model weights, probability calibration, official-card gates or V1/V2 promotion rules were changed. V1 remains the production baseline; V2 remains shadow-only.
+
+## Integrated pipeline verification request — December 4, 2026
+
+A tagged full daily run is requested after the secondary odds fallback and injury provenance changes. It must validate report generation, candidate discovery, stale-primary behavior, secondary-key visibility, and saved research artifacts. If THE_ODDS_API_KEY is not configured, the report must show the fallback as not configured rather than implying live redundancy. A successful unit-test-only run does not count as full integration verification.
