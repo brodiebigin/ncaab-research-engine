@@ -144,18 +144,19 @@ def append_first_half_results(path, rows, observed_at_utc):
     """
     archive = Path(path)
     archive.parent.mkdir(parents=True, exist_ok=True)
-    existing_keys = set()
+    latest_by_event = {}
     existing_count = 0
     if archive.exists() and archive.stat().st_size:
         with archive.open("r", newline="", encoding="utf-8") as handle:
             reader = csv.DictReader(handle)
             for row in reader:
                 existing_count += 1
-                existing_keys.add((
-                    str(row.get("event_id") or "").strip(),
-                    str(row.get("home_first_half_score") or "").strip(),
-                    str(row.get("away_first_half_score") or "").strip(),
-                ))
+                event_id = str(row.get("event_id") or "").strip()
+                if event_id:
+                    latest_by_event[event_id] = (
+                        str(row.get("home_first_half_score") or "").strip(),
+                        str(row.get("away_first_half_score") or "").strip(),
+                    )
 
     additions = []
     for source_row in rows or []:
@@ -165,8 +166,8 @@ def append_first_half_results(path, rows, observed_at_utc):
         away_score = _score(row.get("away_first_half_score"))
         if not event_id or home_score is None or away_score is None:
             continue
-        key = (event_id, str(home_score), str(away_score))
-        if key in existing_keys:
+        score_pair = (str(home_score), str(away_score))
+        if latest_by_event.get(event_id) == score_pair:
             continue
         record = {field: row.get(field) for field in FIRST_HALF_ARCHIVE_FIELDS}
         record["event_id"] = event_id
@@ -174,7 +175,7 @@ def append_first_half_results(path, rows, observed_at_utc):
         record["away_first_half_score"] = away_score
         record["observed_at_utc"] = observed_at_utc
         additions.append(record)
-        existing_keys.add(key)
+        latest_by_event[event_id] = score_pair
 
     write_header = not archive.exists() or archive.stat().st_size == 0
     if additions:
