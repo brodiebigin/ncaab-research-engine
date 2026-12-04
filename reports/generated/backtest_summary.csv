@@ -1,2 +1,2 @@
-status,games
-NO_SETTLED_GAMES,0
+status,games,baseline_v1_margin_mae,baseline_v1_margin_rmse,baseline_v1_margin_bias,baseline_v1_total_mae,baseline_v1_total_rmse,baseline_v1_total_bias,parameter_fitting
+INSUFFICIENT_SAMPLE,2,10.135,11.204,-4.775,3.935,4.535,-2.255,False
