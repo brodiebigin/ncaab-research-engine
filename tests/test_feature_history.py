@@ -110,6 +110,28 @@ class FeatureHistoryTests(unittest.TestCase):
         self.assertEqual(selected["efg_pct"], 53.0)
         self.assertEqual(selected["observed_at_utc"], "2026-12-04T16:00:00Z")
 
+    def test_asof_selection_uses_canonical_ncaab_team_aliases(self):
+        history = pd.DataFrame([
+            {"season": 2027, "team": "Sam Houston St", "observed_at_utc": "2026-12-04T14:00:00Z", "efg_pct": 52.0},
+        ])
+        selected = select_team_factor_snapshot_asof(
+            history, "Sam Houston", 2027, "2026-12-04T15:00:00Z"
+        )
+        self.assertIsNotNone(selected)
+        self.assertEqual(selected["team"], "Sam Houston St")
+
+    def test_append_rejects_duplicate_canonical_team_aliases(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "team_factors_history.csv"
+            factors = pd.DataFrame([
+                {"team": "Sam Houston", "efg_pct": 50.0},
+                {"team": "Sam Houston St", "efg_pct": 51.0},
+            ])
+            with self.assertRaises(ValueError):
+                append_team_factor_snapshot(
+                    path, 2027, "2026-12-04T12:00:00Z", factors
+                )
+
     def test_asof_selection_returns_none_when_no_prior_snapshot_exists(self):
         history = pd.DataFrame([
             {"season": 2027, "team": "Team A", "observed_at_utc": "2026-12-04T22:00:00Z", "efg_pct": 55.0},
