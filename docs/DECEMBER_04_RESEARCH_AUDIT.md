@@ -87,3 +87,21 @@ treated only Python None as a no-line market. The comparator now treats paired N
 values as the same no-line market, with a regression test confirming that moneyline
 quotes can be compared across books. This corrects coverage and best-price diagnostics;
 it does not change the odds feed itself or relax the decision layer's freshness gates.
+
+
+## Full-pipeline verification — run #1609
+
+Run #1609 completed successfully: 286 unit tests passed, daily generation completed,
+artifact publication succeeded, and the generated snapshot/report commit was pushed.
+The report confirmed that H1 probability diagnostics contained 172 matched settled
+observations, while the walk-forward calibration summary unexpectedly contained only
+full-game groups. The period-aware integration is being hardened to run the two
+periods independently and concatenate their outputs, with a regression test.
+
+The market-quality CSV showed zero fresh/comparable quotes because the latest
+provider snapshot was approximately 4.1 hours old at report generation, beyond the
+45-minute freshness window. This is correct fail-closed behavior, not evidence that
+moneyline NaN matching failed: stale quotes remain visible in observed counts but
+are excluded from current/comparable book counts. A regression test now makes this
+explicit. The no-line moneyline comparator itself treats paired NaN lines as equal
+when quotes are fresh.
