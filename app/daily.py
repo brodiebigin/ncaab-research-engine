@@ -49,7 +49,9 @@ from .model_market_clv import build_model_market_clv
 from .feature_history import append_team_factor_snapshot
 from .ratings_history import append_ratings_snapshot, evaluate_ratings_history_backtest, evaluate_torvik_daily_archive_backtest
 from .historical_factor_ablation import evaluate_historical_four_factor_ablation
-from collectors.player_minutes_backtest import (\n    evaluate_player_minutes_walk_forward, build_player_minutes_error_slices,\n)
+from collectors.player_minutes_backtest import (
+    evaluate_player_minutes_walk_forward, build_player_minutes_error_slices,
+)
 
 # Opponents verified not to be NCAA Division I. Their ratings are intentionally
 # not fabricated or borrowed from an NCAA-DI team. Sources are retained in reports.
