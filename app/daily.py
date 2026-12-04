@@ -222,7 +222,10 @@ def align_odds_rows_to_game(game, odds_rows):
         source_home = _norm_team(source.get("home_team", ""))
         source_away = _norm_team(source.get("away_team", ""))
         if source_home == target_home and source_away == target_away:
-            aligned.append(dict(source))
+            row = dict(source)
+            # Keep downstream identifiers and report labels on the canonical NCAA schedule names.
+            row["home_team"], row["away_team"] = game.get("home_team"), game.get("away_team")
+            aligned.append(row)
             continue
         if source_home != target_away or source_away != target_home:
             continue
