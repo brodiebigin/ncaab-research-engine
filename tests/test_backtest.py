@@ -227,6 +227,25 @@ class BacktestTests(unittest.TestCase):
         self.assertEqual(v1_total["signed_error"], -30.1)
         self.assertEqual(v1_total["absolute_error"], 30.1)
 
+    def test_backtest_outliers_fall_back_when_result_metadata_is_pandas_na(self):
+        from app.backtest import build_backtest_outliers
+        rows = pd.DataFrame([{
+            "game_id": "g-fallback", "date_result": pd.NA, "date_pred": "2026-12-03",
+            "tip_time_result": pd.NA, "tip_time_pred": "7:00 PM ET",
+            "home_team_result": pd.NA, "away_team_result": pd.NA,
+            "home_team_pred": "Home U", "away_team_pred": "Away U",
+            "projected_margin_home": 1.0, "actual_margin_home": 2.0,
+            "margin_error_home": 1.0,
+        }])
+        result = build_backtest_outliers(rows, limit_per_group=1)
+        v1_margin = result[
+            (result["model_version"] == "original_baseline_v1")
+            & (result["metric"] == "margin")
+        ].iloc[0]
+        self.assertEqual(v1_margin["matchup"], "Away U @ Home U")
+        self.assertEqual(v1_margin["date"], "2026-12-03")
+        self.assertEqual(v1_margin["tip_time"], "7:00 PM ET")
+
     def test_backtest_outliers_empty_input_has_stable_columns(self):
         from app.backtest import build_backtest_outliers
         result = build_backtest_outliers(pd.DataFrame())
