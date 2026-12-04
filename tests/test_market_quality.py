@@ -1,0 +1,68 @@
+import unittest
+from datetime import datetime, timezone
+
+from collectors.market_quality import build_market_quality
+
+
+class MarketQualityTests(unittest.TestCase):
+    NOW = datetime(2026, 12, 4, 3, 0, tzinfo=timezone.utc)
+
+    def row(self, book, line=4.5, odds=-110, captured="2026-12-04T02:50:00Z",
+            market="spread", side="home", odds_format="american"):
+        return {
+            "game_id": "g1", "home_team": "Home U", "away_team": "Away U",
+            "book": book, "period": "ft", "market": market, "side": side,
+            "line": line, "odds": odds, "odds_format": odds_format,
+            "captured_at": captured,
+        }
+
+    def test_best_available_price_and_consensus_are_computed_by_side(self):
+        rows = [
+            self.row("Book A", odds=-115),
+            self.row("Book B", odds=-105),
+        ]
+        result = build_market_quality(rows, now=self.NOW)
+        self.assertEqual(len(result), 2)
+        self.assertTrue(all(r["book_count"] == 2 for r in result))
+        self.assertTrue(all(r["best_available_book"] == "Book B" for r in result))
+        self.assertTrue(all(r["consensus_median_line"] == 4.5 for r in result))
+
+    def test_flags_line_outlier_and_wide_price_dispersion(self):
+        rows = [
+            self.row("Book A", line=4.5, odds=-110),
+            self.row("Book B", line=6.0, odds=110),
+            self.row("Book C", line=4.5, odds=-110),
+        ]
+        result = build_market_quality(rows, now=self.NOW)
+        outlier = next(r for r in result if r["book"] == "Book B")
+        self.assertIn("LINE_OUTLIER", outlier["market_quality_flags"])
+        self.assertIn("WIDE_PRICE_DISPERSION", outlier["market_quality_flags"])
+
+    def test_missing_and_stale_timestamps_are_not_treated_as_fresh(self):
+        rows = [
+            self.row("Book A", captured=None),
+            self.row("Book B", captured="2026-12-04T01:00:00Z"),
+        ]
+        result = build_market_quality(rows, now=self.NOW)
+        by_book = {r["book"]: r for r in result}
+        self.assertIn("UNKNOWN_TIMESTAMP", by_book["Book A"]["market_quality_flags"])
+        self.assertIn("STALE_OR_FUTURE_TIMESTAMP", by_book["Book B"]["market_quality_flags"])
+
+    def test_duplicate_book_quotes_keep_latest_timestamp(self):
+        rows = [
+            self.row("Book A", odds=-130, captured="2026-12-04T02:40:00Z"),
+            self.row("Book A", odds=-105, captured="2026-12-04T02:55:00Z"),
+            self.row("Book B", odds=-110, captured="2026-12-04T02:50:00Z"),
+        ]
+        result = build_market_quality(rows, now=self.NOW)
+        self.assertEqual(len(result), 2)
+        book_a = next(r for r in result if r["book"] == "Book A")
+        self.assertEqual(book_a["odds"], -105)
+
+    def test_single_book_is_explicitly_low_coverage(self):
+        result = build_market_quality([self.row("Book A")], now=self.NOW)
+        self.assertIn("LOW_BOOK_COVERAGE", result[0]["market_quality_flags"])
+
+
+if __name__ == "__main__":
+    unittest.main()
