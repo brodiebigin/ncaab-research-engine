@@ -4,7 +4,7 @@ This layer ranks research workload and explains gates. It does not alter V1/V2,
 fit weights, or authorize official bets while calibration and evidence gates fail.
 """
 from datetime import datetime, timezone
-import re
+from models.projection import _norm_team
 import re
 
 
@@ -36,7 +36,7 @@ def _pair_key(row):
     """Provider game IDs differ; canonical team pair is the safe cross-feed join."""
     names = []
     for field in ("home_team", "away_team"):
-        value = re.sub(r"[^a-z0-9]+", "", str(row.get(field) or "").lower())
+        value = _norm_team(row.get(field) or "")
         if not value:
             return None
         names.append(value)
