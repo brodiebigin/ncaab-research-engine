@@ -32,6 +32,7 @@ def load_splits_cache(
     now=None,
     max_age_hours: float = 6.0,
     stale_max_age_hours: float = 168.0,
+    expected_slate_date=None,
 ):
     """Load cached aggregate splits with explicit age; never relabel stale data fresh."""
     if not cache_path.exists() or not meta_path.exists():
@@ -40,11 +41,17 @@ def load_splits_cache(
         payload = json.loads(cache_path.read_text(encoding="utf-8"))
         meta = json.loads(meta_path.read_text(encoding="utf-8"))
         fetched = _utc(meta.get("fetched_at_utc"))
-        if not isinstance(payload, list) or fetched is None:
+        if (not isinstance(payload, list) or any(not isinstance(item, dict) for item in payload)
+                or fetched is None):
             return None, "INVALID", None
         current = now or datetime.now(timezone.utc)
         current = current.replace(tzinfo=timezone.utc) if current.tzinfo is None else current.astimezone(timezone.utc)
         age = (current - fetched).total_seconds() / 3600.0
+        if expected_slate_date is not None:
+            cached_slate_date = str(meta.get("slate_date") or "")
+            expected = str(expected_slate_date)
+            if cached_slate_date != expected:
+                return None, "SLATE_DATE_MISMATCH", age
         if age < 0:
             return None, "FUTURE_TIMESTAMP", age
         if age <= max_age_hours:
@@ -56,7 +63,7 @@ def load_splits_cache(
         return None, "INVALID", None
 
 
-def save_splits_cache(cache_path: Path, meta_path: Path, payload: list[dict], now=None):
+def save_splits_cache(cache_path: Path, meta_path: Path, payload: list[dict], now=None, slate_date=None):
     current = now or datetime.now(timezone.utc)
     current = current.replace(tzinfo=timezone.utc) if current.tzinfo is None else current.astimezone(timezone.utc)
     cache_path.parent.mkdir(parents=True, exist_ok=True)
@@ -66,4 +73,5 @@ def save_splits_cache(cache_path: Path, meta_path: Path, payload: list[dict], no
         "fetched_at_utc": current.isoformat(),
         "source": "Playbook API aggregate splits",
         "rows": len(payload),
+        "slate_date": str(slate_date) if slate_date is not None else None,
     }, indent=2), encoding="utf-8")
