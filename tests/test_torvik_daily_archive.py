@@ -54,6 +54,7 @@ class TorvikDailyArchiveTests(unittest.TestCase):
         self.assertTrue(rows.empty)
         self.assertEqual(summary["games"], 0)
         self.assertEqual(summary["unknown_neutral_site_excluded"], 1)
+        self.assertEqual(summary["status"], "WAITING_FOR_VENUE_METADATA")
 
 
     def test_backtest_uses_only_prior_calendar_day_snapshot_and_scores_v1_v2(self):
