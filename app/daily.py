@@ -758,7 +758,7 @@ def main():
     games = []
     odds_cache_path = DATA / "odds.csv"
     odds_observed_at = now.isoformat()
-    cached_odds = load_same_day_odds(odds_cache_path, now, max_age_hours=4)
+    cached_odds = load_same_day_odds(odds_cache_path, now, max_age_hours=3.5)
     cached_rows_for_slate = filter_cached_odds_to_slate(cached_odds, target_slate_date)
     if cached_odds and cached_rows_for_slate is None:
         status.append({
