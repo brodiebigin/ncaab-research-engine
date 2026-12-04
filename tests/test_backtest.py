@@ -337,6 +337,22 @@ class BacktestTests(unittest.TestCase):
 
 
 
+    def test_paired_bootstrap_mean_ci_is_deterministic_and_marks_single_game_uncertainty(self):
+        from app.backtest import _paired_bootstrap_mean_ci
+        values = [1.0, -1.0, 3.0, 2.0]
+        first = _paired_bootstrap_mean_ci(values, iterations=1000)
+        second = _paired_bootstrap_mean_ci(values, iterations=1000)
+        self.assertEqual(first, second)
+        self.assertEqual(first["games"], 4)
+        self.assertEqual(first["mean"], 1.25)
+        self.assertLessEqual(first["ci_low"], first["mean"])
+        self.assertGreaterEqual(first["ci_high"], first["mean"])
+        single = _paired_bootstrap_mean_ci([2.5])
+        self.assertEqual(single["games"], 1)
+        self.assertIsNone(single["ci_low"])
+        self.assertIsNone(single["ci_high"])
+
+
     def test_backtest_reports_v1_and_v2_winner_direction_accuracy(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
