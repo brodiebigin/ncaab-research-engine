@@ -53,8 +53,20 @@ def validate_daily_archive(frame: pd.DataFrame, season: int) -> pd.DataFrame:
 def fetch_daily_archive(season: int) -> pd.DataFrame:
     """Fetch the public season parquet and return normalized daily ratings."""
     url = f"{BASE_URL}/season={int(season)}/data.parquet"
-    response = SESSION.get(url, timeout=60)
-    response.raise_for_status()
+    headers = {
+        "User-Agent": (
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+            "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+        ),
+        "Accept": "application/octet-stream,*/*",
+        "Referer": "https://github.com/llimllib/nba_data/",
+    }
+    response = SESSION.get(url, headers=headers, timeout=60)
+    if not response.ok:
+        detail = " ".join(response.text[:240].split())
+        raise RuntimeError(
+            f"Torvik daily archive HTTP {response.status_code}: {detail or response.reason}"
+        )
     return validate_daily_archive(pd.read_parquet(BytesIO(response.content)), season)
 
 
