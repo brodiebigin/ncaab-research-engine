@@ -4,7 +4,7 @@ This module extracts only facts supported by the schedule/results and availabili
 feeds already collected. Missing evidence stays explicitly unknown. It is a
 research dossier, not an automatic point-adjustment model.
 """
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 from zoneinfo import ZoneInfo
 import re
 
@@ -229,6 +229,36 @@ def _comparable_opponent_summary(team, target_opponent, target_date, history, ra
     }
 
 
+
+def _availability_alert_freshness(alert, target_tip_et, target_date, max_age_hours=48):
+    """Fail closed on alerts not tied to the target game and published pre-tip."""
+    if target_tip_et is None or target_date is None:
+        return None, "TARGET_DATE_OR_TIP_UNKNOWN"
+    source_game_date = str(alert.get("source_game_date") or "").strip()
+    if source_game_date and source_game_date != target_date.isoformat():
+        return None, "SOURCE_GAME_DATE_MISMATCH"
+    raw_published = str(alert.get("published_at_utc") or "").strip()
+    if not raw_published:
+        return None, "PUBLISH_TIME_UNKNOWN"
+    try:
+        published = datetime.fromisoformat(raw_published.replace("Z", "+00:00"))
+        if published.tzinfo is None:
+            return None, "PUBLISH_TIME_UNZONED"
+        published = published.astimezone(timezone.utc)
+    except (TypeError, ValueError, OverflowError):
+        return None, "PUBLISH_TIME_INVALID"
+    age_hours = (
+        target_tip_et.astimezone(timezone.utc) - published
+    ).total_seconds() / 3600
+    if age_hours < 0:
+        return age_hours, "PUBLISHED_AFTER_TIP"
+    if age_hours > max_age_hours:
+        return age_hours, "STALE_OVER_48H"
+    return age_hours, (
+        "PRETIP_SAME_EVENT_DATE"
+        if source_game_date else "PRETIP_WITHIN_48H_NO_EVENT_DATE"
+    )
+
 def build_investigative_research(games, schedule_history, availability, ratings_lookup, factors_lookup=None, player_lookup=None, travel_lookup=None):
     """Build a per-game evidence ledger from verified local inputs only."""
     output = []
@@ -237,12 +267,16 @@ def build_investigative_research(games, schedule_history, availability, ratings_
     for game in games:
         home, away = game.get("home_team", ""), game.get("away_team", "")
         target_date = _game_date(game)
+        target_tip_et = _eastern_tip_datetime(game.get("date"), game.get("tip_time"))
         bucket = _tip_bucket(game.get("tip_time"))
         home_history = _team_history(home, target_date, bucket, history) if target_date else {}
         away_history = _team_history(away, target_date, bucket, history) if target_date else {}
         home_comps = _comparable_opponent_summary(home, away, target_date, history, ratings_lookup) if target_date else {"count": 0, "record": "DATE_UNAVAILABLE", "avg_margin": None, "opponents": ""}
         away_comps = _comparable_opponent_summary(away, home, target_date, history, ratings_lookup) if target_date else {"count": 0, "record": "DATE_UNAVAILABLE", "avg_margin": None, "opponents": ""}
         matched_alerts = []
+        alert_team_candidates = 0
+        excluded_alerts = 0
+        alert_ages = []
         game_team_keys = {_norm_team(home), _norm_team(away)}
         for alert in alerts:
             text = " ".join(str(alert.get(k) or "") for k in ("team", "title", "details", "raw_text")).lower()
@@ -250,7 +284,17 @@ def build_investigative_research(games, schedule_history, availability, ratings_
             text_team_match = any(name and name.lower() in text for name in (home, away))
             structured_team_match = bool(alert_team and alert_team in game_team_keys)
             if text_team_match or structured_team_match:
+                alert_team_candidates += 1
+                age_hours, freshness = _availability_alert_freshness(
+                    alert, target_tip_et, target_date
+                )
+                if not freshness.startswith("PRETIP_"):
+                    excluded_alerts += 1
+                    continue
                 item = dict(alert)
+                item["availability_alert_age_hours"] = round(age_hours, 2)
+                item["availability_alert_freshness"] = freshness
+                alert_ages.append(age_hours)
                 player_name = re.sub(r"[^a-z0-9]+", " ", str(alert.get("player") or "").lower()).strip()
                 athlete_id = str(alert.get("athlete_id") or "").strip()
                 team_id = str(alert.get("team_id") or "").strip()
@@ -304,7 +348,6 @@ def build_investigative_research(games, schedule_history, availability, ratings_
             "travel_adjustment": "DESCRIPTIVE_ONLY_NO_MODEL_ADJUSTMENT",
             **(travel_lookup or {}).get(str(game.get("game_id") or ""), {}),
         }
-        target_tip_et = _eastern_tip_datetime(game.get("date"), game.get("tip_time"))
         home_local_tip = _team_local_tip_history(
             home, target_tip_et, travel_context.get("home_origin_timezone"), history
         )
@@ -343,6 +386,15 @@ def build_investigative_research(games, schedule_history, availability, ratings_
             "away_tip_bucket_sample": away_history.get("tip_bucket_sample", 0),
             "away_tip_bucket_avg_margin": away_history.get("tip_bucket_avg_margin"),
             "availability_alert_count": len(matched_alerts),
+            "availability_alert_excluded_count": excluded_alerts,
+            "availability_alert_latest_age_hours": round(min(alert_ages), 2) if alert_ages else None,
+            "availability_alert_freshness_status": (
+                "RECENT_PRETIP_UNVERIFIED"
+                if matched_alerts else (
+                    "TEAM_ALERTS_EXCLUDED_STALE_OR_UNTIMESTAMPED"
+                    if alert_team_candidates else "NO_TEAM_ALERTS_FOUND"
+                )
+            ),
             "availability_alerts": " | ".join(
                 f"{x.get('source_class', x.get('source', 'source'))}: {x.get('title') or x.get('player') or x.get('details')}"
                 for x in matched_alerts
