@@ -88,6 +88,9 @@ def build_market_quality(rows, now=None, stale_after_minutes=45):
             continue
         provider_time = _parse_time(row.get("captured_at"))
         observed_time = _parse_time(row.get("observed_at"))
+        row["_provider_dt"] = provider_time
+        # Keep an engine observation time for display/order, but it cannot prove
+        # that the upstream sportsbook quote itself is current.
         row["_captured_dt"] = provider_time or observed_time
         row["_timestamp_basis"] = (
             "PROVIDER_CAPTURE_TIMESTAMP" if provider_time is not None
@@ -113,7 +116,8 @@ def build_market_quality(rows, now=None, stale_after_minutes=45):
             captured = quote["_captured_dt"]
             quote["_age_minutes"] = (now - captured).total_seconds() / 60.0 if captured else None
             quote["_fresh"] = (
-                quote["_age_minutes"] is not None
+                quote.get("_provider_dt") is not None
+                and quote["_age_minutes"] is not None
                 and 0 <= quote["_age_minutes"] <= stale_after_minutes
             )
             quote["_decimal_odds"] = _decimal_odds(quote.get("odds"), quote.get("odds_format"))
@@ -165,9 +169,9 @@ def build_market_quality(rows, now=None, stale_after_minutes=45):
             flags = []
             if len(comparable_quotes) < 2:
                 flags.append("LOW_BOOK_COVERAGE")
-            if captured is None:
-                flags.append("UNKNOWN_TIMESTAMP")
-            elif age < 0 or age > stale_after_minutes:
+            if quote.get("_provider_dt") is None:
+                flags.append("ENGINE_OBSERVATION_ONLY" if captured is not None else "UNKNOWN_TIMESTAMP")
+            elif age is None or age < 0 or age > stale_after_minutes:
                 flags.append("STALE_OR_FUTURE_TIMESTAMP")
             if quote["_fresh"] and threshold is not None and median_line is not None and line is not None and abs(line - median_line) >= threshold:
                 flags.append("LINE_OUTLIER")
@@ -218,7 +222,7 @@ def market_quality_feed_status(rows):
     ]
     fresh_rows = [
         flags for flags in flag_sets
-        if "STALE_OR_FUTURE_TIMESTAMP" not in flags and "UNKNOWN_TIMESTAMP" not in flags
+        if not ({"STALE_OR_FUTURE_TIMESTAMP", "UNKNOWN_TIMESTAMP", "ENGINE_OBSERVATION_ONLY"} & flags)
     ]
     if not fresh_rows:
         return "STALE"

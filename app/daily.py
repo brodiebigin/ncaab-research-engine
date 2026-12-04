@@ -922,8 +922,9 @@ def main():
         "rows": len(market_quality_rows),
         "detail": (
             "Timestamp-aware per-book quote coverage, median/range, best observed price and raw price dispersion. "
-            "STALE means no provider/engine timestamped quotes are within the freshness window; CHECK means "
-            "some quotes are current but at least one coverage/timestamp/outlier/dispersion warning remains. "
+            "STALE means no provider-captured quotes are within the freshness window; engine-observation-only "
+            "timestamps do not prove upstream quote freshness. CHECK means some provider-captured quotes are current "
+            "but at least one coverage/timestamp/outlier/dispersion warning remains. "
             "Provider capture times are distinguished from engine observation times; stale/unknown quotes are "
             "not treated as current. Observed sample only, not market-wide consensus or sharp-money evidence."
         ),
