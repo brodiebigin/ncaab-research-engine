@@ -30,7 +30,7 @@ from collectors.market_quality import build_market_quality
 from models.projection import build_team_lookup, project_game, project_game_v2, grade_market_rows, _norm_team
 from reports.render import render_report
 from .settle import settle_all, performance_summary
-from .backtest import (update_projection_history, evaluate_backtest,
+from .backtest import (update_projection_history, evaluate_backtest, build_backtest_diagnostics,
                        append_model_market_history, build_model_comparison)
 from .clv import update_clv_all
 
@@ -1042,8 +1042,10 @@ def main():
     projection_history = DATA / "projection_history.csv"
     update_projection_history(projection_history, pregame_projections)
     backtest_rows, backtest_summary = evaluate_backtest(DATA / "schedule_history.csv", projection_history)
+    backtest_diagnostics = build_backtest_diagnostics(backtest_rows)
     save_csv(REPORTS / "backtest_results.csv", backtest_rows.to_dict("records"))
     save_csv(REPORTS / "backtest_summary.csv", [backtest_summary])
+    save_csv(REPORTS / "backtest_diagnostics.csv", backtest_diagnostics.to_dict("records"))
     status.append({
         "feed": "Out-of-sample model backtest",
         "status": backtest_summary.get("status", "NO_DATA"),
@@ -1063,7 +1065,7 @@ def main():
     legacy_summary = pd.read_csv(legacy_path).to_dict("records") if legacy_path.exists() else []
     save_csv(REPORTS / "performance.csv", performance)
     status.append({"feed":"Tracker settlement","status":"OK","rows":len(settled),"detail":"Only settled picks with verified final scores; B-tier remains 0u unless marked placed_by_user"})
-    render_report(REPORTS / "daily_report.md", games, odds_rows, projections, evaluations, split_rows, divergence, movement, status, performance, availability_rows, backtest_summary, legacy_summary, investigative_rows, decision_ledger, market_quality_rows)
+    render_report(REPORTS / "daily_report.md", games, odds_rows, projections, evaluations, split_rows, divergence, movement, status, performance, availability_rows, backtest_summary, legacy_summary, investigative_rows, decision_ledger, market_quality_rows, backtest_diagnostics.to_dict("records"))
     print(f"Settled picks this run: {len(settled)}")
     print(f"Generated report: {REPORTS / 'daily_report.md'}")
 

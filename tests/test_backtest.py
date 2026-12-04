@@ -129,5 +129,48 @@ class BacktestTests(unittest.TestCase):
         self.assertEqual(rows.iloc[1]["comparison_status"], "MISSING_V2")
 
 
+    def test_backtest_diagnostics_are_segmented_and_keep_model_samples_separate(self):
+        from app.backtest import build_backtest_diagnostics
+        rows = pd.DataFrame([
+            {
+                "tip_time_pred": "11:00 AM ET", "projected_margin_home": 2.0,
+                "projected_total": 130.0, "margin_error_home": 1.0, "total_error": -4.0,
+                "v2_margin_error_home": 2.0, "v2_total_error": -6.0,
+            },
+            {
+                "tip_time_pred": "2:00 PM ET", "projected_margin_home": -5.0,
+                "projected_total": 145.0, "margin_error_home": -3.0, "total_error": 5.0,
+                "v2_margin_error_home": None, "v2_total_error": None,
+            },
+            {
+                "tip_time_pred": "8:00 PM ET", "projected_margin_home": 14.0,
+                "projected_total": 170.0, "margin_error_home": 6.0, "total_error": 8.0,
+                "v2_margin_error_home": 4.0, "v2_total_error": 7.0,
+            },
+        ])
+        diagnostics = build_backtest_diagnostics(rows)
+        v1_tip = diagnostics[
+            (diagnostics["model_version"] == "original_baseline_v1")
+            & (diagnostics["segment_type"] == "tip_time_bucket")
+        ]
+        self.assertEqual(set(v1_tip["segment"]), {"MORNING", "AFTERNOON", "EVENING"})
+        self.assertEqual(set(v1_tip["games"]), {1})
+        v2_tip = diagnostics[
+            (diagnostics["model_version"] == "experimental_interaction_v2")
+            & (diagnostics["segment_type"] == "tip_time_bucket")
+        ]
+        self.assertEqual(set(v2_tip["games"]), {1})
+        morning = v1_tip[v1_tip["segment"] == "MORNING"].iloc[0]
+        self.assertEqual(morning["margin_mae"], 1.0)
+        self.assertEqual(morning["total_bias"], -4.0)
+        self.assertEqual(morning["minimum_games_for_interpretation"], 30)
+
+    def test_backtest_diagnostics_empty_input_is_schema_stable(self):
+        from app.backtest import build_backtest_diagnostics
+        result = build_backtest_diagnostics(pd.DataFrame())
+        self.assertIn("model_version", result.columns)
+        self.assertTrue(result.empty)
+
+
 if __name__ == "__main__":
     unittest.main()

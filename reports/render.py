@@ -15,7 +15,7 @@ def _number(value, default=0.0):
         return default
 
 
-def render_report(path: Path, games, odds, projections, evaluations, splits, divergence, movement, status, performance, availability=None, backtest_summary=None, legacy_summary=None, investigative_research=None, decision_ledger=None, market_quality=None):
+def render_report(path: Path, games, odds, projections, evaluations, splits, divergence, movement, status, performance, availability=None, backtest_summary=None, legacy_summary=None, investigative_research=None, decision_ledger=None, market_quality=None, backtest_diagnostics=None):
     now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     pregame_count = sum(1 for p in projections if str(p.get("pregame_eligible", True)).lower() in ("true", "1", "yes"))
     started_count = len(projections) - pregame_count
@@ -28,7 +28,11 @@ def render_report(path: Path, games, odds, projections, evaluations, splits, div
     parts = [
         "# NCAA Division I Men's Basketball — Research Report", "",
         f"Generated: {now}", "",
-        "> Research output only. Baseline v1 and experimental v2 are uncalibrated; automated out-of-sample grading is active, but no settled prediction sample is available yet. Do not treat model EV as a verified edge.", "",
+        (
+            f"> Research output only. V1 has {int(_number((backtest_summary or {}).get('games')))} settled pregame games and remains uncalibrated; "
+            f"V2 has {int(_number((backtest_summary or {}).get('experimental_v2_games')))} paired settled games and remains diagnostic only. "
+            "Neither sample establishes a verified betting edge. Do not treat raw model EV as a verified edge."
+        ), "",
         "## Data health", _table(status), "",
         "## Full-slate coverage", f"- Games with ratings-based projections: {len(projections)}",
         f"- Pregame-eligible projections: {pregame_count}",
@@ -61,7 +65,11 @@ def render_report(path: Path, games, odds, projections, evaluations, splits, div
         (_table(legacy_summary) if legacy_summary else "No legacy aggregate history imported."), "",
 
         "## Out-of-sample model backtest",
-        (_table([backtest_summary]) if backtest_summary else "No backtest summary available. Predictions are preserved before tip and graded against later final scores."), "",
+        (_table([backtest_summary]) if backtest_summary else "No backtest summary available. Predictions are preserved before tip and graded against later final scores."),
+        "V1 is the protected baseline. V2 is compared only on games with both valid pregame snapshots. The current sample is descriptive and too small for calibration or weight changes.", "",
+        "## Model error diagnostics — descriptive segments",
+        (_table((backtest_diagnostics or [])[:60]) if backtest_diagnostics else "No segmented diagnostics available yet."),
+        "Segments cover Eastern-listed tip-time buckets, absolute projected-margin bands, and projected-total bands. Each segment reports its own sample size; fewer than 30 games is explicitly below the minimum interpretation threshold. These are diagnostic descriptions, not betting rules.", "",
 
         "## Market movement since previous engine snapshot", _table(movement), "",
         "## Cross-book market quality — observed provider sample",

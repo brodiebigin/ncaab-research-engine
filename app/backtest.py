@@ -182,6 +182,70 @@ def evaluate_backtest(schedule_path: Path, projection_path: Path):
             )
     return joined, summary
 
+def build_backtest_diagnostics(joined: pd.DataFrame) -> pd.DataFrame:
+    """Descriptive error segments; small samples are never treated as calibrated edges."""
+    columns = [
+        "model_version", "segment_type", "segment", "games",
+        "margin_mae", "margin_bias", "total_mae", "total_bias",
+        "minimum_games_for_interpretation",
+    ]
+    if joined is None or joined.empty:
+        return pd.DataFrame(columns=columns)
+
+    work = joined.copy()
+    work["tip_bucket"] = work.get("tip_time_pred", pd.Series("", index=work.index)).fillna("").astype(str).map(
+        lambda value: (
+            "MORNING" if any(token in value.upper() for token in ("AM",))
+            else "AFTERNOON" if any(token in value.upper() for token in ("12:", "1:", "2:", "3:", "4:"))
+            else "EVENING" if any(token in value.upper() for token in ("5:", "6:", "7:", "8:", "9:", "10:", "11:"))
+            else "UNKNOWN"
+        )
+    )
+    margin = pd.to_numeric(work.get("projected_margin_home"), errors="coerce").abs()
+    total = pd.to_numeric(work.get("projected_total"), errors="coerce")
+    work["margin_band"] = pd.cut(
+        margin, bins=[-0.001, 3, 7, 12, float("inf")],
+        labels=["UNDER_3", "3_TO_7", "7_TO_12", "12_PLUS"],
+    ).astype("string").fillna("UNKNOWN")
+    work["total_band"] = pd.cut(
+        total, bins=[-float("inf"), 135, 150, 165, float("inf")],
+        labels=["UNDER_135", "135_TO_150", "150_TO_165", "165_PLUS"],
+    ).astype("string").fillna("UNKNOWN")
+
+    specs = [
+        ("tip_time_bucket", "tip_bucket"),
+        ("absolute_projected_margin", "margin_band"),
+        ("projected_total_band", "total_band"),
+    ]
+    output = []
+    model_specs = [
+        ("original_baseline_v1", "margin_error_home", "total_error"),
+        ("experimental_interaction_v2", "v2_margin_error_home", "v2_total_error"),
+    ]
+    for model, margin_col, total_col in model_specs:
+        if margin_col not in work or total_col not in work:
+            continue
+        model_rows = work.dropna(subset=[margin_col, total_col]).copy()
+        if model_rows.empty:
+            continue
+        for segment_type, field in specs:
+            for segment, group in model_rows.groupby(field, dropna=False, observed=True):
+                if pd.isna(segment) or str(segment) == "UNKNOWN":
+                    continue
+                output.append({
+                    "model_version": model,
+                    "segment_type": segment_type,
+                    "segment": str(segment),
+                    "games": int(len(group)),
+                    "margin_mae": round(float(pd.to_numeric(group[margin_col]).abs().mean()), 3),
+                    "margin_bias": round(float(pd.to_numeric(group[margin_col]).mean()), 3),
+                    "total_mae": round(float(pd.to_numeric(group[total_col]).abs().mean()), 3),
+                    "total_bias": round(float(pd.to_numeric(group[total_col]).mean()), 3),
+                    "minimum_games_for_interpretation": 30,
+                })
+    return pd.DataFrame(output, columns=columns)
+
+
 MODEL_MARKET_KEY_FIELDS = (
     "game_id", "date", "model_version", "book", "period", "market",
     "side", "line", "odds", "captured_at",
