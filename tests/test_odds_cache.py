@@ -63,6 +63,24 @@ class OddsCacheTests(unittest.TestCase):
             cached = load_same_day_odds(path, now, max_age_hours=2)
             self.assertIsNone(cached["observed_at"])
 
+    def test_parses_mixed_precision_provider_capture_timestamps(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "odds.csv"
+            now = datetime(2026, 12, 3, 22, 0, tzinfo=timezone.utc)
+            pd.DataFrame([
+                {
+                    "game_id": 1, "captured_at": "2026-12-03T21:59:59.123456Z",
+                    "home_team": "A", "away_team": "B", "odds": 1.9,
+                },
+                {
+                    "game_id": 2, "captured_at": "2026-12-03T21:30:00Z",
+                    "home_team": "C", "away_team": "D", "odds": 1.9,
+                },
+            ]).to_csv(path, index=False)
+            cached = load_same_day_odds(path, now, max_age_hours=2)
+        self.assertEqual(len(cached["rows"]), 2)
+        self.assertLess(cached["age_hours"], 0.01)
+
     def test_rejects_previous_day_prices(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "odds.csv"
