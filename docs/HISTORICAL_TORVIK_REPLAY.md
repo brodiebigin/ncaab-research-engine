@@ -31,6 +31,7 @@ collisions fail the replay rather than silently selecting a team.
   archive does not contain daily Four-Factor snapshots, so Four-Factor features
   are explicitly excluded.
 - No parameters are fit on the replay outcomes.
+- V1 and V2 do not use identical home-court treatment for totals. The report therefore includes an apples-to-apples control that subtracts V1's home-court offset from non-neutral totals before evaluating the V2 interaction effect.
 - The output is an evaluation dataset, not a betting ROI or edge claim.
 - A sample below 100 games is labeled `INSUFFICIENT_SAMPLE`; even a larger
   sample is not a substitute for chronological multi-season validation.
