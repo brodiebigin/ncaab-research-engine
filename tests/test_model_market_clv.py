@@ -63,6 +63,24 @@ class ModelMarketCLVTests(unittest.TestCase):
         rows=[self.row("over",140.5,-110,"2026-12-04T18:00:00Z"),self.row("under",140.5,-110,"2026-12-04T18:00:00Z"),
           self.row("over",141.5,-110,"2026-12-05T01:01:00Z"),self.row("under",141.5,-110,"2026-12-05T01:01:00Z")]
         result,_=self.run_rows(rows); self.assertTrue(result.empty)
+    def test_spread_point_clv_is_oriented_to_selected_side(self):
+        # Provider spread line is the home-team handicap for both sides.
+        # Moving from home -4.5 to -5.5 benefits home, but worsens away +4.5.
+        rows = [
+            {**self.row("away", -4.5, -110, "2026-12-04T18:00:00Z", market="spread"),
+             "model_probability": .55, "edge_probability": .03},
+            {**self.row("home", -4.5, -110, "2026-12-04T18:00:00Z", market="spread"),
+             "model_probability": .45, "edge_probability": -.03},
+            {**self.row("away", -5.5, -120, "2026-12-05T00:30:00Z", market="spread"),
+             "model_probability": .55, "edge_probability": .03},
+            {**self.row("home", -5.5, 100, "2026-12-05T00:30:00Z", market="spread"),
+             "model_probability": .45, "edge_probability": -.03},
+        ]
+        result, _ = self.run_rows(rows)
+        self.assertEqual(len(result), 1)
+        self.assertEqual(result.iloc[0].side, "away")
+        self.assertAlmostEqual(result.iloc[0].point_clv, -1.0)
+
     def test_moneyline_probability_clv_without_point_clv(self):
         rows=[self.row("home",None,-110,"2026-12-04T18:00:00Z",market="moneyline"),self.row("away",None,-110,"2026-12-04T18:00:00Z",market="moneyline"),
           self.row("home",None,-120,"2026-12-05T00:30:00Z",market="moneyline"),self.row("away",None,100,"2026-12-05T00:30:00Z",market="moneyline")]
