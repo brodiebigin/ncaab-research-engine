@@ -30,7 +30,7 @@ from collectors.espn_scoreboard import fetch_scoreboard, normalize_espn_scoreboa
 from collectors.ncaa_season import fetch_season_results
 from collectors.market_history import append_and_compare
 from collectors.market_quality import build_market_quality, market_quality_feed_status
-from models.projection import build_team_lookup, build_factor_lookup, project_game, project_game_v2, grade_market_rows, _norm_team
+from models.projection import build_team_lookup, build_factor_lookup, filter_factor_rows_to_rated_teams, project_game, project_game_v2, grade_market_rows, _norm_team
 from reports.render import render_report
 from .settle import settle_all, performance_summary
 from .backtest import (
@@ -588,16 +588,27 @@ def main():
             espn_team_factors, espn_factors_meta = fetch_espn_team_four_factors(
                 season, now=now, max_age_hours=48.0, minimum_games=2
             )
+            # The ESPN release can include non-D-I opponents. Restrict it to
+            # the validated ratings universe before aliases, history, or joins.
+            espn_team_factors = pd.DataFrame(filter_factor_rows_to_rated_teams(
+                espn_team_factors.to_dict("records"), lookup
+            ))
             espn_team_factors = validate_team_factors(
-                espn_team_factors, minimum_rows=250
+                espn_team_factors, minimum_rows=300
             )
             team_factors = espn_team_factors
+            espn_factors_meta["rated_d1_factor_team_rows"] = int(len(team_factors))
+            espn_factors_meta["rated_d1_team_coverage_pct"] = round(
+                100.0 * len(team_factors) / max(1, ratings["team"].nunique()), 2
+            )
             factors_fetched_at = espn_factors_meta["source_updated_at_utc"]
             factors_status = "ESPN_TEAM_BOX_FALLBACK"
             factors_detail += (
                 f"; using ESPN/SportsDataverse team-game box-score Four Factors, "
                 f"source asset age {espn_factors_meta['freshness_age_hours']:.1f}h, "
                 f"{espn_factors_meta['paired_team_games']} paired games, "
+                f"{espn_factors_meta['rated_d1_factor_team_rows']} rated D-I teams "
+                f"({espn_factors_meta['rated_d1_team_coverage_pct']:.1f}% coverage), "
                 f"minimum {espn_factors_meta['minimum_games']} games/team; "
                 "early-season effects are shrunk by sample size."
             )
