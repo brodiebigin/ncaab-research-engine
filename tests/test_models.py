@@ -270,6 +270,8 @@ class ModelTests(unittest.TestCase):
         without = project_game_v2("Home U", "Away U", lookup)
         with_factors = project_game_v2("Home U", "Away U", lookup, factor_lookup=factors)
         self.assertEqual(with_factors["v2_four_factor_status"], "APPLIED")
+        self.assertEqual(with_factors["v2_four_factor_source"], "TORVIK")
+        self.assertTrue(with_factors["v2_model"].endswith("_torvik"))
         self.assertNotEqual(with_factors["v2_projected_margin_home"], without["v2_projected_margin_home"])
         self.assertNotEqual(with_factors["v2_projected_total"], without["v2_projected_total"])
         self.assertLessEqual(abs(with_factors["v2_home_four_factor_adjustment_per100"]), 4.0)
@@ -294,6 +296,15 @@ class ModelTests(unittest.TestCase):
             _norm_team("Home U"): factors[_norm_team("Home U")]
         })
         self.assertEqual(partial["v2_four_factor_status"], "MISSING_TEAM_FACTORS")
+        espn_factors = {
+            key: {**value, "source": "ESPN_TEAM_BOX_SPORTSDAVERSE"}
+            for key, value in factors.items()
+        }
+        espn_projection = project_game_v2(
+            "Home U", "Away U", lookup, factor_lookup=espn_factors
+        )
+        self.assertEqual(espn_projection["v2_four_factor_source"], "ESPN")
+        self.assertTrue(espn_projection["v2_model"].endswith("_espn"))
 
 
 
