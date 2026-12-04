@@ -4,7 +4,7 @@ import tempfile
 from pathlib import Path
 import pandas as pd
 from datetime import datetime, timezone
-from app.daily import merge_schedule_sources, merge_schedule_history, is_pregame_game, align_odds_rows_to_game, filter_split_rows_to_date, non_ncaa_d1_classification, enrich_schedule_context, load_player_stats_cache, add_odds_observation_timestamps, filter_cached_odds_to_slate
+from app.daily import merge_schedule_sources, merge_schedule_history, is_pregame_game, align_odds_rows_to_game, filter_split_rows_to_date, non_ncaa_d1_classification, enrich_schedule_context, load_player_stats_cache, add_odds_observation_timestamps, filter_cached_odds_to_slate, build_odds_matchup_summary
 
 
 class DailyScheduleTests(unittest.TestCase):
