@@ -269,12 +269,15 @@ def build_team_home_venues(schedule):
         except (TypeError, ValueError, OverflowError):
             continue
         location = venue_locations.get(venue_id)
-        if location:
-            team_home[canonical_team_id] = {
-                "home_venue_id": venue_id,
-                **location,
-                "source": "SPORTSDATAVERSE_MBB_SCHEDULE_HOME_AND_AWAY_VENUE_IDS",
-            }
+        team_home[canonical_team_id] = {
+            "home_venue_id": venue_id,
+            "city": location.get("city") if location else None,
+            "state": location.get("state") if location else None,
+            "location_status": (
+                "CITY_STATE_MATCHED" if location else "VENUE_ID_ONLY_UNLOCATED"
+            ),
+            "source": "SPORTSDATAVERSE_MBB_SCHEDULE_HOME_AND_AWAY_VENUE_IDS",
+        }
     return team_home
 
 
@@ -370,6 +373,8 @@ def build_travel_context(games, schedule, census_places, timezone_finder=None, v
             "away_origin_city": None,
             "home_origin_venue_id": None,
             "away_origin_venue_id": None,
+            "home_origin_location_status": "NO_REGISTERED_HOME_VENUE_ID",
+            "away_origin_location_status": "NO_REGISTERED_HOME_VENUE_ID",
             "home_origin_geo_note": None,
             "away_origin_geo_note": None,
             "home_origin_state": None,
@@ -386,9 +391,18 @@ def build_travel_context(games, schedule, census_places, timezone_finder=None, v
             origin = home_venues.get(team_id)
             if not origin:
                 continue
-            origin_point = overrides.get(origin["home_venue_id"]) or census_places.get((normalize_place(origin["city"]), origin["state"]))
+            origin_venue_id = origin["home_venue_id"]
+            result[f"{side}_origin_venue_id"] = origin_venue_id
+            result[f"{side}_origin_location_status"] = origin.get("location_status", "VENUE_ID_ONLY_UNLOCATED")
+            origin_point = overrides.get(origin_venue_id)
+            if not origin_point and origin.get("city") and origin.get("state"):
+                origin_point = census_places.get(
+                    (normalize_place(origin["city"]), origin["state"])
+                )
             if not origin_point:
+                result[f"{side}_origin_location_status"] = "VENUE_ID_KNOWN_COORDINATES_UNRESOLVED"
                 continue
+            result[f"{side}_origin_location_status"] = "GEO_POINT_RESOLVED"
             distance = haversine_km(
                 origin_point["latitude"], origin_point["longitude"],
                 destination["latitude"], destination["longitude"],
@@ -400,9 +414,9 @@ def build_travel_context(games, schedule, census_places, timezone_finder=None, v
             if origin_offset is not None and destination_offset is not None:
                 shift = round(destination_offset - origin_offset, 2)
             result[f"{side}_travel_distance_km"] = round(distance, 1)
-            result[f"{side}_origin_city"] = origin["city"]
-            result[f"{side}_origin_venue_id"] = origin["home_venue_id"]
-            result[f"{side}_origin_state"] = origin["state"]
+            result[f"{side}_origin_city"] = origin.get("city") or origin_point.get("matched_place")
+            result[f"{side}_origin_venue_id"] = origin_venue_id
+            result[f"{side}_origin_state"] = origin.get("state")
             result[f"{side}_origin_timezone"] = origin_tz
             result[f"{side}_origin_geo_source"] = origin_point["source"]
             result[f"{side}_origin_geo_note"] = origin_point.get("geo_note")
@@ -416,7 +430,10 @@ def build_travel_context(games, schedule, census_places, timezone_finder=None, v
     return lookup, {
         "games_with_destination_geocode": len(lookup),
         "games_with_both_team_origins": rows_with_both,
-        "team_home_venues_matched": len(home_venues),
+        "team_home_venues_matched": sum(
+            bool(row.get("city") and row.get("state")) for row in home_venues.values()
+        ),
+        "team_home_venue_ids_known": len(home_venues),
         "schedule_rows": len(schedule),
         "timezonefinder_available": timezone_finder is not None,
     }
