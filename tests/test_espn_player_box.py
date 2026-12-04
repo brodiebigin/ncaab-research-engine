@@ -166,13 +166,14 @@ class ESPNPlayerBoxTests(unittest.TestCase):
         for game_id, game_time in (
             ("g1", "2026-12-01T19:00:00-05:00"),
             ("g2", "2026-12-02T19:00:00-05:00"),
-            ("g3", "2026-12-04T15:00:00Z"),
+            ("g3", "2026-12-04T10:00:00Z"),
         ):
             rows.extend([
                 {
                     "game_id": game_id, "season": 2027, "game_date_time": game_time,
                     "team_id": 100, "team_name": "Alpha", "opponent_team_id": 200,
                     "team_score": 80, "opponent_team_score": 70,
+                    "team_winner": game_id != "g3",
                     "field_goals_made": 20, "field_goals_attempted": 40,
                     "three_point_field_goals_made": 8, "free_throws_attempted": 10,
                     "offensive_rebounds": 8, "defensive_rebounds": 20,
@@ -182,6 +183,7 @@ class ESPNPlayerBoxTests(unittest.TestCase):
                     "game_id": game_id, "season": 2027, "game_date_time": game_time,
                     "team_id": 200, "team_name": "Beta", "opponent_team_id": 100,
                     "team_score": 70, "opponent_team_score": 80,
+                    "team_winner": False,
                     "field_goals_made": 15, "field_goals_attempted": 40,
                     "three_point_field_goals_made": 4, "free_throws_attempted": 8,
                     "offensive_rebounds": 6, "defensive_rebounds": 18,
@@ -253,6 +255,7 @@ class ESPNPlayerBoxTests(unittest.TestCase):
                     "game_id": game_id, "season": 2027, "game_date_time": game_time,
                     "team_id": 100, "team_name": "Alpha", "opponent_team_id": 200,
                     "team_score": 80, "opponent_team_score": 70,
+                    "team_winner": True,
                     "field_goals_made": 20, "field_goals_attempted": 40,
                     "three_point_field_goals_made": 8, "free_throws_attempted": 10,
                     "offensive_rebounds": 8, "defensive_rebounds": 20,
@@ -262,6 +265,7 @@ class ESPNPlayerBoxTests(unittest.TestCase):
                     "game_id": game_id, "season": 2027, "game_date_time": game_time,
                     "team_id": 200, "team_name": "Beta", "opponent_team_id": 100,
                     "team_score": 70, "opponent_team_score": 80,
+                    "team_winner": False,
                     "field_goals_made": 15, "field_goals_attempted": 40,
                     "three_point_field_goals_made": 4, "free_throws_attempted": 8,
                     "offensive_rebounds": 6, "defensive_rebounds": 18,
