@@ -141,17 +141,17 @@ class TravelContextTests(unittest.TestCase):
 
     def test_curated_places_and_exact_venue_overrides_are_parsed(self):
         places_csv = (
-            "city,state,country,latitude,longitude,elevation_m,note\\n"
-            "University Park,PA,US,40.81,-77.86,,Penn State campus\\n"
+            "city,state,country,latitude,longitude,elevation_m,note\n"
+            "University Park,PA,US,40.81,-77.86,,Penn State campus\n"
         )
         places = load_curated_venue_places(FakeTextSession(places_csv))
         self.assertEqual(places[("university park", "PA")]["latitude"], 40.81)
         self.assertEqual(places[("university park", "PA")]["source"], "SPORTSDATAVERSE_CURATED_VENUE_PLACE")
 
         overrides_csv = (
-            "venue_id,city,state,country,latitude,longitude,elevation_m,note\\n"
-            "2014,,,,39.01,-104.88,,Clune Arena\\n"
-            "1943,Lahaina,,,,,,missing coordinates\\n"
+            "venue_id,city,state,country,latitude,longitude,elevation_m,note\n"
+            "2014,,,,39.01,-104.88,,Clune Arena\n"
+            "1943,Lahaina,,,,,,missing coordinates\n"
         )
         overrides = load_curated_venue_overrides(FakeTextSession(overrides_csv))
         self.assertEqual(overrides["2014"]["latitude"], 39.01)
