@@ -44,6 +44,7 @@ from .backtest import (
 from .clv import update_clv_all
 from .feature_history import append_team_factor_snapshot
 from .ratings_history import append_ratings_snapshot, evaluate_ratings_history_backtest
+from collectors.player_minutes_backtest import evaluate_player_minutes_walk_forward
 
 # Opponents verified not to be NCAA Division I. Their ratings are intentionally
 # not fabricated or borrowed from an NCAA-DI team. Sources are retained in reports.
@@ -749,6 +750,8 @@ def main():
         })
 
     player_lookup = {}
+    player_box_history = pd.DataFrame()
+    player_box_log_status = "NOT_AVAILABLE_NO_LIVE_ESPN_PLAYER_BOX"
     player_data_fetched_at = now.isoformat()
     player_source = "BART_TORVIK"
     try:
@@ -774,13 +777,16 @@ def main():
                 player_data_fetched_at = torvik_cached_at
         else:
             try:
-                player_stats, espn_meta = fetch_espn_player_profiles(season, now=now)
+                player_stats, espn_meta, player_box_history = fetch_espn_player_profiles(
+                    season, now=now, return_game_logs=True
+                )
                 save_csv(DATA / "espn_player_profiles.csv", player_stats.to_dict("records"))
                 save_json(DATA / "espn_player_profiles_meta.json", espn_meta)
                 player_status = (
                     "ESPN_FALLBACK_OK" if espn_meta["freshness_age_hours"] <= 24 else "STALE_CACHE"
                 )
                 player_source = "ESPN_SPORTSDAVERSE"
+                player_box_log_status = espn_meta.get("completed_player_game_log_status", "UNKNOWN")
                 player_data_fetched_at = espn_meta["source_updated_at_utc"]
                 player_detail = (
                     f"Torvik player feed unavailable: {str(torvik_exc)[:90]}; "
@@ -862,6 +868,53 @@ def main():
         "status": player_status,
         "rows": len(player_stats),
         "detail": player_detail,
+    })
+    try:
+        player_minutes_detail, player_minutes_summary = evaluate_player_minutes_walk_forward(
+            player_box_history
+        )
+        player_minutes_detail.to_csv(
+            REPORTS / "player_minutes_walk_forward_results.csv", index=False
+        )
+        player_minutes_summary.to_csv(
+            REPORTS / "player_minutes_walk_forward_summary.csv", index=False
+        )
+        if player_minutes_summary.empty:
+            player_minutes_status = "NO_RAW_PLAYER_GAME_LOG"
+            player_minutes_description = (
+                f"No verified completed ESPN player-game log was available "
+                f"({player_box_log_status}); season/profile averages are not treated "
+                "as historical game-level forecasts."
+            )
+        else:
+            player_minutes_status = (
+                "INSUFFICIENT_SAMPLE"
+                if player_minutes_summary["status"].eq("INSUFFICIENT_SAMPLE").any()
+                else "EXPLORATORY_EVALUATION_ONLY"
+            )
+            player_minutes_description = (
+                f"{len(player_minutes_detail)} player-game forecasts; "
+                f"{player_minutes_detail['athlete_id'].nunique()} players and "
+                f"{player_minutes_detail['game_id'].nunique()} target games. "
+                + "; ".join(
+                    f"{row.baseline}: MAE={row.mae_minutes} min, "
+                    f"bias={row.bias_minutes} min"
+                    for row in player_minutes_summary.itertuples()
+                )
+                + ". Strict prior Eastern game-date cutoff excludes same-day/future "
+                "games; provider logs are not timestamped historical snapshots. "
+                "Exploratory only; no expected-minutes or injury adjustment."
+            )
+    except Exception as exc:
+        player_minutes_detail = pd.DataFrame()
+        player_minutes_summary = pd.DataFrame()
+        player_minutes_status = "ERROR"
+        player_minutes_description = f"Player-minute diagnostic failed closed: {str(exc)[:180]}"
+    status.append({
+        "feed": "Player-minute walk-forward diagnostics",
+        "status": player_minutes_status,
+        "rows": len(player_minutes_detail),
+        "detail": player_minutes_description,
     })
 
     try:

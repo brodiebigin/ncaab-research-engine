@@ -36,7 +36,7 @@ The new walk-forward process is now collecting the evidence required for a valid
 | Timestamped V1/V2 replay | Operational; accumulating eligible settled games | No performance conclusion until sample grows |
 | Probability calibration | Insufficient sample (prior archive: 22 observations per market) | No calibration claims or model-weight tuning |
 | Four Factors coverage | Partial (363 of 365 rated teams in latest source audit) | Missing teams remain unknown; V2 stays shadow-only |
-| Player availability | Sparse public coverage; player profiles are descriptive | No automatic injury point adjustment |
+| Player availability | Sparse public coverage; player profiles are descriptive; player-minute baseline evaluation is exploratory and not timestamped-as-of | No automatic injury point adjustment or expected-minutes use until source timing and out-of-sample performance are validated |
 | Travel/body-clock | Current slate has 21/21 games with both origins, destinations, and venue-local tips/timezones; PR #113 adds team-home-timezone tip-time history | No road/flight routing or projection adjustment; local-clock samples under five remain LOW_SAMPLE |
 | Venue/local tip | Latest production run geocoded 21/21 venues and resolved 21/21 venue timezones/local tip times | Exact venue pins are used only when a verified venue-ID override exists; otherwise city/town points remain proxies |
 | Coaching/tactical review | Manual, source-backed requirement | A projection row alone is not a completed handicap |
@@ -118,3 +118,10 @@ PR #111 now tries the sourced manual team point after both automatic exact-venue
 PR #110 fills two remaining D-I ID-only home venues without overriding usable schedule locations: Tennessee State's Gentry Complex (curated building point) and Hawaii's Bankoh Arena at Stan Sheriff Center (Honolulu Census city/county-subdivision point). Registered ESPN home venue IDs are preserved. Post-merge production validation is required to confirm both origin lookups.
 
 PR #110 is merged and its unit tests pass. The first post-merge production workflow was cancelled by concurrent-run handling, so Tennessee State and Hawaii origin coverage remains pending until a fresh daily run completes.
+
+
+## Exploratory player-minute evaluation — December 4, 2026
+
+The ESPN/SportsDataverse fallback can optionally expose validated per-game player logs after profile aggregation. The new diagnostic evaluates season-to-date mean minutes and last-five-game mean minutes on target games with at least three strictly prior Eastern game dates. DNP rows with zero minutes are retained, same-day and future games are excluded, and only player rows whose opponent team boxes show reciprocal final scores and opposite winner flags are admitted.
+
+This is not a production expected-minutes model: provider historical publication timestamps are unavailable, completely absent player rows cannot be evaluated, and the current diagnostic is not used for injury adjustments, projections, or official-card decisions. The report labels small samples insufficient and performs no parameter fitting.

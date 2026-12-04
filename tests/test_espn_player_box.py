@@ -85,6 +85,28 @@ def large_team_box():
     } for team_index in range(100)])
 
 
+def large_completed_team_box():
+    rows = []
+    for team_index in range(100):
+        home_id, away_id = team_index + 1, team_index + 101
+        game_id = f"game-{team_index}"
+        rows.extend([
+            {
+                "game_id": game_id, "season": 2027, "team_id": home_id,
+                "opponent_team_id": away_id, "field_goals_attempted": 25,
+                "free_throws_attempted": 10, "total_turnovers": 10,
+                "team_score": 70, "opponent_team_score": 65, "team_winner": True,
+            },
+            {
+                "game_id": game_id, "season": 2027, "team_id": away_id,
+                "opponent_team_id": home_id, "field_goals_attempted": 23,
+                "free_throws_attempted": 8, "total_turnovers": 11,
+                "team_score": 65, "opponent_team_score": 70, "team_winner": False,
+            },
+        ])
+    return pd.DataFrame(rows)
+
+
 class ESPNPlayerBoxTests(unittest.TestCase):
     def test_aggregates_minutes_share_usage_and_recent_role_context(self):
         clean = validate_player_box(
@@ -244,6 +266,45 @@ class ESPNPlayerBoxTests(unittest.TestCase):
         self.assertEqual(meta["usage_quality_counts"]["LOW_SAMPLE"], 500)
         self.assertTrue(profiles["usage"].isna().all())
         self.assertEqual(meta["source_updated_at_utc"], "2026-12-03T08:46:02+00:00")
+
+    def test_optional_return_includes_validated_player_game_logs(self):
+        frame = large_box()
+        buffer = BytesIO()
+        frame.to_parquet(buffer, index=False)
+        now = datetime(2026, 12, 4, 4, 30, tzinfo=timezone.utc)
+        player_release = {"assets": [{
+            "name": "player_box_2027.parquet",
+            "updated_at": "2026-12-03T08:46:48Z",
+            "browser_download_url": "https://example.test/player_box_2027.parquet",
+        }]}
+        team_buffer = BytesIO()
+        large_completed_team_box().to_parquet(team_buffer, index=False)
+        team_release = {"assets": [{
+            "name": "team_box_2027.parquet",
+            "updated_at": "2026-12-03T08:46:02Z",
+            "browser_download_url": "https://example.test/team_box_2027.parquet",
+        }]}
+
+        class PlayerResponse:
+            content = buffer.getvalue()
+            def raise_for_status(self):
+                return None
+        class TeamResponse:
+            content = team_buffer.getvalue()
+            def raise_for_status(self):
+                return None
+
+        with patch("collectors.espn_player_box.get_json", side_effect=[player_release, team_release]), patch(
+            "collectors.espn_player_box.SESSION.get", side_effect=[PlayerResponse(), TeamResponse()]
+        ):
+            profiles, meta, game_logs = fetch_player_profiles(
+                2027, now=now, max_age_hours=48, return_game_logs=True
+            )
+        self.assertEqual(len(profiles), 500)
+        self.assertEqual(len(game_logs), 500)
+        self.assertEqual(meta["completed_player_game_log_status"], "VERIFIED_COMPLETED_TEAM_BOX_PAIRS")
+        self.assertTrue({"game_id", "game_date", "athlete_id", "team_id", "minutes"}.issubset(game_logs.columns))
+        self.assertEqual(meta["profile_interpretation"], "SEASON_ROLE_CONTEXT_ONLY_NOT_EXPECTED_MINUTES_OR_INJURY_IMPACT")
 
     def test_team_four_factor_cache_reuses_fresh_same_season_source(self):
         with tempfile.TemporaryDirectory() as tmp:
