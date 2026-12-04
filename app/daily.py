@@ -44,8 +44,8 @@ from .backtest import (
     append_model_market_history, build_model_comparison,
 )
 from .calibration import (
-    build_calibration_diagnostics, build_walk_forward_calibration_evaluation,
-    combine_market_probability_periods,
+    build_calibration_diagnostics,
+    build_period_aware_walk_forward_calibration_evaluation,
 )
 from .clv import update_clv_all
 from .model_market_clv import build_model_market_clv
@@ -1862,10 +1862,9 @@ def main():
         REPORTS / "backtest_calibration_summary.csv", index=False
     )
     walk_forward_calibration_detail, walk_forward_calibration_summary = (
-        build_walk_forward_calibration_evaluation(
-            combine_market_probability_periods(
-                probability_results, first_half_probability_results
-            ),
+        build_period_aware_walk_forward_calibration_evaluation(
+            probability_results,
+            first_half_probability_results,
             minimum_training_observations=100,
         )
     )
