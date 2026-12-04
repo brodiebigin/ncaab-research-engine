@@ -74,3 +74,5 @@ PR #103 aligns ESPN result labels to sportsbook short team names and appends met
 - PR #103 corrected ESPN-vs-sportsbook short-name alignment. The next production run appended metadata-only name revisions, preserving original rows and scores; v2 now contains 58 observations across 29 events (two name revisions per event).
 - The latest report contains 6,496 archived H1 quote snapshots and 172 matched model-market outcomes across V1/V2 and four H1 markets.
 - Per model-market sample sizes are 21–22, below the 100-observation review threshold. Results remain diagnostic, uncalibrated, and ineligible for official-card authorization. No projection or V1/V2 promotion rule changed.
+
+PR #104 adds a fail-closed descriptive travel pipeline: current-season ESPN home-venue IDs, Census 2024 city internal points, great-circle distance proxies, and venue-local tip/timezone context. Actual driving/flight duration is intentionally not inferred, and no model adjustment is applied. A post-merge production run must verify real source coverage before this capability is considered operational.
