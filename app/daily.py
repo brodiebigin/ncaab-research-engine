@@ -21,7 +21,7 @@ from collectors.investigative_research import build_investigative_research
 from .decision_engine import build_decision_ledger
 from collectors.hoopsapi import fetch_games, normalize_odds, filter_odds_rows_to_date
 from collectors.odds_cache import load_same_day_odds
-from collectors.playbook import fetch_splits
+from collectors.playbook import fetch_splits, load_splits_cache, save_splits_cache
 from collectors.ncaa import fetch_day, normalize_scoreboard
 from collectors.espn_scoreboard import fetch_scoreboard, normalize_espn_scoreboard, is_complete_schedule_crosscheck
 from collectors.ncaa_season import fetch_season_results
@@ -828,23 +828,64 @@ def main():
     })
 
     playbook_key = os.getenv("PLAYBOOK_API_KEY", "")
+    playbook_cache_path = DATA / "raw" / "playbook_splits.json"
+    playbook_meta_path = DATA / "raw" / "playbook_splits_meta.json"
+    all_split_rows = []
+    split_rows = []
+    split_status = "MISSING KEY"
+    split_detail = "Optional free-tier API key not configured"
     if playbook_key:
-        try:
-            splits = fetch_splits(playbook_key)
-            all_split_rows = unwrap_splits(splits)
-            split_rows = filter_split_rows_to_date(all_split_rows, slate_date)
-            save_json(DATA / "raw" / "playbook_splits.json", splits)
-            save_csv(DATA / "market_signals.csv", split_rows)
-            split_status = "OK" if split_rows else "CHECK"
-            status.append({
-                "feed":"Playbook aggregate splits", "status":split_status,
-                "rows":len(split_rows),
-                "detail":f"Free-tier aggregate ticket and money percentages; filtered to {slate_date.isoformat()} Eastern slate date ({len(all_split_rows)} source rows, {len(split_rows)} retained); no individual wager-size data.",
-            })
-        except Exception as exc:
-            status.append({"feed":"Playbook aggregate splits","status":"ERROR","rows":0,"detail":str(exc)[:220]})
-    else:
-        status.append({"feed":"Playbook aggregate splits","status":"MISSING KEY","rows":0,"detail":"Optional free-tier API key not configured"})
+        cached_splits, cache_state, cache_age = load_splits_cache(
+            playbook_cache_path, playbook_meta_path, now=now, max_age_hours=6.0, stale_max_age_hours=168.0
+        )
+        cached_all_rows = unwrap_splits(cached_splits or [])
+        cached_target_rows = filter_split_rows_to_date(cached_all_rows, slate_date)
+        if cache_state == "FRESH" and cached_target_rows:
+            all_split_rows = cached_all_rows
+            split_rows = cached_target_rows
+            split_status = "CACHED"
+            split_detail = (
+                f"Reused Playbook aggregate split cache aged {cache_age:.1f}h; "
+                f"filtered to {slate_date.isoformat()} Eastern slate date "
+                f"({len(all_split_rows)} source rows, {len(split_rows)} retained); no individual wager-size data."
+            )
+        else:
+            try:
+                splits = fetch_splits(playbook_key)
+                all_split_rows = unwrap_splits(splits)
+                split_rows = filter_split_rows_to_date(all_split_rows, slate_date)
+                save_splits_cache(playbook_cache_path, playbook_meta_path, splits, now=now)
+                split_status = "OK" if split_rows else "CHECK"
+                split_detail = (
+                    f"Live free-tier aggregate ticket and money percentages; filtered to {slate_date.isoformat()} "
+                    f"Eastern slate date ({len(all_split_rows)} source rows, {len(split_rows)} retained); "
+                    "no individual wager-size data."
+                )
+            except Exception as exc:
+                stale_splits, stale_state, stale_age = load_splits_cache(
+                    playbook_cache_path, playbook_meta_path, now=now,
+                    max_age_hours=0.0, stale_max_age_hours=168.0,
+                )
+                stale_all_rows = unwrap_splits(stale_splits or [])
+                stale_target_rows = filter_split_rows_to_date(stale_all_rows, slate_date)
+                if stale_state == "STALE" and stale_target_rows:
+                    all_split_rows = stale_all_rows
+                    split_rows = stale_target_rows
+                    split_status = "STALE_CACHE_AFTER_ERROR"
+                    split_detail = (
+                        f"Live request failed ({str(exc)[:120]}); using same-slate cache aged {stale_age:.1f}h. "
+                        "Data is explicitly stale and aggregate only."
+                    )
+                else:
+                    split_status = "ERROR"
+                    split_detail = f"Live request failed ({str(exc)[:180]}); no usable same-slate cache."
+    save_csv(DATA / "market_signals.csv", split_rows)
+    status.append({
+        "feed": "Playbook aggregate splits",
+        "status": split_status,
+        "rows": len(split_rows),
+        "detail": split_detail,
+    })
 
     # Flag material divergence in either direction; this is aggregate market
     # share data, never evidence of an individual whale ticket.
