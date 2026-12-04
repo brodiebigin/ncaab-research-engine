@@ -248,3 +248,39 @@ class ModelTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+    def test_v2_uses_four_factors_and_reports_missing_data(self):
+        import pandas as pd
+        ratings = pd.DataFrame([
+            {"team": "Home U", "adjoe": 110, "adjde": 95, "adjt": 68},
+            {"team": "Away U", "adjoe": 105, "adjde": 100, "adjt": 66},
+        ])
+        lookup = build_team_lookup(ratings)
+        factors = {
+            _norm_team("Home U"): {
+                "efg_pct": 54.0, "efg_pct_def": 48.0, "ftr": .34,
+                "ftr_def": .28, "or_pct": 34.0, "dr_pct": 72.0,
+                "to_pct": 15.0, "to_pct_def": 21.0,
+            },
+            _norm_team("Away U"): {
+                "efg_pct": 48.0, "efg_pct_def": 53.0, "ftr": .27,
+                "ftr_def": .33, "or_pct": 27.0, "dr_pct": 66.0,
+                "to_pct": 20.0, "to_pct_def": 16.0,
+            },
+        }
+        without = project_game_v2("Home U", "Away U", lookup)
+        with_factors = project_game_v2("Home U", "Away U", lookup, factor_lookup=factors)
+        self.assertEqual(with_factors["v2_four_factor_status"], "APPLIED")
+        self.assertNotEqual(with_factors["v2_projected_margin_home"], without["v2_projected_margin_home"])
+        self.assertNotEqual(with_factors["v2_projected_total"], without["v2_projected_total"])
+        self.assertLessEqual(abs(with_factors["v2_home_four_factor_adjustment_per100"]), 4.0)
+        self.assertLessEqual(abs(with_factors["v2_away_four_factor_adjustment_per100"]), 4.0)
+
+        missing = project_game_v2("Home U", "Away U", lookup, factor_lookup={})
+        self.assertEqual(missing["v2_four_factor_status"], "UNAVAILABLE")
+        self.assertEqual(missing["v2_projected_margin_home"], without["v2_projected_margin_home"])
+        partial = project_game_v2("Home U", "Away U", lookup, factor_lookup={
+            _norm_team("Home U"): factors[_norm_team("Home U")]
+        })
+        self.assertEqual(partial["v2_four_factor_status"], "MISSING_TEAM_FACTORS")
