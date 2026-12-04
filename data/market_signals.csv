@@ -53,8 +53,8 @@ pbk_c29007e613ed3e046b82,2026-12-04T01:00:00Z,Howard Bison,Grambling St Tigers,P
 pbk_c29007e613ed3e046b82,2026-12-04T01:00:00Z,Howard Bison,Grambling St Tigers,Playbook API aggregate splits,moneyline,home,75.0,80.0,5.0,11,ordinary public split,False
 pbk_c29007e613ed3e046b82,2026-12-04T01:00:00Z,Howard Bison,Grambling St Tigers,Playbook API aggregate splits,total,over,60.0,63.0,3.0,10,ordinary public split,False
 pbk_c29007e613ed3e046b82,2026-12-04T01:00:00Z,Howard Bison,Grambling St Tigers,Playbook API aggregate splits,total,under,40.0,37.0,-3.0,10,ordinary public split,False
-pbk_6332e66d1998c5470685,2026-12-04T01:00:00Z,N Colorado Bears,Idaho Vandals,Playbook API aggregate splits,spread,away,55.0,42.0,-13.0,12,ordinary public split,False
-pbk_6332e66d1998c5470685,2026-12-04T01:00:00Z,N Colorado Bears,Idaho Vandals,Playbook API aggregate splits,spread,home,45.0,58.0,13.0,12,ordinary public split,False
+pbk_6332e66d1998c5470685,2026-12-04T01:00:00Z,N Colorado Bears,Idaho Vandals,Playbook API aggregate splits,spread,away,55.0,40.0,-15.0,12,aggregate ticket-share lead,False
+pbk_6332e66d1998c5470685,2026-12-04T01:00:00Z,N Colorado Bears,Idaho Vandals,Playbook API aggregate splits,spread,home,45.0,60.0,15.0,12,aggregate money-share lead,False
 pbk_6332e66d1998c5470685,2026-12-04T01:00:00Z,N Colorado Bears,Idaho Vandals,Playbook API aggregate splits,moneyline,away,52.0,31.0,-21.0,10,aggregate ticket-share lead,False
 pbk_6332e66d1998c5470685,2026-12-04T01:00:00Z,N Colorado Bears,Idaho Vandals,Playbook API aggregate splits,moneyline,home,48.0,69.0,21.0,10,aggregate money-share lead,False
 pbk_6332e66d1998c5470685,2026-12-04T01:00:00Z,N Colorado Bears,Idaho Vandals,Playbook API aggregate splits,total,over,64.0,73.0,9.0,12,ordinary public split,False
@@ -71,12 +71,12 @@ pbk_055fe3d0efd2a70b0078,2026-12-04T01:00:00Z,Northern Arizona Lumberjacks,Monta
 pbk_055fe3d0efd2a70b0078,2026-12-04T01:00:00Z,Northern Arizona Lumberjacks,Montana Grizzlies,Playbook API aggregate splits,moneyline,home,31.0,23.0,-8.0,13,ordinary public split,False
 pbk_055fe3d0efd2a70b0078,2026-12-04T01:00:00Z,Northern Arizona Lumberjacks,Montana Grizzlies,Playbook API aggregate splits,total,over,40.0,37.0,-3.0,12,ordinary public split,False
 pbk_055fe3d0efd2a70b0078,2026-12-04T01:00:00Z,Northern Arizona Lumberjacks,Montana Grizzlies,Playbook API aggregate splits,total,under,60.0,63.0,3.0,12,ordinary public split,False
-pbk_5dac07c86f37285358ec,2026-12-04T01:00:00Z,Nicholls St Colonels,UT Rio Grande Valley Vaqueros,Playbook API aggregate splits,spread,away,47.0,41.0,-6.0,10,ordinary public split,False
-pbk_5dac07c86f37285358ec,2026-12-04T01:00:00Z,Nicholls St Colonels,UT Rio Grande Valley Vaqueros,Playbook API aggregate splits,spread,home,53.0,59.0,6.0,10,ordinary public split,False
-pbk_5dac07c86f37285358ec,2026-12-04T01:00:00Z,Nicholls St Colonels,UT Rio Grande Valley Vaqueros,Playbook API aggregate splits,moneyline,away,60.0,65.0,5.0,11,ordinary public split,False
-pbk_5dac07c86f37285358ec,2026-12-04T01:00:00Z,Nicholls St Colonels,UT Rio Grande Valley Vaqueros,Playbook API aggregate splits,moneyline,home,40.0,35.0,-5.0,11,ordinary public split,False
-pbk_5dac07c86f37285358ec,2026-12-04T01:00:00Z,Nicholls St Colonels,UT Rio Grande Valley Vaqueros,Playbook API aggregate splits,total,over,54.0,58.0,4.0,10,ordinary public split,False
-pbk_5dac07c86f37285358ec,2026-12-04T01:00:00Z,Nicholls St Colonels,UT Rio Grande Valley Vaqueros,Playbook API aggregate splits,total,under,46.0,42.0,-4.0,10,ordinary public split,False
+pbk_5dac07c86f37285358ec,2026-12-04T01:00:00Z,Nicholls St Colonels,UT Rio Grande Valley Vaqueros,Playbook API aggregate splits,spread,away,51.0,57.0,6.0,10,ordinary public split,False
+pbk_5dac07c86f37285358ec,2026-12-04T01:00:00Z,Nicholls St Colonels,UT Rio Grande Valley Vaqueros,Playbook API aggregate splits,spread,home,49.0,43.0,-6.0,10,ordinary public split,False
+pbk_5dac07c86f37285358ec,2026-12-04T01:00:00Z,Nicholls St Colonels,UT Rio Grande Valley Vaqueros,Playbook API aggregate splits,moneyline,away,62.0,67.0,5.0,11,ordinary public split,False
+pbk_5dac07c86f37285358ec,2026-12-04T01:00:00Z,Nicholls St Colonels,UT Rio Grande Valley Vaqueros,Playbook API aggregate splits,moneyline,home,38.0,33.0,-5.0,11,ordinary public split,False
+pbk_5dac07c86f37285358ec,2026-12-04T01:00:00Z,Nicholls St Colonels,UT Rio Grande Valley Vaqueros,Playbook API aggregate splits,total,over,56.0,60.0,4.0,10,ordinary public split,False
+pbk_5dac07c86f37285358ec,2026-12-04T01:00:00Z,Nicholls St Colonels,UT Rio Grande Valley Vaqueros,Playbook API aggregate splits,total,under,44.0,40.0,-4.0,10,ordinary public split,False
 pbk_4984ab4ffc41f2551504,2026-12-04T01:00:00Z,North Dakota St Bison,UC Davis Aggies,Playbook API aggregate splits,spread,away,25.0,27.0,2.0,12,ordinary public split,False
 pbk_4984ab4ffc41f2551504,2026-12-04T01:00:00Z,North Dakota St Bison,UC Davis Aggies,Playbook API aggregate splits,spread,home,75.0,73.0,-2.0,12,ordinary public split,False
 pbk_4984ab4ffc41f2551504,2026-12-04T01:00:00Z,North Dakota St Bison,UC Davis Aggies,Playbook API aggregate splits,moneyline,away,19.0,12.0,-7.0,13,ordinary public split,False
