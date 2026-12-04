@@ -1118,7 +1118,7 @@ def main():
             "missing_team_names": "",
             "reason": "Both teams matched the ratings lookup",
         })
-        v2 = project_game_v2(g.get("home_team",""), g.get("away_team",""), lookup, neutral_site=neutral_site)
+        v2 = project_game_v2(g.get("home_team",""), g.get("away_team",""), lookup, neutral_site=neutral_site, factor_lookup=factors_lookup)
         if v2:
             p.update(v2)
         pregame_eligible = is_pregame_game(g, now)
