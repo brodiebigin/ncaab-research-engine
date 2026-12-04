@@ -104,9 +104,6 @@ class OddsCacheTests(unittest.TestCase):
             self.assertEqual(cached["rows"][0]["odds_format"], "decimal")
 
 
-if __name__ == "__main__":
-    unittest.main()
-
 
     def test_rate_limit_attempt_blocks_retries_for_six_hours(self):
         from collectors.odds_cache import load_odds_attempt, save_odds_attempt
@@ -140,3 +137,7 @@ if __name__ == "__main__":
             save_odds_attempt(path, now=now, status="OK")
             recent, _ = load_odds_attempt(path, now=now + timedelta(minutes=1))
             self.assertIsNone(recent)
+
+
+if __name__ == "__main__":
+    unittest.main()
