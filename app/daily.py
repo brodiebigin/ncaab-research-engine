@@ -46,6 +46,7 @@ from .clv import update_clv_all
 from .model_market_clv import build_model_market_clv
 from .feature_history import append_team_factor_snapshot
 from .ratings_history import append_ratings_snapshot, evaluate_ratings_history_backtest
+from .historical_factor_ablation import evaluate_historical_four_factor_ablation
 from collectors.player_minutes_backtest import evaluate_player_minutes_walk_forward
 
 # Opponents verified not to be NCAA Division I. Their ratings are intentionally
@@ -1610,6 +1611,30 @@ def main():
         [full_calibration_summary, h1_calibration_summary], ignore_index=True
     )
     REPORTS.mkdir(parents=True, exist_ok=True)
+    try:
+        historical_factor_rows, historical_factor_summary = evaluate_historical_four_factor_ablation(
+            backtest_rows, DATA / "espn_team_box_history.csv", season,
+            minimum_games=2,
+        )
+    except Exception as factor_replay_exc:
+        historical_factor_rows = pd.DataFrame()
+        historical_factor_summary = {
+            "status": "ERROR", "games": 0, "missing_factor_snapshots": 0,
+            "detail": str(factor_replay_exc)[:180],
+        }
+    historical_factor_rows.to_csv(REPORTS / "historical_four_factor_ablation.csv", index=False)
+    save_csv(REPORTS / "historical_four_factor_ablation_summary.csv", [historical_factor_summary])
+    status.append({
+        "feed": "Historical V2 Four-Factor feature ablation",
+        "status": historical_factor_summary.get("status", "NO_DATA"),
+        "rows": historical_factor_summary.get("games", 0),
+        "detail": (
+            f"Eligible games: {historical_factor_summary.get('games', 0)}; "
+            f"missing prior-to-tip factor snapshots: {historical_factor_summary.get('missing_factor_snapshots', 0)}. "
+            "Applies ESPN team-box Four Factors strictly before each game's tip to stored interaction-only V2 projections; "
+            "isolates the feature adjustment without reconstructing Torvik ratings or fitting parameters."
+        ),
+    })
     try:
         ratings_replay_rows, ratings_replay_summary = evaluate_ratings_history_backtest(
             DATA / "schedule_history.csv", DATA / "ratings_history.csv",
