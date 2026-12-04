@@ -3,3 +3,4 @@ requests>=2.32,<3
 python-dotenv>=1.0,<2
 tabulate>=0.9,<1
 pyarrow>=18,<25
+timezonefinder>=6.5,<8
