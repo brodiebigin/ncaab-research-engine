@@ -4,7 +4,10 @@ from pathlib import Path
 
 import pandas as pd
 
-from app.feature_history import append_team_factor_snapshot
+from app.feature_history import (
+    append_team_factor_snapshot,
+    select_team_factor_snapshot_asof,
+)
 
 
 class FeatureHistoryTests(unittest.TestCase):
@@ -65,6 +68,28 @@ class FeatureHistoryTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 append_team_factor_snapshot(path, 2027, "not-a-time", factors)
 
+
+
+    def test_asof_selection_uses_latest_snapshot_strictly_before_tip(self):
+        history = pd.DataFrame([
+            {"season": 2027, "team": "Team A", "observed_at_utc": "2026-12-03T14:00:00Z", "efg_pct": 50.0},
+            {"season": 2027, "team": "team a", "observed_at_utc": "2026-12-04T14:00:00Z", "efg_pct": 52.0},
+            {"season": 2027, "team": "Team A", "observed_at_utc": "2026-12-04T22:00:00Z", "efg_pct": 55.0},
+            {"season": 2026, "team": "Team A", "observed_at_utc": "2026-12-04T13:00:00Z", "efg_pct": 48.0},
+        ])
+        selected = select_team_factor_snapshot_asof(
+            history, " Team A ", 2027, "2026-12-04T22:00:00Z"
+        )
+        self.assertEqual(selected["efg_pct"], 52.0)
+        self.assertEqual(selected["observed_at_utc"], "2026-12-04T14:00:00Z")
+
+    def test_asof_selection_returns_none_when_no_prior_snapshot_exists(self):
+        history = pd.DataFrame([
+            {"season": 2027, "team": "Team A", "observed_at_utc": "2026-12-04T22:00:00Z", "efg_pct": 55.0},
+        ])
+        self.assertIsNone(select_team_factor_snapshot_asof(
+            history, "Team A", 2027, "2026-12-04T22:00:00Z"
+        ))
 
 if __name__ == "__main__":
     unittest.main()
