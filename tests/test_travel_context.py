@@ -287,16 +287,21 @@ class TravelContextTests(unittest.TestCase):
 
         payload = (
             "team_espn_id,team_name,home_venue_id,home_venue_name,city,state,latitude,longitude,geo_source,source_url,source_note\n"
-            "2634,Tennessee State,manual:2634,Gentry Complex,Nashville,TN,36.1691,-86.8294,MANUAL_CURATED_TEAM_HOME_VENUE_POINT,https://example.org/map,Verified building point\n"
+            "2634,Tennessee State,2113,Gentry Complex,Nashville,TN,36.1691,-86.8294,MANUAL_CURATED_TEAM_HOME_VENUE_POINT,https://example.org/map,Verified building point\n"
+            "62,Hawai'i,540,Bankoh Arena at Stan Sheriff Center,Honolulu,HI,,,MANUAL_CURATED_TEAM_HOME_VENUE_CITY_STATE,https://example.org/hawaii,Official home venue city\n"
         )
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "team_home_venue_overrides.csv"
             path.write_text(payload, encoding="utf-8")
             overrides = load_team_home_venue_overrides(path)
+        self.assertEqual(overrides["2634"]["home_venue_id"], "2113")
         self.assertEqual(overrides["2634"]["home_venue_name"], "Gentry Complex")
         self.assertEqual(overrides["2634"]["city"], "Nashville")
         self.assertEqual(overrides["2634"]["source"], "MANUAL_CURATED_TEAM_HOME_VENUE_POINT")
         self.assertIn("https://example.org/map", overrides["2634"]["geo_note"])
+        self.assertEqual(overrides["62"]["home_venue_id"], "540")
+        self.assertIsNone(overrides["62"]["latitude"])
+        self.assertIsNone(overrides["62"]["longitude"])
 
     def test_manual_team_home_override_resolves_missing_d1_origin(self):
         game = {
