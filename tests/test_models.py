@@ -257,7 +257,7 @@ class ModelTests(unittest.TestCase):
         lookup = build_team_lookup(ratings)
         factors = {
             _norm_team("Home U"): {
-                "efg_pct": 54.0, "efg_pct_def": 48.0, "ftr": .34,
+                "efg_pct": 52.0, "efg_pct_def": 48.0, "ftr": .34,
                 "ftr_def": .28, "or_pct": 34.0, "dr_pct": 72.0,
                 "to_pct": 15.0, "to_pct_def": 21.0,
             },
