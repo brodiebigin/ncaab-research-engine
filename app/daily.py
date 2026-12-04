@@ -1706,10 +1706,17 @@ def main():
         "detail": (
             f"Settled games: {torvik_archive_summary.get('settled_games_available', 0)}; "
             f"replayed: {torvik_archive_summary.get('games', 0)}; "
-            f"missing prior-day snapshots: {torvik_archive_summary.get('missing_snapshots', 0)}. "
+            f"missing prior-day snapshots or team ratings: {torvik_archive_summary.get('missing_snapshots', 0)}; "
+            f"unknown neutral-site games excluded: {torvik_archive_summary.get('unknown_neutral_site_excluded', 0)}. "
+            f"V2-minus-V1 margin MAE delta: {torvik_archive_summary.get('v2_minus_v1_margin_mae')} "
+            f"(95% CI {torvik_archive_summary.get('v2_minus_v1_margin_mae_ci95_low')} to "
+            f"{torvik_archive_summary.get('v2_minus_v1_margin_mae_ci95_high')}); "
+            f"V2-minus-V1 total MAE delta after matching HCA convention: "
+            f"{torvik_archive_summary.get('v2_minus_v1_hca_neutral_total_mae')} "
+            f"(95% CI {torvik_archive_summary.get('v2_minus_v1_hca_neutral_total_mae_ci95_low')} to "
+            f"{torvik_archive_summary.get('v2_minus_v1_hca_neutral_total_mae_ci95_high')}). "
             "Uses only the previous Eastern calendar day's post-game Torvik ratings snapshot; "
-            "V2 is interaction-only because daily Four Factors are not in this archive; "
-            "no fitting or betting ROI claims."
+            "Four-Factor adjustments are excluded from this replay; no fitting or betting ROI claims."
         ),
     })
 
