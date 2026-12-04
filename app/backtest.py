@@ -14,6 +14,7 @@ V2_FIELDS = (
     "v2_home_four_factor_adjustment_per100",
     "v2_away_four_factor_adjustment_per100",
     "v2_four_factor_status",
+    "v2_four_factor_source",
     "v2_model",
 )
 
