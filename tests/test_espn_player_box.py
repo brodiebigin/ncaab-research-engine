@@ -82,6 +82,7 @@ class ESPNPlayerBoxTests(unittest.TestCase):
         self.assertEqual(star["avg_minutes"], 40.0)
         self.assertEqual(star["min_pct"], 20.0)
         self.assertAlmostEqual(star["usage"], 33.33, places=2)
+        self.assertEqual(star["usage_method"], "BOX_SCORE_ESTIMATE")
         self.assertEqual(star["recent_5g_games"], 2)
         self.assertEqual(star["recent_5g_avg_minutes"], 40.0)
         self.assertEqual(star["e_fg"], 60.0)
