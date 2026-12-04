@@ -188,9 +188,22 @@ def build_player_profiles(frame: pd.DataFrame, team_box_frame: pd.DataFrame) -> 
         fta = totals.get("free_throws_attempted", 0.0)
         points = totals.get("points", 0.0)
         usage_denominator = float(group["usage_denominator"].sum())
-        usage = (
+        usage_raw = (
             100.0 * float(group["usage_numerator"].sum()) / usage_denominator
             if usage_denominator > 0 else None
+        )
+        if usage_raw is None:
+            usage_quality = "UNAVAILABLE"
+        elif usage_raw < 0 or usage_raw > 100:
+            usage_quality = "OUT_OF_RANGE"
+        elif games < 2 or player_minutes < 40:
+            usage_quality = "LOW_SAMPLE"
+        else:
+            usage_quality = "VALID"
+        usage = usage_raw if usage_quality == "VALID" else None
+        uses_per40 = (
+            40.0 * float(group["player_uses"].sum()) / player_minutes
+            if player_minutes > 0 else None
         )
         efg = 100.0 * (fgm + 0.5 * tpm) / fga if fga > 0 else None
         ts_denominator = 2.0 * (fga + 0.44 * fta)
@@ -214,6 +227,9 @@ def build_player_profiles(frame: pd.DataFrame, team_box_frame: pd.DataFrame) -> 
             "recent_5g_games": int(len(recent)),
             "min_pct": round(100.0 * player_minutes / team_minutes, 2) if team_minutes > 0 else None,
             "usage": round(usage, 2) if usage is not None else None,
+            "usage_raw": round(usage_raw, 2) if usage_raw is not None else None,
+            "usage_quality": usage_quality,
+            "uses_per40": round(uses_per40, 2) if uses_per40 is not None else None,
             "usage_method": "BOX_SCORE_ESTIMATE_TEAM_TOTALS",
             "o_rtg": None,
             "bpm": None,
@@ -241,7 +257,7 @@ def build_player_profiles(frame: pd.DataFrame, team_box_frame: pd.DataFrame) -> 
 
 def validate_player_profiles(frame: pd.DataFrame, season: int, minimum_rows: int = 300) -> pd.DataFrame:
     clean = frame.copy()
-    required = {"player_name", "team", "player_id", "team_id", "season", "games", "min_pct", "usage"}
+    required = {"player_name", "team", "player_id", "team_id", "season", "games", "min_pct", "usage", "uses_per40", "usage_quality"}
     missing = required - set(clean.columns)
     if missing:
         raise ValueError(f"ESPN player-profile cache missing fields: {sorted(missing)}")
@@ -252,14 +268,18 @@ def validate_player_profiles(frame: pd.DataFrame, season: int, minimum_rows: int
     clean["games"] = pd.to_numeric(clean["games"], errors="coerce")
     clean["min_pct"] = pd.to_numeric(clean["min_pct"], errors="coerce")
     clean["usage"] = pd.to_numeric(clean["usage"], errors="coerce")
-    if clean["games"].isna().any() or clean["min_pct"].isna().any():
-        raise ValueError("ESPN player-profile cache missing games/minutes share")
+    clean["uses_per40"] = pd.to_numeric(clean["uses_per40"], errors="coerce")
+    if clean["games"].isna().any() or clean["games"].le(0).any() or clean["min_pct"].isna().any():
+        raise ValueError("ESPN player-profile cache missing valid games/minutes share")
     if clean["min_pct"].lt(0).any() or clean["min_pct"].gt(100).any():
         raise ValueError("ESPN player-profile minutes share outside 0-100")
-    if clean["usage"].notna().mean() < 0.80:
-        raise ValueError("ESPN player-profile usage coverage below 80 percent")
+    if clean["uses_per40"].notna().mean() < 0.80 or clean["uses_per40"].dropna().lt(0).any():
+        raise ValueError("ESPN player-profile uses-per-40 coverage or values invalid")
     if clean["usage"].dropna().lt(0).any() or clean["usage"].dropna().gt(100).any():
-        raise ValueError("ESPN player-profile usage outside 0-100")
+        raise ValueError("ESPN validated usage percentage outside 0-100")
+    allowed_quality = {"VALID", "LOW_SAMPLE", "OUT_OF_RANGE", "UNAVAILABLE"}
+    if not set(clean["usage_quality"].dropna().astype(str)).issubset(allowed_quality):
+        raise ValueError("ESPN player-profile usage quality label invalid")
     if clean.duplicated(["player_id", "team_id"]).any():
         raise ValueError("ESPN player-profile contains duplicate player/team rows")
     return clean.reset_index(drop=True)
@@ -304,6 +324,9 @@ def fetch_player_profiles(season: int, now: datetime | None = None, max_age_hour
     )
     team_box_match_rate = len(matched_team_games) / max(1, len(team_game_keys))
     profiles = validate_player_profiles(build_player_profiles(clean, team_box), season)
+    usage_quality_counts = {
+        str(key): int(value) for key, value in profiles["usage_quality"].value_counts(dropna=False).items()
+    }
     meta = {
         "season": int(season),
         "fetched_at_utc": current.isoformat(),
@@ -320,6 +343,7 @@ def fetch_player_profiles(season: int, now: datetime | None = None, max_age_hour
         "attribution": ATTRIBUTION,
         "source_rows": int(len(clean)),
         "profile_rows": int(len(profiles)),
+        "usage_quality_counts": usage_quality_counts,
         "player_box_asset_size_bytes": int(len(player_response.content)),
         "team_box_asset_size_bytes": int(len(team_response.content)),
         "asset_updated_at_utc": player_updated.isoformat(),
