@@ -1,5 +1,5 @@
 """Persist snapshots and calculate observed changes between engine runs."""
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 import pandas as pd
 
@@ -11,9 +11,9 @@ def _minutes_between(previous, current):
         a = datetime.fromisoformat(str(previous).replace("Z", "+00:00"))
         b = datetime.fromisoformat(str(current).replace("Z", "+00:00"))
         if a.tzinfo is None:
-            a = a.replace(tzinfo=__import__("datetime").timezone.utc)
+            a = a.replace(tzinfo=timezone.utc)
         if b.tzinfo is None:
-            b = b.replace(tzinfo=__import__("datetime").timezone.utc)
+            b = b.replace(tzinfo=timezone.utc)
         return round((b - a).total_seconds() / 60.0, 2)
     except (TypeError, ValueError, OverflowError):
         return None
