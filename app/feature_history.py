@@ -79,7 +79,7 @@ def select_team_factor_snapshot_asof(
     team_key = " ".join(str(team).strip().casefold().split())
     candidates = history.copy()
     candidates["_team_key"] = candidates["team"].astype(str).str.strip().str.casefold().str.replace(
-        r"\\s+", " ", regex=True
+        r"\s+", " ", regex=True
     )
     candidates["_observed"] = pd.to_datetime(
         candidates["observed_at_utc"], utc=True, errors="coerce"
