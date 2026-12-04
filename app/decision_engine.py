@@ -87,6 +87,8 @@ def build_decision_ledger(evaluations, research_rows, projections, as_of_utc=Non
                 blockers.append("No matched alert is not proof of full player availability")
             if dossier.get("qualitative_research_status") != "COMPLETE_SOURCE_BACKED_REVIEW":
                 blockers.append("Investigative dossier is partial, not a completed handicap")
+            if dossier.get("four_factors_source") in (None, "", "NOT_AVAILABLE"):
+                blockers.append("Team Four Factors profile unavailable; matchup style review is incomplete")
         if age_minutes is None:
             blockers.append("Market capture timestamp unavailable; freshness cannot be verified")
         elif age_minutes < -5:
@@ -133,6 +135,7 @@ def build_decision_ledger(evaluations, research_rows, projections, as_of_utc=Non
             "blocker_count": len(blockers),
             "decision_blockers": " | ".join(blockers),
             "research_status": dossier.get("qualitative_research_status", "NO_DOSSIER"),
+            "four_factors_status": dossier.get("four_factors_interpretation", "UNKNOWN_NO_DOSSIER"),
             "availability_status": "ALERTS_PRESENT_REQUIRES_PLAYER_IMPACT_REVIEW" if dossier.get("availability_alert_count") else "UNVERIFIED_NOT_ALL_CLEAR",
             "v2_margin": proj.get("v2_projected_margin_home"),
             "v1_margin": proj.get("projected_margin_home"),
