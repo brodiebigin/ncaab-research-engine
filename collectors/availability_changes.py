@@ -40,6 +40,8 @@ def fetch_availability_changes():
         team_name = identity.group("team").strip() if identity else ""
         status_text = identity.group("status").strip() if identity else ""
         link = (item.findtext("link", default="") or "").strip()
+        game_date_match = re.search(r"/games/(\d{4}-\d{2}-\d{2})-", link)
+        source_game_date = game_date_match.group(1) if game_date_match else ""
         pub_date = (item.findtext("pubDate", default="") or "").strip()
         if not title and not description:
             continue
@@ -81,6 +83,7 @@ def fetch_availability_changes():
             "player": player_name,
             "team": team_name,
             "status": status_text,
+            "source_game_date": source_game_date,
             "details": description,
             "raw_text": combined,
             "source_class": "unofficial_secondary_note" if unofficial else "conference_report_change_unverified",
