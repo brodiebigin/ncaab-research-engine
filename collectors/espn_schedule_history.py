@@ -170,14 +170,19 @@ def enrich_schedule_with_espn_venue(schedule_rows, espn_rows):
     neutral_true = 0
     neutral_false = 0
     neutral_unknown = 0
+    settled_games = 0
     for source in schedule_rows or []:
         row = dict(source)
+        is_settled = "final" in str(row.get("status", "")).lower()
+        if is_settled:
+            settled_games += 1
         date_key = _date_key(row.get("date"))
         pair = _pair_key(row)
         matches = by_key.get((date_key, pair), []) if date_key and pair else []
         if len(matches) == 1:
             other = matches[0]
-            matched += 1
+            if is_settled:
+                matched += 1
             for field in VENUE_FIELDS:
                 value = other.get(field)
                 if field == "neutral_site":
@@ -187,20 +192,23 @@ def enrich_schedule_with_espn_venue(schedule_rows, espn_rows):
                     row[field] = value
             row["venue_metadata_source"] = "ESPN historical scoreboard"
         elif len(matches) > 1:
-            ambiguous += 1
+            if is_settled:
+                ambiguous += 1
             row["venue_metadata_source"] = "AMBIGUOUS_ESPN_MATCH"
         else:
             row["venue_metadata_source"] = row.get("venue_metadata_source") or "UNAVAILABLE"
-        neutral = _bool_or_none(row.get("neutral_site"))
-        if neutral is True:
-            neutral_true += 1
-        elif neutral is False:
-            neutral_false += 1
-        else:
-            neutral_unknown += 1
+        if is_settled:
+            neutral = _bool_or_none(row.get("neutral_site"))
+            if neutral is True:
+                neutral_true += 1
+            elif neutral is False:
+                neutral_false += 1
+            else:
+                neutral_unknown += 1
         enriched.append(row)
     summary = {
-        "games": len(enriched),
+        "games": settled_games,
+        "schedule_rows_total": len(enriched),
         "espn_match_games": matched,
         "ambiguous_games": ambiguous,
         "neutral_site_true": neutral_true,
