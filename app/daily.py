@@ -1446,9 +1446,12 @@ def main():
             "detail": (
                 f"{travel_meta.get('games_with_both_team_origins', 0)} games with both team origins; "
                 f"{travel_meta.get('games_with_destination_geocode', 0)} destination geocodes; "
-                f"{travel_meta.get('team_home_venues_matched', 0)} team home venues mapped. "
-                "Great-circle city-centroid proxies only; local tip/timezone shown when available; "
-                "actual road/flight duration unavailable; no projection adjustment."
+                f"{travel_meta.get('team_home_venues_matched', 0)} team home venues mapped; "
+                f"{travel_meta.get('curated_place_points', 0)} curated place points and "
+                f"{travel_meta.get('exact_venue_overrides', 0)} exact venue pins loaded. "
+                "Great-circle distances between verified venue pins or city internal points; "
+                "local tip/timezone shown when available; actual road/flight duration unavailable; "
+                "no projection adjustment."
             ),
         })
     except Exception as exc:
