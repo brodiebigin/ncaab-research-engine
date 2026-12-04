@@ -23,11 +23,11 @@ Automated NCAA Division I men's basketball research pipeline.
 - ESPN public injury endpoint output when available; its coverage is sparse and an empty feed is not confirmation of player availability.
 - Tip-Off Status public RSS availability-change monitor for selected conferences; unofficial notes are labeled, source links/timestamps are retained, and alerts are not automatically applied to player projections.
 - Aggregate ticket-share vs money-share divergence watch.
-- Game-by-game investigative research dossier: NCAA season-to-date game logs, archived rest-day and tip-time results, current-season comparable-opponent style summaries, matched availability alerts, matchup efficiency context, and explicit unknowns for travel and tactical research.
+- Game-by-game investigative research dossier: NCAA season-to-date game logs, archived rest-day and tip-time results, current-season comparable-opponent style summaries, matched availability alerts, matchup efficiency context, and explicit unknowns for travel and tactical research.\n- Integrated V1-first decision ledger: market-level research queue, price freshness checks, model/market disagreement flags, evidence blockers, and explicit prohibition on promoting uncalibrated raw EV into official picks.
 - Separate official, B-tier, user-placed, whale-signal and performance ledgers.
 - Automatic grading when final scores are supplied by the NCAA scoreboard.
 
-## Qualitative handicapping standard
+## Integrated research and decision operation\nThe decision ledger is a research-prioritization layer, not a betting-card generator. It keeps V1 as the protected baseline, treats V2 as diagnostic, and reports why a market is blocked (uncalibrated probabilities, incomplete player/tactical review, unknown travel/venue context, stale or untimestamped price, or model/market disagreement). It does not convert subjective research into point adjustments. Full factor coverage, evidence provenance, and promotion rules are documented in [the evidence and decision architecture](research/evidence_and_decision_architecture.md).\n\n## Qualitative handicapping standard
 The daily engine's situational CSV is supporting evidence, not a completed qualitative handicap. Every matchup must still receive source-backed review of availability and player impact, travel/rest/local tip time, current-season comparable opponents, coaching/tactical interaction, venue/schedule context, and market behavior. Follow [the required qualitative research protocol](research/qualitative_research_protocol.md). Unknowns remain unknown; qualitative observations do not change model weights without out-of-sample evidence.
 
 ## Important limits
@@ -52,4 +52,4 @@ https://github.com/brodiebigin/ncaab-research-engine/settings/secrets/actions
     python -m app.daily
     python -m unittest discover -s tests
 
-Daily report: reports/generated/daily_report.md
+Daily report: reports/generated/daily_report.md\nDecision queue: reports/generated/decision_ledger.csv
