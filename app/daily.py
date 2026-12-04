@@ -1869,7 +1869,7 @@ def main():
         "status": calibration_status,
         "rows": int(calibration_summary["observations"].sum()) if not calibration_summary.empty else 0,
         "detail": (
-            "Fixed-width reliability bins, calibration-in-the-large, weighted ECE, and maximum bin gap; "
+            "Fixed-width reliability bins, calibration-in-the-large, diagnostic logistic slope/intercept (only when sufficiently sampled), weighted ECE, and maximum bin gap; "
             "pushes and invalid probabilities are excluded. Empty/small bins are explicitly flagged. "
             "Descriptive only: no calibration map is fitted or applied and no model promotion is authorized."
         ),
