@@ -161,14 +161,15 @@ def validate_team_box(
 
 def build_team_four_factors(
     frame: pd.DataFrame, season: int, as_of: datetime | None = None,
-    minimum_games: int = 2,
+    minimum_games: int = 2, exclude_same_eastern_day: bool = False,
 ) -> pd.DataFrame:
     """Derive season-to-date Four Factors from completed ESPN team boxes.
 
-    Only completed, paired team-game rows with a timestamp strictly before the
-    as-of time are used. Opponent rows supply defensive factors; unpaired
-    opponents are excluded. Daily orchestration separately restricts the output
-    to teams in the validated Division I ratings universe.
+    Only completed, paired team-game rows strictly before the as-of time are
+    used. For historical pregame replay, set exclude_same_eastern_day=True:
+    ESPN stores game start time, not final-box publication time, so same-day
+    completed games may have finished after the target tip. Opponent rows
+    supply defensive factors; unpaired opponents are excluded.
     """
     if minimum_games < 1:
         raise ValueError("minimum_games must be positive")
@@ -191,6 +192,10 @@ def build_team_four_factors(
         & clean["opponent_team_score"].gt(0)
         & clean["team_winner"].notna()
     ].copy()
+    if exclude_same_eastern_day:
+        as_of_eastern_date = pd.Timestamp(current).tz_convert("America/New_York").date()
+        game_eastern_dates = clean["game_date_time"].dt.tz_convert("America/New_York").dt.date
+        clean = clean[game_eastern_dates < as_of_eastern_date].copy()
     if clean.empty:
         raise ValueError("No completed ESPN team boxes strictly before the requested as-of time")
 

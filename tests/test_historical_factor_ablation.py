@@ -40,10 +40,10 @@ class HistoricalFactorAblationTests(unittest.TestCase):
                      80, 72, True, 26, 60, 7, 16, 9, 19, 14),
             team_row("g2", "2026-12-02T22:00:00Z", "O2", "A", "Opponent Two",
                      72, 80, False, 25, 60, 6, 20, 9, 20, 12),
-            # This later game must not influence the 12/03 6 PM ET projection.
-            team_row("g3", "2026-12-04T01:00:00Z", "H", "O2", "Home U",
+            # This 3 PM ET game may finish after the target 6 PM ET tip; exclude the entire date.
+            team_row("g3", "2026-12-03T20:00:00Z", "H", "O2", "Home U",
                      100, 60, True, 35, 60, 10, 20, 12, 20, 8),
-            team_row("g3", "2026-12-04T01:00:00Z", "O2", "H", "Opponent Two",
+            team_row("g3", "2026-12-03T20:00:00Z", "O2", "H", "Opponent Two",
                      60, 100, False, 20, 60, 4, 15, 7, 18, 18),
         ]
         backtest = pd.DataFrame([{
@@ -76,6 +76,8 @@ class HistoricalFactorAblationTests(unittest.TestCase):
         self.assertEqual(rows.iloc[0]["away_factor_games"], 1)
         self.assertNotEqual(rows.iloc[0]["home_factor_adjustment_per100"], 0.0)
         self.assertTrue(pd.notna(rows.iloc[0]["v2_four_factor_projected_total"]))
+        self.assertEqual(summary["snapshot_policy"], "prior_eastern_calendar_day_only")
+        self.assertTrue(summary["same_day_games_excluded"])
         self.assertFalse(summary["parameter_fitting"])
         self.assertFalse(summary["betting_roi_claimed"])
 
