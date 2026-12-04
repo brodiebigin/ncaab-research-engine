@@ -4,7 +4,10 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from app.daily import unwrap_splits
-from collectors.playbook import load_splits_cache, save_splits_cache
+from collectors.playbook import (
+    load_splits_cache, save_splits_cache, load_splits_attempt,
+    save_splits_attempt, sanitize_splits_error,
+)
 
 
 class PlaybookSplitTests(unittest.TestCase):
@@ -86,6 +89,31 @@ class PlaybookSplitTests(unittest.TestCase):
             )
             self.assertIsNone(payload)
             self.assertEqual(state, "INVALID")
+
+    def test_playbook_error_redaction_and_retry_cooldown(self):
+        error = "429 https://api.playbook-api.com/v1/splits?league=NCAAB&api_key=secret-value"
+        safe = sanitize_splits_error(error)
+        self.assertNotIn("secret-value", safe)
+        self.assertIn("api_key=[REDACTED]", safe)
+
+        now = datetime(2026, 12, 4, 12, 0, tzinfo=timezone.utc)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "attempt.json"
+            save_splits_attempt(path, now=now, status="ERROR", error=error)
+            recent, age = load_splits_attempt(
+                path, now=datetime(2026, 12, 4, 17, 0, tzinfo=timezone.utc),
+                cooldown_hours=6,
+            )
+            self.assertEqual(recent["status"], "ERROR")
+            self.assertEqual(age, 5.0)
+            self.assertNotIn("secret-value", recent["error"])
+
+            expired, age = load_splits_attempt(
+                path, now=datetime(2026, 12, 4, 19, 0, tzinfo=timezone.utc),
+                cooldown_hours=6,
+            )
+            self.assertIsNone(expired)
+            self.assertEqual(age, 7.0)
 
     def test_playbook_cache_fresh_stale_future_and_expired_states(self):
         now = datetime(2026, 12, 4, 12, 0, tzinfo=timezone.utc)
