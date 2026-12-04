@@ -78,15 +78,29 @@ def fetch_odds(api_key, target_date, timezone_name="America/New_York"):
     zone = ZoneInfo(timezone_name)
     start = datetime.combine(target_date, time.min, tzinfo=zone)
     end = datetime.combine(target_date, time.max, tzinfo=zone)
-    payload = get_json(
-        f"{BASE}/sports/{SPORT}/odds",
-        params={
-            "apiKey": api_key, "regions": "us", "markets": ",".join(MARKETS),
-            "oddsFormat": "american", "dateFormat": "iso",
-            "commenceTimeFrom": start.astimezone(timezone.utc).isoformat(),
-            "commenceTimeTo": end.astimezone(timezone.utc).isoformat(),
-        },
-    )
+    try:
+        payload = get_json(
+            f"{BASE}/sports/{SPORT}/odds",
+            params={
+                "apiKey": api_key, "regions": "us", "markets": ",".join(MARKETS),
+                "oddsFormat": "american", "dateFormat": "iso",
+                "commenceTimeFrom": start.astimezone(timezone.utc).isoformat(),
+                "commenceTimeTo": end.astimezone(timezone.utc).isoformat(),
+            },
+        )
+    except Exception as exc:
+        # HTTP client exceptions include the complete request URL, including
+        # apiKey query parameters. Never propagate that URL into report metadata.
+        response = getattr(exc, "response", None)
+        status_code = getattr(response, "status_code", None)
+        if status_code:
+            raise RuntimeError(
+                f"The Odds API request failed with HTTP {status_code}; "
+                "request URL and credentials were redacted."
+            ) from None
+        raise RuntimeError(
+            "The Odds API request failed; request URL and credentials were redacted."
+        ) from None
     if not isinstance(payload, list):
         raise ValueError("The Odds API returned a non-list event payload")
     rows = normalize_events(payload)
