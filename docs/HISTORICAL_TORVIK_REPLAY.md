@@ -23,7 +23,10 @@ workflow can reuse it if the upstream source is temporarily unavailable.
 Historical games are joined to ESPN venue metadata by Eastern date and unordered
 team pair. Home/away orientation and scores are aligned to ESPN when the source
 orientations differ. Unknown neutral-site status is excluded rather than treated
-as a home game.
+as a home game. If the NCAA feed rolls a tip just after midnight to 12:00 AM ET on the next
+date while ESPN reports 11:59 PM ET on the prior date, the join permits an
+adjacent date only when the displayed ET tip times are within two hours; other
+cross-date matches remain unmatched.
 
 The schedule's game date is interpreted in America/New_York if it contains a
 timezone-aware timestamp. Team identity is normalized using the same alias
@@ -39,6 +42,7 @@ collisions fail the replay rather than silently selecting a team.
 - No parameters are fit on the replay outcomes.
 - V1 and V2 do not use identical home-court treatment for totals. The report therefore includes an apples-to-apples control that subtracts V1's home-court offset from non-neutral totals before evaluating the V2 interaction effect.
 - A separate walk-forward HCA diagnostic estimates the prior-date median residual gap between non-neutral and neutral games, shrinks it toward zero using prior sample counts, caps it at +/-5 points, and applies it only to non-neutral games. Same-day outcomes never enter the adjustment; this experiment does not alter production V1 or V2.
+- A second evaluation-only overlay fits actual margin on projected margin using only prior Eastern dates, requires at least 100 prior games, blends the fitted line 50% toward the identity line, and caps each prediction adjustment at +/-5 points. It is reported separately for V1 and V2 and does not change production projections.
 - The output is an evaluation dataset, not a betting ROI or edge claim.
 - A sample below 100 games is labeled `INSUFFICIENT_SAMPLE`; even a larger
   sample is not a substitute for chronological multi-season validation.
