@@ -929,7 +929,7 @@ def main():
                     extract_first_half_scores_from_scoreboard(scoreboard_payload)
                 )
         archive_result = append_first_half_results(
-            DATA / "first_half_history.csv", first_half_rows, now.isoformat()
+            DATA / "first_half_history_v2.csv", first_half_rows, now.isoformat()
         )
         status.append({
             "feed": "ESPN first-half results archive",
@@ -939,9 +939,9 @@ def main():
             ),
             "rows": archive_result["appended"],
             "detail": (
-                f"Appended {archive_result['appended']} new score observations; "
+                f"Appended {archive_result['appended']} verified period-1 halftime observations; "
                 f"{archive_result['total_observations']} total observations. "
-                "Only completed games with explicit periods 1 and 2 for both teams "
+                "Only completed games with explicit periods 1 and 2 for both teams; period 1 alone is the halftime score. "
                 "are archived; identical repeats are ignored and score corrections "
                 "are retained as new observations."
             ),
@@ -1445,7 +1445,7 @@ def main():
     )
     first_half_probability_results, first_half_probability_summary = (
         evaluate_first_half_market_probability_history(
-            DATA / "model_market_history.csv", DATA / "first_half_history.csv"
+            DATA / "model_market_history.csv", DATA / "first_half_history_v2.csv"
         )
     )
     REPORTS.mkdir(parents=True, exist_ok=True)
