@@ -160,6 +160,40 @@ def build_decision_ledger(evaluations, research_rows, projections, as_of_utc=Non
             screen = "RESEARCH_PRIORITY"
         else:
             screen = "LOW_EDGE_WATCH"
+        # Candidate discovery is deliberately less restrictive than official approval.
+        # A credible positive raw-EV screen remains visible when optional evidence is missing;
+        # price freshness, projection eligibility, negative EV, and major disagreement
+        # still determine whether it is a B-tier research candidate or a watchlist item.
+        if ev is None or ev <= 0:
+            candidate_tier = "PASS"
+            candidate_reason = "No positive model-screen EV."
+        elif market.get("market_gap_review") or (gap is not None and gap >= 12):
+            candidate_tier = "DISAGREEMENT_REVIEW"
+            candidate_reason = "Large model/market disagreement needs independent explanation."
+        elif not proj or str(proj.get("pregame_eligible", True)).lower() not in ("true", "1", "yes"):
+            candidate_tier = "PASS"
+            candidate_reason = "No eligible pregame projection."
+        elif age_minutes is None or age_minutes < -5 or age_minutes > 45 or "STALE_OR_FUTURE_TIMESTAMP" in quality_flags or "UNKNOWN_TIMESTAMP" in quality_flags:
+            candidate_tier = "WATCHLIST_REPRICE_REQUIRED"
+            candidate_reason = "Potential model edge retained, but executable price freshness is unverified."
+        elif ev >= 0.03:
+            candidate_tier = "B_TIER_RESEARCH"
+            candidate_reason = "Positive raw-EV candidate; complete the listed research gaps and independently verify the price before any wager."
+        else:
+            candidate_tier = "WATCHLIST_LOW_EDGE"
+            candidate_reason = "Positive but below the 3% raw-EV research-priority threshold."
+
+        soft_gap_markers = (
+            "Player availability", "No matched alert", "not proof of full player availability",
+            "Venue and local tip-time", "Travel route/time-zone", "Investigative dossier",
+            "Four Factors profile unavailable", "exact player-season profile match",
+            "stale cache; refresh before relying on role context",
+            "Fewer than two fresh books", "Wide price dispersion",
+            "outlier versus the fresh cross-book sample",
+            "Cross-book quote-quality evidence did not match",
+        )
+        research_gaps = [item for item in blockers if any(marker.lower() in item.lower() for marker in soft_gap_markers)]
+
         output.append({
             "game_id": game_id,
             "schedule_game_id": schedule_game_id or None,
@@ -192,6 +226,9 @@ def build_decision_ledger(evaluations, research_rows, projections, as_of_utc=Non
             "raw_model_ev_per_unit": ev,
             "model_market_gap_points": gap,
             "screen_status": screen,
+            "candidate_tier": candidate_tier,
+            "candidate_tier_reason": candidate_reason,
+            "research_gaps": " | ".join(research_gaps),
             "decision_tier": "NOT_ELIGIBLE_FOR_OFFICIAL_CARD",
             "decision_confidence": "NOT_RATED_UNCALIBRATED",
             "official_bet_authorized": False,
@@ -211,11 +248,64 @@ def build_decision_ledger(evaluations, research_rows, projections, as_of_utc=Non
             "v2_is_diagnostic_only": True,
         })
 
-    # Stable research queue: disagreement first, then positive raw EV. This is
-    # workload prioritization, not a probability ranking or betting card.
+    # Preserve pregame projections even when the odds provider returned no usable
+    # market quote. These are explicitly unpriced watchlist rows, never EV claims.
+    represented_pairs = {_pair_key(row) for row in output if _pair_key(row)}
+    represented_ids = {_game_key(row) for row in output}
+    for proj in projections or []:
+        if str(proj.get("pregame_eligible", True)).lower() not in ("true", "1", "yes"):
+            continue
+        pair = _pair_key(proj)
+        game_id = _game_key(proj)
+        if game_id in represented_ids or (pair and pair in represented_pairs):
+            continue
+        output.append({
+            "game_id": game_id,
+            "schedule_game_id": game_id or None,
+            "date": proj.get("date"),
+            "home_team": proj.get("home_team"),
+            "away_team": proj.get("away_team"),
+            "model_version": "original_baseline_v1",
+            "book": None, "period": None, "market": None, "side": None,
+            "line": None, "odds": None, "captured_at": None,
+            "market_age_minutes": None, "market_timestamp_basis": "UNKNOWN_TIMESTAMP",
+            "market_quality_status": "NOT_REQUESTED", "market_quality_flags": "",
+            "v1_model_probability": None, "break_even_probability": None,
+            "raw_model_edge_probability": None, "raw_model_ev_per_unit": None,
+            "model_market_gap_points": None,
+            "screen_status": "NO_MARKET_PRICE",
+            "candidate_tier": "WATCHLIST_NO_MARKET_QUOTE",
+            "candidate_tier_reason": "Pregame projection preserved; no usable current sportsbook line is available, so edge and EV cannot be calculated.",
+            "research_gaps": "Current executable sportsbook price unavailable",
+            "decision_tier": "NOT_ELIGIBLE_FOR_OFFICIAL_CARD",
+            "decision_confidence": "NOT_RATED_NO_MARKET_PRICE",
+            "official_bet_authorized": False,
+            "blocker_count": 1,
+            "decision_blockers": "No current provider-captured sportsbook quote; obtain a fresh executable price before evaluating EV.",
+            "research_status": "NOT_REVIEWED",
+            "availability_status": "UNVERIFIED_NOT_ALL_CLEAR",
+            "v1_margin": proj.get("projected_margin_home"),
+            "v2_margin": proj.get("v2_projected_margin_home"),
+            "v1_total": proj.get("projected_total"),
+            "v2_total": proj.get("v2_projected_total"),
+            "v2_is_diagnostic_only": True,
+        })
+        if pair:
+            represented_pairs.add(pair)
+        if game_id:
+            represented_ids.add(game_id)
+
+    # Candidate tier is the discovery funnel; official authorization remains
+    # separately fail-closed pending calibration and required evidence.
+    tier_priority = {
+        "DISAGREEMENT_REVIEW": 0, "B_TIER_RESEARCH": 1,
+        "WATCHLIST_REPRICE_REQUIRED": 2, "WATCHLIST_NO_MARKET_QUOTE": 3,
+        "WATCHLIST_LOW_EDGE": 4, "PASS": 5,
+    }
     priority = {"DISAGREEMENT_REVIEW": 0, "RESEARCH_PRIORITY": 1,
-                "LOW_EDGE_WATCH": 2, "PASS_MODEL_SCREEN": 3}
+                "LOW_EDGE_WATCH": 2, "PASS_MODEL_SCREEN": 3, "NO_MARKET_PRICE": 4}
     output.sort(key=lambda row: (
+        tier_priority.get(row.get("candidate_tier"), 9),
         priority.get(row["screen_status"], 9),
         -(row["raw_model_ev_per_unit"] if row["raw_model_ev_per_unit"] is not None else -999),
         row["date"] or "", row["home_team"] or "",
