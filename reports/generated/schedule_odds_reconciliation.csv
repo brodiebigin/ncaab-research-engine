@@ -1,6 +1,6 @@
 schedule_game_id,home_team,away_team,odds_game_found,odds_game_id,status
 6660636,Prairie View,Jarvis Christian,False,,NO_ODDS_GAME_MATCH
-6655976,Tennessee St.,Grambling,False,,NO_ODDS_GAME_MATCH
+6655976,Tennessee St.,Grambling,True,1641608554.0,MATCHED
 6652594,Bryant,Brown,True,1641438303.0,MATCHED
 6652937,New Haven,Columbia,True,1641619019.0,MATCHED
 6653828,Niagara,Mount St. Mary's,True,1641448404.0,MATCHED
@@ -8,7 +8,7 @@ schedule_game_id,home_team,away_team,odds_game_found,odds_game_id,status
 6650825,High Point,Wagner,True,1641442268.0,MATCHED
 6651362,Illinois,UConn,True,1641442266.0,MATCHED
 6653131,Fairfield,Manhattan,True,1641441020.0,MATCHED
-6653621,Seton Hall,Kansas St.,False,,NO_ODDS_GAME_MATCH
+6653621,Seton Hall,Kansas St.,True,1641442267.0,MATCHED
 6654793,Iona,Quinnipiac,True,1641442269.0,MATCHED
 6654855,Siena,Merrimack,True,1641449395.0,MATCHED
 6654874,Marist,Sacred Heart,True,1641448406.0,MATCHED
@@ -18,5 +18,5 @@ schedule_game_id,home_team,away_team,odds_game_found,odds_game_id,status
 6652804,North Texas,Bradley,True,1641449409.0,MATCHED
 6655637,Rice,Sam Houston,True,1641448419.0,MATCHED
 6655641,Loyola Chicago,Augustana (IL),False,,NO_ODDS_GAME_MATCH
-6652708,Norfolk St.,Florida A&M,False,,NO_ODDS_GAME_MATCH
+6652708,Norfolk St.,Florida A&M,True,1641448430.0,MATCHED
 6654924,LMU (CA),Hawaii,True,1641448431.0,MATCHED
