@@ -415,6 +415,8 @@ def build_travel_context(games, schedule, census_places, timezone_finder=None, v
             "away_origin_venue_id": None,
             "home_origin_venue_name": None,
             "away_origin_venue_name": None,
+            "home_origin_venue_name": None,
+            "away_origin_venue_name": None,
             "home_origin_location_status": "NO_REGISTERED_HOME_VENUE_ID",
             "away_origin_location_status": "NO_REGISTERED_HOME_VENUE_ID",
             "home_origin_geo_note": None,
@@ -435,6 +437,7 @@ def build_travel_context(games, schedule, census_places, timezone_finder=None, v
                 continue
             origin_venue_id = origin["home_venue_id"]
             result[f"{side}_origin_venue_id"] = origin_venue_id
+            result[f"{side}_origin_venue_name"] = origin.get("home_venue_name")
             result[f"{side}_origin_venue_name"] = origin.get("home_venue_name")
             result[f"{side}_origin_location_status"] = origin.get("location_status", "VENUE_ID_ONLY_UNLOCATED")
             if origin.get("latitude") is not None and origin.get("longitude") is not None:
