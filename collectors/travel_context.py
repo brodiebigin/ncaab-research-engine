@@ -30,6 +30,10 @@ CENSUS_URL = (
     "https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2024_Gazetteer/"
     "2024_Gaz_place_national.zip"
 )
+CENSUS_COSUBS_URL = (
+    "https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2024_Gazetteer/"
+    "2024_Gaz_cousubs_national.zip"
+)
 USER_AGENT = "NCAABResearchEngine/0.1 (travel context; source: SportsDataverse and US Census)"
 STATE_NAMES = {
     "alabama":"AL","alaska":"AK","arizona":"AZ","arkansas":"AR","california":"CA",
@@ -74,8 +78,10 @@ def haversine_km(lat1, lon1, lat2, lon2):
     return 6371.0088 * 2 * math.asin(math.sqrt(min(1.0, a)))
 
 
-def parse_census_gazetteer_zip(content):
-    """Return exact (normalized city, state) -> city-centroid coordinates."""
+def parse_census_gazetteer_zip(
+    content, source="US_CENSUS_2024_GAZETTEER_CITY_INTERNAL_POINT"
+):
+    """Return exact (normalized place, state) -> Census internal-point coordinates."""
     with zipfile.ZipFile(io.BytesIO(content)) as archive:
         names = [name for name in archive.namelist() if name.lower().endswith(".txt")]
         if not names:
@@ -103,7 +109,7 @@ def parse_census_gazetteer_zip(content):
         if key not in best or land > best[key]["land_area"]:
             best[key] = {
                 "latitude": lat, "longitude": lon, "land_area": land,
-                "source": "US_CENSUS_2024_GAZETTEER_CITY_INTERNAL_POINT",
+                "source": source,
                 "matched_place": name,
             }
     return best
@@ -128,14 +134,34 @@ def load_mbb_schedule(season, session=requests):
 
 
 def load_census_places(session=requests):
+    """Load Census places first, then county subdivisions as an exact-name fallback.
+
+    County subdivisions cover towns in states where the municipality is not a
+    Census place. Place records retain priority when the same state/name exists
+    in both files.
+    """
     response = session.get(CENSUS_URL, headers={"User-Agent": USER_AGENT}, timeout=120)
     response.raise_for_status()
-    return parse_census_gazetteer_zip(response.content)
+    places = parse_census_gazetteer_zip(response.content)
+    subdivisions_response = session.get(
+        CENSUS_COSUBS_URL, headers={"User-Agent": USER_AGENT}, timeout=120
+    )
+    subdivisions_response.raise_for_status()
+    subdivisions = parse_census_gazetteer_zip(
+        subdivisions_response.content,
+        source="US_CENSUS_2024_GAZETTEER_COUNTY_SUBDIVISION_INTERNAL_POINT",
+    )
+    for key, point in subdivisions.items():
+        places.setdefault(key, point)
+    return places
 
 
 def build_team_home_venues(schedule):
-    """Map ESPN team id to its most frequently registered home venue and city/state."""
-    required = {"home_id", "home_venue_id", "venue_id", "venue_address_city", "venue_address_state"}
+    """Map ESPN team IDs to registered home venues using both schedule sides."""
+    required = {
+        "home_id", "home_venue_id", "away_id", "away_venue_id",
+        "venue_id", "venue_address_city", "venue_address_state",
+    }
     if not required.issubset(schedule.columns):
         return {}
     venue_locations = {}
@@ -150,23 +176,32 @@ def build_team_home_venues(schedule):
             "city": city, "state": normalize_state(state),
         }
 
+    home_side = schedule[["home_id", "home_venue_id"]].rename(
+        columns={"home_id": "team_id", "home_venue_id": "home_venue_id"}
+    )
+    away_side = schedule[["away_id", "away_venue_id"]].rename(
+        columns={"away_id": "team_id", "away_venue_id": "home_venue_id"}
+    )
+    teams = pd.concat([home_side, away_side], ignore_index=True).dropna(
+        subset=["team_id", "home_venue_id"]
+    )
     team_home = {}
-    teams = schedule.dropna(subset=["home_id", "home_venue_id"])
-    for team_id, group in teams.groupby("home_id"):
+    for team_id, group in teams.groupby("team_id"):
         counts = group["home_venue_id"].dropna().astype(str).value_counts()
         if counts.empty:
             continue
         raw_venue_id = counts.index[0]
         try:
             venue_id = str(int(float(raw_venue_id)))
-        except (TypeError, ValueError):
+            canonical_team_id = str(int(float(team_id)))
+        except (TypeError, ValueError, OverflowError):
             continue
         location = venue_locations.get(venue_id)
         if location:
-            team_home[str(int(float(team_id)))] = {
+            team_home[canonical_team_id] = {
                 "home_venue_id": venue_id,
                 **location,
-                "source": "SPORTSDATAVERSE_MBB_SCHEDULE_HOME_VENUE_ID",
+                "source": "SPORTSDATAVERSE_MBB_SCHEDULE_HOME_AND_AWAY_VENUE_IDS",
             }
     return team_home
 
