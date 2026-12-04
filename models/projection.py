@@ -236,6 +236,15 @@ def _factor_value(row: dict, key: str):
         return None
 
 
+def filter_factor_rows_to_rated_teams(rows, rated_team_lookup: dict) -> list[dict]:
+    """Keep only Four Factors rows in the validated Division I ratings universe."""
+    eligible = set(rated_team_lookup)
+    return [
+        dict(row) for row in rows
+        if _norm_team(row.get("team", "")) in eligible
+    ]
+
+
 def build_factor_lookup(rows) -> dict:
     """Build a collision-safe team Four Factors lookup using shared team aliases."""
     lookup = {}
