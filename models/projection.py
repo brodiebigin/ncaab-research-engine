@@ -154,6 +154,22 @@ TEAM_ALIASES = {
     "kent st": "kent state",
     "eastern ill": "eastern illinois",
     "ark pine bluff": "arkansas pine bluff",
+    # Additional Dec. 4 slate aliases confirmed against the current Torvik ratings export.
+    "fdu": "fairleigh dickinson",
+    "fairleigh dickinson": "fairleigh dickinson",
+    "sam houston": "sam houston st",
+    "sam houston state": "sam houston st",
+    "sam houston st": "sam houston st",
+    "lmu": "loyola marymount",
+    "lmu ca": "loyola marymount",
+    "loyola marymount": "loyola marymount",
+    "uni": "northern iowa",
+    "northern iowa": "northern iowa",
+    "prairie view": "prairie view a&m",
+    "prairie view am": "prairie view a&m",
+    "prairie view aandm": "prairie view a&m",
+    "jarvis chrstn": "jarvis christian",
+    "jarvis christian": "jarvis christian",
 }
 
 def _norm_team(name: str) -> str:

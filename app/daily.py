@@ -56,6 +56,18 @@ NON_NCAA_D1_OPPONENTS = {
         "classification": "NCAA Division III",
         "source": "https://ncaaorg.s3.amazonaws.com/championships/sports/basketball/d3/men/2025-26D3MBB_PreChamps.pdf",
     },
+    "jarvis christian": {
+        "classification": "NAIA",
+        "source": "https://www.naia.org/wp-content/uploads/2026/11/2026-Fall-Scholar-Athletes_Institution.pdf",
+    },
+    "wartburg": {
+        "classification": "NCAA Division III",
+        "source": "https://web3.ncaa.org/directory/orgDetail?id=750",
+    },
+    "augustana il": {
+        "classification": "NCAA Division III",
+        "source": "https://web3.ncaa.org/directory/orgDetail?id=40",
+    },
 }
 
 

@@ -195,6 +195,14 @@ class ModelTests(unittest.TestCase):
             ("Eastern Ill.", "Eastern Illinois"),
             ("Ark.-Pine Bluff", "Arkansas-Pine Bluff"),
             ("VA Lynchburg", "Virginia-Lynchburg"),
+            ("FDU", "Fairleigh Dickinson"),
+            ("Sam Houston", "Sam Houston St."),
+            ("Sam Houston State", "Sam Houston St."),
+            ("LMU (CA)", "Loyola Marymount"),
+            ("LMU", "Loyola Marymount"),
+            ("UNI", "Northern Iowa"),
+            ("Prairie View", "Prairie View A&M"),
+            ("Jarvis Chrstn", "Jarvis Christian"),
         ]
         for scoreboard_name, ratings_name in pairs:
             with self.subTest(scoreboard_name=scoreboard_name):
