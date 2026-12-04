@@ -37,7 +37,7 @@ from reports.render import render_report
 from .settle import settle_all, performance_summary
 from .backtest import (
     update_projection_history, evaluate_backtest, evaluate_market_probability_history,
-    evaluate_first_half_market_probability_history,
+    evaluate_first_half_market_probability_history, build_paired_market_probability_comparison,
     build_backtest_diagnostics, build_backtest_outliers,
     append_model_market_history, build_model_comparison,
 )
@@ -1515,6 +1515,14 @@ def main():
             DATA / "model_market_history.csv", DATA / "first_half_history_v2.csv"
         )
     )
+    paired_market_comparison = pd.concat([
+        build_paired_market_probability_comparison(
+            probability_results, period="full_game"
+        ),
+        build_paired_market_probability_comparison(
+            first_half_probability_results, period="h1"
+        ),
+    ], ignore_index=True)
     REPORTS.mkdir(parents=True, exist_ok=True)
     try:
         ratings_replay_rows, ratings_replay_summary = evaluate_ratings_history_backtest(
@@ -1560,6 +1568,34 @@ def main():
             "game/model/full-game market; pushes excluded. Brier/log-loss are retrospective diagnostics only; "
             "no calibration fitting or official-card eligibility."
         ),
+    })
+    paired_market_comparison.to_csv(
+        REPORTS / "paired_model_market_comparison.csv", index=False
+    )
+    if paired_market_comparison.empty:
+        paired_status = "NO_PAIRED_MARKET_OBSERVATIONS"
+        paired_detail = "No exact V1/V2 paired market outcomes are available."
+    else:
+        paired_status = (
+            "INSUFFICIENT_SAMPLE"
+            if paired_market_comparison["status"].eq("INSUFFICIENT_SAMPLE").any()
+            else "REVIEW_ONLY"
+        )
+        paired_detail = "; ".join(
+            f"{row.period} {row.market}: n={int(row.paired_games)}, "
+            f"V2-V1 Brier={row.v2_minus_v1_brier}"
+            for row in paired_market_comparison.itertuples()
+        )
+        paired_detail += (
+            ". Pairs require the same game, date, market, exact line and outcome; "
+            "unmatched lines/outcomes are excluded. Negative Brier/log-loss deltas "
+            "favor V2. Descriptive only; no fitting or model promotion."
+        )
+    status.append({
+        "feed": "Paired V1 vs V2 market probability comparison",
+        "status": paired_status,
+        "rows": int(paired_market_comparison["paired_games"].sum()) if not paired_market_comparison.empty else 0,
+        "detail": paired_detail,
     })
     first_half_probability_results.to_csv(
         REPORTS / "first_half_market_probability_results.csv", index=False

@@ -1052,3 +1052,106 @@ def evaluate_first_half_market_probability_history(
     detail["period"] = "h1"
     summary["period"] = "h1"
     return detail.reindex(columns=detail_columns), summary.reindex(columns=summary_columns)
+
+
+def build_paired_market_probability_comparison(
+    detail: pd.DataFrame,
+    period: str = "full_game",
+    minimum_review_sample: int = 100,
+) -> pd.DataFrame:
+    """Compare V1 and V2 market probabilities on identical game/market/line outcomes.
+
+    Rows are paired only when both model versions have the same game, date,
+    market, exact line, and settled outcome. This is descriptive evaluation;
+    it performs no fitting and makes no promotion decision.
+    """
+    columns = [
+        "period", "market", "paired_games", "v1_only", "v2_only",
+        "line_mismatch", "outcome_mismatch", "v1_brier", "v2_brier",
+        "v2_minus_v1_brier", "v1_log_loss", "v2_log_loss",
+        "v2_minus_v1_log_loss", "v1_brier_better", "v2_brier_better",
+        "status", "parameter_fitting",
+    ]
+    if detail is None or detail.empty:
+        return pd.DataFrame(columns=columns)
+    required = {
+        "model_version", "game_id", "date", "market", "line",
+        "model_probability", "outcome",
+    }
+    if not required.issubset(detail.columns):
+        return pd.DataFrame(columns=columns)
+    frame = detail.copy()
+    frame["model_version"] = frame["model_version"].astype(str)
+    frame = frame[frame["model_version"].isin([
+        "original_baseline_v1", "experimental_interaction_v2"
+    ])].copy()
+    if frame.empty:
+        return pd.DataFrame(columns=columns)
+    frame["line"] = pd.to_numeric(frame["line"], errors="coerce")
+    frame["model_probability"] = pd.to_numeric(frame["model_probability"], errors="coerce")
+    frame["outcome"] = pd.to_numeric(frame["outcome"], errors="coerce")
+    frame = frame.dropna(subset=[
+        "game_id", "date", "market", "line", "model_probability", "outcome"
+    ])
+    frame = frame[
+        frame["model_probability"].between(0, 1)
+        & frame["outcome"].isin([0, 1])
+    ].copy()
+    keys = ["game_id", "date", "market"]
+    rows = []
+    for market, market_frame in frame.groupby("market", sort=True):
+        v1 = market_frame[market_frame["model_version"] == "original_baseline_v1"][
+            keys + ["line", "model_probability", "outcome"]
+        ].copy()
+        v2 = market_frame[market_frame["model_version"] == "experimental_interaction_v2"][
+            keys + ["line", "model_probability", "outcome"]
+        ].copy()
+        duplicate_v1 = int(v1.duplicated(keys, keep=False).sum())
+        duplicate_v2 = int(v2.duplicated(keys, keep=False).sum())
+        v1 = v1.drop_duplicates(keys, keep=False).rename(columns={
+            "line": "v1_line", "model_probability": "v1_probability", "outcome": "v1_outcome"
+        })
+        v2 = v2.drop_duplicates(keys, keep=False).rename(columns={
+            "line": "v2_line", "model_probability": "v2_probability", "outcome": "v2_outcome"
+        })
+        joined = v1.merge(v2, on=keys, how="outer", indicator=True)
+        v1_only = int(joined["_merge"].eq("left_only").sum()) + duplicate_v1
+        v2_only = int(joined["_merge"].eq("right_only").sum()) + duplicate_v2
+        common = joined[joined["_merge"] == "both"].copy()
+        line_match = (common["v1_line"] - common["v2_line"]).abs() <= 1e-9
+        outcome_match = common["v1_outcome"] == common["v2_outcome"]
+        line_mismatch = int((~line_match).sum())
+        outcome_mismatch = int((line_match & ~outcome_match).sum())
+        paired = common[line_match & outcome_match].copy()
+        if paired.empty:
+            rows.append({
+                "period": period, "market": market, "paired_games": 0,
+                "v1_only": v1_only, "v2_only": v2_only,
+                "line_mismatch": line_mismatch, "outcome_mismatch": outcome_mismatch,
+                "status": "INSUFFICIENT_SAMPLE", "parameter_fitting": False,
+            })
+            continue
+        y = paired["v1_outcome"].astype(float)
+        p1 = paired["v1_probability"].astype(float).clip(1e-12, 1 - 1e-12)
+        p2 = paired["v2_probability"].astype(float).clip(1e-12, 1 - 1e-12)
+        brier1 = float(((p1 - y) ** 2).mean())
+        brier2 = float(((p2 - y) ** 2).mean())
+        log1 = float((-(y * p1.map(math.log) + (1 - y) * (1 - p1).map(math.log))).mean())
+        log2 = float((-(y * p2.map(math.log) + (1 - y) * (1 - p2).map(math.log))).mean())
+        rows.append({
+            "period": period, "market": market, "paired_games": len(paired),
+            "v1_only": v1_only, "v2_only": v2_only,
+            "line_mismatch": line_mismatch, "outcome_mismatch": outcome_mismatch,
+            "v1_brier": round(brier1, 6), "v2_brier": round(brier2, 6),
+            "v2_minus_v1_brier": round(brier2 - brier1, 6),
+            "v1_log_loss": round(log1, 6), "v2_log_loss": round(log2, 6),
+            "v2_minus_v1_log_loss": round(log2 - log1, 6),
+            "v1_brier_better": bool(brier1 < brier2),
+            "v2_brier_better": bool(brier2 < brier1),
+            "status": (
+                "INSUFFICIENT_SAMPLE"
+                if len(paired) < minimum_review_sample else "REVIEW_ONLY"
+            ),
+            "parameter_fitting": False,
+        })
+    return pd.DataFrame(rows, columns=columns)
