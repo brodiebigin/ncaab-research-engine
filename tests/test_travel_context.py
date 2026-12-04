@@ -72,6 +72,24 @@ class TravelContextTests(unittest.TestCase):
         self.assertEqual(venues["20"]["home_venue_id"], "202")
         self.assertEqual(venues["20"]["city"], "Away City")
 
+
+    def test_team_home_venue_can_be_resolved_from_away_side_metadata(self):
+        schedule = pd.DataFrame([
+            {
+                "home_id": 10, "home_venue_id": 101, "venue_id": 101,
+                "venue_address_city": "Home City", "venue_address_state": "NC",
+                "away_id": 20, "away_venue_id": 202,
+            },
+            {
+                "home_id": 30, "home_venue_id": 202, "venue_id": 202,
+                "venue_address_city": "Away City", "venue_address_state": "TX",
+                "away_id": 10, "away_venue_id": 101,
+            },
+        ])
+        venues = build_team_home_venues(schedule)
+        self.assertEqual(venues["20"]["home_venue_id"], "202")
+        self.assertEqual(venues["20"]["city"], "Away City")
+
     def test_neutral_site_reports_both_distances_and_body_clock_shift(self):
         game = {
             "game_id": "game-1",
