@@ -63,3 +63,5 @@ ESPN NCAA men's basketball period 1 is the first half; period 2 is the second ha
 The **software pipeline** is operational when main-branch tests, scheduled data collection, report generation, artifact publishing, snapshot persistence, and fail-closed decision guardrails all pass. That operational milestone was achieved in run #1059.
 
 The **model is not statistically validated as profitable**. That is a continuing evidence-collection task, not something code changes or retrospective use of current-season ratings can honestly complete. Keep V1 in production until a leakage-safe paired evaluation, probability calibration, and market-level results justify a change.
+
+The corrected period-one collector was merged in PR #102. A production run on this merged version is now required to populate the clean v2 archive and confirm the new explicit score-basis field; H1 market odds coverage remains a separate gap.
