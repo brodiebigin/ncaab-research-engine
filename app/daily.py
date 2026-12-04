@@ -13,6 +13,7 @@ from .config import DATA, REPORTS, TRACKER
 from collectors.torvik import fetch_ratings, validate_ratings
 from collectors.torvik_factors import fetch_team_factors, validate_team_factors
 from collectors.torvik_players import fetch_player_stats, validate_player_stats
+from collectors.espn_player_box import fetch_player_profiles as fetch_espn_player_profiles, load_profile_cache as load_espn_profile_cache
 from collectors.espn_injuries import fetch_injuries
 from collectors.availability_changes import fetch_availability_changes
 from collectors.investigative_research import build_investigative_research
@@ -469,6 +470,7 @@ def main():
 
     player_lookup = {}
     player_data_fetched_at = now.isoformat()
+    player_source = "BART_TORVIK"
     try:
         player_stats = fetch_player_stats(season)
         player_stats.to_csv(DATA / "player_stats.csv", index=False)
@@ -478,25 +480,80 @@ def main():
         })
         player_status = "OK"
         player_detail = "Free public Bart Torvik player-season role/impact profile; not an injury report or expected-minutes projection."
-    except Exception as exc:
-        player_meta_path = DATA / "player_stats_meta.json"
-        player_cache_path = DATA / "player_stats.csv"
-        player_stats, player_status, cache_detail, cached_fetched_at = load_player_stats_cache(
-            player_meta_path, player_cache_path, season, now
+    except Exception as torvik_exc:
+        torvik_meta_path = DATA / "player_stats_meta.json"
+        torvik_cache_path = DATA / "player_stats.csv"
+        torvik_cache, torvik_cache_status, torvik_cache_detail, torvik_cached_at = load_player_stats_cache(
+            torvik_meta_path, torvik_cache_path, season, now
         )
-        player_detail = f"Live request failed: {str(exc)[:100]}; {cache_detail}"
-        if cached_fetched_at:
-            player_data_fetched_at = cached_fetched_at
+        if not torvik_cache.empty and torvik_cache_status == "CACHED":
+            player_stats = torvik_cache
+            player_status = torvik_cache_status
+            player_detail = f"Torvik live request failed: {str(torvik_exc)[:100]}; using {torvik_cache_detail}"
+            if torvik_cached_at:
+                player_data_fetched_at = torvik_cached_at
+        else:
+            try:
+                player_stats, espn_meta = fetch_espn_player_profiles(season, now=now)
+                save_csv(DATA / "espn_player_profiles.csv", player_stats.to_dict("records"))
+                save_json(DATA / "espn_player_profiles_meta.json", espn_meta)
+                player_status = "ESPN_FALLBACK_OK"
+                player_source = "ESPN_SPORTSDAVERSE"
+                player_data_fetched_at = espn_meta["source_updated_at_utc"]
+                player_detail = (
+                    f"Torvik player feed unavailable: {str(torvik_exc)[:90]}; "
+                    f"using fresh ESPN player-game boxes mirrored by SportsDataverse, "
+                    f"asset age {espn_meta['freshness_age_hours']:.1f}h, "
+                    f"{espn_meta['source_rows']} source rows / {espn_meta['profile_rows']} profiles. "
+                    "CC BY 4.0; descriptive minutes/usage/box-score role context only; BPM and offensive rating unavailable."
+                )
+            except Exception as espn_exc:
+                espn_cache, espn_cache_status, espn_cache_detail, espn_cached_at = load_espn_profile_cache(
+                    DATA / "espn_player_profiles_meta.json",
+                    DATA / "espn_player_profiles.csv",
+                    season, now,
+                )
+                if not espn_cache.empty:
+                    player_stats = espn_cache
+                    player_status = espn_cache_status
+                    player_source = "ESPN_SPORTSDAVERSE"
+                    player_data_fetched_at = espn_cached_at or now.isoformat()
+                    player_detail = (
+                        f"Torvik live/cache unavailable: {str(torvik_exc)[:80]}; "
+                        f"ESPN live unavailable: {str(espn_exc)[:80]}; {espn_cache_detail}"
+                    )
+                elif not torvik_cache.empty:
+                    player_stats = torvik_cache
+                    player_status = "STALE_CACHE"
+                    player_data_fetched_at = torvik_cached_at or now.isoformat()
+                    player_detail = (
+                        f"Torvik live request failed: {str(torvik_exc)[:80]}; "
+                        f"ESPN live/cache unavailable: {str(espn_exc)[:80]}; "
+                        f"using stale Torvik cache ({torvik_cache_detail})"
+                    )
+                else:
+                    player_stats = pd.DataFrame()
+                    player_status = "ERROR"
+                    player_source = "NONE"
+                    player_detail = (
+                        f"Torvik unavailable: {str(torvik_exc)[:80]}; "
+                        f"ESPN player-box fallback unavailable: {str(espn_exc)[:100]}; "
+                        f"{torvik_cache_detail}; {espn_cache_detail}"
+                    )
     if not player_stats.empty:
         player_lookup = {}
         for row in player_stats.to_dict("records"):
-            key = (_norm_team(row.get("team")), re.sub(r"[^a-z0-9]+", " ", str(row.get("player_name") or "").lower()).strip())
-            if all(key):
+            team_key = _norm_team(row.get("team"))
+            name_key = re.sub(r"[^a-z0-9]+", " ", str(row.get("player_name") or "").lower()).strip()
+            if team_key and name_key:
                 row["_profile_source_status"] = player_status
+                row["_profile_source"] = player_source
                 row["_profile_fetched_at_utc"] = player_data_fetched_at
-                player_lookup[key] = row
+                player_lookup[(team_key, name_key)] = row
+            if player_source == "ESPN_SPORTSDAVERSE" and row.get("player_id") and row.get("team_id"):
+                player_lookup[("espn_id", str(row["player_id"]), str(row["team_id"]))] = row
     status.append({
-        "feed": "Bart Torvik player-season profiles",
+        "feed": "Player-season profiles (Torvik primary; ESPN/SportsDataverse fallback)",
         "status": player_status,
         "rows": len(player_stats),
         "detail": player_detail,
