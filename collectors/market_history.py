@@ -25,14 +25,32 @@ def _minutes_between(previous, current):
         return None
 
 
+def _normalize_game_id(value):
+    """Normalize numeric/string ESPN and sportsbook IDs to one stable join key."""
+    if pd.isna(value):
+        return ""
+    text = str(value).strip()
+    try:
+        number = float(text)
+        if number.is_integer():
+            return str(int(number))
+    except (TypeError, ValueError):
+        pass
+    return text
+
+
 def append_and_compare(current_rows, history_path: Path, observed_at: str):
     current = pd.DataFrame(current_rows)
     if current.empty:
         return [], []
+    if "game_id" in current:
+        current["game_id"] = current["game_id"].map(_normalize_game_id).astype("string")
     current["observed_at"] = observed_at
     if history_path.exists():
         try:
             old = pd.read_csv(history_path)
+            if "game_id" in old:
+                old["game_id"] = old["game_id"].map(_normalize_game_id).astype("string")
         except Exception:
             old = pd.DataFrame()
     else:
