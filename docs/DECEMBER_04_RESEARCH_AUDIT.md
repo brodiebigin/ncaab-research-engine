@@ -61,3 +61,18 @@ This audit records the verified state of `main` after commit `edc1270229663a32f8
 ## Next verification
 
 This documentation checkpoint is tagged to request a full main-branch daily run. Its result must be inspected separately for unit tests, data generation, artifact publication, snapshot commit, provider freshness, and generated report quality. A successful workflow alone does not imply a validated betting model.
+
+
+## Additional CLV audit — selected-side spread orientation
+
+A follow-up audit of the same-book CLV calculation found that spread point movement
+was previously signed identically for both sides. HoopsAPI's normalized spread line
+is the home-team handicap shared by home and away prices. A move from home -4.5
+to -5.5 is favorable to a home -4.5 ticket but unfavorable to an away +4.5 ticket.
+The point-CLV calculation now orients movement to the selected side: home uses
+entry line minus close line; away uses close line minus entry line. Totals retain
+over/under-specific orientation. A regression test covers the away-side case.
+
+This changes only the diagnostic sign convention; it does not create new historical
+observations, verify a true closing line, infer ROI, or change V1/V2 projections.
+The odds-capture and sample-size limitations remain.
