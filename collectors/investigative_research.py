@@ -15,14 +15,27 @@ def _game_date(row):
     raw = str(row.get("date") or "").strip()
     if not raw:
         return None
-    for fmt in ("%m/%d/%Y", "%Y-%m-%d"):
+    # Parse date-only values directly. Do not truncate ISO datetimes here:
+    # their timezone offset determines the correct Eastern-local game date.
+    if re.fullmatch(r"\d{1,2}/\d{1,2}/\d{4}", raw):
         try:
-            return datetime.strptime(raw[:10], fmt).date()
+            return datetime.strptime(raw, "%m/%d/%Y").date()
         except ValueError:
-            pass
+            return None
+    if re.fullmatch(r"\d{4}-\d{2}-\d{2}", raw):
+        try:
+            return datetime.strptime(raw, "%Y-%m-%d").date()
+        except ValueError:
+            return None
     try:
-        return datetime.fromisoformat(raw.replace("Z", "+00:00")).date()
-    except (TypeError, ValueError):
+        parsed = datetime.fromisoformat(raw.replace("Z", "+00:00"))
+        # Scoreboard/history timestamps can be UTC instants. All game-date
+        # comparisons in this research layer use the NCAA's Eastern-local
+        # calendar date, not the UTC date (which differs for late tips).
+        if parsed.tzinfo is not None:
+            parsed = parsed.astimezone(ZoneInfo("America/New_York"))
+        return parsed.date()
+    except (TypeError, ValueError, OverflowError):
         return None
 
 
