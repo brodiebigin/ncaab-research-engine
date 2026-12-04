@@ -282,14 +282,19 @@ def performance_summary():
         losses = int((settled["result"].astype(str).str.lower()=="loss").sum())
         pushes = int((settled["result"].astype(str).str.lower()=="push").sum())
         profit_values = pd.to_numeric(settled.get("profit_units", pd.Series(dtype=float)), errors="coerce").dropna()
-        profit = float(profit_values.sum()) if len(profit_values) else None
+        profit = (
+            float(profit_values.sum())
+            if len(settled) and len(profit_values) == len(settled) else None
+        )
         if bucket == "B-tier" and "placed_by_user" in settled:
             placed = settled[settled["placed_by_user"].astype(str).str.lower().isin(["true","1","yes"])]
             placed_profit = pd.to_numeric(placed.get("profit_units", pd.Series(dtype=float)), errors="coerce").dropna()
-            # Unplaced B-tier is explicitly zero official units; placed tickets with
-            # missing price/stake remain unknown rather than being reported as zero.
-            profit = (float(placed_profit.sum()) if len(placed_profit) else
-                      0.0 if placed.empty else None)
+            # Unplaced B-tier is explicitly zero official units. If any placed
+            # result lacks a verified profit, the bucket net is unknown, not partial.
+            profit = (
+                float(placed_profit.sum()) if len(placed) and len(placed_profit) == len(placed)
+                else 0.0 if placed.empty else None
+            )
         summaries.append({"bucket":bucket,"wins":wins,"losses":losses,"pushes":pushes,
                           "net_units":round(profit,4) if profit is not None else None})
     tickets_path = TRACKER / "user_placed_tickets.csv"
@@ -301,10 +306,11 @@ def performance_summary():
             losses = int((settled["result"].astype(str).str.lower() == "loss").sum())
             pushes = int((settled["result"].astype(str).str.lower() == "push").sum())
             profits = pd.to_numeric(settled.get("profit_units", pd.Series(dtype=float)), errors="coerce").dropna()
+            complete_profit = len(settled) > 0 and len(profits) == len(settled)
             summaries.append({
                 "bucket": "User-placed tickets",
                 "wins": wins, "losses": losses, "pushes": pushes,
-                "net_units": round(float(profits.sum()), 4) if len(profits) else None,
+                "net_units": round(float(profits.sum()), 4) if complete_profit else None,
                 "notes": "Ticket outcomes are counted once per ticket; net units remain unknown when stake or combined ticket odds were not supplied.",
             })
     return summaries
