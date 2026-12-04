@@ -210,7 +210,10 @@ def market_quality_feed_status(rows):
     if not rows:
         return "NO_MARKET_ROWS"
     flag_sets = [
-        {flag for flag in str(row.get("market_quality_flags") or "").split("|") if flag}
+        {
+            flag for flag in str(row.get("market_quality_flags") or "").split("|")
+            if flag and flag != "NO_FLAG_IN_OBSERVED_SAMPLE"
+        }
         for row in rows
     ]
     fresh_rows = [
