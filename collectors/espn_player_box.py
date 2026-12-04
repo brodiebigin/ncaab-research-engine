@@ -107,8 +107,8 @@ def validate_team_box(
         clean["team_turnovers_for_usage"] = clean["total_turnovers"]
         if fallback_turnovers is not None:
             clean["team_turnovers_for_usage"] = clean["team_turnovers_for_usage"].fillna(fallback_turnovers)
-        else:
-            clean["team_turnovers_for_usage"] = clean["team_turnovers_for_usage"].fillna(0.0)
+        # Missing turnover totals are unknown, not zero. They are dropped below
+        # and must still pass the downstream player/team-game coverage threshold.
     elif fallback_turnovers is not None:
         clean["team_turnovers_for_usage"] = fallback_turnovers
     else:
