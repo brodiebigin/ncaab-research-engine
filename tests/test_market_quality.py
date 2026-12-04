@@ -1,7 +1,7 @@
 import unittest
 from datetime import datetime, timezone
 
-from collectors.market_quality import build_market_quality
+from collectors.market_quality import build_market_quality, market_quality_feed_status
 
 
 class MarketQualityTests(unittest.TestCase):
@@ -102,6 +102,26 @@ class MarketQualityTests(unittest.TestCase):
         self.assertEqual(by_book["Engine"]["quote_timestamp_basis"], "ENGINE_OBSERVATION_TIMESTAMP")
         self.assertEqual(by_book["Unknown"]["quote_timestamp_basis"], "UNKNOWN_TIMESTAMP")
         self.assertIsNone(by_book["Unknown"]["quote_timestamp_utc"])
+
+    def test_feed_status_is_stale_when_no_quotes_are_current(self):
+        rows = build_market_quality([
+            self.row("Book A", captured="2026-12-04T01:00:00Z"),
+            self.row("Book B", captured="2026-12-04T01:05:00Z"),
+        ], now=self.NOW)
+        self.assertEqual(market_quality_feed_status(rows), "STALE")
+
+    def test_feed_status_flags_unknown_and_low_coverage(self):
+        unknown = build_market_quality([self.row("Unknown", captured=None)], now=self.NOW)
+        self.assertEqual(market_quality_feed_status(unknown), "STALE")
+        fresh = build_market_quality([self.row("Only Book", captured="2026-12-04T02:55:00Z")], now=self.NOW)
+        self.assertEqual(market_quality_feed_status(fresh), "CHECK")
+
+    def test_feed_status_ok_only_when_fresh_and_unflagged(self):
+        rows = build_market_quality([
+            self.row("Book A", captured="2026-12-04T02:55:00Z"),
+            self.row("Book B", captured="2026-12-04T02:55:00Z"),
+        ], now=self.NOW)
+        self.assertEqual(market_quality_feed_status(rows), "OK")
 
     def test_single_book_is_explicitly_low_coverage(self):
         result = build_market_quality([self.row("Book A")], now=self.NOW)
