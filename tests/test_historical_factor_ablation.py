@@ -53,6 +53,8 @@ class HistoricalFactorAblationTests(unittest.TestCase):
             "date_result": "12/03/2026",
             "tip_time_result": "6:00 PM ET",
             "v2_model": "Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware",
+            "projected_margin_home": 3.0,
+            "projected_total": 149.0,
             "v2_projected_margin_home": 4.0,
             "v2_projected_total": 150.0,
             "v2_projected_pace": 68.0,
@@ -66,6 +68,9 @@ class HistoricalFactorAblationTests(unittest.TestCase):
                 backtest, path, 2027, minimum_games=1
             )
         self.assertEqual(summary["games"], 1)
+        self.assertEqual(summary["v1_margin_mae_same_games"], 4.0)
+        self.assertEqual(summary["v1_total_mae_same_games"], 2.0)
+        self.assertEqual(summary["missing_v2_projection_rows"], 0)
         self.assertEqual(rows.iloc[0]["tip_time_utc"], "2026-12-03T23:00:00+00:00")
         self.assertEqual(rows.iloc[0]["home_factor_games"], 1)
         self.assertEqual(rows.iloc[0]["away_factor_games"], 1)
