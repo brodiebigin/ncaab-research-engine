@@ -1,6 +1,6 @@
 import unittest
 from datetime import datetime, timezone
-from app.daily import merge_schedule_sources, merge_schedule_history, is_pregame_game, align_odds_rows_to_game, filter_split_rows_to_date, non_ncaa_d1_classification
+from app.daily import merge_schedule_sources, merge_schedule_history, is_pregame_game, align_odds_rows_to_game, filter_split_rows_to_date, non_ncaa_d1_classification, enrich_schedule_context
 
 
 class DailyScheduleTests(unittest.TestCase):
@@ -109,6 +109,19 @@ class DailyScheduleTests(unittest.TestCase):
         merged = merge_schedule_history([old], [final])
         self.assertEqual(merged[0]["home_score"], 78)
         self.assertEqual(merged[0]["status"], "STATUS_FINAL")
+
+    def test_enrich_schedule_context_adds_venue_without_changing_canonical_matchup(self):
+        ncaa = [{"game_id": "n1", "home_team": "UConn", "away_team": "Villanova",
+                 "venue": "", "neutral_site": None}]
+        espn = [{"espn_event_id": "e1", "home_team": "Connecticut", "away_team": "Villanova",
+                 "venue": "Neutral Arena", "venue_city": "New York",
+                 "venue_state": "NY", "venue_country": "USA", "neutral_site": True}]
+        rows = enrich_schedule_context(ncaa, espn)
+        self.assertEqual(rows[0]["game_id"], "n1")
+        self.assertEqual(rows[0]["home_team"], "UConn")
+        self.assertEqual(rows[0]["venue"], "Neutral Arena")
+        self.assertEqual(rows[0]["venue_city"], "New York")
+        self.assertTrue(rows[0]["neutral_site"])
 
 
 if __name__ == "__main__":
