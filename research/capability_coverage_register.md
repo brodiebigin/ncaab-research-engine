@@ -1,0 +1,33 @@
+# Capability and Coverage Register
+
+This register distinguishes a factor being named in the research protocol from it being collected, verified, and decision-ready. Status is intentionally conservative.
+
+| Research domain | Current implementation | Status | What is still needed before decision-grade use |
+|---|---|---|---|
+| D-I slate and game identity | NCAA scoreboard plus ESPN cross-check; opponent classification exceptions | PARTIAL / ACTIVE | Stronger alias resolution, independent coverage audits, explicit postponement/reschedule history |
+| Venue and home/away/neutral | NCAA schedule with ESPN venue enrichment | PARTIAL | Venue confirmation for unmatched games; tournament/site validation |
+| Team strength | Bart Torvik adjusted offense, defense, tempo, cached with age reporting | ACTIVE / PARTIAL | Broader free-source cross-check; historical as-of ratings; uncertainty and source disagreement |
+| Four Factors / shot profile | Not yet in the automated pipeline | NOT IMPLEMENTED | Verified possession-level or team-stat feed with historical timestamps |
+| Player availability | ESPN public injury endpoint plus Tip-Off Status selected-conference RSS | PARTIAL / SPARSE | Official team/conference and credible reporter coverage; player identity/status reconciliation; expected minutes and role impact |
+| Player impact / lineups | Alert matching only; no automated on/off or rotation-impact model | NOT IMPLEMENTED | Verified player minutes, lineup combinations, usage, role and replacement estimates |
+| Current-season game history | NCAA season-to-date results archive | ACTIVE | Ensure complete game coverage and preserve pregame snapshots of team strength |
+| Comparable opponent style | Similarity summaries from current Torvik profiles and actual results | PARTIAL / DESCRIPTIVE | Contemporaneous pregame ratings; richer style dimensions; opponent-quality adjustment and out-of-sample validation |
+| Rest and tip-time history | Rest-day and time-bucket summaries from archived game logs | PARTIAL | Venue-local time conversion, sample-size controls, opponent/venue adjustments |
+| Travel and body clock | Unknown state emitted unless evidence exists | NOT IMPLEMENTED / GUARDED | Verified team/venue coordinates, route/time-zone calculations, itinerary evidence; never infer transport mode |
+| Coaching and tactical matchup | Human review protocol only | MANUAL REQUIRED | Source-backed matchup dossiers, tactical tags, counterargument and timestamps |
+| Market prices | HoopsAPI free-tier prices and snapshot history | ACTIVE / PARTIAL | Verified opener/close, timestamp integrity, book breadth, stale/crossed price checks |
+| Aggregate betting splits | Playbook free-tier aggregate ticket/money shares | OPTIONAL / PARTIAL | Coverage/book count and freshness; never label as individual sharp/whale tickets |
+| Referees / environment | Not integrated | NOT IMPLEMENTED | Verified assignments and adequate sample; only add if incremental value is demonstrated |
+| Probability calibration | First-pregame projection archive and score-based backtest | ACTIVE / INSUFFICIENT SAMPLE | At least 100 settled games for review, then walk-forward calibration and uncertainty intervals |
+| CLV / market quality | Latest pre-tip snapshot CLV tracker | PARTIAL | More reliable closing-line capture and consistent book/market matching |
+| Portfolio and correlation | Separate official, B-tier, user-placed and performance ledgers | PARTIAL | Automated same-game/correlated exposure, stake limits, bankroll and price-limit audit |
+| Integrated decision process | V1-first market research queue with explicit blockers; V2 diagnostic | ACTIVE / GUARDED | Complete source-backed evidence and calibrated probability before any official-card gate can open |
+
+## What the current decision ledger means
+- `RESEARCH_PRIORITY` means investigate this market first; it does not mean bet it.
+- `DISAGREEMENT_REVIEW` means explain the model/market gap before any decision.
+- `LOW_EDGE_WATCH` means the raw model screen is weak.
+- `PASS_MODEL_SCREEN` means the raw model screen does not support further betting consideration.
+- Every current ledger row remains `NOT_ELIGIBLE_FOR_OFFICIAL_CARD` while the model is uncalibrated and required evidence is incomplete.
+
+Do not describe the whole operation as fully automated or fully researched until each domain's required evidence is actually available. Unknown and unavailable are valid outputs.
