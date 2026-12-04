@@ -1,10 +1,10 @@
 espn_event_id,date,tip_time,home_team,away_team,home_team_espn_id,away_team_espn_id,home_score,away_score,status,neutral_site,venue,venue_city,venue_state,venue_country,source
-401916292,2026-12-03,6:00 PM ET,Indiana,W Illinois,84,2710,55,29,STATUS_IN_PROGRESS,False,Simon Skjodt Assembly Hall,Bloomington,IN,,ESPN public scoreboard
-401920696,2026-12-03,6:00 PM ET,Vermont,Princeton,261,163,53,53,STATUS_IN_PROGRESS,False,Patrick Gymnasium,Burlington,VT,,ESPN public scoreboard
+401916292,2026-12-03,6:00 PM ET,Indiana,W Illinois,84,2710,57,31,STATUS_IN_PROGRESS,False,Simon Skjodt Assembly Hall,Bloomington,IN,,ESPN public scoreboard
+401920696,2026-12-03,6:00 PM ET,Vermont,Princeton,261,163,53,55,STATUS_IN_PROGRESS,False,Patrick Gymnasium,Burlington,VT,,ESPN public scoreboard
 401925752,2026-12-03,7:00 PM ET,C Connecticut,Mitchell,2115,108838,18,16,STATUS_IN_PROGRESS,False,Detrick Gymnasium,New Britain,CT,,ESPN public scoreboard
 401922225,2026-12-03,7:00 PM ET,North Florida,South Dakota,2454,233,8,11,STATUS_IN_PROGRESS,False,UNF Arena,Jacksonville,FL,,ESPN public scoreboard
-401922056,2026-12-03,7:00 PM ET,Radford,VA Lynchburg,2515,3229,23,12,STATUS_IN_PROGRESS,False,The Dedmon Center,Radford,VA,,ESPN public scoreboard
-401921143,2026-12-03,7:00 PM ET,Elon,James Madison,2210,256,13,10,STATUS_IN_PROGRESS,False,Schar Center,Elon,NC,,ESPN public scoreboard
+401922056,2026-12-03,7:00 PM ET,Radford,VA Lynchburg,2515,3229,23,14,STATUS_IN_PROGRESS,False,The Dedmon Center,Radford,VA,,ESPN public scoreboard
+401921143,2026-12-03,7:00 PM ET,Elon,James Madison,2210,256,16,10,STATUS_IN_PROGRESS,False,Schar Center,Elon,NC,,ESPN public scoreboard
 401920203,2026-12-03,7:00 PM ET,VCU,Coppin St,2670,2154,5,6,STATUS_IN_PROGRESS,False,Siegel Center,Richmond,VA,,ESPN public scoreboard
 401911281,2026-12-03,7:00 PM ET,Le Moyne,Binghamton,2330,2066,11,11,STATUS_IN_PROGRESS,False,Ted Grant Court,Syracuse,NY,,ESPN public scoreboard
 401911204,2026-12-03,7:00 PM ET,Fordham,St Francis IL,2230,2595,15,9,STATUS_IN_PROGRESS,False,Rose Hill Gym,Bronx,NY,,ESPN public scoreboard
