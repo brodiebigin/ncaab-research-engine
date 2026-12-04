@@ -11,7 +11,7 @@ The quantitative engine is the starting point, not the entire handicap. Every sc
    - Explain the basketball impact: usage, creation, rim protection, rebounding, spacing, defensive assignment, and replacement depth.
    - Use fresh Torvik player profiles when available. If the Torvik player endpoint/cache is unavailable, use the CC BY 4.0 ESPN/SportsDataverse player-box fallback only when its source asset is at most 48 hours old; assets older than 24 hours are marked stale and block profile confidence. Show minutes share, starts, recent five-game minutes, and team-box-calibrated box-score usage estimate separately from impact ratings.
    - ESPN injury alerts must match exact athlete and team IDs when present; otherwise require exact normalized player and team names. A mismatch stays unresolved.
-   - The ESPN fallback has no BPM or offensive rating. Do not infer either, and do not convert season role stats into expected minutes or an injury point adjustment.
+   - The ESPN fallback usage estimate uses player FGA + 0.44×FTA + turnovers against matched team-box FGA + 0.44×FTA + total turnovers, scaled by player and team minutes. It is a box-score estimate, not an on-court/play-by-play usage model. The fallback has no BPM or offensive rating. Do not infer either, and do not convert season role stats into expected minutes or an injury point adjustment.
    - An empty injury feed is UNKNOWN, never an all-clear. Do not assign a point adjustment without a defensible player-impact estimate.
 
 2. **Travel, rest, and body-clock context**
