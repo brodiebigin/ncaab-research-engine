@@ -75,6 +75,11 @@ class ModelTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             build_team_lookup(frame)
 
+    def test_state_name_variants_normalize_to_ncaa_abbreviations(self):
+        self.assertEqual(_norm_team("Tennessee State"), _norm_team("Tennessee St."))
+        self.assertEqual(_norm_team("Kansas State"), _norm_team("Kansas St."))
+        self.assertEqual(_norm_team("Norfolk State"), _norm_team("Norfolk St."))
+
     def test_team_aliases(self):
         self.assertEqual(_norm_team('Western Ill.'), _norm_team('Western Illinois'))
         self.assertEqual(_norm_team('CSU Bakersfield'), _norm_team('Cal St. Bakersfield'))
