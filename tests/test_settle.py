@@ -151,6 +151,32 @@ class HistoricalSettlementTests(unittest.TestCase):
             self.assertEqual(settled["result"], "win")
             self.assertTrue(pd.isna(settled["profit_units"]))
 
+    def test_performance_summary_does_not_report_partial_net_units(self):
+        from app.settle import performance_summary
+        with tempfile.TemporaryDirectory() as tmp:
+            tracker = Path(tmp)
+            pd.DataFrame([
+                {"result": "win", "profit_units": 1.0, "stake_units": 1.0},
+                {"result": "loss", "profit_units": None, "stake_units": 1.0},
+            ]).to_csv(tracker / "official_picks.csv", index=False)
+            pd.DataFrame([
+                {"result": "win", "profit_units": 0.5, "placed_by_user": True},
+                {"result": "loss", "profit_units": None, "placed_by_user": True},
+            ]).to_csv(tracker / "b_tier_picks.csv", index=False)
+            pd.DataFrame([
+                {"result": "win", "profit_units": 1.0},
+                {"result": "loss", "profit_units": None},
+            ]).to_csv(tracker / "user_placed_bets.csv", index=False)
+            pd.DataFrame([
+                {"result": "win", "profit_units": 2.0},
+                {"result": "loss", "profit_units": None},
+            ]).to_csv(tracker / "user_placed_tickets.csv", index=False)
+            with patch("app.settle.TRACKER", tracker):
+                summaries = performance_summary()
+            by_bucket = {row["bucket"]: row for row in summaries}
+            for bucket in ("Official", "B-tier", "User-placed", "User-placed tickets"):
+                self.assertIsNone(by_bucket[bucket]["net_units"], bucket)
+
     def test_performance_summary_does_not_convert_unknown_profit_to_zero(self):
         from app.settle import performance_summary
         with tempfile.TemporaryDirectory() as tmp:
