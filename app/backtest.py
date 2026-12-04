@@ -342,9 +342,21 @@ def evaluate_market_probability_history(market_history_path: Path, settled_resul
         result = result_lookup.loc[game_key]
         if isinstance(result, pd.DataFrame):
             result = result.iloc[-1]
-        probability = float(group["model_probability"].median())
+        # Probabilities from different books are only comparable at the same line.
+        # Select the most widely quoted line (ties: closest to the cross-book median),
+        # then score the median probability from books offering that exact line.
         line_values = group["_selected_line"].dropna()
-        line = float(line_values.median()) if len(line_values) else None
+        if market_name != "moneyline":
+            line_counts = group.groupby("_selected_line")["book"].nunique()
+            max_books = int(line_counts.max())
+            candidate_lines = [float(value) for value in line_counts[line_counts == max_books].index]
+            median_line = float(line_values.median())
+            selected_line = min(candidate_lines, key=lambda value: (abs(value - median_line), value))
+            group = group[group["_selected_line"] == selected_line].copy()
+            line = selected_line
+        else:
+            line = None
+        probability = float(group["model_probability"].median())
         margin = float(result["home_score"] - result["away_score"])
         total = float(result["home_score"] + result["away_score"])
         home_score, away_score = float(result["home_score"]), float(result["away_score"])
