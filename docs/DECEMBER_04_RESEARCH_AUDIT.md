@@ -76,3 +76,14 @@ over/under-specific orientation. A regression test covers the away-side case.
 This changes only the diagnostic sign convention; it does not create new historical
 observations, verify a true closing line, infer ROI, or change V1/V2 projections.
 The odds-capture and sample-size limitations remain.
+
+
+## Additional market-quality audit — moneyline cross-book pairing
+
+The generated market-quality CSV showed moneyline quotes with missing line values
+being assigned zero comparable books even when multiple books quoted the same side.
+CSV parsing represents missing line values as NaN, while the comparator previously
+treated only Python None as a no-line market. The comparator now treats paired NaN
+values as the same no-line market, with a regression test confirming that moneyline
+quotes can be compared across books. This corrects coverage and best-price diagnostics;
+it does not change the odds feed itself or relax the decision layer's freshness gates.
