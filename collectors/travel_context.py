@@ -364,10 +364,11 @@ def _offset_hours(zone_name, instant_utc):
 
 
 def build_travel_context(games, schedule, census_places, timezone_finder=None, venue_overrides=None, team_home_overrides=None):
-    """Build descriptive travel proxies keyed by the canonical schedule game_id.
+    """Build provenance-labeled straight-line travel context by canonical game ID.
 
-    Origins are teams' registered home venues. Destinations are the actual game's
-    ESPN venue city/state. Both are Census city internal points, not arena pins.
+    Origins use schedule-registered home venues first and explicit manual team
+    points only as a fallback. Destinations prefer exact ESPN venue pins, then
+    curated/Census place points. No road/flight duration or model adjustment.
     """
     home_venues = build_team_home_venues(schedule)
     for team_id, override in (team_home_overrides or {}).items():
@@ -415,8 +416,6 @@ def build_travel_context(games, schedule, census_places, timezone_finder=None, v
             "away_origin_venue_id": None,
             "home_origin_venue_name": None,
             "away_origin_venue_name": None,
-            "home_origin_venue_name": None,
-            "away_origin_venue_name": None,
             "home_origin_location_status": "NO_REGISTERED_HOME_VENUE_ID",
             "away_origin_location_status": "NO_REGISTERED_HOME_VENUE_ID",
             "home_origin_geo_note": None,
@@ -437,7 +436,6 @@ def build_travel_context(games, schedule, census_places, timezone_finder=None, v
                 continue
             origin_venue_id = origin["home_venue_id"]
             result[f"{side}_origin_venue_id"] = origin_venue_id
-            result[f"{side}_origin_venue_name"] = origin.get("home_venue_name")
             result[f"{side}_origin_venue_name"] = origin.get("home_venue_name")
             result[f"{side}_origin_location_status"] = origin.get("location_status", "VENUE_ID_ONLY_UNLOCATED")
             if origin.get("latitude") is not None and origin.get("longitude") is not None:
