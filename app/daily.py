@@ -1136,8 +1136,9 @@ def main():
     probability_results, probability_summary = evaluate_market_probability_history(
         DATA / "model_market_history.csv", backtest_rows
     )
-    save_csv(REPORTS / "backtest_probability_results.csv", probability_results.to_dict("records"))
-    save_csv(REPORTS / "backtest_probability_summary.csv", probability_summary.to_dict("records"))
+    REPORTS.mkdir(parents=True, exist_ok=True)
+    probability_results.to_csv(REPORTS / "backtest_probability_results.csv", index=False)
+    probability_summary.to_csv(REPORTS / "backtest_probability_summary.csv", index=False)
     if probability_summary.empty:
         probability_status = "NO_SETTLED_MARKET_SNAPSHOTS"
     else:
