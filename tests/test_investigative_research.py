@@ -59,6 +59,60 @@ class InvestigativeResearchTests(unittest.TestCase):
         self.assertEqual(row["venue_local_tip_time"], "2026-12-04T19:00:00-05:00")
         self.assertEqual(row["travel_adjustment"], "DESCRIPTIVE_ONLY_NO_MODEL_ADJUSTMENT")
 
+
+    def test_team_home_clock_tip_history_uses_timezone_and_strict_pre_tip_cutoff(self):
+        game = {
+            "game_id": "local-clock", "date": "12/04/2026", "tip_time": "7:00 PM ET",
+            "home_team": "Home U", "away_team": "Away U",
+        }
+        history = [
+            {"date": "12/01/2026", "tip_time": "7:00 PM ET", "home_team": "Home U",
+             "away_team": "Other U", "home_score": 80, "away_score": 70, "status": "STATUS_FINAL"},
+            {"date": "12/02/2026", "tip_time": "12:00 PM ET", "home_team": "Home U",
+             "away_team": "Other U", "home_score": 60, "away_score": 70, "status": "STATUS_FINAL"},
+            {"date": "12/03/2026", "tip_time": "8:00 PM ET", "home_team": "Other U",
+             "away_team": "Home U", "home_score": 70, "away_score": 66, "status": "STATUS_FINAL"},
+            {"date": "12/04/2026", "tip_time": "3:00 PM ET", "home_team": "Home U",
+             "away_team": "Other U", "home_score": 75, "away_score": 65, "status": "STATUS_FINAL"},
+            {"date": "12/04/2026", "tip_time": "8:00 PM ET", "home_team": "Home U",
+             "away_team": "Other U", "home_score": 90, "away_score": 60, "status": "STATUS_FINAL"},
+            {"date": "12/01/2026", "tip_time": "7:00 PM ET", "home_team": "Away U",
+             "away_team": "Other U", "home_score": 70, "away_score": 60, "status": "STATUS_FINAL"},
+            {"date": "12/03/2026", "tip_time": "7:00 PM ET", "home_team": "Other U",
+             "away_team": "Away U", "home_score": 70, "away_score": 60, "status": "STATUS_FINAL"},
+        ]
+        travel = {
+            "local-clock": {
+                "home_origin_timezone": "America/Chicago",
+                "away_origin_timezone": "America/Los_Angeles",
+            }
+        }
+        row = build_investigative_research([game], history, [], {}, travel_lookup=travel)[0]
+        self.assertEqual(row["home_team_local_tip_time"], "6:00 PM")
+        self.assertEqual(row["home_team_local_tip_bucket"], "EVENING")
+        self.assertEqual(row["home_team_local_tip_history_sample"], 2)
+        self.assertEqual(row["home_team_local_tip_history_record"], "1-1")
+        self.assertEqual(row["home_team_local_tip_history_avg_margin"], 3.0)
+        self.assertEqual(row["home_team_local_tip_history_prior_games"], 4)
+        self.assertEqual(row["home_team_local_tip_history_status"], "LOW_SAMPLE")
+        self.assertEqual(row["away_team_local_tip_time"], "4:00 PM")
+        self.assertEqual(row["away_team_local_tip_bucket"], "AFTERNOON")
+        self.assertEqual(row["away_team_local_tip_history_sample"], 2)
+        self.assertEqual(row["away_team_local_tip_history_record"], "1-1")
+        self.assertEqual(row["away_team_local_tip_history_avg_margin"], 0.0)
+        self.assertIn("strict pre-tip cutoff", row["team_local_tip_time_basis"])
+
+    def test_team_local_tip_history_remains_unknown_without_home_timezone(self):
+        game = {
+            "game_id": "no-zone", "date": "12/04/2026", "tip_time": "7:00 PM ET",
+            "home_team": "Home U", "away_team": "Away U",
+        }
+        row = build_investigative_research([game], [], [], {})[0]
+        self.assertEqual(row["home_team_local_tip_time"], None)
+        self.assertEqual(row["home_team_local_tip_bucket"], "UNKNOWN")
+        self.assertEqual(row["home_team_local_tip_history_status"], "HOME_TIMEZONE_UNKNOWN")
+        self.assertEqual(row["home_team_local_tip_history_sample"], 0)
+
     def test_rest_days_count_full_calendar_days_off(self):
         history = [{
             "game_id": "prior", "date": "12/03/2026", "tip_time": "7:00 PM ET",
