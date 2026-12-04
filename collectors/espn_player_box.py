@@ -18,6 +18,11 @@ TEAM_RELEASE_API = (
     "https://api.github.com/repos/sportsdataverse/sportsdataverse-data/"
     "releases/tags/espn_mens_college_basketball_team_boxscores"
 )
+TEAM_RELEASE_TAG = "espn_mens_college_basketball_team_boxscores"
+TEAM_RELEASE_DOWNLOAD_BASE = (
+    "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/"
+    + TEAM_RELEASE_TAG
+)
 LICENSE = "CC BY 4.0"
 LICENSE_URL = "https://creativecommons.org/licenses/by/4.0/"
 ATTRIBUTION = "hoopR-mbb-data / SportsDataverse; upstream source: ESPN men's college basketball API"
@@ -290,18 +295,24 @@ def fetch_team_four_factors(
     """Fetch current-season team boxes and derive a fresh, as-of Four Factors table."""
     current = now or datetime.now(timezone.utc)
     current = current.astimezone(timezone.utc) if current.tzinfo else current.replace(tzinfo=timezone.utc)
-    release = get_json(TEAM_RELEASE_API)
-    asset_name = f"team_box_{int(season)}.parquet"
-    asset = next((item for item in release.get("assets", []) if item.get("name") == asset_name), None)
-    if not asset:
-        raise ValueError("SportsDataverse team-box release is missing the current-season Parquet asset")
-    updated = _utc_datetime(asset.get("updated_at"))
+    # Avoid the unauthenticated GitHub Releases API (60 requests/hour), which
+    # can be exhausted by parallel CI runs. SportsDataverse publishes a public
+    # timestamp.txt sidecar alongside its release assets.
+    timestamp_url = f"{TEAM_RELEASE_DOWNLOAD_BASE}/timestamp.txt"
+    timestamp_response = SESSION.get(timestamp_url, timeout=25)
+    timestamp_response.raise_for_status()
+    timestamp_text = str(getattr(timestamp_response, "text", "")).strip()
+    if not timestamp_text:
+        raise ValueError("SportsDataverse team-box release timestamp sidecar is empty")
+    try:
+        updated = pd.to_datetime(timestamp_text.splitlines()[0], utc=True, errors="raise").to_pydatetime()
+    except Exception as exc:
+        raise ValueError(f"Invalid SportsDataverse release timestamp sidecar: {timestamp_text[:80]}") from exc
     age_hours = (current - updated).total_seconds() / 3600.0
     if age_hours < 0 or age_hours > max_age_hours:
         raise ValueError(f"ESPN team-box asset stale or future-dated: {age_hours:.1f} hours")
-    url = asset.get("browser_download_url")
-    if not url:
-        raise ValueError("SportsDataverse team-box asset has no download URL")
+    asset_name = f"team_box_{int(season)}.parquet"
+    url = f"{TEAM_RELEASE_DOWNLOAD_BASE}/{asset_name}"
     response = SESSION.get(url, timeout=60)
     response.raise_for_status()
     if len(response.content) < 1024 or len(response.content) > 100 * 1024 * 1024:
@@ -313,8 +324,8 @@ def fetch_team_four_factors(
         "fetched_at_utc": current.isoformat(),
         "source_updated_at_utc": updated.isoformat(),
         "source_url": url,
-        "release_api": TEAM_RELEASE_API,
-        "release_tag": "espn_mens_college_basketball_team_boxscores",
+        "release_timestamp_url": timestamp_url,
+        "release_tag": TEAM_RELEASE_TAG,
         "source": "ESPN men's college basketball team-game boxes mirrored by SportsDataverse hoopR-mbb-data",
         "license": LICENSE,
         "license_url": LICENSE_URL,
