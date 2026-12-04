@@ -66,10 +66,10 @@ def append_and_compare(current_rows, history_path: Path, observed_at: str):
                 "observed_at_current": observed_at,
                 "elapsed_minutes": elapsed,
                 "source_captured_at_previous": r.get("captured_at_prior"),
-                "source_captured_at_current": r.get("captured_at"),
+                "source_captured_at_current": r.get("captured_at_now"),
                 "source_timestamp_basis": (
                     "PROVIDER_CAPTURE_TIMESTAMPS_PRESENT"
-                    if _has_value(r.get("captured_at_prior")) and _has_value(r.get("captured_at"))
+                    if _has_value(r.get("captured_at_prior")) and _has_value(r.get("captured_at_now"))
                     else "ENGINE_OBSERVATION_TIMESTAMPS_ONLY"
                 ),
                 "line_change": line_change,
