@@ -449,6 +449,14 @@ class BacktestTests(unittest.TestCase):
             self.assertEqual(summary["v2_version_v2_four_factor_matchup_prior_v1_winner_accuracy_pct"], 50.0)
             self.assertEqual(summary["experimental_v2_latest_version"], "v2_four_factor_matchup_prior_v1")
             self.assertEqual(summary["experimental_v2_latest_version_games"], 2)
+            self.assertEqual(summary["v2_vs_v1_margin_mae_delta_ci_games"], 2)
+            self.assertIsNotNone(summary["v2_vs_v1_margin_mae_delta_ci95_low"])
+            self.assertIsNotNone(summary["v2_vs_v1_margin_mae_delta_ci95_high"])
+            self.assertEqual(summary["v2_vs_v1_total_mae_delta_ci_games"], 2)
+            self.assertEqual(
+                summary["v2_vs_v1_uncertainty_method"],
+                "paired_game_bootstrap_percentile_95pct",
+            )
 
 
     def test_diagnostics_use_each_v2_version_own_projection_bands(self):
