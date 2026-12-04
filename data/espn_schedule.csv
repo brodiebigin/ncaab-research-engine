@@ -1,5 +1,5 @@
 espn_event_id,date,tip_time,home_team,away_team,home_team_espn_id,away_team_espn_id,home_score,away_score,status,neutral_site,venue,venue_id,venue_city,venue_state,venue_country,source
-401926079,2026-12-04,4:00 PM ET,Prairie View,Jarvis Chrstn,2504,2299,77,38,STATUS_IN_PROGRESS,False,William J. Nicks Building,2027,Prairie View,TX,,ESPN public scoreboard
+401926079,2026-12-04,4:00 PM ET,Prairie View,Jarvis Chrstn,2504,2299,78,38,STATUS_IN_PROGRESS,False,William J. Nicks Building,2027,Prairie View,TX,,ESPN public scoreboard
 401924706,2026-12-04,6:00 PM ET,New Haven,Columbia,2441,171,0,0,STATUS_SCHEDULED,False,Jeffery P. Hazell Athletics Center,11540,West Haven,CT,,ESPN public scoreboard
 401911708,2026-12-04,6:00 PM ET,Tennessee St,Grambling,2634,2755,0,0,STATUS_SCHEDULED,True,CareFirst Arena,5946,Washington,DC,,ESPN public scoreboard
 401911314,2026-12-04,6:00 PM ET,Bryant,Brown,2803,225,0,0,STATUS_SCHEDULED,False,Chace Athletic Center,2182,Smithfield,RI,,ESPN public scoreboard
