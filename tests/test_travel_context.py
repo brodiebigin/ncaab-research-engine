@@ -98,14 +98,14 @@ class TravelContextTests(unittest.TestCase):
 
     def test_census_county_subdivisions_fill_town_gaps_without_overriding_places(self):
         place_payload = (
-            "USPS\\tNAME\\tALAND\\tINTPTLAT\\tINTPTLONG\\n"
-            "NC\\tHome City city\\t100000\\t35.0\\t-78.0\\n"
+            "USPS\tNAME\tALAND\tINTPTLAT\tINTPTLONG\n"
+            "NC\tHome City city\t100000\t35.0\t-78.0\n"
         )
         subdivision_payload = (
-            "USPS\\tNAME\\tALAND\\tINTPTLAT\\tINTPTLONG\\n"
-            "CT\\tFairfield town\\t200000\\t41.14\\t-73.26\\n"
-            "RI\\tSmithfield town\\t300000\\t41.90\\t-71.53\\n"
-            "NC\\tHome City town\\t999999\\t34.0\\t-79.0\\n"
+            "USPS\tNAME\tALAND\tINTPTLAT\tINTPTLONG\n"
+            "CT\tFairfield town\t200000\t41.14\t-73.26\n"
+            "RI\tSmithfield town\t300000\t41.90\t-71.53\n"
+            "NC\tHome City town\t999999\t34.0\t-79.0\n"
         )
         places = load_census_places(FakeCensusSession(
             census_zip("2024_Gaz_place_national.txt", place_payload),
