@@ -159,7 +159,7 @@ def build_market_quality(rows, now=None, stale_after_minutes=45):
             best = max(valid_prices, key=lambda candidate: candidate["_decimal_odds"]) if valid_prices else None
 
             flags = []
-            if len(fresh_quotes) < 2:
+            if len(comparable_quotes) < 2:
                 flags.append("LOW_BOOK_COVERAGE")
             if captured is None:
                 flags.append("UNKNOWN_TIMESTAMP")
@@ -174,6 +174,7 @@ def build_market_quality(rows, now=None, stale_after_minutes=45):
                 **{field: quote.get(field) for field in GROUP_KEYS},
                 "book": quote.get("book"),
                 "line": line,
+                "line_convention": quote.get("line_convention", "home_handicap"),
                 "odds": quote.get("odds"),
                 "odds_format": quote.get("odds_format", "american"),
                 "captured_at": quote.get("captured_at"),
