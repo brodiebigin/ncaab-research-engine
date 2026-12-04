@@ -6,26 +6,42 @@ import pandas as pd
 
 
 def load_same_day_odds(path: Path, now, max_age_hours: float = 4.0):
+    """Load only individually timestamped quotes inside the cache freshness window.
+
+    A fresh newest row must never make older or timestamp-invalid rows appear
+    current. Provider capture time is the only freshness clock; observed_at is
+    retained as provenance and cannot rescue a stale provider quote.
+    """
     if not path.exists():
         return None
     try:
+        if max_age_hours < 0:
+            raise ValueError("max_age_hours must be non-negative")
         frame = pd.read_csv(path)
         if frame.empty or "captured_at" not in frame.columns:
             return None
         if "odds_format" not in frame.columns:
             frame["odds_format"] = "decimal"
-        captured = pd.to_datetime(frame["captured_at"], format="mixed", utc=True, errors="coerce").dropna()
-        if captured.empty:
-            return None
-        latest = captured.max()
         current = pd.Timestamp(now)
         if current.tzinfo is None:
             current = current.tz_localize("UTC")
         else:
             current = current.tz_convert("UTC")
-        age_hours = (current - latest).total_seconds() / 3600
-        if age_hours < 0 or age_hours > max_age_hours:
+
+        parsed = pd.to_datetime(
+            frame["captured_at"], format="mixed", utc=True, errors="coerce"
+        )
+        age_hours_by_row = (current - parsed).dt.total_seconds() / 3600.0
+        valid = parsed.notna() & age_hours_by_row.ge(0) & age_hours_by_row.le(max_age_hours)
+        rejected_count = int((~valid).sum())
+        frame = frame.loc[valid].copy()
+        if frame.empty:
             return None
+
+        # Preserve source capture timestamps exactly as supplied in the CSV;
+        # the parsed values are used only for freshness validation.
+        latest = parsed.loc[valid].max()
+        age_hours = (current - latest).total_seconds() / 3600
         observed_at = None
         metadata_path = path.with_name("odds_meta.json")
         if metadata_path.exists():
@@ -44,6 +60,8 @@ def load_same_day_odds(path: Path, now, max_age_hours: float = 4.0):
             "age_hours": age_hours,
             "captured_at": latest.isoformat(),
             "observed_at": observed_at,
+            "rejected_quote_count": rejected_count,
+            "accepted_quote_count": int(len(frame)),
         }
     except Exception:
         return None
