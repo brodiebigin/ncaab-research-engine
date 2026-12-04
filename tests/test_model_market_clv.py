@@ -19,6 +19,8 @@ class ModelMarketCLVTests(unittest.TestCase):
         result,summary=self.run_rows(rows); self.assertEqual(len(result),1)
         self.assertAlmostEqual(result.iloc[0].point_clv,1.0)
         self.assertTrue(pd.isna(result.iloc[0].no_vig_probability_clv))
+        self.assertTrue(pd.isna(result.iloc[0].entry_no_vig_probability))
+        self.assertTrue(pd.isna(result.iloc[0].close_no_vig_probability))
         self.assertEqual(int(summary.iloc[0].point_clv_observations),1)
         self.assertEqual(summary.iloc[0].status,"INSUFFICIENT_SAMPLE")
         self.assertFalse(bool(summary.iloc[0].true_close_verified))
