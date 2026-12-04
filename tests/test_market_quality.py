@@ -68,6 +68,8 @@ class MarketQualityTests(unittest.TestCase):
         self.assertTrue(all(r["best_available_book"] == "Fresh A" for r in result))
         self.assertTrue(all(r["book_count"] == 1 for r in result))
         self.assertTrue(all(r["observed_book_count"] == 2 for r in result))
+        stale = next(r for r in result if r["book"] == "Stale B")
+        self.assertNotIn("WIDE_PRICE_DISPERSION", stale["market_quality_flags"])
 
     def test_single_book_is_explicitly_low_coverage(self):
         result = build_market_quality([self.row("Book A")], now=self.NOW)
