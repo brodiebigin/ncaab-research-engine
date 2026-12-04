@@ -1,5 +1,7 @@
 import tempfile
 import unittest
+
+import pandas as pd
 from pathlib import Path
 
 from collectors.espn_schedule_history import (
@@ -76,6 +78,38 @@ class ESPNHistoricalVenueTests(unittest.TestCase):
         self.assertEqual(enriched[1]["home_score"], 70)
         self.assertEqual(enriched[1]["away_score"], 65)
         self.assertEqual(summary["reversed_orientation_games"], 1)
+
+    def test_midnight_rollover_matches_adjacent_espn_date_by_tip_time(self):
+        schedule = [{
+            "game_id": "g-midnight", "date": "11/02/2026",
+            "tip_time": "12:00 AM ET", "home_team": "High Point",
+            "away_team": "Liberty", "status": "final",
+            "home_score": 72, "away_score": 57, "neutral_site": "",
+        }]
+        espn_row = {
+            "espn_event_id": "401920409", "date": "2026-11-01",
+            "tip_time": "11:59 PM ET", "home_team": "High Point",
+            "away_team": "Liberty", "home_score": 72, "away_score": 57,
+            "status": "STATUS_FINAL", "neutral_site": True,
+            "venue": "Rock Hill Sports & Event Center", "venue_id": "7239",
+            "venue_city": "Rock Hill", "venue_state": "SC",
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "espn_schedule_history.csv"
+            pd.DataFrame([espn_row]).to_csv(path, index=False)
+            cached, fetch_summary = fetch_historical_espn_schedule(
+                schedule, path,
+                fetcher=lambda *_: self.fail("midnight-matched cache should be complete"),
+            )
+        self.assertEqual(fetch_summary["dates_fetched"], 0)
+        self.assertEqual(fetch_summary["covered_dates"], 1)
+        enriched, summary = enrich_schedule_with_espn_venue(schedule, cached)
+        self.assertEqual(summary["espn_match_games"], 1)
+        self.assertEqual(summary["midnight_rollover_matches"], 1)
+        self.assertTrue(enriched[0]["neutral_site"])
+        self.assertEqual(enriched[0]["venue"], "Rock Hill Sports & Event Center")
+        self.assertEqual(enriched[0]["venue_date_match_delta_days"], -1)
+
 
     def test_unknown_neutral_site_is_not_coerced_to_false(self):
         schedule = [{
