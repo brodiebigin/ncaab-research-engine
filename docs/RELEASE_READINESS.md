@@ -146,3 +146,8 @@ The successful post-PR #116 daily run generated the exact-paired V1/V2 market sc
 ## Player-minute baseline diagnostic — production validation, December 4, 2026
 
 The new exploratory evaluator produced 21,244 player-game forecasts across 4,389 players and 1,211 target games. Season-to-date mean minutes MAE was 5.264 (RMSE 6.651, bias -0.404); last-five-game mean MAE was 5.252 (RMSE 6.650, bias -0.300). The 0.012-minute MAE difference is negligible and does not justify a recent-form weighting. The underlying player-box feed has no historical publication timestamps; strict Eastern game-date cutoffs reduce leakage but do not establish true timestamped as-of availability. This is not an expected-minutes model and must not alter projections or injury decisions.
+
+
+## Availability-alert evidence gate — December 4, 2026
+
+PR #117 now extracts structured player/team/status identity and source game date from Tip-Off Status RSS. An alert is attached to a game only when its source event date matches the target game's date and its publication timestamp is valid, pre-tip, and no more than 48 hours old. Exact normalized player/team profile matching remains required; RSS items remain secondary, unverified notes. ESPN's public MBB injury feed returned no listed injuries on the latest production run, which is not an all-clear. No availability or point adjustment is automatic.
