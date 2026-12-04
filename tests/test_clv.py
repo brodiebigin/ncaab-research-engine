@@ -75,15 +75,31 @@ class CLVTests(unittest.TestCase):
             places=5,
         )
 
+    def test_unknown_source_without_odds_format_is_not_assumed_american(self):
+        ticket = {
+            "date": "2026-12-03", "home_team": "Home U", "away_team": "Away U",
+            "market": "moneyline", "period": "ft", "side": "home",
+            "book": "FanDuel", "odds": -110, "odds_format": "american",
+        }
+        quote = self._history("moneyline", "home", None, 1.8)
+        quote["source"] = "UnidentifiedFeed"
+        quote.pop("odds_format")
+        updates, _ = self._run(ticket, [quote])
+        self.assertEqual(updates, 0)
+
     def test_moneyline_clv_compares_implied_probabilities(self):
         ticket = {
             "date": "2026-12-03", "home_team": "Home U", "away_team": "Away U",
             "market": "moneyline", "period": "ft", "side": "home",
             "book": "FanDuel", "odds": -110, "odds_format": "american",
         }
-        updates, row = self._run(ticket, [self._history("moneyline", "home", None, 1.8)])
+        legacy_quote = self._history("moneyline", "home", None, 1.8)
+        legacy_quote.pop("odds_format")  # Legacy odds_history.csv stores HoopsAPI prices as decimal.
+        updates, row = self._run(ticket, [legacy_quote])
         self.assertEqual(updates, 1)
         self.assertAlmostEqual(float(row["clv"]), (1/1.8) - (110/210), places=5)
+        self.assertEqual(row["closing_odds_format"], "decimal")
+        self.assertAlmostEqual(float(row["closing_implied_probability"]), 1/1.8)
         self.assertEqual(row["clv_type"], "raw_implied_probability")
 
 
