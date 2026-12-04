@@ -161,6 +161,7 @@ def build_investigative_research(games, schedule_history, availability, ratings_
             "date": game.get("date"),
             "tip_time": game.get("tip_time"),
             "tip_bucket": bucket,
+            "tip_time_basis": "Eastern-time scoreboard clock; not venue-local biological time",
             "home_team": home,
             "away_team": away,
             "venue": game.get("venue") or "",
