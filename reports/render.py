@@ -16,7 +16,7 @@ def _number(value, default=0.0):
         return default
 
 
-def render_report(path: Path, games, odds, projections, evaluations, splits, divergence, movement, status, performance, availability=None, backtest_summary=None, legacy_summary=None, investigative_research=None, decision_ledger=None, market_quality=None, backtest_diagnostics=None, user_tickets=None, backtest_outliers=None, market_probability_summary=None):
+def render_report(path: Path, games, odds, projections, evaluations, splits, divergence, movement, status, performance, availability=None, backtest_summary=None, legacy_summary=None, investigative_research=None, decision_ledger=None, market_quality=None, backtest_diagnostics=None, user_tickets=None, backtest_outliers=None, market_probability_summary=None, ratings_history_summary=None):
     now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     pregame_count = sum(1 for p in projections if str(p.get("pregame_eligible", True)).lower() in ("true", "1", "yes"))
     started_count = len(projections) - pregame_count
@@ -111,6 +111,9 @@ def render_report(path: Path, games, odds, projections, evaluations, splits, div
         "## Out-of-sample model backtest",
         (_table([backtest_summary]) if backtest_summary else "No backtest summary available. Predictions are preserved before tip and graded against later final scores."),
         "V1 is the protected baseline. V2 is compared only on games with both valid pregame snapshots. The current sample is descriptive and too small for calibration or weight changes.", "",
+        "## Leakage-safe walk-forward V1/V2 replay",
+        (_table([ratings_history_summary]) if ratings_history_summary else "No strict as-of ratings/Four Factors replay summary available."),
+        "This replay rebuilds both models from the latest same-season ratings and Four Factors snapshots strictly before each game's tip. Negative V2-minus-V1 MAE deltas favor V2. The Four Factors subset compares both models on the same feature-complete games. Pre-archive games are not backfilled from current ratings; fewer than 100 eligible games remains insufficient for calibration or promotion.", "",
         "## Model error diagnostics — descriptive segments",
         (_table((backtest_diagnostics or [])[:60]) if backtest_diagnostics else "No segmented diagnostics available yet."),
         "Segments cover Eastern-listed tip-time buckets, absolute projected-margin bands, and projected-total bands. Each segment reports its own sample size; fewer than 30 games is explicitly below the minimum interpretation threshold. These are diagnostic descriptions, not betting rules.", "",
