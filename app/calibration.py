@@ -77,6 +77,11 @@ def build_calibration_diagnostics(
         return empty_bins, empty_summary
 
     frame = detail.copy()
+    if "period" not in frame.columns:
+        frame["period"] = "full_game"
+    else:
+        frame["period"] = frame["period"].fillna("full_game").astype(str).str.strip().str.lower()
+        frame.loc[frame["period"].isin(["", "nan", "none", "nat"]), "period"] = "full_game"
     frame["model_probability"] = pd.to_numeric(frame["model_probability"], errors="coerce")
     frame["outcome"] = pd.to_numeric(frame["outcome"], errors="coerce")
     frame = frame.dropna(subset=["model_version", "market", "model_probability", "outcome"])
@@ -216,7 +221,7 @@ def build_walk_forward_calibration_evaluation(
 
     output = []
     summaries = []
-    for (model, market), group in frame.groupby(["model_version", "market"], sort=True):
+    for (period, model, market), group in frame.groupby(["period", "model_version", "market"], sort=True):
         group = group.sort_values("_date", kind="stable")
         calibrated_rows = []
         for target_date in sorted(group["_date"].unique()):
