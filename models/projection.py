@@ -320,7 +320,7 @@ def project_game_v2(
         "v2_home_four_factor_adjustment_per100": round(h_factor_adj, 4),
         "v2_away_four_factor_adjustment_per100": round(a_factor_adj, 4),
         "v2_four_factor_status": factor_status,
-        "v2_model": "v2_four_factor_matchup_prior_v1",
+        "v2_model": ("v2_four_factor_matchup_prior_v1" if factor_status == "APPLIED" else "v2_interaction_fallback_v1"),
     }
 
 def normal_cdf(x: float, mean: float, sd: float) -> float:
