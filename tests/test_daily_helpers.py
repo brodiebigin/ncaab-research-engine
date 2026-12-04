@@ -82,6 +82,29 @@ class DailyScheduleTests(unittest.TestCase):
         self.assertFalse(is_pregame_game({**game, "status":"live"}, before_tip))
         self.assertFalse(is_pregame_game({"date":"12/03/2026"}, before_tip))
 
+    def test_current_slate_state_name_odds_pairs_reconcile_and_flip_orientation(self):
+        cases = [
+            ("Tennessee St.", "Grambling", "Grambling", "Tennessee State"),
+            ("Seton Hall", "Kansas St.", "Kansas State", "Seton Hall"),
+            ("Norfolk St.", "Florida A&M", "Florida A&M", "Norfolk State"),
+        ]
+        for schedule_home, schedule_away, provider_home, provider_away in cases:
+            with self.subTest(schedule=(schedule_home, schedule_away)):
+                game = {"home_team": schedule_home, "away_team": schedule_away}
+                rows = [
+                    {"home_team": provider_home, "away_team": provider_away,
+                     "period": "ft", "market": "moneyline", "side": "home", "odds": 1.8},
+                    {"home_team": provider_home, "away_team": provider_away,
+                     "period": "ft", "market": "moneyline", "side": "away", "odds": 2.0},
+                ]
+                aligned = align_odds_rows_to_game(game, rows)
+                self.assertEqual(len(aligned), 2)
+                self.assertEqual([row["side"] for row in aligned], ["away", "home"])
+                self.assertEqual(
+                    {(row["home_team"], row["away_team"]) for row in aligned},
+                    {(schedule_home, schedule_away)},
+                )
+
     def test_reversed_provider_orientation_is_normalized(self):
         game = {"home_team":"Team A", "away_team":"Team B"}
         rows = [
