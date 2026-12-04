@@ -85,3 +85,5 @@ PR #103 aligns ESPN result labels to sportsbook short team names and appends met
 - Per model-market sample sizes are 21–22, below the 100-observation review threshold. Results remain diagnostic, uncalibrated, and ineligible for official-card authorization. No projection or V1/V2 promotion rule changed.
 
 PR #104 adds a fail-closed descriptive travel pipeline: current-season ESPN home-venue IDs, Census 2024 city internal points, great-circle distance proxies, and venue-local tip/timezone context. Actual driving/flight duration is intentionally not inferred, and no model adjustment is applied. A post-merge production run must verify real source coverage before this capability is considered operational.
+
+PR #105 expands travel geography coverage with Census county-subdivision internal points and home-venue IDs taken from both schedule sides. A new production run is required to measure the improvement in destination geocodes and team-origin coverage.
