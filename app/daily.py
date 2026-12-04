@@ -27,6 +27,7 @@ from collectors.playbook import (
 )
 from collectors.ncaa import fetch_day, normalize_scoreboard
 from collectors.espn_scoreboard import fetch_scoreboard, normalize_espn_scoreboard, is_complete_schedule_crosscheck
+from collectors.espn_first_half import extract_first_half_scores_from_scoreboard, append_first_half_results
 from collectors.ncaa_season import fetch_season_results
 from collectors.market_history import append_and_compare
 from collectors.market_quality import build_market_quality, market_quality_feed_status
@@ -517,6 +518,8 @@ def main():
     espn_schedule_rows = []
     ncaa_schedule_rows = []
     availability_rows = []
+    espn_payload = None
+    prior_espn_payload = None
 
     try:
         ratings = fetch_ratings(season)
@@ -914,6 +917,42 @@ def main():
         status.append({"feed":"ESPN prior-day results archive","status":prior_merge_status,"rows":len(prior_espn_rows),"detail":f"Fetched prior-day ESPN results; pair-match ratio {prior_pair_ratio:.0%}; added {prior_espn_added} ESPN-only games to the results archive."})
     except Exception as exc:
         status.append({"feed":"ESPN prior-day results archive","status":"ERROR","rows":0,"detail":f"Prior-day ESPN results unavailable: {str(exc)[:160]}"})
+    # First-half archive uses explicit ESPN scoreboard competitor period scores.
+    # It never infers halftime from final scores and records changed scores as
+    # new observations rather than overwriting earlier archive rows.
+    try:
+        first_half_rows = []
+        for scoreboard_payload in (espn_payload, prior_espn_payload):
+            if isinstance(scoreboard_payload, dict):
+                first_half_rows.extend(
+                    extract_first_half_scores_from_scoreboard(scoreboard_payload)
+                )
+        archive_result = append_first_half_results(
+            DATA / "first_half_history.csv", first_half_rows, now.isoformat()
+        )
+        status.append({
+            "feed": "ESPN first-half results archive",
+            "status": (
+                "OK" if archive_result["appended"] or archive_result["total_observations"]
+                else "NO_VERIFIED_PERIOD_DATA"
+            ),
+            "rows": archive_result["appended"],
+            "detail": (
+                f"Appended {archive_result['appended']} new score observations; "
+                f"{archive_result['total_observations']} total observations. "
+                "Only completed games with explicit periods 1 and 2 for both teams "
+                "are archived; identical repeats are ignored and score corrections "
+                "are retained as new observations."
+            ),
+        })
+    except Exception as exc:
+        status.append({
+            "feed": "ESPN first-half results archive",
+            "status": "ERROR",
+            "rows": 0,
+            "detail": f"First-half collection failed without affecting full-game results: {str(exc)[:180]}",
+        })
+
     # Full-season NCAA game log supplies current-season comparable-opponent evidence.
     # Cache for 20 hours; re-fetch the full season once daily, while the prior-day
     # scoreboard above continues to refresh more frequently for settlement.
