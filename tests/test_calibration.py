@@ -23,6 +23,11 @@ class CalibrationDiagnosticsTests(unittest.TestCase):
         self.assertEqual(bins.iloc[-1]["bin_upper"], 1.0)
         self.assertEqual(summary.iloc[0]["status"], "INSUFFICIENT_SAMPLE")
         self.assertFalse(bool(summary.iloc[0]["parameter_fitting"]))
+        self.assertEqual(int(summary.iloc[0]["wins"]), 2)
+        self.assertEqual(int(summary.iloc[0]["losses"]), 1)
+        self.assertGreaterEqual(float(summary.iloc[0]["brier_score"]), 0.0)
+        self.assertGreaterEqual(float(summary.iloc[0]["log_loss"]), 0.0)
+        self.assertEqual(int(summary.iloc[0]["minimum_group_sample"]), 100)
 
     def test_empty_or_missing_schema_returns_empty_outputs(self):
         bins, summary = build_calibration_diagnostics(pd.DataFrame())
@@ -40,6 +45,9 @@ class CalibrationDiagnosticsTests(unittest.TestCase):
         self.assertAlmostEqual(row["calibration_in_large"], 0.0)
         self.assertAlmostEqual(row["expected_calibration_error"], 0.266667, places=5)
         self.assertEqual(row["status"], "INSUFFICIENT_SAMPLE")
+        self.assertAlmostEqual(row["brier_score"], 0.08, places=6)
+        self.assertGreater(row["log_loss"], 0.0)
+        self.assertFalse(bool(row["parameter_fitting"]))
 
 
 if __name__ == "__main__":
