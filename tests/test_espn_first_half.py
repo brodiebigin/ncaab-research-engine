@@ -86,10 +86,12 @@ class ESPNFirstHalfTests(unittest.TestCase):
     def test_scoreboard_collection_skips_live_and_incomplete_events(self):
         from collectors.espn_first_half import extract_first_half_scores_from_scoreboard
         live = summary(completed=False)
+        scoreboard_competition = summary()["header"]["competitions"][0]
+        scoreboard_competition.pop("status")
         event = {
             "id": "401234568",
             "status": {"type": {"completed": True}},
-            "competitions": summary()["header"]["competitions"],
+            "competitions": [scoreboard_competition],
         }
         payload = {"events": [event, {"id": "live", "status": {"type": {"completed": False}}, "competitions": []}]}
         rows = extract_first_half_scores_from_scoreboard(payload)
