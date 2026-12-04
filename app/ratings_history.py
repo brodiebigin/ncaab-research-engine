@@ -552,6 +552,12 @@ def evaluate_torvik_daily_archive_backtest(
         )
         v1_margin_error = results["projected_margin_home"] - results["actual_margin_home"]
         v2_margin_error = results["v2_projected_margin_home"] - results["actual_margin_home"]
+        hca_adjusted_margin_error = (
+            results["hca_adjusted_projected_margin_home"] - results["actual_margin_home"]
+        )
+        hca_adjusted_winner = results["hca_adjusted_projected_margin_home"].apply(
+            lambda value: 1 if value > 0 else -1 if value < 0 else 0
+        )
         v1_total_error = results["projected_total"] - results["actual_total"]
         v2_total_error = results["v2_projected_total"] - results["actual_total"]
         actual_winner = results["actual_margin_home"].apply(lambda value: 1 if value > 0 else -1 if value < 0 else 0)
@@ -604,7 +610,9 @@ def evaluate_torvik_daily_archive_backtest(
         "v2_minus_v1_hca_neutral_total_mae_ci95_low": hca_neutral_total_ci["ci_low"],
         "v2_minus_v1_hca_neutral_total_mae_ci95_high": hca_neutral_total_ci["ci_high"],
         "walk_forward_hca_adjusted_margin_mae": round(float(results["hca_adjusted_margin_abs_error"].mean()), 3) if games else None,
-        "walk_forward_hca_adjusted_margin_bias": round(float((results["hca_adjusted_projected_margin_home"] - results["actual_margin_home"]).mean()), 3) if games else None,
+        "walk_forward_hca_adjusted_margin_rmse": round(float((hca_adjusted_margin_error.pow(2).mean()) ** 0.5), 3) if games else None,
+        "walk_forward_hca_adjusted_margin_bias": round(float(hca_adjusted_margin_error.mean()), 3) if games else None,
+        "walk_forward_hca_adjusted_winner_accuracy_pct": round(float((hca_adjusted_winner == actual_winner).mean() * 100), 1) if games else None,
         "walk_forward_hca_adjusted_margin_mae_delta_vs_v1": round(float(hca_adjusted_margin_delta.mean()), 3) if games else None,
         "walk_forward_hca_adjusted_margin_mae_delta_ci95_low": hca_ci["ci_low"],
         "walk_forward_hca_adjusted_margin_mae_delta_ci95_high": hca_ci["ci_high"],
