@@ -63,10 +63,10 @@ def parse_player_stats_csv(raw: str, minimum_rows: int = 500) -> pd.DataFrame:
     """Parse the actual headerless positional CSV response, with strict width checks."""
     frame = pd.read_csv(StringIO(raw), header=None, dtype=str)
     column_count = len(frame.columns)
-    if column_count < 54 or column_count > len(PLAYER_COLUMNS):
+    if column_count != len(PLAYER_COLUMNS):
         raise ValueError(
             f"Torvik player export schema changed: {column_count} columns; "
-            f"expected 54-{len(PLAYER_COLUMNS)}"
+            f"expected exactly {len(PLAYER_COLUMNS)} for the current-season 67-field layout"
         )
     frame.columns = PLAYER_COLUMNS[:column_count]
     return validate_player_stats(frame, minimum_rows=minimum_rows)
