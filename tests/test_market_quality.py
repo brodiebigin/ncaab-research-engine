@@ -27,6 +27,22 @@ class MarketQualityTests(unittest.TestCase):
         self.assertTrue(all(r["best_available_book"] == "Book B" for r in result))
         self.assertTrue(all(r["consensus_median_line"] == 4.5 for r in result))
 
+    def test_best_price_and_dispersion_are_compared_only_at_identical_lines(self):
+        rows = [
+            self.row("Book A", line=4.5, odds=105),
+            self.row("Book B", line=5.5, odds=120),
+            self.row("Book C", line=4.5, odds=-110),
+        ]
+        result = build_market_quality(rows, now=self.NOW)
+        by_book = {r["book"]: r for r in result}
+        self.assertEqual(by_book["Book A"]["best_available_book"], "Book A")
+        self.assertEqual(by_book["Book A"]["best_available_line"], 4.5)
+        self.assertEqual(by_book["Book A"]["comparable_book_count"], 2)
+        self.assertEqual(by_book["Book B"]["best_available_book"], "Book B")
+        self.assertEqual(by_book["Book B"]["comparable_book_count"], 1)
+        self.assertLess(by_book["Book A"]["raw_implied_probability_range"], 0.04)
+        self.assertEqual(by_book["Book B"]["raw_implied_probability_range"], 0.0)
+
     def test_flags_line_outlier_and_wide_price_dispersion(self):
         rows = [
             self.row("Book A", line=4.5, odds=-110),
