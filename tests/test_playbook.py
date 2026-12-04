@@ -40,6 +40,53 @@ class PlaybookSplitTests(unittest.TestCase):
         self.assertFalse(by_side[("spread", "home")]["individual_large_wager_verified"])
 
 
+    def test_cache_is_bound_to_the_expected_eastern_slate_date(self):
+        now = datetime(2026, 12, 4, 12, 0, tzinfo=timezone.utc)
+        with tempfile.TemporaryDirectory() as tmp:
+            cache = Path(tmp) / "splits.json"
+            meta = Path(tmp) / "splits_meta.json"
+            payload = [{"gameId": "game-1"}]
+            save_splits_cache(cache, meta, payload, now=now, slate_date="2026-12-04")
+            same, state, _ = load_splits_cache(
+                cache, meta, now=now, expected_slate_date="2026-12-04"
+            )
+            self.assertEqual(same, payload)
+            self.assertEqual(state, "FRESH")
+            other, state, _ = load_splits_cache(
+                cache, meta, now=now, expected_slate_date="2026-12-05"
+            )
+            self.assertIsNone(other)
+            self.assertEqual(state, "SLATE_DATE_MISMATCH")
+
+    def test_fresh_empty_response_is_cacheable_for_same_slate(self):
+        now = datetime(2026, 12, 4, 12, 0, tzinfo=timezone.utc)
+        with tempfile.TemporaryDirectory() as tmp:
+            cache = Path(tmp) / "splits.json"
+            meta = Path(tmp) / "splits_meta.json"
+            save_splits_cache(cache, meta, [], now=now, slate_date="2026-12-04")
+            payload, state, age = load_splits_cache(
+                cache, meta, now=now, expected_slate_date="2026-12-04"
+            )
+            self.assertEqual(payload, [])
+            self.assertEqual(state, "FRESH")
+            self.assertEqual(age, 0.0)
+
+    def test_cache_rejects_non_dictionary_rows(self):
+        now = datetime(2026, 12, 4, 12, 0, tzinfo=timezone.utc)
+        with tempfile.TemporaryDirectory() as tmp:
+            cache = Path(tmp) / "splits.json"
+            meta = Path(tmp) / "splits_meta.json"
+            cache.write_text('["not-a-game-object"]', encoding="utf-8")
+            meta.write_text(
+                '{"fetched_at_utc":"2026-12-04T12:00:00+00:00","slate_date":"2026-12-04"}',
+                encoding="utf-8",
+            )
+            payload, state, _ = load_splits_cache(
+                cache, meta, now=now, expected_slate_date="2026-12-04"
+            )
+            self.assertIsNone(payload)
+            self.assertEqual(state, "INVALID")
+
     def test_playbook_cache_fresh_stale_future_and_expired_states(self):
         now = datetime(2026, 12, 4, 12, 0, tzinfo=timezone.utc)
         with tempfile.TemporaryDirectory() as tmp:
