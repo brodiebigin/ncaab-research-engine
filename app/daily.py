@@ -21,7 +21,7 @@ from collectors.investigative_research import build_investigative_research
 from collectors.travel_context import fetch_travel_context
 from .decision_engine import build_decision_ledger
 from collectors.hoopsapi import fetch_games, normalize_odds, filter_odds_rows_to_date
-from collectors.odds_cache import load_same_day_odds
+from collectors.odds_cache import load_same_day_odds, load_odds_attempt, save_odds_attempt
 from collectors.playbook import (
     fetch_splits, load_splits_cache, save_splits_cache,
     load_splits_attempt, save_splits_attempt, sanitize_splits_error,
@@ -1130,22 +1130,39 @@ def main():
             "detail":f"Using same-day snapshot captured {cached_odds['captured_at']} ({cached_odds['age_hours']:.1f} hours old), filtered to Eastern slate date {target_slate_date}; no API request made.",
         })
     else:
-        try:
-            raw_games = fetch_games(hoops_key)
-            save_json(DATA / "raw" / "hoopsapi_games.json", raw_games)
-            all_odds_rows = normalize_odds(raw_games)
-            save_csv(odds_cache_path, all_odds_rows)
-            save_json(DATA / "odds_meta.json", {"observed_at_utc": now.isoformat()})
-            odds_rows = filter_odds_rows_to_date(all_odds_rows, target_slate_date)
-            current_frame = pd.DataFrame(odds_rows)
-            games = current_frame[["game_id", "date", "home_team", "away_team"]].drop_duplicates("game_id").to_dict("records") if not current_frame.empty else []
-            odds_fetched_live = True
-            odds_status = "OK" if odds_rows else ("MISSING KEY" if not hoops_key else "EMPTY_FOR_TARGET_DATE" if raw_games else "EMPTY")
-            status.append({
-                "feed":"HoopsAPI odds", "status":odds_status, "rows":len(odds_rows),
-                "detail":f"Fetched {len(raw_games)} provider games; retained {len(games)} for Eastern slate date {target_slate_date}. Same-day caching protects the free-tier 10-requests/day limit.",
-            })
-        except Exception as exc:
+        attempt_path = DATA / "hoopsapi_attempt.json"
+        recent_attempt, attempt_age_minutes = load_odds_attempt(attempt_path, now=now)
+        fetch_error = None
+        if recent_attempt:
+            attempt_status = str(recent_attempt.get("status", "ERROR")).upper()
+            cooldown_minutes = 360 if attempt_status == "RATE_LIMITED" else 60
+            fetch_error = (
+                f"Skipping live refresh during {cooldown_minutes // 60}h cooldown after "
+                f"{attempt_status} {attempt_age_minutes:.0f} minutes ago."
+            )
+        else:
+            try:
+                raw_games = fetch_games(hoops_key)
+                save_odds_attempt(attempt_path, now=now, status="OK")
+                save_json(DATA / "raw" / "hoopsapi_games.json", raw_games)
+                all_odds_rows = normalize_odds(raw_games)
+                save_csv(odds_cache_path, all_odds_rows)
+                save_json(DATA / "odds_meta.json", {"observed_at_utc": now.isoformat()})
+                odds_rows = filter_odds_rows_to_date(all_odds_rows, target_slate_date)
+                current_frame = pd.DataFrame(odds_rows)
+                games = current_frame[["game_id", "date", "home_team", "away_team"]].drop_duplicates("game_id").to_dict("records") if not current_frame.empty else []
+                odds_fetched_live = True
+                odds_status = "OK" if odds_rows else ("MISSING KEY" if not hoops_key else "EMPTY_FOR_TARGET_DATE" if raw_games else "EMPTY")
+                status.append({
+                    "feed":"HoopsAPI odds", "status":odds_status, "rows":len(odds_rows),
+                    "detail":f"Fetched {len(raw_games)} provider games; retained {len(games)} for Eastern slate date {target_slate_date}. Same-day caching protects the free-tier 10-requests/day limit.",
+                })
+            except Exception as exc:
+                error_text = str(exc)
+                attempt_status = "RATE_LIMITED" if "429" in error_text else "ERROR"
+                save_odds_attempt(attempt_path, now=now, status=attempt_status, error=error_text)
+                fetch_error = f"Live request failed ({error_text[:90]})."
+        if fetch_error:
             fallback = load_same_day_odds(odds_cache_path, now, max_age_hours=6)
             fallback_rows_for_slate = filter_cached_odds_to_slate(fallback, target_slate_date)
             if fallback and fallback_rows_for_slate is not None:
@@ -1154,14 +1171,15 @@ def main():
                 cached_frame = pd.DataFrame(odds_rows)
                 games = cached_frame[["game_id", "date", "home_team", "away_team"]].drop_duplicates("game_id").to_dict("records") if not cached_frame.empty else []
                 movement = []
+                status_name = "STALE_CACHE_RATE_LIMIT_COOLDOWN" if "RATE_LIMITED" in fetch_error else "STALE_CACHE_AFTER_ERROR"
                 status.append({
-                    "feed":"HoopsAPI odds", "status":"STALE_CACHE", "rows":len(odds_rows),
-                    "detail":f"Live request failed ({str(exc)[:90]}); using same-day snapshot captured {fallback['captured_at']} ({fallback['age_hours']:.1f} hours old), filtered to Eastern slate date {target_slate_date}. Recheck prices before use.",
+                    "feed":"HoopsAPI odds", "status":status_name, "rows":len(odds_rows),
+                    "detail":f"{fetch_error} Using same-day snapshot captured {fallback['captured_at']} ({fallback['age_hours']:.1f} hours old), filtered to Eastern slate date {target_slate_date}. Recheck prices before use.",
                 })
             else:
                 odds_rows = []
-                fallback_note = "Fallback cache contained no rows for the requested slate date. " if fallback else ""
-                status.append({"feed":"HoopsAPI odds","status":"ERROR","rows":0,"detail":(fallback_note + str(exc))[:220]})
+                status_name = "RATE_LIMITED_COOLDOWN" if "RATE_LIMITED" in fetch_error else "ERROR_COOLDOWN" if "cooldown" in fetch_error.lower() else "ERROR"
+                status.append({"feed":"HoopsAPI odds","status":status_name,"rows":0,"detail":(fetch_error + " No usable same-slate cache.")[:220]})
 
     # HoopsAPI prices are decimal. Older same-day CSV caches predate the
     # explicit odds_format column, so normalize them before EV calculations.
