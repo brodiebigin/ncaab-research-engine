@@ -1500,8 +1500,17 @@ def main():
     first_half_probability_summary.to_csv(
         REPORTS / "first_half_market_probability_summary.csv", index=False
     )
-    if first_half_probability_summary.empty:
-        first_half_probability_status = "NO_SETTLED_FIRST_HALF_MARKET_SNAPSHOTS"
+    try:
+        h1_market_periods = pd.read_csv(
+            DATA / "model_market_history.csv", usecols=["period"]
+        )["period"].astype(str).str.lower()
+        h1_market_snapshot_count = int(h1_market_periods.eq("h1").sum())
+    except Exception:
+        h1_market_snapshot_count = 0
+    if h1_market_snapshot_count == 0:
+        first_half_probability_status = "NO_H1_MARKET_QUOTES"
+    elif first_half_probability_summary.empty:
+        first_half_probability_status = "NO_MATCHED_SETTLED_H1_QUOTES"
     else:
         first_half_probability_status = (
             "EVALUATION_ONLY"
@@ -1513,10 +1522,12 @@ def main():
         "status": first_half_probability_status,
         "rows": len(first_half_probability_results),
         "detail": (
-            "H1-only provider-captured pre-tip quotes scored against the latest "
-            "timestamped ESPN halftime result per event; one median probability per "
-            "game/model/market and exact line across books; pushes excluded. "
-            "Diagnostic only, not calibration fitting or official-card authorization."
+            f"{h1_market_snapshot_count} archived H1 market quote snapshots; "
+            f"{len(first_half_probability_results)} matched settled H1 model-market outcomes. "
+            "Uses provider-captured pre-tip quotes and schema-validated ESPN period-1 "
+            "halftime results; one median probability per game/model/market and exact "
+            "line across books; pushes excluded. Diagnostic only, not calibration "
+            "fitting or official-card authorization."
         ),
     })
     save_csv(REPORTS / "backtest_results.csv", backtest_rows.to_dict("records"))
