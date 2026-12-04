@@ -45,6 +45,55 @@ class ESPNFirstHalfTests(unittest.TestCase):
         self.assertEqual(result["away_first_half_score"], 67)
         self.assertEqual(result["home_team_id"], "100")
 
+
+    def test_extracts_completed_scoreboard_event_shape(self):
+        event = {
+            "id": "401234568",
+            "date": "2026-12-03T19:00Z",
+            "status": {"type": {"completed": True}},
+            "competitions": [{
+                "competitors": [
+                    {
+                        "homeAway": "home",
+                        "team": {"id": "100", "displayName": "Home"},
+                        "linescores": [
+                            {"period": 1, "value": "34"},
+                            {"period": 2, "value": "40"},
+                            {"period": 3, "value": "38"},
+                            {"period": 4, "value": "39"},
+                        ],
+                    },
+                    {
+                        "homeAway": "away",
+                        "team": {"id": "200", "displayName": "Away"},
+                        "linescores": [
+                            {"period": "1", "value": "30"},
+                            {"period": "2", "value": "35"},
+                            {"period": "3", "value": "36"},
+                            {"period": "4", "value": "41"},
+                        ],
+                    },
+                ],
+            }],
+        }
+        result = extract_first_half_scores(event)
+        self.assertEqual(result["event_id"], "401234568")
+        self.assertEqual(result["home_first_half_score"], 74)
+        self.assertEqual(result["away_first_half_score"], 65)
+
+    def test_scoreboard_collection_skips_live_and_incomplete_events(self):
+        from collectors.espn_first_half import extract_first_half_scores_from_scoreboard
+        live = summary(completed=False)
+        event = {
+            "id": "401234568",
+            "status": {"type": {"completed": True}},
+            "competitions": summary()["header"]["competitions"],
+        }
+        payload = {"events": [event, {"id": "live", "status": {"type": {"completed": False}}, "competitions": []}]}
+        rows = extract_first_half_scores_from_scoreboard(payload)
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["event_id"], "401234568")
+
     def test_rejects_live_event(self):
         self.assertIsNone(extract_first_half_scores(summary(completed=False)))
 
