@@ -356,8 +356,3 @@ def update_clv_all(now_utc=None):
         total += update_clv_file(TRACKER / name, history_path, now_utc)
     total += update_ticket_leg_clv_file(TRACKER / "user_placed_tickets.csv", history_path, now_utc)
     return total
-    history_path = DATA / "odds_history.csv"
-    total = 0
-    for name in ("official_picks.csv", "b_tier_picks.csv", "user_placed_bets.csv"):
-        total += update_clv_file(TRACKER / name, history_path, now_utc)
-    return total
