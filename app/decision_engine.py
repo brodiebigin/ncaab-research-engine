@@ -89,6 +89,8 @@ def build_decision_ledger(evaluations, research_rows, projections, as_of_utc=Non
                 blockers.append("Team Four Factors profile unavailable; matchup style review is incomplete")
             if dossier.get("availability_alert_count") and not dossier.get("availability_alert_player_profile_matches"):
                 blockers.append("Availability alert has no exact player-season profile match; role impact remains unquantified")
+            if dossier.get("availability_alert_player_profile_matches") and "STALE_CACHE" in str(dossier.get("player_profile_source_status", "")):
+                blockers.append("Matched player-season profile is from a stale cache; refresh before relying on role context")
         if age_minutes is None:
             blockers.append("Market capture timestamp unavailable; freshness cannot be verified")
         elif age_minutes < -5:
@@ -138,6 +140,8 @@ def build_decision_ledger(evaluations, research_rows, projections, as_of_utc=Non
             "four_factors_status": dossier.get("four_factors_interpretation", "UNKNOWN_NO_DOSSIER"),
             "availability_alert_player_profile_matches": dossier.get("availability_alert_player_profile_matches", 0),
             "player_profile_status": dossier.get("player_profile_interpretation", "UNKNOWN_NO_DOSSIER"),
+            "player_profile_source_status": dossier.get("player_profile_source_status", "UNKNOWN_NO_DOSSIER"),
+            "player_profile_fetched_at_utc": dossier.get("player_profile_fetched_at_utc", ""),
             "availability_status": "ALERTS_PRESENT_REQUIRES_PLAYER_IMPACT_REVIEW" if dossier.get("availability_alert_count") else "UNVERIFIED_NOT_ALL_CLEAR",
             "v2_margin": proj.get("v2_projected_margin_home"),
             "v1_margin": proj.get("projected_margin_home"),
