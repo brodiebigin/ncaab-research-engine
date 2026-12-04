@@ -179,3 +179,16 @@ A fresh main-branch production run is required after the merged probability reli
 
 
 Latest CLV regression suite: passed on December 4, 2026 after the same-line price/line separation and unique-game sample-count corrections. The next production run is expected to verify the new unique-game summary schema; the first run's empty CLV result remains a snapshot-coverage finding, not evidence of zero market movement.
+
+
+## Production verification and CLV safeguards — December 4, 2026
+
+A tagged main-branch production run completed successfully at 2026-12-04 18:56 UTC: unit tests, daily research generation, report artifact publication, and snapshot/report commit all passed. The report contains 24 settled pregame V1 projection games, 22 paired V1/V2 settled market games, 392 reliability diagnostics rows, and 21,244 exploratory player-minute forecasts. All probability/calibration and paired-market groups remain INSUFFICIENT_SAMPLE; V2 remains shadow-only and no model promotion is justified. The newest V2 model version has zero settled outcomes.
+
+The production report recorded no qualifying model-market CLV observations. This is a data-coverage result, not zero CLV: the close-proxy requires a same-book pre-tip snapshot within 60 minutes of scheduled tip, and no current history rows met that requirement. The report also recorded HoopsAPI HTTP 429 with a 2.1-hour-old same-slate cache and Playbook HTTP 429 with no usable same-slate cache. These feeds remain visibly stale/unavailable and cannot authorize official-card decisions.
+
+PR #120 is merged. Probability CLV is now suppressed when the handicap/total line changes; moved lines can contribute point CLV only. Exact same-line odds changes can contribute no-vig probability CLV when both sides are paired at the same book and timestamp.
+
+PR #121 is merged. HoopsAPI failures now persist attempt state: HTTP 429 triggers a six-hour cooldown and other transient errors a one-hour cooldown. During cooldown the engine can use only an explicitly stale same-slate cache within the existing six-hour fallback window; stale data is never relabeled fresh. Unit tests passed on the PR branch.
+
+Remaining evidence gates: accumulate sufficient timestamped pre-tip/near-close market snapshots; expand true chronological out-of-sample samples to at least 100 before calibration review; keep V1/V2 paired on identical games and prices; improve timestamped injury/rotation/minutes sources; and do not treat geographic distance as verified travel duration. No ROI/profitability claim or model promotion is supported yet.
