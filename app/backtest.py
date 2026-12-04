@@ -1,5 +1,6 @@
 """Persistent out-of-sample model evaluation; no parameter fitting occurs here."""
 from pathlib import Path
+import re
 import pandas as pd
 
 V2_FIELDS = (
@@ -182,6 +183,29 @@ def evaluate_backtest(schedule_path: Path, projection_path: Path):
             )
     return joined, summary
 
+def _tip_time_bucket(value) -> str:
+    """Classify the explicitly listed clock time without substring heuristics."""
+    text = str(value or "").strip().upper()
+    match = re.search(r"(?<!\d)(\d{1,2}):([0-5]\d)\s*([AP]M)?", text)
+    if not match:
+        return "UNKNOWN"
+    hour = int(match.group(1))
+    meridiem = match.group(3)
+    if meridiem:
+        if not 1 <= hour <= 12:
+            return "UNKNOWN"
+        hour = hour % 12 + (12 if meridiem == "PM" else 0)
+    elif not 0 <= hour <= 23:
+        return "UNKNOWN"
+    if 5 <= hour < 12:
+        return "MORNING"
+    if 12 <= hour < 17:
+        return "AFTERNOON"
+    if 17 <= hour <= 23:
+        return "EVENING"
+    return "OVERNIGHT"
+
+
 def build_backtest_diagnostics(joined: pd.DataFrame) -> pd.DataFrame:
     """Descriptive error segments; small samples are never treated as calibrated edges."""
     columns = [
@@ -193,14 +217,7 @@ def build_backtest_diagnostics(joined: pd.DataFrame) -> pd.DataFrame:
         return pd.DataFrame(columns=columns)
 
     work = joined.copy()
-    work["tip_bucket"] = work.get("tip_time_pred", pd.Series("", index=work.index)).fillna("").astype(str).map(
-        lambda value: (
-            "MORNING" if any(token in value.upper() for token in ("AM",))
-            else "AFTERNOON" if any(token in value.upper() for token in ("12:", "1:", "2:", "3:", "4:"))
-            else "EVENING" if any(token in value.upper() for token in ("5:", "6:", "7:", "8:", "9:", "10:", "11:"))
-            else "UNKNOWN"
-        )
-    )
+    work["tip_bucket"] = work.get("tip_time_pred", pd.Series("", index=work.index)).map(_tip_time_bucket)
     margin = pd.to_numeric(work.get("projected_margin_home"), errors="coerce").abs()
     total = pd.to_numeric(work.get("projected_total"), errors="coerce")
     work["margin_band"] = pd.cut(
