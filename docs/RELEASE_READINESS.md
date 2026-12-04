@@ -42,6 +42,14 @@ The new walk-forward process is now collecting the evidence required for a valid
 | Coaching/tactical review | Manual, source-backed requirement | A projection row alone is not a completed handicap |
 | Market splits | Optional feed; latest production request rate-limited | No whale/sharp-money claims without evidence |
 
+## First-half market research status — December 4, 2026
+
+- PR #99 merged the append-only ESPN first-half results archive. It uses explicit completed-game scoreboard period scores (periods 1 + 2), rejects incomplete/live/malformed data, deduplicates identical observations, and retains later score corrections as timestamped revisions.
+- PR #100 merged separate H1 market probability diagnostics. The daily report writes `first_half_market_probability_results.csv` and `first_half_market_probability_summary.csv`; H1 quotes are scored separately from full-game markets using provider-captured pre-tip timestamps and the latest archived halftime score revision.
+- These changes do not create historical halftime outcomes. The archive starts collecting verified results prospectively; no first-half backfill is inferred from final scores.
+- Pull-request and main push CI validated the unit tests, but push CI skips daily report generation. The next scheduled production run must confirm real ESPN scoreboard line-score coverage and populate the archive before first-half market metrics can be interpreted.
+- The H1 probability scales remain uncalibrated assumptions. A minimum of 100 matched settled H1 observations per market is a review threshold, not an automatic promotion rule. No H1 official-bet authorization or V1/V2 projection change is enabled.
+
 ## Definition of done
 
 The **software pipeline** is operational when main-branch tests, scheduled data collection, report generation, artifact publishing, snapshot persistence, and fail-closed decision guardrails all pass. That operational milestone was achieved in run #1059.

@@ -19,6 +19,7 @@ Automated NCAA Division I men's basketball research pipeline.
 - Snapshot-to-snapshot line movement (not opener-to-current history).
 - NCAA-vs-ESPN schedule reconciliation, schedule-vs-odds coverage, team-rating coverage and missing-game reports.
 - Persistent prior-day results archive, wager settlement, and first-projection-per-game out-of-sample backtest.
+- Append-only `data/first_half_history.csv` records explicit ESPN halftime scores; separate `first_half_market_probability_results.csv` and `first_half_market_probability_summary.csv` report H1 market diagnostics without mixing them into full-game scores. These metrics remain uncalibrated and require prospective sample accumulation.
 - `reports/generated/backtest_diagnostics.csv` segments V1 and paired V2 margin/total errors by listed tip-time bucket, projected margin and projected total; segment sample sizes and a minimum interpretation threshold are shown.
 - `tracker/user_placed_tickets.csv` stores parlays as one ticket with leg-level settlement detail, so parlay legs are never counted as separate wagers.
 - A separate experimental efficiency-interaction model, compared against the original baseline rather than silently replacing it.
