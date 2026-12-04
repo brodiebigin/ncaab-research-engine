@@ -271,7 +271,8 @@ class DailyScheduleTests(unittest.TestCase):
         ncaa = [{"game_id": "n1", "home_team": "UConn", "away_team": "Villanova",
                  "venue": "", "neutral_site": None}]
         espn = [{"espn_event_id": "e1", "home_team": "Connecticut", "away_team": "Villanova",
-                 "venue": "Neutral Arena", "venue_city": "New York",
+                 "home_team_espn_id": "41", "away_team_espn_id": "222",
+                 "venue_id": "999", "venue": "Neutral Arena", "venue_city": "New York",
                  "venue_state": "NY", "venue_country": "USA", "neutral_site": True}]
         rows = enrich_schedule_context(ncaa, espn)
         self.assertEqual(rows[0]["game_id"], "n1")
@@ -279,7 +280,24 @@ class DailyScheduleTests(unittest.TestCase):
         self.assertEqual(rows[0]["venue"], "Neutral Arena")
         self.assertEqual(rows[0]["venue_city"], "New York")
         self.assertTrue(rows[0]["neutral_site"])
+        self.assertEqual(rows[0]["venue_id"], "999")
+        self.assertEqual(rows[0]["home_team_espn_id"], "41")
+        self.assertEqual(rows[0]["away_team_espn_id"], "222")
 
+
+
+    def test_enrich_schedule_context_swaps_espn_ids_for_reversed_orientation(self):
+        ncaa = [{"game_id": "n2", "home_team": "Villanova", "away_team": "UConn"}]
+        espn = [{
+            "home_team": "Connecticut", "away_team": "Villanova",
+            "home_team_espn_id": "41", "away_team_espn_id": "222",
+            "venue_id": "999", "venue_city": "New York", "venue_state": "NY",
+            "neutral_site": True,
+        }]
+        row = enrich_schedule_context(ncaa, espn)[0]
+        self.assertEqual(row["home_team_espn_id"], "222")
+        self.assertEqual(row["away_team_espn_id"], "41")
+        self.assertEqual(row["venue_id"], "999")
 
 class PlayerStatsCacheTests(unittest.TestCase):
     def _cache(self, directory, fetched_at, season=2027):
