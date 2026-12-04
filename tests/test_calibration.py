@@ -94,5 +94,20 @@ class CalibrationDiagnosticsTests(unittest.TestCase):
         self.assertEqual(int(summary.iloc[0]["calibrated_observations"]), 0)
 
 
+    def test_walk_forward_keeps_full_game_and_first_half_separate(self):
+        rows = []
+        for index in range(99):
+            rows.append({"model_version": "v1", "market": "spread", "period": "full_game", "model_probability": 0.5, "outcome": index % 2, "date": (pd.Timestamp("2026-01-01") + pd.Timedelta(days=index)).strftime("%Y-%m-%d"), "game_id": f"fg-{index}"})
+        rows.append({"model_version": "v1", "market": "spread", "period": "h1", "model_probability": 0.5, "outcome": 1, "date": "2026-04-10", "game_id": "h1-prior"})
+        rows.extend([
+            {"model_version": "v1", "market": "spread", "period": "full_game", "model_probability": 0.5, "outcome": 1, "date": "2026-04-11", "game_id": "fg-target"},
+            {"model_version": "v1", "market": "spread", "period": "h1", "model_probability": 0.5, "outcome": 0, "date": "2026-04-11", "game_id": "h1-target"},
+        ])
+        detail, summary = build_walk_forward_calibration_evaluation(pd.DataFrame(rows), minimum_training_observations=100)
+        self.assertTrue(detail.empty)
+        self.assertEqual(set(summary["period"]), {"full_game", "h1"})
+        self.assertTrue(summary["status"].eq("INSUFFICIENT_PRIOR_HISTORY").all())
+
+
 if __name__ == "__main__":
     unittest.main()
