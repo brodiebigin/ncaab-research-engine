@@ -252,13 +252,19 @@ def build_decision_ledger(evaluations, research_rows, projections, as_of_utc=Non
     # Preserve pregame projections even when the odds provider returned no usable
     # market quote. These are explicitly unpriced watchlist rows, never EV claims.
     represented_pairs = {_pair_key(row) for row in output if _pair_key(row)}
+    # Suppress duplicate unpriced placeholders for a matchup already represented
+    # by an evaluated market in the opposite provider orientation. This does not
+    # join or reinterpret the reversed market; it only avoids duplicate rows.
+    represented_unordered_pairs = {
+        frozenset(_pair_key(row)) for row in output if _pair_key(row)
+    }
     represented_ids = {_game_key(row) for row in output}
     for proj in projections or []:
         if str(proj.get("pregame_eligible", True)).lower() not in ("true", "1", "yes"):
             continue
         pair = _pair_key(proj)
         game_id = _game_key(proj)
-        if game_id in represented_ids or (pair and pair in represented_pairs):
+        if game_id in represented_ids or (pair and pair in represented_pairs) or (pair and frozenset(pair) in represented_unordered_pairs):
             continue
         output.append({
             "game_id": game_id,
@@ -293,6 +299,7 @@ def build_decision_ledger(evaluations, research_rows, projections, as_of_utc=Non
         })
         if pair:
             represented_pairs.add(pair)
+            represented_unordered_pairs.add(frozenset(pair))
         if game_id:
             represented_ids.add(game_id)
 
