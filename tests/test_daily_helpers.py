@@ -27,8 +27,10 @@ class DailyScheduleTests(unittest.TestCase):
                 {"game_id": "target-day", "date": "2026-12-04T02:30:00Z"},
             ]
         }
-        self.assertIsNone(filter_cached_odds_to_slate(cached, __import__("datetime").date(2026, 12, 3)))
-        selected = filter_cached_odds_to_slate(cached, __import__("datetime").date(2026, 12, 3))
+        target_date = __import__("datetime").date(2026, 12, 3)
+        wrong_date_only = {"rows": [cached["rows"][0]]}
+        self.assertIsNone(filter_cached_odds_to_slate(wrong_date_only, target_date))
+        selected = filter_cached_odds_to_slate(cached, target_date)
         self.assertEqual([row["game_id"] for row in selected], ["target-day"])
         self.assertIsNone(filter_cached_odds_to_slate({"rows": []}, __import__("datetime").date(2026, 12, 3)))
 
