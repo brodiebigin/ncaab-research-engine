@@ -1377,7 +1377,26 @@ def main():
     coverage_rows = []
     for g in schedule_rows:
         neutral_raw = g.get("neutral_site")
-        neutral_site = str(neutral_raw).strip().lower() in ("true", "1", "yes", "y")
+        if isinstance(neutral_raw, bool):
+            neutral_site = neutral_raw
+        elif str(neutral_raw).strip().lower() in ("true", "1", "yes", "y"):
+            neutral_site = True
+        elif str(neutral_raw).strip().lower() in ("false", "0", "no", "n"):
+            neutral_site = False
+        else:
+            neutral_site = None
+        if neutral_site is None:
+            coverage_rows.append({
+                "game_id": g.get("game_id"), "date": g.get("date"),
+                "tip_time": g.get("tip_time"), "home_team": g.get("home_team"),
+                "away_team": g.get("away_team"),
+                "projection_status": "VENUE_STATUS_UNKNOWN",
+                "home_rating_found": bool(lookup.get(_norm_team(g.get("home_team", "")))) if lookup else False,
+                "away_rating_found": bool(lookup.get(_norm_team(g.get("away_team", "")))) if lookup else False,
+                "missing_team_names": "",
+                "reason": "Neutral-site status is unknown; excluded rather than assuming home-court advantage.",
+            })
+            continue
         p = project_game(g.get("home_team",""), g.get("away_team",""), lookup, neutral_site=neutral_site) if lookup else None
         if not p:
             missing_names = [
