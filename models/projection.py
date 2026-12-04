@@ -149,7 +149,6 @@ TEAM_ALIASES = {
     "ul monroe": "ulm",
     "louisiana monroe": "ulm",
     "sc st": "south carolina state",
-    "ulm": "louisiana monroe",
     "sc st": "south carolina state",
     "uic": "illinois chicago",
     "queens university": "queens nc",
