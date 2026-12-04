@@ -39,7 +39,7 @@ def _pair_key(row):
         if not value:
             return None
         names.append(value)
-    return tuple(sorted(names))
+    return tuple(names)
 
 
 def build_decision_ledger(evaluations, research_rows, projections, as_of_utc=None):
