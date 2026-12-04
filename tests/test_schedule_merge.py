@@ -1,5 +1,5 @@
 import unittest
-from app.daily import merge_schedule_sources, schedule_pair_match_ratio
+from app.daily import enrich_schedule_context, merge_schedule_sources, schedule_pair_match_ratio
 
 
 class ScheduleMergeTests(unittest.TestCase):
@@ -20,6 +20,36 @@ class ScheduleMergeTests(unittest.TestCase):
         self.assertEqual(merged[0]["game_id"], "ncaa-1")
         self.assertEqual(merged[1]["game_id"], "espn:e2")
         self.assertEqual(merged[1]["home_team"], "Duke")
+
+    def test_live_schedule_enrichment_applies_neutral_site_before_projection(self):
+        ncaa = [{
+            "game_id": "ncaa-ill-uconn", "home_team": "Illinois",
+            "away_team": "UConn", "neutral_site": "", "venue": "",
+        }]
+        espn = [{
+            "espn_event_id": "espn-ill-uconn", "home_team": "UConn",
+            "away_team": "Illinois", "neutral_site": True,
+            "venue": "United Center", "venue_city": "Chicago",
+            "venue_state": "IL", "venue_country": "USA",
+        }]
+        enriched = enrich_schedule_context(ncaa, espn)
+        self.assertEqual(len(enriched), 1)
+        self.assertEqual(enriched[0]["game_id"], "ncaa-ill-uconn")
+        self.assertIs(enriched[0]["neutral_site"], True)
+        self.assertEqual(enriched[0]["venue"], "United Center")
+
+    def test_live_schedule_enrichment_preserves_explicit_false_neutral_status(self):
+        ncaa = [{
+            "game_id": "ncaa-home", "home_team": "Home",
+            "away_team": "Away", "neutral_site": False,
+        }]
+        espn = [{
+            "espn_event_id": "espn-home", "home_team": "Home",
+            "away_team": "Away", "neutral_site": False,
+            "venue": "Home Arena", "venue_city": "Home City",
+        }]
+        enriched = enrich_schedule_context(ncaa, espn)
+        self.assertIs(enriched[0]["neutral_site"], False)
 
     def test_refuses_to_supplement_when_pair_match_ratio_is_low(self):
         ncaa = [

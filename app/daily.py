@@ -963,6 +963,20 @@ def main():
                 "detail":f"ESPN returned {len(espn_schedule_rows)} games versus {len(ncaa_schedule_rows)} NCAA games; secondary feed failed completeness threshold and was not allowed to expand the canonical slate.",
             })
 
+    # Enrich the canonical live slate with ESPN venue/neutral-site metadata
+    # before projections and market evaluation; never silently default a neutral game to home.
+    if schedule_rows and espn_schedule_rows:
+        schedule_rows = enrich_schedule_context(schedule_rows, espn_schedule_rows)
+        save_csv(DATA / "schedule.csv", schedule_rows)
+        venue_matched = sum(row.get("venue_metadata_source") == "ESPN public scoreboard cross-check" for row in schedule_rows)
+        neutral_known = sum(row.get("neutral_site") not in (None, "") for row in schedule_rows)
+        status.append({
+            "feed": "Live schedule venue and neutral-site enrichment",
+            "status": "OK" if neutral_known == len(schedule_rows) else "PARTIAL",
+            "rows": venue_matched,
+            "detail": f"ESPN venue metadata matched {venue_matched}/{len(schedule_rows)} games; neutral-site status known for {neutral_known}/{len(schedule_rows)}. Unknown status remains unknown.",
+        })
+
     # Always preserve today's schedule, even if yesterday's scoreboard request fails.
     history_path = DATA / "schedule_history.csv"
     historical_rows = []
@@ -1363,7 +1377,26 @@ def main():
     coverage_rows = []
     for g in schedule_rows:
         neutral_raw = g.get("neutral_site")
-        neutral_site = str(neutral_raw).strip().lower() in ("true", "1", "yes", "y")
+        if isinstance(neutral_raw, bool):
+            neutral_site = neutral_raw
+        elif str(neutral_raw).strip().lower() in ("true", "1", "yes", "y"):
+            neutral_site = True
+        elif str(neutral_raw).strip().lower() in ("false", "0", "no", "n"):
+            neutral_site = False
+        else:
+            neutral_site = None
+        if neutral_site is None:
+            coverage_rows.append({
+                "game_id": g.get("game_id"), "date": g.get("date"),
+                "tip_time": g.get("tip_time"), "home_team": g.get("home_team"),
+                "away_team": g.get("away_team"),
+                "projection_status": "VENUE_STATUS_UNKNOWN",
+                "home_rating_found": bool(lookup.get(_norm_team(g.get("home_team", "")))) if lookup else False,
+                "away_rating_found": bool(lookup.get(_norm_team(g.get("away_team", "")))) if lookup else False,
+                "missing_team_names": "",
+                "reason": "Neutral-site status is unknown; excluded rather than assuming home-court advantage.",
+            })
+            continue
         p = project_game(g.get("home_team",""), g.get("away_team",""), lookup, neutral_site=neutral_site) if lookup else None
         if not p:
             missing_names = [

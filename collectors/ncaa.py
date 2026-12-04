@@ -28,7 +28,7 @@ def normalize_scoreboard(payload: dict) -> list[dict]:
             "tip_time": g.get("startTime") or g.get("start_time"),
             "home_team": home_name, "away_team": away_name,
             "venue": g.get("venue") or g.get("location"),
-            "neutral_site": g.get("neutralSite") or g.get("neutral_site"),
+            "neutral_site": (g.get("neutralSite") if g.get("neutralSite") is not None else g.get("neutral_site")),
             "status": g.get("gameState") or g.get("status") or g.get("currentPeriod"),
             "home_score": home.get("score") if isinstance(home, dict) else None,
             "away_score": away.get("score") if isinstance(away, dict) else None,
