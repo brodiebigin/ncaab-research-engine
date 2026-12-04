@@ -1,2 +1,2 @@
-status,expected_dates,covered_dates,dates_fetched,fetch_errors,errors,cached_rows,rows,minimum_date_coverage,games,schedule_rows_total,espn_match_games,ambiguous_games,reversed_orientation_games,neutral_site_true,neutral_site_false,neutral_site_unknown,venue_source
-PARTIAL,33,27,6,0,[],1815,1815,0.75,1811,1832,1498,0,32,242,1256,313,ESPN historical scoreboard
+status,expected_dates,covered_dates,dates_fetched,fetch_errors,errors,cached_rows,rows,minimum_date_coverage,games,schedule_rows_total,espn_match_games,ambiguous_games,reversed_orientation_games,midnight_rollover_matches,neutral_site_true,neutral_site_false,neutral_site_unknown,venue_source
+PARTIAL,33,27,6,0,[],1815,1815,0.75,1811,1832,1503,0,32,5,245,1258,308,ESPN historical scoreboard
