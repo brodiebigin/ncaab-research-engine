@@ -532,6 +532,10 @@ def evaluate_torvik_daily_archive_backtest(
             "ratings_source": "billmill basketball-data Torvik daily archive",
         })
     results = pd.DataFrame(rows)
+    if not results.empty:
+        # Apply a strictly walk-forward home-court residual correction. The helper
+        # trains only on earlier Eastern game dates, never on same-day outcomes.
+        results = _apply_walk_forward_hca_residual_adjustment(results)
     games = len(results)
     if games:
         from app.backtest import _paired_bootstrap_mean_ci
