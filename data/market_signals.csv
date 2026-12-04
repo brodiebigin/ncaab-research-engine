@@ -5,12 +5,6 @@ pbk_413882f2366dd4bf77a6,2026-12-03T23:00:00Z,Indiana Hoosiers,Western Illinois 
 pbk_413882f2366dd4bf77a6,2026-12-03T23:00:00Z,Indiana Hoosiers,Western Illinois Leathernecks,Playbook API aggregate splits,moneyline,home,82.0,88.0,6.0,1,ordinary public split,False
 pbk_413882f2366dd4bf77a6,2026-12-03T23:00:00Z,Indiana Hoosiers,Western Illinois Leathernecks,Playbook API aggregate splits,total,over,66.0,79.0,13.0,10,ordinary public split,False
 pbk_413882f2366dd4bf77a6,2026-12-03T23:00:00Z,Indiana Hoosiers,Western Illinois Leathernecks,Playbook API aggregate splits,total,under,34.0,21.0,-13.0,10,ordinary public split,False
-pbk_b311b1ee728cae64cf7c,2026-12-03T23:00:00Z,Vermont Catamounts,Princeton Tigers,Playbook API aggregate splits,spread,away,54.0,71.0,17.0,10,aggregate money-share lead,False
-pbk_b311b1ee728cae64cf7c,2026-12-03T23:00:00Z,Vermont Catamounts,Princeton Tigers,Playbook API aggregate splits,spread,home,46.0,29.0,-17.0,10,aggregate ticket-share lead,False
-pbk_b311b1ee728cae64cf7c,2026-12-03T23:00:00Z,Vermont Catamounts,Princeton Tigers,Playbook API aggregate splits,moneyline,away,76.0,81.0,5.0,11,ordinary public split,False
-pbk_b311b1ee728cae64cf7c,2026-12-03T23:00:00Z,Vermont Catamounts,Princeton Tigers,Playbook API aggregate splits,moneyline,home,24.0,19.0,-5.0,11,ordinary public split,False
-pbk_b311b1ee728cae64cf7c,2026-12-03T23:00:00Z,Vermont Catamounts,Princeton Tigers,Playbook API aggregate splits,total,over,55.0,61.0,6.0,10,ordinary public split,False
-pbk_b311b1ee728cae64cf7c,2026-12-03T23:00:00Z,Vermont Catamounts,Princeton Tigers,Playbook API aggregate splits,total,under,45.0,39.0,-6.0,10,ordinary public split,False
 pbk_8cae6dd5dfa3627c214a,2026-12-04T00:00:00Z,Le Moyne Dolphins,Binghamton Bearcats,Playbook API aggregate splits,spread,away,46.0,64.0,18.0,10,aggregate money-share lead,False
 pbk_8cae6dd5dfa3627c214a,2026-12-04T00:00:00Z,Le Moyne Dolphins,Binghamton Bearcats,Playbook API aggregate splits,spread,home,54.0,36.0,-18.0,10,aggregate ticket-share lead,False
 pbk_8cae6dd5dfa3627c214a,2026-12-04T00:00:00Z,Le Moyne Dolphins,Binghamton Bearcats,Playbook API aggregate splits,moneyline,away,41.0,55.0,14.0,11,ordinary public split,False
@@ -67,8 +61,8 @@ pbk_b6060f6feb0b89b43272,2026-12-04T01:00:00Z,Milwaukee Panthers,Wright St Raide
 pbk_b6060f6feb0b89b43272,2026-12-04T01:00:00Z,Milwaukee Panthers,Wright St Raiders,Playbook API aggregate splits,total,under,69.0,75.0,6.0,12,ordinary public split,False
 pbk_055fe3d0efd2a70b0078,2026-12-04T01:00:00Z,Northern Arizona Lumberjacks,Montana Grizzlies,Playbook API aggregate splits,spread,away,65.0,65.0,0.0,12,ordinary public split,False
 pbk_055fe3d0efd2a70b0078,2026-12-04T01:00:00Z,Northern Arizona Lumberjacks,Montana Grizzlies,Playbook API aggregate splits,spread,home,35.0,35.0,0.0,12,ordinary public split,False
-pbk_055fe3d0efd2a70b0078,2026-12-04T01:00:00Z,Northern Arizona Lumberjacks,Montana Grizzlies,Playbook API aggregate splits,moneyline,away,69.0,77.0,8.0,13,ordinary public split,False
-pbk_055fe3d0efd2a70b0078,2026-12-04T01:00:00Z,Northern Arizona Lumberjacks,Montana Grizzlies,Playbook API aggregate splits,moneyline,home,31.0,23.0,-8.0,13,ordinary public split,False
+pbk_055fe3d0efd2a70b0078,2026-12-04T01:00:00Z,Northern Arizona Lumberjacks,Montana Grizzlies,Playbook API aggregate splits,moneyline,away,69.0,77.0,8.0,10,ordinary public split,False
+pbk_055fe3d0efd2a70b0078,2026-12-04T01:00:00Z,Northern Arizona Lumberjacks,Montana Grizzlies,Playbook API aggregate splits,moneyline,home,31.0,23.0,-8.0,10,ordinary public split,False
 pbk_055fe3d0efd2a70b0078,2026-12-04T01:00:00Z,Northern Arizona Lumberjacks,Montana Grizzlies,Playbook API aggregate splits,total,over,40.0,37.0,-3.0,12,ordinary public split,False
 pbk_055fe3d0efd2a70b0078,2026-12-04T01:00:00Z,Northern Arizona Lumberjacks,Montana Grizzlies,Playbook API aggregate splits,total,under,60.0,63.0,3.0,12,ordinary public split,False
 pbk_5dac07c86f37285358ec,2026-12-04T01:00:00Z,Nicholls St Colonels,UT Rio Grande Valley Vaqueros,Playbook API aggregate splits,spread,away,50.0,46.0,-4.0,10,ordinary public split,False

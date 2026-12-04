@@ -1,8 +1,6 @@
 game_id,date,home_team,away_team,source,market,side,ticket_pct,money_pct,money_minus_ticket_pct,books_used,signal_type,individual_large_wager_verified
 pbk_413882f2366dd4bf77a6,2026-12-03T23:00:00Z,Indiana Hoosiers,Western Illinois Leathernecks,Playbook API aggregate splits,spread,away,55.0,39.0,-16.0,10,aggregate ticket-share lead,False
 pbk_413882f2366dd4bf77a6,2026-12-03T23:00:00Z,Indiana Hoosiers,Western Illinois Leathernecks,Playbook API aggregate splits,spread,home,45.0,61.0,16.0,10,aggregate money-share lead,False
-pbk_b311b1ee728cae64cf7c,2026-12-03T23:00:00Z,Vermont Catamounts,Princeton Tigers,Playbook API aggregate splits,spread,away,54.0,71.0,17.0,10,aggregate money-share lead,False
-pbk_b311b1ee728cae64cf7c,2026-12-03T23:00:00Z,Vermont Catamounts,Princeton Tigers,Playbook API aggregate splits,spread,home,46.0,29.0,-17.0,10,aggregate ticket-share lead,False
 pbk_8cae6dd5dfa3627c214a,2026-12-04T00:00:00Z,Le Moyne Dolphins,Binghamton Bearcats,Playbook API aggregate splits,spread,away,46.0,64.0,18.0,10,aggregate money-share lead,False
 pbk_8cae6dd5dfa3627c214a,2026-12-04T00:00:00Z,Le Moyne Dolphins,Binghamton Bearcats,Playbook API aggregate splits,spread,home,54.0,36.0,-18.0,10,aggregate ticket-share lead,False
 pbk_8cae6dd5dfa3627c214a,2026-12-04T00:00:00Z,Le Moyne Dolphins,Binghamton Bearcats,Playbook API aggregate splits,total,over,48.0,72.0,24.0,10,aggregate money-share lead,False
