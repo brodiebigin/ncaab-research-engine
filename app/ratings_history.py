@@ -376,6 +376,7 @@ def _apply_walk_forward_linear_margin_calibration(
     prefix: str,
     minimum_prior_games: int = 100,
     shrinkage: float = 0.5,
+    max_adjustment_points: float = 5.0,
 ) -> pd.DataFrame:
     """Evaluate a conservative linear margin calibration using strictly earlier dates.
 
@@ -390,6 +391,8 @@ def _apply_walk_forward_linear_margin_calibration(
         raise ValueError(f"Missing margin prediction column: {prediction_column}")
     if not 0.0 <= shrinkage <= 1.0:
         raise ValueError("Margin calibration shrinkage must be between 0 and 1")
+    if max_adjustment_points <= 0:
+        raise ValueError("Maximum margin calibration adjustment must be positive")
 
     frame = results.copy()
     date_column = f"_{prefix}_date"
@@ -421,7 +424,9 @@ def _apply_walk_forward_linear_margin_calibration(
         current_day = frame[date_column].eq(game_date)
         current_prediction = pd.to_numeric(frame.loc[current_day, prediction_column], errors="coerce")
         fitted_prediction = intercept + slope * current_prediction
-        adjustment = shrinkage * (fitted_prediction - current_prediction)
+        adjustment = (
+            shrinkage * (fitted_prediction - current_prediction)
+        ).clip(lower=-max_adjustment_points, upper=max_adjustment_points)
         frame.loc[current_day, f"{prefix}_calibration_training_games"] = training_games
         frame.loc[current_day, f"{prefix}_calibration_slope"] = slope
         frame.loc[current_day, f"{prefix}_calibration_intercept"] = intercept
@@ -737,7 +742,8 @@ def evaluate_torvik_daily_archive_backtest(
         "walk_forward_v2_margin_calibration_mean_adjustment_points": round(float(results["v2_margin_calibration_calibration_adjustment_points"].mean()), 3) if games else None,
         "walk_forward_margin_calibration_shrinkage": 0.5,
         "walk_forward_margin_calibration_minimum_prior_games": 100,
-        "walk_forward_margin_calibration_method": "prior Eastern dates only; OLS actual margin on projected margin; 50% shrinkage toward identity; minimum 100 prior games; evaluation only",
+        "walk_forward_margin_calibration_max_adjustment_points": 5.0,
+        "walk_forward_margin_calibration_method": "prior Eastern dates only; OLS actual margin on projected margin; 50% shrinkage toward identity; minimum 100 prior games; cap +/-5 points; evaluation only",
         "walk_forward_margin_calibration_parameter_fitting": True,
         "walk_forward_hca_adjusted_better_games": int((hca_adjusted_margin_delta < 0).sum()) if games else 0,
         "walk_forward_hca_adjustment_mean_non_neutral": round(float(results.loc[~results["neutral_site"], "hca_adjustment_points"].mean()), 3) if games and (~results["neutral_site"]).any() else 0.0,
