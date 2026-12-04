@@ -5,6 +5,8 @@ expected minutes, injury impact, or an automatic model adjustment.
 """
 from datetime import datetime, timezone
 from io import BytesIO
+import json
+from pathlib import Path
 
 import pandas as pd
 
@@ -340,6 +342,51 @@ def fetch_team_four_factors(
         "interpretation": "UNADJUSTED_SEASON_TO_DATE_BOX_SCORE_FACTORS_WITH_OPPONENT_SPLITS",
     }
     return factors, meta
+
+
+def load_team_four_factors_cache(
+    meta_path: str | Path, cache_path: str | Path, season: int,
+    now: datetime | None = None, max_age_hours: float = 48.0,
+    minimum_rows: int = 1,
+):
+    """Load only same-season, source-fresh ESPN team factors from the local cache."""
+    meta_file, data_file = Path(meta_path), Path(cache_path)
+    if not meta_file.is_file() or not data_file.is_file():
+        raise FileNotFoundError("ESPN team Four Factors cache or metadata file is missing")
+    meta = json.loads(meta_file.read_text(encoding="utf-8"))
+    if int(meta.get("season", 0)) != int(season):
+        raise ValueError("ESPN team Four Factors cache belongs to a different season")
+    if meta.get("release_tag") != "espn_mens_college_basketball_team_boxscores":
+        raise ValueError("ESPN team Four Factors cache has an unexpected source release")
+    if not meta.get("source_updated_at_utc"):
+        raise ValueError("ESPN team Four Factors cache is missing its source publication time")
+    current = now or datetime.now(timezone.utc)
+    current = current.astimezone(timezone.utc) if current.tzinfo else current.replace(tzinfo=timezone.utc)
+    updated = _utc_datetime(meta["source_updated_at_utc"])
+    age_hours = (current - updated).total_seconds() / 3600.0
+    if age_hours < 0 or age_hours > max_age_hours:
+        raise ValueError(f"ESPN team Four Factors cache stale or future-dated: {age_hours:.1f} hours")
+    frame = pd.read_csv(data_file)
+    required = {
+        "team", "games_played", "efg_pct", "efg_pct_def", "to_pct",
+        "to_pct_def", "or_pct", "dr_pct", "ftr", "ftr_def", "source",
+    }
+    missing = required - set(frame.columns)
+    if missing:
+        raise ValueError(f"ESPN team Four Factors cache missing fields: {sorted(missing)}")
+    if len(frame) < minimum_rows:
+        raise ValueError(f"ESPN team Four Factors cache has only {len(frame)} rows")
+    if not frame["source"].astype(str).str.contains("ESPN", case=False).all():
+        raise ValueError("ESPN team Four Factors cache contains a non-ESPN source")
+    if frame["team"].astype(str).str.strip().eq("").any():
+        raise ValueError("ESPN team Four Factors cache has blank team names")
+    numeric = sorted(required - {"team", "source"})
+    for column in numeric:
+        frame[column] = pd.to_numeric(frame[column], errors="coerce")
+    if frame[numeric].isna().any().any():
+        raise ValueError("ESPN team Four Factors cache contains missing numeric values")
+    meta["cache_age_hours"] = round(age_hours, 2)
+    return frame.reset_index(drop=True), meta
 
 
 def build_player_profiles(frame: pd.DataFrame, team_box_frame: pd.DataFrame) -> pd.DataFrame:
