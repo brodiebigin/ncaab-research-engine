@@ -1,5 +1,5 @@
 import unittest
-from app.daily import merge_schedule_sources, schedule_pair_match_ratio
+from app.daily import enrich_schedule_context, merge_schedule_sources, schedule_pair_match_ratio
 
 
 class ScheduleMergeTests(unittest.TestCase):
