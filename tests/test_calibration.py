@@ -1,7 +1,10 @@
 import unittest
 import pandas as pd
 
-from app.calibration import (\n    build_calibration_diagnostics, build_walk_forward_calibration_evaluation,\n    combine_market_probability_periods,\n)
+from app.calibration import (
+    build_calibration_diagnostics, build_walk_forward_calibration_evaluation,
+    combine_market_probability_periods,
+)
 
 
 class CalibrationDiagnosticsTests(unittest.TestCase):
