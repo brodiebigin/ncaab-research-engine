@@ -49,7 +49,9 @@ from .model_market_clv import build_model_market_clv
 from .feature_history import append_team_factor_snapshot
 from .ratings_history import append_ratings_snapshot, evaluate_ratings_history_backtest, evaluate_torvik_daily_archive_backtest
 from .historical_factor_ablation import evaluate_historical_four_factor_ablation
-from collectors.player_minutes_backtest import evaluate_player_minutes_walk_forward
+from collectors.player_minutes_backtest import (
+    evaluate_player_minutes_walk_forward, build_player_minutes_error_slices,
+)
 
 # Opponents verified not to be NCAA Division I. Their ratings are intentionally
 # not fabricated or borrowed from an NCAA-DI team. Sources are retained in reports.
@@ -885,6 +887,12 @@ def main():
         player_minutes_summary.to_csv(
             REPORTS / "player_minutes_walk_forward_summary.csv", index=False
         )
+        player_minutes_slices = build_player_minutes_error_slices(
+            player_minutes_detail
+        )
+        player_minutes_slices.to_csv(
+            REPORTS / "player_minutes_walk_forward_slices.csv", index=False
+        )
         if player_minutes_summary.empty:
             player_minutes_status = "NO_RAW_PLAYER_GAME_LOG"
             player_minutes_description = (
@@ -901,7 +909,8 @@ def main():
             player_minutes_description = (
                 f"{len(player_minutes_detail)} player-game forecasts; "
                 f"{player_minutes_detail['athlete_id'].nunique()} players and "
-                f"{player_minutes_detail['game_id'].nunique()} target games. "
+                f"{player_minutes_detail['game_id'].nunique()} target games; "
+                f"{len(player_minutes_slices)} error slices exported. "
                 + "; ".join(
                     f"{row.baseline}: MAE={row.mae_minutes} min, "
                     f"bias={row.bias_minutes} min"

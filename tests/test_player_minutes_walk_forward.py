@@ -39,5 +39,33 @@ class PlayerMinutesWalkForwardTests(unittest.TestCase):
         self.assertTrue(summary.empty)
 
 
+    def test_error_slices_separate_history_role_and_zero_minute_outcomes(self):
+        from collectors.player_minutes_backtest import build_player_minutes_error_slices
+
+        detail = pd.DataFrame([
+            {"game_id":f"g{i}","athlete_id":f"p{i % 3}","prior_games":3 + i,
+             "actual_minutes":0 if i == 0 else 24,
+             "season_average_minutes":4 if i == 0 else 22,
+             "last5_average_minutes":6 if i == 0 else 20}
+            for i in range(12)
+        ])
+        slices = build_player_minutes_error_slices(detail, minimum_slice_rows=5)
+        self.assertIn("prior_history_depth", set(slices["slice_dimension"]))
+        self.assertIn("expected_minutes_role", set(slices["slice_dimension"]))
+        self.assertIn("zero_minute_outcome", set(slices["slice_dimension"]))
+        dnp = slices[
+            (slices["slice_dimension"] == "zero_minute_outcome")
+            & (slices["slice"] == "zero_minutes")
+            & (slices["baseline"] == "season_to_date_mean")
+        ].iloc[0]
+        self.assertEqual(dnp["observations"], 1)
+        self.assertEqual(dnp["status"], "LOW_SAMPLE")
+        self.assertAlmostEqual(dnp["mae_minutes"], 4.0)
+
+    def test_error_slices_fail_closed_on_missing_columns(self):
+        from collectors.player_minutes_backtest import build_player_minutes_error_slices
+        self.assertTrue(build_player_minutes_error_slices(pd.DataFrame()).empty)
+
+
 if __name__ == "__main__":
     unittest.main()
