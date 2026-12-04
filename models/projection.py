@@ -1,6 +1,7 @@
 """Tempo/efficiency matchup projection with conservative uncertainty."""
 import math
 import re
+import unicodedata
 import pandas as pd
 
 HOME_COURT_POINTS = 2.5
@@ -145,7 +146,23 @@ TEAM_ALIASES = {
     "northern ky": "northern kentucky",
     "w michigan": "western michigan",
     "western mich": "western michigan",
-    "ul monroe": "ulm",
+    "ul monroe": "louisiana monroe",
+    "uic": "illinois chicago",
+    "queens university": "queens nc",
+    "south carolina upstate": "usc upstate",
+    "long island university": "liu",
+    "american university": "american",
+    "ole miss": "mississippi",
+    "app st": "appalachian st",
+    "pennsylvania": "penn",
+    "ualbany": "albany",
+    "se louisiana": "southeastern louisiana",
+    "omaha": "nebraska omaha",
+    "seattle u": "seattle",
+    "texas aandm corpus christi": "texas aandm corpus chris",
+    "mcneese": "mcneese st",
+    "kansas city": "umkc",
+    "ut martin": "tennessee martin",
     "c michigan": "central michigan",
     "central mich": "central michigan",
     "ball st": "ball state",
@@ -183,8 +200,11 @@ TEAM_ALIASES = {
 }
 
 def _norm_team(name: str) -> str:
-    value = re.sub(r"[^a-z0-9 ]", "", str(name).lower().replace("&", "and").replace("-", " "))
+    raw = unicodedata.normalize("NFKD", str(name).lower())
+    raw = raw.encode("ascii", "ignore").decode("ascii")
+    value = re.sub(r"[^a-z0-9 ]", "", raw.replace("&", "and").replace("-", " "))
     value = " ".join(value.split())
+    value = re.sub(r"\bstate\b", "st", value)
     return TEAM_ALIASES.get(value, value)
 
 def build_team_lookup(ratings: pd.DataFrame) -> dict:
