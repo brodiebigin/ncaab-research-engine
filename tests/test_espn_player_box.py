@@ -300,9 +300,14 @@ class ESPNPlayerBoxTests(unittest.TestCase):
             def raise_for_status(self):
                 return None
 
-        with patch("collectors.espn_player_box.get_json", side_effect=[player_release, team_release]), patch(
-            "collectors.espn_player_box.SESSION.get", side_effect=[PlayerResponse(), TeamResponse()]
-        ):
+        with patch(
+            "collectors.espn_player_box.SESSION.get",
+            side_effect=[
+                type("TimestampResponse", (), {"text": "2026-12-03T03:46:48Z", "raise_for_status": lambda self: None})(),
+                type("TimestampResponse", (), {"text": "2026-12-03T03:46:02Z", "raise_for_status": lambda self: None})(),
+                PlayerResponse(), TeamResponse(),
+            ],
+        ), patch("collectors.espn_player_box.get_json", side_effect=AssertionError("release API must not be called")):
             profiles, meta = fetch_player_profiles(2027, now=now, max_age_hours=48)
         self.assertEqual(len(profiles), 500)
         self.assertEqual(meta["license"], LICENSE)
@@ -341,9 +346,14 @@ class ESPNPlayerBoxTests(unittest.TestCase):
             def raise_for_status(self):
                 return None
 
-        with patch("collectors.espn_player_box.get_json", side_effect=[player_release, team_release]), patch(
-            "collectors.espn_player_box.SESSION.get", side_effect=[PlayerResponse(), TeamResponse()]
-        ):
+        with patch(
+            "collectors.espn_player_box.SESSION.get",
+            side_effect=[
+                type("TimestampResponse", (), {"text": "2026-12-03T03:46:48Z", "raise_for_status": lambda self: None})(),
+                type("TimestampResponse", (), {"text": "2026-12-03T03:46:02Z", "raise_for_status": lambda self: None})(),
+                PlayerResponse(), TeamResponse(),
+            ],
+        ), patch("collectors.espn_player_box.get_json", side_effect=AssertionError("release API must not be called")):
             profiles, meta, game_logs = fetch_player_profiles(
                 2027, now=now, max_age_hours=48, return_game_logs=True
             )
