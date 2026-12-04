@@ -154,3 +154,9 @@ PR #117 now extracts structured player/team/status identity and source game date
 
 
 PR #117's first full production run passed. The 12 Tip-Off Status RSS items were enriched with player, team, status transition, and source game date. On the 21-game December 4 slate, zero alerts were accepted as current-game evidence; 12 team-related candidates were excluded by event-date/pre-tip freshness gates. ESPN's MBB injury endpoint remained empty. This is a coverage limitation, not an all-clear, and no player availability adjustment was made.
+
+
+## Probability reliability diagnostics — December 4, 2026
+
+PR #118 is merged. The daily pipeline now writes full-game and first-half fixed-width reliability bins, calibration-in-the-large, weighted expected calibration error, and maximum bin gap from settled pregame probabilities. Pushes and invalid probabilities are excluded. Diagnostics are descriptive only: no calibration map is fitted or applied, small samples/bins are flagged, and no model promotion or wager authorization follows. The merge-triggered production run must verify generated outputs before this capability is considered production-validated.
+
