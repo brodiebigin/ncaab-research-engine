@@ -54,6 +54,7 @@ class RatingsHistoryTests(unittest.TestCase):
             root = Path(tmp)
             schedule = root / "schedule.csv"
             history_path = root / "ratings_history.csv"
+            factor_history_path = root / "team_factors_history.csv"
             pd.DataFrame([
                 {"game_id": "eligible", "date": "12/04/2026", "tip_time": "6:00 PM ET",
                  "home_team": "Team A", "away_team": "Team B", "status": "final",
@@ -72,12 +73,34 @@ class RatingsHistoryTests(unittest.TestCase):
                  "adjoe": 130, "adjde": 80, "adjt": 75, "rank": 3},
             ]).to_csv(history_path, index=False)
 
-            rows, summary = evaluate_ratings_history_backtest(schedule, history_path)
+            pd.DataFrame([
+                {"team": "Team A", "season": 2027, "observed_at_utc": "2026-12-04T15:00:00Z",
+                 "efg_pct": 52, "efg_pct_def": 50, "to_pct": 17, "to_pct_def": 18,
+                 "or_pct": 30, "dr_pct": 70, "ftr": 0.30, "ftr_def": 0.30,
+                 "games_played": 10, "source": "ESPN"},
+                {"team": "Team B", "season": 2027, "observed_at_utc": "2026-12-04T15:00:00Z",
+                 "efg_pct": 51, "efg_pct_def": 51, "to_pct": 18, "to_pct_def": 17,
+                 "or_pct": 29, "dr_pct": 71, "ftr": 0.29, "ftr_def": 0.31,
+                 "games_played": 10, "source": "ESPN"},
+                # At-tip factor data is not eligible.
+                {"team": "Team B", "season": 2027, "observed_at_utc": "2026-12-04T23:00:00Z",
+                 "efg_pct": 65, "efg_pct_def": 40, "to_pct": 10, "to_pct_def": 10,
+                 "or_pct": 40, "dr_pct": 80, "ftr": 0.40, "ftr_def": 0.40,
+                 "games_played": 11, "source": "ESPN"},
+            ]).to_csv(factor_history_path, index=False)
+
+            rows, summary = evaluate_ratings_history_backtest(
+                schedule, history_path, factor_history_path
+            )
             self.assertEqual(list(rows["game_id"]), ["eligible"])
             self.assertEqual(summary["games"], 1)
             self.assertEqual(summary["missing_snapshots"], 1)
             self.assertTrue(summary["strict_pre_tip_only"])
             self.assertEqual(rows.iloc[0]["away_snapshot_at_utc"], "2026-12-04T15:00:00Z")
+            self.assertEqual(rows.iloc[0]["v2_four_factor_status"], "APPLIED")
+            self.assertEqual(rows.iloc[0]["away_factor_snapshot_at_utc"], "2026-12-04T15:00:00Z")
+            self.assertEqual(summary["v2_four_factor_games"], 1)
+            self.assertIsNotNone(summary["v2_margin_mae"])
 
 
     def test_tip_parser_converts_eastern_clock_to_utc(self):
