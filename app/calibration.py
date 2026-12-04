@@ -77,11 +77,6 @@ def build_calibration_diagnostics(
         return empty_bins, empty_summary
 
     frame = detail.copy()
-    if "period" not in frame.columns:
-        frame["period"] = "full_game"
-    else:
-        frame["period"] = frame["period"].fillna("full_game").astype(str).str.strip().str.lower()
-        frame.loc[frame["period"].isin(["", "nan", "none", "nat"]), "period"] = "full_game"
     frame["model_probability"] = pd.to_numeric(frame["model_probability"], errors="coerce")
     frame["outcome"] = pd.to_numeric(frame["outcome"], errors="coerce")
     frame = frame.dropna(subset=["model_version", "market", "model_probability", "outcome"])
@@ -206,6 +201,11 @@ def build_walk_forward_calibration_evaluation(
     if detail is None or detail.empty or not required.issubset(detail.columns):
         return empty_detail, empty_summary
     frame = detail.copy()
+    if "period" not in frame.columns:
+        frame["period"] = "full_game"
+    else:
+        frame["period"] = frame["period"].fillna("full_game").astype(str).str.strip().str.lower()
+        frame.loc[frame["period"].isin(["", "nan", "none", "nat"]), "period"] = "full_game"
     frame["model_probability"] = pd.to_numeric(frame["model_probability"], errors="coerce")
     frame["outcome"] = pd.to_numeric(frame["outcome"], errors="coerce")
     frame["_date"] = pd.to_datetime(frame["date"], errors="coerce").dt.strftime("%Y-%m-%d")
