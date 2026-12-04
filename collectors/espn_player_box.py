@@ -76,7 +76,7 @@ def validate_player_box(
         clean[column] = clean[column].astype("string").str.strip()
     for column in ("athlete_display_name", "team_name"):
         clean[column] = clean[column].fillna("").astype(str).str.strip()
-    clean["game_date"] = pd.to_datetime(clean["game_date"], errors="coerce", utc=True)
+    clean["game_date"] = pd.to_datetime(clean["game_date"], format="mixed", errors="coerce", utc=True)
     clean = clean.dropna(subset=["game_id", "athlete_id", "team_id", "game_date", "minutes"])
     clean = clean[
         clean["game_id"].ne("") & clean["athlete_id"].ne("") & clean["team_id"].ne("")
@@ -131,7 +131,7 @@ def validate_team_box(
         if column in clean:
             clean[column] = clean[column].astype("string").str.strip()
     if "game_date_time" in clean:
-        clean["game_date_time"] = pd.to_datetime(clean["game_date_time"], errors="coerce", utc=True)
+        clean["game_date_time"] = pd.to_datetime(clean["game_date_time"], format="mixed", errors="coerce", utc=True)
     elif "game_date" in clean:
         clean["game_date_time"] = pd.to_datetime(clean["game_date"], errors="coerce", utc=True)
     clean = clean.dropna(subset=[
