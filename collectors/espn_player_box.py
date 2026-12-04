@@ -1,0 +1,264 @@
+"""Free ESPN MBB player-box fallback via SportsDataverse.
+
+The feed is descriptive season-role context only. It does not provide BPM,
+expected minutes, injury impact, or an automatic model adjustment.
+"""
+from datetime import datetime, timezone
+from io import BytesIO
+import math
+
+import pandas as pd
+
+from collectors.http import SESSION, get_json
+
+RELEASE_API = (
+    "https://api.github.com/repos/sportsdataverse/sportsdataverse-data/"
+    "releases/tags/espn_mens_college_basketball_player_boxscores"
+)
+LICENSE = "CC BY 4.0"
+ATTRIBUTION = "hoopR-mbb-data / SportsDataverse; upstream source: ESPN men's college basketball API"
+REQUIRED_COLUMNS = {
+    "game_id", "season", "game_date", "athlete_id", "athlete_display_name",
+    "team_id", "team_name", "minutes", "field_goals_made",
+    "field_goals_attempted", "three_point_field_goals_made",
+    "three_point_field_goals_attempted", "free_throws_made",
+    "free_throws_attempted", "rebounds", "assists", "steals", "blocks",
+    "turnovers", "points", "starter", "did_not_play",
+}
+NUMERIC_COLUMNS = [
+    "minutes", "field_goals_made", "field_goals_attempted",
+    "three_point_field_goals_made", "three_point_field_goals_attempted",
+    "free_throws_made", "free_throws_attempted", "offensive_rebounds",
+    "defensive_rebounds", "rebounds", "assists", "steals", "blocks",
+    "turnovers", "fouls", "points",
+]
+
+
+def _utc_datetime(value):
+    parsed = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=timezone.utc)
+    return parsed.astimezone(timezone.utc)
+
+
+def _bool_series(series):
+    return series.fillna(False).astype(str).str.strip().str.lower().isin(
+        {"true", "1", "yes", "y"}
+    )
+
+
+def validate_player_box(frame: pd.DataFrame, season: int, minimum_rows: int = 500) -> pd.DataFrame:
+    clean = frame.copy()
+    missing = REQUIRED_COLUMNS - set(clean.columns)
+    if missing:
+        raise ValueError(f"ESPN player-box schema missing fields: {sorted(missing)}")
+    clean["season"] = pd.to_numeric(clean["season"], errors="coerce")
+    if clean["season"].isna().any() or not clean["season"].eq(int(season)).all():
+        raise ValueError(f"ESPN player-box season mismatch; expected {season}")
+    for column in NUMERIC_COLUMNS:
+        if column in clean:
+            clean[column] = pd.to_numeric(clean[column], errors="coerce")
+    for column in ("game_id", "athlete_id", "team_id"):
+        clean[column] = clean[column].astype("string").str.strip()
+    for column in ("athlete_display_name", "team_name"):
+        clean[column] = clean[column].fillna("").astype(str).str.strip()
+    clean["game_date"] = pd.to_datetime(clean["game_date"], errors="coerce", utc=True)
+    clean = clean.dropna(subset=["game_id", "athlete_id", "team_id", "game_date", "minutes"])
+    clean = clean[
+        clean["game_id"].ne("") & clean["athlete_id"].ne("") & clean["team_id"].ne("")
+        & clean["athlete_display_name"].ne("") & clean["team_name"].ne("")
+    ].copy()
+    if clean["minutes"].lt(0).any() or clean["minutes"].gt(65).any():
+        raise ValueError("ESPN player-box minutes outside plausible range")
+    if clean.duplicated(["game_id", "athlete_id"]).any():
+        raise ValueError("ESPN player-box contains duplicate game/player rows")
+    if len(clean) < minimum_rows:
+        raise ValueError(f"ESPN player-box incomplete: {len(clean)} rows; expected at least {minimum_rows}")
+    if clean["athlete_id"].nunique() < 300 or clean["team_id"].nunique() < 100:
+        raise ValueError("ESPN player-box identity coverage is unexpectedly small")
+    return clean.reset_index(drop=True)
+
+
+def build_player_profiles(frame: pd.DataFrame) -> pd.DataFrame:
+    """Aggregate ESPN player-game boxes into descriptive current-season profiles."""
+    work = frame.copy()
+    for column in NUMERIC_COLUMNS:
+        if column not in work:
+            work[column] = 0.0
+        work[column] = pd.to_numeric(work[column], errors="coerce").fillna(0.0)
+    work["starter_flag"] = _bool_series(work["starter"])
+    work["dnp_flag"] = _bool_series(work["did_not_play"])
+    work["active_appearance"] = work["minutes"].gt(0) & ~work["dnp_flag"]
+    work["player_uses"] = (
+        work["field_goals_attempted"]
+        + 0.44 * work["free_throws_attempted"]
+        + work["turnovers"]
+    )
+    team_game = (
+        work.groupby(["game_id", "team_id"], dropna=False)
+        .agg(
+            team_minutes=("minutes", "sum"),
+            team_uses=("player_uses", "sum"),
+        )
+        .reset_index()
+    )
+    work = work.merge(team_game, on=["game_id", "team_id"], how="left", validate="many_to_one")
+    work["usage_numerator"] = work["player_uses"] * (work["team_minutes"] / 5.0)
+    work["usage_denominator"] = work["minutes"] * work["team_uses"]
+
+    rows = []
+    group_keys = ["athlete_id", "team_id", "athlete_display_name", "team_name", "season"]
+    for key, group in work.groupby(group_keys, dropna=False, sort=False):
+        athlete_id, team_id, player_name, team_name, season = key
+        appearances = group[group["active_appearance"]].copy()
+        games = len(appearances)
+        if games == 0:
+            continue
+        totals = {column: float(group[column].sum()) for column in NUMERIC_COLUMNS if column in group}
+        team_minutes = float(group["team_minutes"].sum())
+        player_minutes = totals.get("minutes", 0.0)
+        fga = totals.get("field_goals_attempted", 0.0)
+        fgm = totals.get("field_goals_made", 0.0)
+        tpa = totals.get("three_point_field_goals_attempted", 0.0)
+        tpm = totals.get("three_point_field_goals_made", 0.0)
+        fta = totals.get("free_throws_attempted", 0.0)
+        points = totals.get("points", 0.0)
+        usage_denominator = float(group["usage_denominator"].sum())
+        usage = (
+            100.0 * float(group["usage_numerator"].sum()) / usage_denominator
+            if usage_denominator > 0 else None
+        )
+        efg = 100.0 * (fgm + 0.5 * tpm) / fga if fga > 0 else None
+        ts_denominator = 2.0 * (fga + 0.44 * fta)
+        ts_pct = 100.0 * points / ts_denominator if ts_denominator > 0 else None
+        recent = appearances.sort_values("game_date").tail(5)
+        recent_minutes = float(recent["minutes"].mean()) if len(recent) else None
+        last_game = appearances["game_date"].max()
+        rows.append({
+            "player_name": player_name,
+            "team": team_name,
+            "player_id": str(athlete_id),
+            "team_id": str(team_id),
+            "season": int(season),
+            "games": int(games),
+            "starts": int(appearances["starter_flag"].sum()),
+            "start_pct": round(100.0 * float(appearances["starter_flag"].sum()) / games, 2),
+            "minutes": round(player_minutes, 1),
+            "avg_minutes": round(player_minutes / games, 2),
+            "recent_5g_avg_minutes": round(recent_minutes, 2) if recent_minutes is not None else None,
+            "recent_5g_games": int(len(recent)),
+            "min_pct": round(100.0 * player_minutes / team_minutes, 2) if team_minutes > 0 else None,
+            "usage": round(usage, 2) if usage is not None else None,
+            "usage_method": "BOX_SCORE_ESTIMATE",
+            "o_rtg": None,
+            "bpm": None,
+            "e_fg": round(efg, 2) if efg is not None else None,
+            "ts_pct": round(ts_pct, 2) if ts_pct is not None else None,
+            "three_p_pct": round(100.0 * tpm / tpa, 2) if tpa > 0 else None,
+            "three_pa_rate": round(tpa / fga, 4) if fga > 0 else None,
+            "free_throw_rate": round(fta / fga, 4) if fga > 0 else None,
+            "points": round(points, 1),
+            "avg_points": round(points / games, 2),
+            "avg_rebounds": round(totals.get("rebounds", 0.0) / games, 2),
+            "avg_assists": round(totals.get("assists", 0.0) / games, 2),
+            "avg_steals": round(totals.get("steals", 0.0) / games, 2),
+            "avg_blocks": round(totals.get("blocks", 0.0) / games, 2),
+            "avg_turnovers": round(totals.get("turnovers", 0.0) / games, 2),
+            "last_game_date": last_game.date().isoformat(),
+            "source": "ESPN player box via SportsDataverse hoopR-mbb-data",
+        })
+    profiles = pd.DataFrame(rows)
+    if profiles.empty:
+        raise ValueError("ESPN player-box aggregation produced no active player profiles")
+    if profiles["player_id"].duplicated().any():
+        # A player appearing for multiple teams in one season is intentionally kept
+        # as separate team stints; the ID alone is not the profile's unique key.
+        pass
+    profiles = profiles.sort_values(["team", "player_name"]).reset_index(drop=True)
+    return profiles
+
+
+def validate_player_profiles(frame: pd.DataFrame, season: int, minimum_rows: int = 300) -> pd.DataFrame:
+    clean = frame.copy()
+    required = {"player_name", "team", "player_id", "team_id", "season", "games", "min_pct", "usage"}
+    missing = required - set(clean.columns)
+    if missing:
+        raise ValueError(f"ESPN player-profile cache missing fields: {sorted(missing)}")
+    if clean.empty or not pd.to_numeric(clean["season"], errors="coerce").eq(int(season)).all():
+        raise ValueError(f"ESPN player-profile cache has wrong season or is empty")
+    if len(clean) < minimum_rows:
+        raise ValueError(f"ESPN player-profile cache incomplete: {len(clean)} rows")
+    clean["games"] = pd.to_numeric(clean["games"], errors="coerce")
+    clean["min_pct"] = pd.to_numeric(clean["min_pct"], errors="coerce")
+    clean["usage"] = pd.to_numeric(clean["usage"], errors="coerce")
+    if clean["games"].isna().any() or clean["min_pct"].isna().any():
+        raise ValueError("ESPN player-profile cache missing games/minutes share")
+    if clean["min_pct"].lt(0).any() or clean["min_pct"].gt(100).any():
+        raise ValueError("ESPN player-profile minutes share outside 0-100")
+    if clean["usage"].dropna().lt(0).any() or clean["usage"].dropna().gt(100).any():
+        raise ValueError("ESPN player-profile usage outside 0-100")
+    return clean.reset_index(drop=True)
+
+
+def fetch_player_profiles(season: int, now: datetime | None = None, max_age_hours: float = 48.0):
+    current = now or datetime.now(timezone.utc)
+    current = current.astimezone(timezone.utc) if current.tzinfo else current.replace(tzinfo=timezone.utc)
+    release = get_json(RELEASE_API)
+    asset_name = f"player_box_{int(season)}.parquet"
+    asset = next((item for item in release.get("assets", []) if item.get("name") == asset_name), None)
+    if not asset:
+        raise ValueError(f"SportsDataverse release missing {asset_name}")
+    updated = _utc_datetime(asset.get("updated_at"))
+    age_hours = (current - updated).total_seconds() / 3600.0
+    if age_hours < 0 or age_hours > max_age_hours:
+        raise ValueError(f"ESPN player-box asset stale or future-dated: {age_hours:.1f} hours")
+    url = asset.get("browser_download_url")
+    if not url:
+        raise ValueError("SportsDataverse player-box asset has no download URL")
+    response = SESSION.get(url, timeout=60)
+    response.raise_for_status()
+    if len(response.content) < 1024 or len(response.content) > 100 * 1024 * 1024:
+        raise ValueError(f"ESPN player-box asset size outside expected bounds: {len(response.content)} bytes")
+    frame = pd.read_parquet(BytesIO(response.content))
+    clean = validate_player_box(frame, season)
+    profiles = build_player_profiles(clean)
+    profiles = validate_player_profiles(profiles, season)
+    meta = {
+        "season": int(season),
+        "fetched_at_utc": current.isoformat(),
+        "source_updated_at_utc": updated.isoformat(),
+        "source_url": url,
+        "release_api": RELEASE_API,
+        "release_tag": "espn_mens_college_basketball_player_boxscores",
+        "source": "ESPN men's college basketball player box scores mirrored by SportsDataverse hoopR-mbb-data",
+        "license": LICENSE,
+        "attribution": ATTRIBUTION,
+        "source_rows": int(len(clean)),
+        "profile_rows": int(len(profiles)),
+        "asset_size_bytes": int(len(response.content)),
+        "asset_updated_at_utc": updated.isoformat(),
+        "freshness_age_hours": round(age_hours, 2),
+        "profile_interpretation": "SEASON_ROLE_CONTEXT_ONLY_NOT_EXPECTED_MINUTES_OR_INJURY_IMPACT",
+    }
+    return profiles, meta
+
+
+def load_profile_cache(meta_path, cache_path, season: int, now: datetime, max_age_hours: float = 168.0):
+    if not meta_path.exists() or not cache_path.exists():
+        return pd.DataFrame(), "ERROR", "ESPN player profile cache unavailable", None
+    try:
+        import json
+        meta = json.loads(meta_path.read_text(encoding="utf-8"))
+        if int(meta.get("season", 0)) != int(season):
+            raise ValueError("wrong season")
+        updated = _utc_datetime(meta["source_updated_at_utc"])
+        current = now.astimezone(timezone.utc) if now.tzinfo else now.replace(tzinfo=timezone.utc)
+        age_hours = (current - updated).total_seconds() / 3600.0
+        if age_hours < 0 or age_hours > max_age_hours:
+            raise ValueError("source asset future-dated or older than cache limit")
+        profiles = validate_player_profiles(pd.read_csv(cache_path), season)
+        status = "ESPN_CACHED" if age_hours <= 24 else "STALE_CACHE"
+        detail = f"validated CC BY 4.0 ESPN profile cache aged {age_hours:.1f} hours."
+        return profiles, status, detail, updated.isoformat()
+    except Exception as exc:
+        return pd.DataFrame(), "ERROR", f"ESPN profile cache invalid: {str(exc)[:120]}", None
