@@ -165,6 +165,11 @@ TEAM_ALIASES = {
     "loyola marymount": "loyola marymount",
     "uni": "northern iowa",
     "northern iowa": "northern iowa",
+    "prairie view": "prairie view a&m",
+    "prairie view am": "prairie view a&m",
+    "prairie view a&m": "prairie view a&m",
+    "jarvis chrstn": "jarvis christian",
+    "jarvis christian": "jarvis christian",
 }
 
 def _norm_team(name: str) -> str:
