@@ -85,6 +85,28 @@ def large_team_box():
     } for team_index in range(100)])
 
 
+def large_completed_team_box():
+    rows = []
+    for team_index in range(100):
+        home_id, away_id = team_index + 1, team_index + 101
+        game_id = f"game-{team_index}"
+        rows.extend([
+            {
+                "game_id": game_id, "season": 2027, "team_id": home_id,
+                "opponent_team_id": away_id, "field_goals_attempted": 25,
+                "free_throws_attempted": 10, "total_turnovers": 10,
+                "team_score": 70, "opponent_team_score": 65, "team_winner": True,
+            },
+            {
+                "game_id": game_id, "season": 2027, "team_id": away_id,
+                "opponent_team_id": home_id, "field_goals_attempted": 23,
+                "free_throws_attempted": 8, "total_turnovers": 11,
+                "team_score": 65, "opponent_team_score": 70, "team_winner": False,
+            },
+        ])
+    return pd.DataFrame(rows)
+
+
 class ESPNPlayerBoxTests(unittest.TestCase):
     def test_aggregates_minutes_share_usage_and_recent_role_context(self):
         clean = validate_player_box(
@@ -215,7 +237,7 @@ class ESPNPlayerBoxTests(unittest.TestCase):
             "browser_download_url": "https://example.test/player_box_2027.parquet",
         }]}
         team_buffer = BytesIO()
-        large_team_box().to_parquet(team_buffer, index=False)
+        large_completed_team_box().to_parquet(team_buffer, index=False)
         team_release = {"assets": [{
             "name": "team_box_2027.parquet",
             "updated_at": "2026-12-03T08:46:02Z",
@@ -280,6 +302,7 @@ class ESPNPlayerBoxTests(unittest.TestCase):
             )
         self.assertEqual(len(profiles), 500)
         self.assertEqual(len(game_logs), 500)
+        self.assertEqual(meta["completed_player_game_log_status"], "VERIFIED_COMPLETED_TEAM_BOX_PAIRS")
         self.assertTrue({"game_id", "game_date", "athlete_id", "team_id", "minutes"}.issubset(game_logs.columns))
         self.assertEqual(meta["profile_interpretation"], "SEASON_ROLE_CONTEXT_ONLY_NOT_EXPECTED_MINUTES_OR_INJURY_IMPACT")
 
