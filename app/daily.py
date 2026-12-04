@@ -592,7 +592,7 @@ def main():
                 espn_team_factors, minimum_rows=250
             )
             team_factors = espn_team_factors
-            factors_fetched_at = now.isoformat()
+            factors_fetched_at = espn_factors_meta["source_updated_at_utc"]
             factors_status = "ESPN_TEAM_BOX_FALLBACK"
             factors_detail += (
                 f"; using ESPN/SportsDataverse team-game box-score Four Factors, "
