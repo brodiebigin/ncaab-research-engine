@@ -256,27 +256,47 @@ def project_game_v2(home: str, away: str, lookup: dict, neutral_site: bool = Fal
 def normal_cdf(x: float, mean: float, sd: float) -> float:
     return 0.5 * (1.0 + math.erf((x-mean)/(sd*math.sqrt(2.0))))
 
+def _validated_probability(prob: float) -> float:
+    value = float(prob)
+    if not math.isfinite(value) or not 0.0 <= value <= 1.0:
+        raise ValueError("Probability must be finite and between 0 and 1")
+    return value
+
+
+def _validated_american_odds(odds: float) -> float:
+    value = float(odds)
+    if not math.isfinite(value) or value == 0 or abs(value) < 100:
+        raise ValueError("American odds must be finite, nonzero, and at least 100 in absolute value")
+    return value
+
+
+def _validated_decimal_odds(odds: float) -> float:
+    value = float(odds)
+    if not math.isfinite(value) or value <= 1.0:
+        raise ValueError("Decimal odds must be finite and greater than 1.0")
+    return value
+
+
 def american_to_implied(odds: float) -> float:
-    odds = float(odds)
+    odds = _validated_american_odds(odds)
     return (-odds)/((-odds)+100) if odds < 0 else 100/(odds+100)
 
+
 def ev_per_unit(prob: float, american_odds: float) -> float:
-    odds = float(american_odds)
+    prob = _validated_probability(prob)
+    odds = _validated_american_odds(american_odds)
     profit = 100/abs(odds) if odds < 0 else odds/100
     return prob * profit - (1-prob)
 
 
 def decimal_to_implied(decimal_odds: float) -> float:
-    odds = float(decimal_odds)
-    if odds <= 1.0:
-        raise ValueError("Decimal odds must be greater than 1.0")
+    odds = _validated_decimal_odds(decimal_odds)
     return 1.0 / odds
 
 
 def ev_per_unit_decimal(prob: float, decimal_odds: float) -> float:
-    odds = float(decimal_odds)
-    if odds <= 1.0:
-        raise ValueError("Decimal odds must be greater than 1.0")
+    prob = _validated_probability(prob)
+    odds = _validated_decimal_odds(decimal_odds)
     return prob * (odds - 1.0) - (1.0 - prob)
 
 
