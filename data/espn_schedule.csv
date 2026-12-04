@@ -1,13 +1,13 @@
 espn_event_id,date,tip_time,home_team,away_team,home_score,away_score,status,neutral_site,venue,source
-401916292,2026-12-03,6:00 PM ET,Indiana,W Illinois,46,24,STATUS_HALFTIME,False,Simon Skjodt Assembly Hall,ESPN public scoreboard
-401920696,2026-12-03,6:00 PM ET,Vermont,Princeton,35,37,STATUS_HALFTIME,False,Patrick Gymnasium,ESPN public scoreboard
-401925752,2026-12-03,7:00 PM ET,C Connecticut,Mitchell,0,0,STATUS_SCHEDULED,False,Detrick Gymnasium,ESPN public scoreboard
-401922225,2026-12-03,7:00 PM ET,North Florida,South Dakota,0,0,STATUS_SCHEDULED,False,UNF Arena,ESPN public scoreboard
-401922056,2026-12-03,7:00 PM ET,Radford,VA Lynchburg,0,0,STATUS_SCHEDULED,False,The Dedmon Center,ESPN public scoreboard
-401921143,2026-12-03,7:00 PM ET,Elon,James Madison,0,0,STATUS_SCHEDULED,False,Schar Center,ESPN public scoreboard
-401920203,2026-12-03,7:00 PM ET,VCU,Coppin St,0,0,STATUS_SCHEDULED,False,Siegel Center,ESPN public scoreboard
-401911281,2026-12-03,7:00 PM ET,Le Moyne,Binghamton,0,0,STATUS_SCHEDULED,False,Ted Grant Court,ESPN public scoreboard
-401911204,2026-12-03,7:00 PM ET,Fordham,St Francis IL,0,0,STATUS_SCHEDULED,False,Rose Hill Gym,ESPN public scoreboard
+401916292,2026-12-03,6:00 PM ET,Indiana,W Illinois,50,25,STATUS_IN_PROGRESS,False,Simon Skjodt Assembly Hall,ESPN public scoreboard
+401920696,2026-12-03,6:00 PM ET,Vermont,Princeton,46,49,STATUS_IN_PROGRESS,False,Patrick Gymnasium,ESPN public scoreboard
+401925752,2026-12-03,7:00 PM ET,C Connecticut,Mitchell,10,10,STATUS_IN_PROGRESS,False,Detrick Gymnasium,ESPN public scoreboard
+401922225,2026-12-03,7:00 PM ET,North Florida,South Dakota,8,11,STATUS_IN_PROGRESS,False,UNF Arena,ESPN public scoreboard
+401922056,2026-12-03,7:00 PM ET,Radford,VA Lynchburg,15,11,STATUS_IN_PROGRESS,False,The Dedmon Center,ESPN public scoreboard
+401921143,2026-12-03,7:00 PM ET,Elon,James Madison,11,10,STATUS_IN_PROGRESS,False,Schar Center,ESPN public scoreboard
+401920203,2026-12-03,7:00 PM ET,VCU,Coppin St,5,2,STATUS_IN_PROGRESS,False,Siegel Center,ESPN public scoreboard
+401911281,2026-12-03,7:00 PM ET,Le Moyne,Binghamton,6,9,STATUS_IN_PROGRESS,False,Ted Grant Court,ESPN public scoreboard
+401911204,2026-12-03,7:00 PM ET,Fordham,St Francis IL,12,7,STATUS_IN_PROGRESS,False,Rose Hill Gym,ESPN public scoreboard
 401926155,2026-12-03,7:30 PM ET,SE Missouri,Mission,0,0,STATUS_SCHEDULED,False,Show Me Center,ESPN public scoreboard
 401919206,2026-12-03,7:30 PM ET,Green Bay,N Illinois,0,0,STATUS_SCHEDULED,False,Resch Center,ESPN public scoreboard
 401928626,2026-12-03,8:00 PM ET,Arkansas St,Missouri St,0,0,STATUS_SCHEDULED,False,First National Bank Arena,ESPN public scoreboard

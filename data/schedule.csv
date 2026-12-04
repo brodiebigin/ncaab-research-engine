@@ -1,13 +1,13 @@
 game_id,date,tip_time,home_team,away_team,venue,neutral_site,status,home_score,away_score,source
-6652737,12/03/2026,6:00 PM ET,Indiana,Western Ill.,,,live,46,24,NCAA.com scoreboard via ncaa-api.henrygd.me
-6653516,12/03/2026,6:00 PM ET,Vermont,Princeton,,,live,35,37,NCAA.com scoreboard via ncaa-api.henrygd.me
-6649063,12/03/2026,7:00 PM ET,VCU,Coppin St.,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me
-6649754,12/03/2026,7:00 PM ET,Elon,James Madison,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me
-6651992,12/03/2026,7:00 PM ET,North Florida,South Dakota,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me
-6653995,12/03/2026,7:00 PM ET,Le Moyne,Binghamton,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me
-6654202,12/03/2026,7:00 PM ET,Radford,Virginia-Lynchburg,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me
-6660575,12/03/2026,7:00 PM ET,Central Conn. St.,Mitchell,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me
-6663377,12/03/2026,7:00 PM ET,Fordham,St. Francis (IL),,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me
+6652737,12/03/2026,6:00 PM ET,Indiana,Western Ill.,,,live,50,24,NCAA.com scoreboard via ncaa-api.henrygd.me
+6653516,12/03/2026,6:00 PM ET,Vermont,Princeton,,,live,46,49,NCAA.com scoreboard via ncaa-api.henrygd.me
+6649063,12/03/2026,7:00 PM ET,VCU,Coppin St.,,,live,5,2,NCAA.com scoreboard via ncaa-api.henrygd.me
+6649754,12/03/2026,7:00 PM ET,Elon,James Madison,,,live,9,6,NCAA.com scoreboard via ncaa-api.henrygd.me
+6651992,12/03/2026,7:00 PM ET,North Florida,South Dakota,,,live,6,11,NCAA.com scoreboard via ncaa-api.henrygd.me
+6653995,12/03/2026,7:00 PM ET,Le Moyne,Binghamton,,,live,6,9,NCAA.com scoreboard via ncaa-api.henrygd.me
+6654202,12/03/2026,7:00 PM ET,Radford,Virginia-Lynchburg,,,live,15,11,NCAA.com scoreboard via ncaa-api.henrygd.me
+6660575,12/03/2026,7:00 PM ET,Central Conn. St.,Mitchell,,,live,10,8,NCAA.com scoreboard via ncaa-api.henrygd.me
+6663377,12/03/2026,7:00 PM ET,Fordham,St. Francis (IL),,,live,9,5,NCAA.com scoreboard via ncaa-api.henrygd.me
 6655481,12/03/2026,7:30 PM ET,Green Bay,NIU,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me
 6656355,12/03/2026,7:30 PM ET,Southeast Mo. St.,Mission U.,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me
 6651782,12/03/2026,8:00 PM ET,Milwaukee,Wright St.,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me
