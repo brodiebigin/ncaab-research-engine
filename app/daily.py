@@ -18,6 +18,7 @@ from collectors.espn_player_box import fetch_player_profiles as fetch_espn_playe
 from collectors.espn_injuries import fetch_injuries
 from collectors.availability_changes import fetch_availability_changes
 from collectors.investigative_research import build_investigative_research
+from collectors.travel_context import fetch_travel_context
 from .decision_engine import build_decision_ledger
 from collectors.hoopsapi import fetch_games, normalize_odds, filter_odds_rows_to_date
 from collectors.odds_cache import load_same_day_odds
@@ -1417,9 +1418,36 @@ def main():
         })
     save_csv(DATA / "availability.csv", availability_rows)
     research_schedule_rows = enrich_schedule_context(schedule_rows, espn_schedule_rows)
+    try:
+        travel_lookup, travel_meta = fetch_travel_context(research_schedule_rows)
+        travel_status = (
+            "OK_CITY_CENTROID_PROXY"
+            if travel_meta.get("games_with_both_team_origins", 0) > 0
+            else "PARTIAL_NO_COMPLETE_TEAM_ORIGINS"
+        )
+        status.append({
+            "feed": "Travel and venue geography",
+            "status": travel_status,
+            "rows": travel_meta.get("games_with_both_team_origins", 0),
+            "detail": (
+                f"{travel_meta.get('games_with_both_team_origins', 0)} games with both team origins; "
+                f"{travel_meta.get('games_with_destination_geocode', 0)} destination geocodes; "
+                f"{travel_meta.get('team_home_venues_matched', 0)} team home venues mapped. "
+                "Great-circle city-centroid proxies only; local tip/timezone shown when available; "
+                "actual road/flight duration unavailable; no projection adjustment."
+            ),
+        })
+    except Exception as exc:
+        travel_lookup = {}
+        status.append({
+            "feed": "Travel and venue geography",
+            "status": "ERROR_UNKNOWN_NO_ADJUSTMENT",
+            "rows": 0,
+            "detail": f"Travel evidence unavailable; no distance/timezone adjustment applied: {str(exc)[:180]}",
+        })
     investigative_rows = build_investigative_research(
         research_schedule_rows, history_df.to_dict("records") if not history_df.empty else [],
-        availability_rows, lookup, factors_lookup, player_lookup,
+        availability_rows, lookup, factors_lookup, player_lookup, travel_lookup,
     )
     save_csv(REPORTS / "investigative_research.csv", investigative_rows)
     decision_ledger = build_decision_ledger(
