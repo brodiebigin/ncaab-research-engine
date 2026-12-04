@@ -93,9 +93,16 @@ def build_model_market_clv(history_path: Path, close_window_minutes: int=60, min
         market=str(entry["_market"]); side=str(entry["_side"])
         el=_number(entry.get("line")); cl=_number(close.get("line")); pclv=None
         if el is not None and cl is not None:
-            if market=="spread": pclv=el-cl
-            elif side=="over": pclv=cl-el
-            elif side=="under": pclv=el-cl
+            # HoopsAPI spread line is the home-team handicap for both sides.
+            # A move from -4.5 to -5.5 helps a home favorite (-4.5 entry),
+            # but hurts an away underdog (+4.5 entry), so orient point CLV
+            # toward the selected side rather than treating both sides alike.
+            if market == "spread":
+                pclv = (el - cl) if side == "home" else (cl - el) if side == "away" else None
+            elif side == "over":
+                pclv = cl - el
+            elif side == "under":
+                pclv = el - cl
         rows.append({"game_id":str(entry.get("game_id","")),"date":entry["_date"],
           "home_team":str(entry.get("home_team","")),"away_team":str(entry.get("away_team","")),
           "book":str(entry.get("book","")),"period":str(entry.get("period","")),
