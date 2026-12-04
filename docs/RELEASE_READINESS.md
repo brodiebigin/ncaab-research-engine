@@ -57,6 +57,7 @@ ESPN NCAA men's basketball period 1 is the first half; period 2 is the second ha
 - These changes do not create historical halftime outcomes. The archive starts collecting verified results prospectively; no first-half backfill is inferred from final scores.
 - Pull-request and main push CI validated the unit tests, but push CI skips daily report generation. The first live production run populated `data/first_half_history_quarantined_period_sum_invalid.csv`, but those rows were contaminated by the period-summing error and are quarantined. PR #102 switches to `data/first_half_history_v2.csv`, uses period 1 alone, and requires explicit score-basis provenance. The post-PR #102 production run populated v2 with 29 verified games; the post-PR #103 run appended short-name metadata revisions, bringing the archive to 58 observations across 29 games and matching 172 H1 model-market outcomes.
 - The H1 probability scales remain uncalibrated assumptions. A minimum of 100 matched settled H1 observations per market is a review threshold, not an automatic promotion rule. No H1 official-bet authorization or V1/V2 projection change is enabled.
+- PR #114 adds `paired_model_market_comparison.csv`: V1/V2 are compared only on the same game, date, market, exact line, and settled outcome. It reports paired Brier/log-loss differences for both full-game and H1 markets, with missing/mismatched rows excluded. This is descriptive only; no fitting or promotion.
 
 
 ## Live travel-feed coverage — December 4, 2026
