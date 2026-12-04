@@ -1,5 +1,6 @@
 from datetime import datetime, timezone
 from pathlib import Path
+import re
 import pandas as pd
 
 def _table(rows):
@@ -25,12 +26,35 @@ def render_report(path: Path, games, odds, projections, evaluations, splits, div
     review_rows.sort(key=lambda x: (_number(x.get("model_market_gap_points")), _number(x.get("model_market_gap_probability"))), reverse=True)
     other_rows = [x for x in evaluations if x.get("classification") not in ("research candidate", "REVIEW_MODEL_MARKET_GAP")]
     report_limit = 30
+    current_v2_models = sorted({
+        str(p.get("v2_model")).strip()
+        for p in projections
+        if str(p.get("pregame_eligible", True)).lower() in ("true", "1", "yes")
+        and p.get("v2_model")
+    })
+    current_v2_settled_games = 0
+    for version in current_v2_models:
+        slug = re.sub(r"[^a-z0-9]+", "_", version.lower()).strip("_") or "unknown"
+        current_v2_settled_games += int(_number(
+            (backtest_summary or {}).get(f"v2_version_{slug}_games")
+        ))
+    current_v2_label = ", ".join(current_v2_models) if current_v2_models else "not available"
+    evaluated_v2_label = (backtest_summary or {}).get(
+        "experimental_v2_latest_version", "not yet evaluated"
+    )
+    evaluated_v2_games = int(_number(
+        (backtest_summary or {}).get(
+            "experimental_v2_latest_version_games",
+            (backtest_summary or {}).get("experimental_v2_games"),
+        )
+    ))
     parts = [
         "# NCAA Division I Men's Basketball — Research Report", "",
         f"Generated: {now}", "",
         (
             f"> Research output only. V1 has {int(_number((backtest_summary or {}).get('games')))} settled pregame games and remains uncalibrated; "
-            f"Latest V2 version {(backtest_summary or {}).get('experimental_v2_latest_version', 'not yet versioned')} has {int(_number((backtest_summary or {}).get('experimental_v2_latest_version_games', (backtest_summary or {}).get('experimental_v2_games'))))} paired settled games and remains diagnostic only. "
+            f"latest evaluated V2 version {evaluated_v2_label} has {evaluated_v2_games} paired settled games. "
+            f"Current slate V2 model: {current_v2_label} ({current_v2_settled_games} settled games for this version); it remains diagnostic only. "
             "Neither sample establishes a verified betting edge. Do not treat raw model EV as a verified edge."
         ), "",
         "## Data health", _table(status), "",
