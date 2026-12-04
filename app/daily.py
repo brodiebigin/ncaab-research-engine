@@ -941,8 +941,8 @@ def main():
             "detail": (
                 f"Appended {archive_result['appended']} verified period-1 halftime observations; "
                 f"{archive_result['total_observations']} total observations. "
-                "Only completed games with explicit periods 1 and 2 for both teams; period 1 alone is the halftime score. "
-                "are archived; identical repeats are ignored and score corrections "
+                "Only completed games with explicit periods 1 and 2 for both teams are archived; period 1 alone is the halftime score. "
+                "Identical repeats are ignored and score corrections "
                 "are retained as new observations."
             ),
         })
