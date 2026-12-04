@@ -208,9 +208,23 @@ def enrich_schedule_context(ncaa_rows, espn_rows):
         pair = frozenset((_norm_team(row.get("home_team", "")), _norm_team(row.get("away_team", ""))))
         other = by_pair.get(pair)
         if other:
-            for field in ("venue", "venue_id", "venue_city", "venue_state", "venue_country", "neutral_site", "home_team_espn_id", "away_team_espn_id"):
+            for field in ("venue", "venue_id", "venue_city", "venue_state", "venue_country", "neutral_site"):
                 if row.get(field) in (None, "") and other.get(field) not in (None, ""):
                     row[field] = other[field]
+            same_orientation = (
+                _norm_team(row.get("home_team", "")) == _norm_team(other.get("home_team", ""))
+                and _norm_team(row.get("away_team", "")) == _norm_team(other.get("away_team", ""))
+            )
+            reversed_orientation = (
+                _norm_team(row.get("home_team", "")) == _norm_team(other.get("away_team", ""))
+                and _norm_team(row.get("away_team", "")) == _norm_team(other.get("home_team", ""))
+            )
+            if same_orientation:
+                row["home_team_espn_id"] = other.get("home_team_espn_id")
+                row["away_team_espn_id"] = other.get("away_team_espn_id")
+            elif reversed_orientation:
+                row["home_team_espn_id"] = other.get("away_team_espn_id")
+                row["away_team_espn_id"] = other.get("home_team_espn_id")
             row["venue_metadata_source"] = "ESPN public scoreboard cross-check"
         else:
             row["venue_metadata_source"] = "NOT_AVAILABLE"
