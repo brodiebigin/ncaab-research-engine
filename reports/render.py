@@ -48,7 +48,7 @@ def render_report(path: Path, games, odds, projections, evaluations, splits, div
         } for p in projections if str(p.get("pregame_eligible", True)).lower() in ("true", "1", "yes")]),
         "Full market-by-market V1/V2 evaluations are archived separately; these are projections, not official betting picks.", "",
         "## Game-by-game investigative / situational research",
-        "This is an evidence ledger, not a substitute for source-backed human handicapping. Rest and historical tip-time performance are calculated only from completed games present in the local archive; small samples are labeled. Travel remains unknown until verified team and venue coordinates are available. Comparable-opponent and coaching/tactical research are not yet populated; no qualitative factor automatically changes V1 or V2 projections.",
+        "This is an evidence ledger, not a substitute for source-backed human handicapping. Rest and historical tip-time performance are calculated from completed games in the ESPN season archive; the time bucket reflects the feed's Eastern-time clock, not each team's biological local time. Comparable-opponent results use current-season opponent efficiency profiles and are descriptive, not historical pregame ratings. Travel remains unknown until verified team and venue coordinates are available. Coaching/tactical research still requires source-backed review; no qualitative factor automatically changes V1 or V2 projections.",
         _table(investigative_research or []),
         "Full CSV: reports/investigative_research.csv. Unknown fields must be researched; they must not be interpreted as neutral or all-clear.", "",
         "## Performance tracker (separate buckets)", _table(performance), "",
