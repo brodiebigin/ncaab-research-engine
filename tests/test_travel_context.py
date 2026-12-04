@@ -441,6 +441,60 @@ class TravelContextTests(unittest.TestCase):
             "US_CENSUS_2024_GAZETTEER_CITY_INTERNAL_POINT",
         )
 
+
+    def test_non_d1_home_venue_city_fallbacks_resolve_from_sourced_records(self):
+        manual = load_team_home_venue_overrides()
+        expected = {
+            "2299": ("Hawkins", "TX", "E.W. Rand Center / Anthony Robinson Varsity Gym"),
+            "2685": ("Waverly", "IA", "Levick Arena"),
+            "2042": ("Rock Island", "IL", "Roy J. Carver P.E. Center"),
+        }
+        for team_id, (city, state, venue_name) in expected.items():
+            self.assertEqual(manual[team_id]["city"], city)
+            self.assertEqual(manual[team_id]["state"], state)
+            self.assertEqual(manual[team_id]["home_venue_name"], venue_name)
+            self.assertIsNone(manual[team_id]["latitude"])
+            self.assertIsNone(manual[team_id]["longitude"])
+
+        places = census_fixture()
+        places[("hawkins", "TX")] = {
+            "latitude": 32.58, "longitude": -95.20,
+            "source": "US_CENSUS_2024_GAZETTEER_CITY_INTERNAL_POINT",
+            "matched_place": "Hawkins",
+        }
+        places[("waverly", "IA")] = {
+            "latitude": 42.73, "longitude": -92.48,
+            "source": "US_CENSUS_2024_GAZETTEER_CITY_INTERNAL_POINT",
+            "matched_place": "Waverly",
+        }
+        places[("rock island", "IL")] = {
+            "latitude": 41.51, "longitude": -90.58,
+            "source": "US_CENSUS_2024_GAZETTEER_CITY_INTERNAL_POINT",
+            "matched_place": "Rock Island",
+        }
+        games = []
+        for game_id, team_id in (("jarvis", "2299"), ("wartburg", "2685"), ("augustana", "2042")):
+            games.append({
+                "game_id": game_id, "date": "12/04/2026", "tip_time": "7:00 PM ET",
+                "home_team_espn_id": "10", "away_team_espn_id": team_id,
+                "venue_id": "999", "venue_city": "Neutral City", "venue_state": "TN",
+                "neutral_site": True,
+            })
+        lookup, _ = build_travel_context(
+            games, schedule_fixture(), places, FakeTimezoneFinder(),
+            team_home_overrides=manual,
+        )
+        for game_id, (_, _, venue_name) in (
+            ("jarvis", expected["2299"]),
+            ("wartburg", expected["2685"]),
+            ("augustana", expected["2042"]),
+        ):
+            row = lookup[game_id]
+            self.assertGreater(row["away_travel_distance_km"], 0)
+            self.assertEqual(row["away_origin_venue_name"], venue_name)
+            self.assertEqual(row["away_origin_location_status"], "GEO_POINT_RESOLVED")
+            self.assertIn("US_CENSUS_2024_GAZETTEER", row["away_origin_geo_source"])
+
     def test_neutral_site_reports_both_distances_and_body_clock_shift(self):
         game = {
             "game_id": "game-1",
