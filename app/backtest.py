@@ -322,6 +322,11 @@ def evaluate_backtest(schedule_path: Path, projection_path: Path):
         direction = _directional_accuracy(
             version_rows[margin_column], version_rows["actual_margin_home"]
         )
+        paired_v1_direction = _directional_accuracy(
+            version_rows["projected_margin_home"], version_rows["actual_margin_home"]
+        )
+        v1_margin_mae = float(pd.to_numeric(version_rows["margin_error_home"]).abs().mean())
+        v1_total_mae = float(pd.to_numeric(version_rows["total_error"]).abs().mean())
         summary.update({
             f"v2_version_{slug}_games": int(len(version_rows)),
             f"v2_version_{slug}_winner_correct": direction["correct"],
@@ -332,6 +337,17 @@ def evaluate_backtest(schedule_path: Path, projection_path: Path):
             ),
             f"v2_version_{slug}_total_mae": round(
                 float(version_rows["_version_total_error"].abs().mean()), 3
+            ),
+            f"v2_version_{slug}_margin_mae_delta_vs_v1": round(
+                float(version_rows["_version_margin_error"].abs().mean()) - v1_margin_mae, 3
+            ),
+            f"v2_version_{slug}_total_mae_delta_vs_v1": round(
+                float(version_rows["_version_total_error"].abs().mean()) - v1_total_mae, 3
+            ),
+            f"v2_version_{slug}_winner_accuracy_delta_vs_v1_pp": (
+                round(direction["accuracy_pct"] - paired_v1_direction["accuracy_pct"], 2)
+                if direction["accuracy_pct"] is not None and paired_v1_direction["accuracy_pct"] is not None
+                else None
             ),
         })
         joined = joined.merge(
