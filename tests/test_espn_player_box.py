@@ -245,6 +245,44 @@ class ESPNPlayerBoxTests(unittest.TestCase):
         self.assertTrue(profiles["usage"].isna().all())
         self.assertEqual(meta["source_updated_at_utc"], "2026-12-03T08:46:02+00:00")
 
+    def test_optional_return_includes_validated_player_game_logs(self):
+        frame = large_box()
+        buffer = BytesIO()
+        frame.to_parquet(buffer, index=False)
+        now = datetime(2026, 12, 4, 4, 30, tzinfo=timezone.utc)
+        player_release = {"assets": [{
+            "name": "player_box_2027.parquet",
+            "updated_at": "2026-12-03T08:46:48Z",
+            "browser_download_url": "https://example.test/player_box_2027.parquet",
+        }]}
+        team_buffer = BytesIO()
+        large_team_box().to_parquet(team_buffer, index=False)
+        team_release = {"assets": [{
+            "name": "team_box_2027.parquet",
+            "updated_at": "2026-12-03T08:46:02Z",
+            "browser_download_url": "https://example.test/team_box_2027.parquet",
+        }]}
+
+        class PlayerResponse:
+            content = buffer.getvalue()
+            def raise_for_status(self):
+                return None
+        class TeamResponse:
+            content = team_buffer.getvalue()
+            def raise_for_status(self):
+                return None
+
+        with patch("collectors.espn_player_box.get_json", side_effect=[player_release, team_release]), patch(
+            "collectors.espn_player_box.SESSION.get", side_effect=[PlayerResponse(), TeamResponse()]
+        ):
+            profiles, meta, game_logs = fetch_player_profiles(
+                2027, now=now, max_age_hours=48, return_game_logs=True
+            )
+        self.assertEqual(len(profiles), 500)
+        self.assertEqual(len(game_logs), 500)
+        self.assertTrue({"game_id", "game_date", "athlete_id", "team_id", "minutes"}.issubset(game_logs.columns))
+        self.assertEqual(meta["profile_interpretation"], "SEASON_ROLE_CONTEXT_ONLY_NOT_EXPECTED_MINUTES_OR_INJURY_IMPACT")
+
     def test_team_four_factor_cache_reuses_fresh_same_season_source(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
