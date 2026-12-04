@@ -21,7 +21,7 @@ from collectors.investigative_research import build_investigative_research
 from .decision_engine import build_decision_ledger
 from collectors.hoopsapi import fetch_games, normalize_odds, filter_odds_rows_to_date
 from collectors.odds_cache import load_same_day_odds
-from collectors.playbook import fetch_splits, load_splits_cache, save_splits_cache, load_splits_cache, save_splits_cache
+from collectors.playbook import fetch_splits, load_splits_cache, save_splits_cache
 from collectors.ncaa import fetch_day, normalize_scoreboard
 from collectors.espn_scoreboard import fetch_scoreboard, normalize_espn_scoreboard, is_complete_schedule_crosscheck
 from collectors.ncaa_season import fetch_season_results
