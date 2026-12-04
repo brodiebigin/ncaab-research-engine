@@ -36,6 +36,24 @@ class InvestigativeResearchTests(unittest.TestCase):
         self.assertIn("CURRENT_SEASON_ARCHIVE", row["comparable_matchups"])
         self.assertEqual(row["availability_alert_count"], 0)
 
+
+    def test_attaches_four_factors_as_descriptive_context_only(self):
+        game = {"date": "12/03/2026", "tip_time": "7:00 PM ET",
+                "home_team": "Home U", "away_team": "Away U"}
+        factors = {
+            "home u": {"efg_pct": 54.1, "efg_pct_def": 47.2, "to_pct": 15.0,
+                       "to_pct_def": 21.0, "or_pct": 34.0, "dr_pct": 72.0,
+                       "ftr": .31, "ftr_def": .22, "fg3_rate": .42},
+            "away u": {"efg_pct": 49.0, "efg_pct_def": 51.0, "to_pct": 19.0,
+                       "to_pct_def": 16.0, "or_pct": 27.0, "dr_pct": 68.0,
+                       "ftr": .25, "ftr_def": .30, "fg3_rate": .36},
+        }
+        row = build_investigative_research([game], [], [], {}, factors)[0]
+        self.assertEqual(row["home_off_efg_pct"], 54.1)
+        self.assertEqual(row["away_def_turnover_pct_forced"], 16.0)
+        self.assertEqual(row["four_factors_interpretation"],
+                         "DESCRIPTIVE_TEAM_SEASON_PROFILE_NOT_MATCHUP_ADJUSTMENT")
+
     def test_matches_team_availability_alerts(self):
         game = {"date": "12/03/2026", "tip_time": "7:00 PM ET",
                 "home_team": "Home U", "away_team": "Away U"}
