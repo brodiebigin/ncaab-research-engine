@@ -73,6 +73,31 @@ class DecisionEngineTests(unittest.TestCase):
         self.assertNotIn("No game-specific investigative dossier matched", rows[0]["decision_blockers"])
         self.assertNotIn("No eligible pregame projection", rows[0]["decision_blockers"])
 
+
+    def test_joins_abbreviated_team_names_using_canonical_aliases(self):
+        rows = build_decision_ledger(
+            [{
+                "game_id": "odds-arkansas", "model_version": "original_baseline_v1",
+                "home_team": "Arkansas State", "away_team": "Missouri State",
+                "expected_value_per_unit": 0.04, "captured_at": "2026-12-03T18:00:00+00:00",
+            }],
+            [{
+                "game_id": "ncaa-arkansas", "home_team": "Arkansas St.",
+                "away_team": "Missouri St.", "qualitative_research_status": "PARTIAL_EVIDENCE_ONLY",
+                "availability_alert_count": 0, "venue_metadata_source": "ESPN",
+                "travel_assessment": "UNKNOWN_NO_VERIFIED_TEAM_AND_VENUE_COORDINATES",
+            }],
+            [{
+                "game_id": "ncaa-arkansas", "home_team": "Arkansas St.",
+                "away_team": "Missouri St.", "pregame_eligible": True,
+                "projected_margin_home": 5, "projected_total": 154,
+            }],
+            "2026-12-03T18:10:00+00:00",
+        )
+        self.assertEqual(rows[0]["schedule_game_id"], "ncaa-arkansas")
+        self.assertEqual(rows[0]["v1_margin"], 5)
+        self.assertEqual(rows[0]["research_status"], "PARTIAL_EVIDENCE_ONLY")
+
     def test_negative_ev_is_pass_and_missing_timestamp_is_unknown(self):
         rows = build_decision_ledger(
             [{"game_id": "g3", "model_version": "original_baseline_v1",
