@@ -1,0 +1,1 @@
+model_version,market,observations,pushes_excluded,brier_score,log_loss,mean_predicted_probability,observed_win_rate,probability_bias,median_books,status,parameter_fitting,period
