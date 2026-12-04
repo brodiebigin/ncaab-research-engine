@@ -1,2 +1,2 @@
 status,games,baseline_v1_margin_mae,baseline_v1_margin_rmse,baseline_v1_margin_bias,baseline_v1_total_mae,baseline_v1_total_rmse,baseline_v1_total_bias,parameter_fitting,experimental_v2_games,experimental_v2_margin_mae,experimental_v2_margin_rmse,experimental_v2_margin_bias,experimental_v2_total_mae,experimental_v2_total_rmse,experimental_v2_total_bias,v2_vs_v1_margin_mae_delta,v2_vs_v1_total_mae_delta,v2_comparison_is_paired
-INSUFFICIENT_SAMPLE,18,10.535,12.64,0.043,8.403,14.035,-0.678,False,16,10.579,12.789,0.634,9.664,15.08,-2.866,-0.006,0.702,True
+INSUFFICIENT_SAMPLE,24,10.093,11.946,-0.562,15.18,33.265,3.17,False,22,10.096,12.007,-0.184,16.925,34.535,1.282,0.007,0.723,True

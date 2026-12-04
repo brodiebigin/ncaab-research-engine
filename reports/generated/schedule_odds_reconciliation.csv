@@ -1,30 +1,25 @@
 schedule_game_id,home_team,away_team,odds_game_found,odds_game_id,status
-6652737,Indiana,Western Ill.,False,,ODDS_FEED_UNAVAILABLE
-6653516,Vermont,Princeton,False,,ODDS_FEED_UNAVAILABLE
-6649063,VCU,Coppin St.,False,,ODDS_FEED_UNAVAILABLE
-6649754,Elon,James Madison,False,,ODDS_FEED_UNAVAILABLE
-6651992,North Florida,South Dakota,False,,ODDS_FEED_UNAVAILABLE
-6653995,Le Moyne,Binghamton,False,,ODDS_FEED_UNAVAILABLE
-6654202,Radford,Virginia-Lynchburg,False,,ODDS_FEED_UNAVAILABLE
-6660575,Central Conn. St.,Mitchell,False,,ODDS_FEED_UNAVAILABLE
-6663377,Fordham,St. Francis (IL),False,,ODDS_FEED_UNAVAILABLE
-6655481,Green Bay,NIU,False,,ODDS_FEED_UNAVAILABLE
-6656355,Southeast Mo. St.,Mission U.,False,,ODDS_FEED_UNAVAILABLE
-6651782,Milwaukee,Wright St.,False,,ODDS_FEED_UNAVAILABLE
-6652275,St. Thomas (MN),North Central (MN),False,,ODDS_FEED_UNAVAILABLE
-6654313,Arkansas St.,Missouri St.,False,,ODDS_FEED_UNAVAILABLE
-6654638,Southern Ill.,Washington St.,False,,ODDS_FEED_UNAVAILABLE
-6654684,Northern Colo.,Idaho,False,,ODDS_FEED_UNAVAILABLE
-6655275,North Dakota St.,UC Davis,False,,ODDS_FEED_UNAVAILABLE
-6655332,Northern Ariz.,Montana,False,,ODDS_FEED_UNAVAILABLE
-6655861,Nicholls,UTRGV,False,,ODDS_FEED_UNAVAILABLE
-6655975,Howard,Grambling,False,,ODDS_FEED_UNAVAILABLE
-6650162,Southern Utah,Idaho St.,False,,ODDS_FEED_UNAVAILABLE
-6652431,Utah Tech,Weber St.,False,,ODDS_FEED_UNAVAILABLE
-6653695,CSU Bakersfield,UC Santa Barbara,False,,ODDS_FEED_UNAVAILABLE
-6649129,Cal St. Fullerton,Sacramento St.,False,,ODDS_FEED_UNAVAILABLE
-6651754,CSUN,Cal Poly,False,,ODDS_FEED_UNAVAILABLE
-6653424,Long Beach St.,Utah Valley,False,,ODDS_FEED_UNAVAILABLE
-6654401,UC Irvine,UC Riverside,False,,ODDS_FEED_UNAVAILABLE
-6655015,Portland St.,Eastern Wash.,False,,ODDS_FEED_UNAVAILABLE
-6648948,UC San Diego,California Baptist,False,,ODDS_FEED_UNAVAILABLE
+6660636,Prairie View,Jarvis Christian,False,,NO_ODDS_GAME_MATCH
+6655976,Tennessee St.,Grambling,False,,NO_ODDS_GAME_MATCH
+6652594,Bryant,Brown,True,1641438303.0,MATCHED
+6652937,New Haven,Columbia,True,1641619019.0,MATCHED
+6653828,Niagara,Mount St. Mary's,True,1641448404.0,MATCHED
+6650507,Canisius,Rider,True,1641448405.0,MATCHED
+6650825,High Point,Wagner,True,1641442268.0,MATCHED
+6651362,Illinois,UConn,True,1641442266.0,MATCHED
+6653131,Fairfield,Manhattan,True,1641441020.0,MATCHED
+6653621,Seton Hall,Kansas St.,False,,NO_ODDS_GAME_MATCH
+6654793,Iona,Quinnipiac,True,1641442269.0,MATCHED
+6654855,Siena,Merrimack,True,1641449395.0,MATCHED
+6654874,Marist,Sacred Heart,True,1641448406.0,MATCHED
+6654944,Duke,Harvard,True,1641441018.0,MATCHED
+6655400,FDU,Lafayette,False,,NO_ODDS_GAME_MATCH
+6652303,UNI,Wartburg,False,,NO_ODDS_GAME_MATCH
+6652804,North Texas,Bradley,True,1641449409.0,MATCHED
+6655637,Rice,Sam Houston,False,,NO_ODDS_GAME_MATCH
+6655641,Loyola Chicago,Augustana (IL),False,,NO_ODDS_GAME_MATCH
+6652708,Norfolk St.,Florida A&M,False,,NO_ODDS_GAME_MATCH
+6654924,LMU (CA),Hawaii,False,,NO_ODDS_GAME_MATCH
+espn:401926079,Prairie View,Jarvis Chrstn,False,,NO_ODDS_GAME_MATCH
+espn:401927390,Northern Iowa,Wartburg,False,,NO_ODDS_GAME_MATCH
+espn:401917557,LMU,Hawai'i,False,,NO_ODDS_GAME_MATCH

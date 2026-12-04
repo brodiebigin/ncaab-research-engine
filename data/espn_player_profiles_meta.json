@@ -1,0 +1,32 @@
+{
+  "season": 2027,
+  "fetched_at_utc": "2026-12-04T05:47:21.864317+00:00",
+  "source_updated_at_utc": "2026-12-03T08:46:02+00:00",
+  "source_url": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_mens_college_basketball_player_boxscores/player_box_2027.parquet",
+  "team_box_source_url": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_mens_college_basketball_team_boxscores/team_box_2027.parquet",
+  "release_api": "https://api.github.com/repos/sportsdataverse/sportsdataverse-data/releases/tags/espn_mens_college_basketball_player_boxscores",
+  "team_box_release_api": "https://api.github.com/repos/sportsdataverse/sportsdataverse-data/releases/tags/espn_mens_college_basketball_team_boxscores",
+  "release_tag": "espn_mens_college_basketball_player_boxscores",
+  "team_box_release_tag": "espn_mens_college_basketball_team_boxscores",
+  "source": "ESPN men's college basketball player and team box scores mirrored by SportsDataverse hoopR-mbb-data",
+  "license": "CC BY 4.0",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/",
+  "attribution": "hoopR-mbb-data / SportsDataverse; upstream source: ESPN men's college basketball API",
+  "source_rows": 38602,
+  "profile_rows": 8897,
+  "usage_quality_counts": {
+    "LOW_SAMPLE": 4809,
+    "VALID": 4082,
+    "OUT_OF_RANGE": 6
+  },
+  "player_box_asset_size_bytes": 1255226,
+  "team_box_asset_size_bytes": 346496,
+  "asset_updated_at_utc": "2026-12-03T08:46:48+00:00",
+  "team_box_asset_updated_at_utc": "2026-12-03T08:46:02+00:00",
+  "team_box_source_rows": 3418,
+  "team_box_match_rate": 0.9994,
+  "player_box_freshness_age_hours": 21.01,
+  "team_box_freshness_age_hours": 21.02,
+  "freshness_age_hours": 21.02,
+  "profile_interpretation": "SEASON_ROLE_CONTEXT_ONLY_NOT_EXPECTED_MINUTES_OR_INJURY_IMPACT"
+}
