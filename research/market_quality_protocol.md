@@ -19,3 +19,6 @@ The market-quality layer evaluates the quality of the odds sample before treatin
 - No line movement is inferred from cross-sectional quotes; movement requires sequential timestamped observations for the same book and market.
 - Spread/total line conventions must be normalized by the upstream collector before comparing prices. This layer does not infer a side-specific line from an undocumented convention.
 - These diagnostics do not alter V1/V2 projections, weights, or eligibility by themselves.
+
+## Sequential movement evidence
+The existing market-history collector now records same-book line changes, odds changes only when both snapshots use the same odds format, elapsed engine-observation time, and whether provider capture timestamps were available on both snapshots. If provider timestamps are missing, the report labels the interval as engine-observation-only. These are measured snapshot deltas, not opening-to-current movement, verified steam, sharp action, or causal evidence.
