@@ -10,7 +10,7 @@ import pandas as pd
 
 from collectors.espn_player_box import (
     LICENSE, build_player_profiles, fetch_player_profiles, load_profile_cache,
-    validate_player_box, validate_player_profiles,
+    validate_player_box, validate_player_profiles, validate_team_box,
 )
 
 
@@ -48,6 +48,15 @@ def small_box():
     return pd.DataFrame(rows)
 
 
+def small_team_box():
+    return pd.DataFrame([
+        {"game_id": game_id, "season": 2027, "team_id": 100,
+         "field_goals_attempted": 30, "free_throws_attempted": 20,
+         "total_turnovers": 10}
+        for game_id in ("g1", "g2")
+    ])
+
+
 def large_box():
     rows = []
     for team_index in range(100):
@@ -68,21 +77,30 @@ def large_box():
     return pd.DataFrame(rows)
 
 
+def large_team_box():
+    return pd.DataFrame([{
+        "game_id": f"game-{team_index}", "season": 2027,
+        "team_id": team_index + 1, "field_goals_attempted": 25,
+        "free_throws_attempted": 10, "total_turnovers": 10,
+    } for team_index in range(100)])
+
+
 class ESPNPlayerBoxTests(unittest.TestCase):
     def test_aggregates_minutes_share_usage_and_recent_role_context(self):
         clean = validate_player_box(
             small_box(), 2027, minimum_rows=1, minimum_players=5, minimum_teams=1
         )
+        team_box = validate_team_box(small_team_box(), 2027, minimum_rows=1, minimum_teams=1)
         profiles = validate_player_profiles(
-            build_player_profiles(clean), 2027, minimum_rows=5
+            build_player_profiles(clean, team_box), 2027, minimum_rows=5
         )
         star = profiles.loc[profiles["player_id"].eq("1")].iloc[0]
         self.assertEqual(star["games"], 2)
         self.assertEqual(star["starts"], 2)
         self.assertEqual(star["avg_minutes"], 40.0)
         self.assertEqual(star["min_pct"], 20.0)
-        self.assertAlmostEqual(star["usage"], 33.33, places=2)
-        self.assertEqual(star["usage_method"], "BOX_SCORE_ESTIMATE")
+        self.assertAlmostEqual(star["usage"], 28.2, places=1)
+        self.assertEqual(star["usage_method"], "BOX_SCORE_ESTIMATE_TEAM_TOTALS")
         self.assertEqual(star["recent_5g_games"], 2)
         self.assertEqual(star["recent_5g_avg_minutes"], 40.0)
         self.assertEqual(star["e_fg"], 60.0)
@@ -99,42 +117,80 @@ class ESPNPlayerBoxTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "duplicate game/player"):
             validate_player_box(duplicate, 2027, 1, 1, 1)
 
+    def test_team_box_validates_unique_team_games_and_turnover_fallback(self):
+        clean = validate_team_box(small_team_box(), 2027, minimum_rows=1, minimum_teams=1)
+        self.assertAlmostEqual(clean.iloc[0]["team_uses"], 48.8, places=2)
+        with self.assertRaisesRegex(ValueError, "season mismatch"):
+            validate_team_box(small_team_box().assign(season=2026), 2027, 1, 1)
+        duplicate = pd.concat([small_team_box(), small_team_box().iloc[[0]]], ignore_index=True)
+        with self.assertRaisesRegex(ValueError, "duplicate game/team"):
+            validate_team_box(duplicate, 2027, 1, 1)
+        fallback = small_team_box().drop(columns=["total_turnovers"])
+        fallback["turnovers"] = 8
+        fallback["team_turnovers"] = 2
+        fallback_clean = validate_team_box(fallback, 2027, minimum_rows=1, minimum_teams=1)
+        self.assertAlmostEqual(fallback_clean.iloc[0]["team_uses"], 48.8, places=2)
+        player_rows = validate_player_box(
+            small_box(), 2027, minimum_rows=1, minimum_players=5, minimum_teams=1
+        )
+        partial_team_box = validate_team_box(
+            small_team_box().iloc[[0]], 2027, minimum_rows=1, minimum_teams=1
+        )
+        with self.assertRaisesRegex(ValueError, "coverage below 95 percent"):
+            build_player_profiles(player_rows, partial_team_box)
+
     def test_fetches_fresh_parquet_asset_and_records_license_and_source_time(self):
         frame = large_box()
         buffer = BytesIO()
         frame.to_parquet(buffer, index=False)
         now = datetime(2026, 12, 4, 4, 30, tzinfo=timezone.utc)
-        release = {
-            "assets": [{
-                "name": "player_box_2027.parquet",
-                "updated_at": "2026-12-03T08:46:48Z",
-                "browser_download_url": "https://example.test/player_box_2027.parquet",
-            }]
-        }
+        player_release = {"assets": [{
+            "name": "player_box_2027.parquet",
+            "updated_at": "2026-12-03T08:46:48Z",
+            "browser_download_url": "https://example.test/player_box_2027.parquet",
+        }]}
+        team_buffer = BytesIO()
+        large_team_box().to_parquet(team_buffer, index=False)
+        team_release = {"assets": [{
+            "name": "team_box_2027.parquet",
+            "updated_at": "2026-12-03T08:46:02Z",
+            "browser_download_url": "https://example.test/team_box_2027.parquet",
+        }]}
 
-        class Response:
+        class PlayerResponse:
             content = buffer.getvalue()
             def raise_for_status(self):
                 return None
+        class TeamResponse:
+            content = team_buffer.getvalue()
+            def raise_for_status(self):
+                return None
 
-        with patch("collectors.espn_player_box.get_json", return_value=release), patch(
-            "collectors.espn_player_box.SESSION.get", return_value=Response()
+        with patch("collectors.espn_player_box.get_json", side_effect=[player_release, team_release]), patch(
+            "collectors.espn_player_box.SESSION.get", side_effect=[PlayerResponse(), TeamResponse()]
         ):
             profiles, meta = fetch_player_profiles(2027, now=now, max_age_hours=48)
         self.assertEqual(len(profiles), 500)
         self.assertEqual(meta["license"], LICENSE)
         self.assertEqual(meta["source_rows"], 500)
+        self.assertEqual(meta["team_box_source_rows"], 100)
+        self.assertEqual(meta["team_box_match_rate"], 1.0)
         self.assertEqual(meta["profile_rows"], 500)
-        self.assertEqual(meta["source_updated_at_utc"], "2026-12-03T08:46:48+00:00")
+        self.assertEqual(meta["source_updated_at_utc"], "2026-12-03T08:46:02+00:00")
 
     def test_rejects_stale_release_asset_before_download(self):
         now = datetime(2026, 12, 4, 4, 30, tzinfo=timezone.utc)
-        release = {"assets": [{
+        player_release = {"assets": [{
             "name": "player_box_2027.parquet",
-            "updated_at": "2026-12-01T00:00:00Z",
+            "updated_at": "2026-12-03T08:46:48Z",
             "browser_download_url": "https://example.test/player_box_2027.parquet",
         }]}
-        with patch("collectors.espn_player_box.get_json", return_value=release), patch(
+        team_release = {"assets": [{
+            "name": "team_box_2027.parquet",
+            "updated_at": "2026-12-01T00:00:00Z",
+            "browser_download_url": "https://example.test/team_box_2027.parquet",
+        }]}
+        with patch("collectors.espn_player_box.get_json", side_effect=[player_release, team_release]), patch(
             "collectors.espn_player_box.SESSION.get"
         ) as download:
             with self.assertRaisesRegex(ValueError, "stale or future-dated"):
@@ -142,7 +198,9 @@ class ESPNPlayerBoxTests(unittest.TestCase):
         download.assert_not_called()
 
     def test_profile_cache_marks_older_than_24_hours_stale_and_rejects_wrong_season(self):
-        profiles = build_player_profiles(validate_player_box(large_box(), 2027))
+        profiles = build_player_profiles(
+            validate_player_box(large_box(), 2027), validate_team_box(large_team_box(), 2027)
+        )
         now = datetime(2026, 12, 4, 4, 30, tzinfo=timezone.utc)
         with tempfile.TemporaryDirectory() as tmp:
             meta_path, cache_path = Path(tmp) / "meta.json", Path(tmp) / "profiles.csv"
@@ -159,7 +217,9 @@ class ESPNPlayerBoxTests(unittest.TestCase):
             self.assertEqual(wrong_status, "ERROR")
 
     def test_loads_only_same_season_profile_cache_and_preserves_source_timestamp(self):
-        profiles = build_player_profiles(validate_player_box(large_box(), 2027))
+        profiles = build_player_profiles(
+            validate_player_box(large_box(), 2027), validate_team_box(large_team_box(), 2027)
+        )
         now = datetime(2026, 12, 4, 4, 30, tzinfo=timezone.utc)
         with tempfile.TemporaryDirectory() as tmp:
             meta_path, cache_path = Path(tmp) / "meta.json", Path(tmp) / "profiles.csv"
