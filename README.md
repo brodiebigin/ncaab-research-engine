@@ -21,6 +21,8 @@ Automated NCAA Division I men's basketball research pipeline.
 - Persistent prior-day results archive, wager settlement, and first-projection-per-game out-of-sample backtest.
 - `reports/generated/backtest_diagnostics.csv` segments V1 and paired V2 margin/total errors by listed tip-time bucket, projected margin and projected total; segment sample sizes and a minimum interpretation threshold are shown.
 - `tracker/user_placed_tickets.csv` stores parlays as one ticket with leg-level settlement detail, so parlay legs are never counted as separate wagers.
+- `reports/generated/backtest_diagnostics.csv` segments V1 and paired V2 margin/total errors by listed tip-time bucket, projected margin and projected total; segment sample sizes and a minimum interpretation threshold are shown.
+- `tracker/user_placed_tickets.csv` stores parlays as one ticket with leg-level settlement detail, so parlay legs are never counted as separate wagers.
 - A separate experimental efficiency-interaction model, compared against the original baseline rather than silently replacing it.
 - Append-only `data/model_market_history.csv` preserves every V1/V2 market evaluation by game, book, market, side, line, price and capture timestamp; identical snapshots are deduplicated.
 - `reports/generated/model_comparison.csv` records paired V1/V2 pregame score, margin and total projections for each eligible game, with the differences shown in the daily report.
@@ -58,6 +60,9 @@ Add these two free API keys as repository Actions secrets:
 
 Never paste API keys into source files, commit history or chat. Add them at:
 https://github.com/brodiebigin/ncaab-research-engine/settings/secrets/actions
+
+## Automated schedule
+The GitHub Actions research workflow runs at 12:00, 13:00, 17:30, and 21:30 UTC. The 12:00 UTC run provides an earlier morning report (6:00 AM Central during standard time); the odds cache is reused briefly so scheduled collection stays within the advertised free-tier request budget. Later runs refresh prices after the cache expires. Workflow runs and artifacts are available in the repository's Actions tab.
 
 ## Automated schedule
 The GitHub Actions research workflow runs at 12:00, 13:00, 17:30, and 21:30 UTC. The 12:00 UTC run provides an earlier morning report (6:00 AM Central during standard time); the odds cache is reused briefly so scheduled collection stays within the advertised free-tier request budget. Later runs refresh prices after the cache expires. Workflow runs and artifacts are available in the repository's Actions tab.
