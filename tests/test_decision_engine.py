@@ -305,5 +305,69 @@ class DecisionEngineTests(unittest.TestCase):
         self.assertFalse(rows[0]["official_bet_authorized"])
 
 
+
+    def test_optional_research_gaps_do_not_hide_positive_ev_candidate(self):
+        rows = build_decision_ledger(
+            [{
+                "game_id": "g-optional", "model_version": "original_baseline_v1",
+                "home_team": "Home U", "away_team": "Away U",
+                "expected_value_per_unit": 0.055, "model_probability": 0.57,
+                "break_even_probability": 0.524, "edge_probability": 0.046,
+                "market": "spread", "side": "home", "line": -2.5,
+                "odds": -110, "captured_at": "2026-12-04T18:00:00+00:00",
+            }],
+            [{
+                "game_id": "g-optional", "home_team": "Home U", "away_team": "Away U",
+                "availability_alert_count": 0,
+                "qualitative_research_status": "PARTIAL_EVIDENCE_ONLY",
+                "venue_metadata_source": "NOT_AVAILABLE",
+                "travel_assessment": "UNKNOWN_NO_VERIFIED_TEAM_AND_VENUE_COORDINATES",
+            }],
+            [{
+                "game_id": "g-optional", "home_team": "Home U", "away_team": "Away U",
+                "pregame_eligible": True, "projected_margin_home": 4,
+            }],
+            "2026-12-04T18:10:00+00:00",
+        )
+        row = rows[0]
+        self.assertEqual(row["candidate_tier"], "B_TIER_RESEARCH")
+        self.assertIn("availability", row["research_gaps"].lower())
+        self.assertIn("calibration", row["decision_blockers"].lower())
+        self.assertFalse(row["official_bet_authorized"])
+
+    def test_pregame_projection_survives_missing_odds_as_unpriced_watchlist(self):
+        rows = build_decision_ledger(
+            [], [],
+            [{
+                "game_id": "g-no-odds", "home_team": "Home U", "away_team": "Away U",
+                "date": "2026-12-04", "pregame_eligible": True,
+                "projected_margin_home": 3.5, "projected_total": 145.5,
+            }],
+            "2026-12-04T18:10:00+00:00",
+        )
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["candidate_tier"], "WATCHLIST_NO_MARKET_QUOTE")
+        self.assertIsNone(rows[0]["raw_model_ev_per_unit"])
+        self.assertFalse(rows[0]["official_bet_authorized"])
+        self.assertIn("no usable current sportsbook line", rows[0]["candidate_tier_reason"].lower())
+
+    def test_stale_price_is_watchlist_not_deleted_candidate(self):
+        rows = build_decision_ledger(
+            [{
+                "game_id": "g-stale-candidate", "model_version": "original_baseline_v1",
+                "home_team": "Home U", "away_team": "Away U",
+                "expected_value_per_unit": 0.07,
+                "captured_at": "2026-12-04T16:00:00+00:00",
+            }],
+            [],
+            [{
+                "game_id": "g-stale-candidate", "home_team": "Home U", "away_team": "Away U",
+                "pregame_eligible": True,
+            }],
+            "2026-12-04T18:00:00+00:00",
+        )
+        self.assertEqual(rows[0]["candidate_tier"], "WATCHLIST_REPRICE_REQUIRED")
+        self.assertFalse(rows[0]["official_bet_authorized"])
+
 if __name__ == "__main__":
     unittest.main()
