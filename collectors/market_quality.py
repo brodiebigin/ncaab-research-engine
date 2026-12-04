@@ -57,6 +57,14 @@ def _median(values):
     return (ordered[middle - 1] + ordered[middle]) / 2.0
 
 
+def _same_line(left, right):
+    try:
+        a, b = float(left), float(right)
+        return math.isfinite(a) and math.isfinite(b) and abs(a - b) < 1e-9
+    except (TypeError, ValueError):
+        return left is None and right is None
+
+
 def build_market_quality(rows, now=None, stale_after_minutes=45):
     """Return one diagnostic row per latest book quote in each market group.
 
@@ -78,7 +86,14 @@ def build_market_quality(rows, now=None, stale_after_minutes=45):
         key = tuple(str(row.get(k) or "").strip().lower() for k in GROUP_KEYS)
         if not all(key):
             continue
-        row["_captured_dt"] = _parse_time(row.get("captured_at") or row.get("observed_at"))
+        provider_time = _parse_time(row.get("captured_at"))
+        observed_time = _parse_time(row.get("observed_at"))
+        row["_captured_dt"] = provider_time or observed_time
+        row["_timestamp_basis"] = (
+            "PROVIDER_CAPTURE_TIMESTAMP" if provider_time is not None
+            else "ENGINE_OBSERVATION_TIMESTAMP" if observed_time is not None
+            else "UNKNOWN_TIMESTAMP"
+        )
         grouped.setdefault(key, []).append(row)
 
     output = []
@@ -104,7 +119,7 @@ def build_market_quality(rows, now=None, stale_after_minutes=45):
             quote["_decimal_odds"] = _decimal_odds(quote.get("odds"), quote.get("odds_format"))
 
         fresh_quotes = [quote for quote in quotes if quote["_fresh"]]
-        fresh_lines, fresh_probabilities = [], []
+        fresh_lines = []
         for quote in fresh_quotes:
             try:
                 line = float(quote.get("line"))
@@ -112,17 +127,9 @@ def build_market_quality(rows, now=None, stale_after_minutes=45):
                     fresh_lines.append(line)
             except (TypeError, ValueError):
                 pass
-            if quote["_decimal_odds"] is not None:
-                fresh_probabilities.append(1.0 / quote["_decimal_odds"])
 
         median_line = _median(fresh_lines)
         line_range = max(fresh_lines) - min(fresh_lines) if len(fresh_lines) >= 2 else 0.0
-        probability_range = (
-            max(fresh_probabilities) - min(fresh_probabilities)
-            if len(fresh_probabilities) >= 2 else 0.0
-        )
-        valid_prices = [quote for quote in fresh_quotes if quote["_decimal_odds"] is not None]
-        best = max(valid_prices, key=lambda quote: quote["_decimal_odds"]) if valid_prices else None
         threshold = _line_threshold(key[4])
 
         for quote in quotes:
@@ -135,6 +142,21 @@ def build_market_quality(rows, now=None, stale_after_minutes=45):
                     line = None
             except (TypeError, ValueError):
                 line = None
+
+            comparable_quotes = [
+                candidate for candidate in fresh_quotes
+                if _same_line(candidate.get("line"), quote.get("line"))
+            ]
+            comparable_probabilities = [
+                1.0 / candidate["_decimal_odds"] for candidate in comparable_quotes
+                if candidate["_decimal_odds"] is not None
+            ]
+            probability_range = (
+                max(comparable_probabilities) - min(comparable_probabilities)
+                if len(comparable_probabilities) >= 2 else 0.0
+            )
+            valid_prices = [candidate for candidate in comparable_quotes if candidate["_decimal_odds"] is not None]
+            best = max(valid_prices, key=lambda candidate: candidate["_decimal_odds"]) if valid_prices else None
 
             flags = []
             if len(fresh_quotes) < 2:
@@ -154,9 +176,12 @@ def build_market_quality(rows, now=None, stale_after_minutes=45):
                 "line": line,
                 "odds": quote.get("odds"),
                 "odds_format": quote.get("odds_format", "american"),
-                "captured_at": quote.get("captured_at") or quote.get("observed_at"),
+                "captured_at": quote.get("captured_at"),
+                "quote_timestamp_utc": captured.isoformat() if captured is not None else None,
+                "quote_timestamp_basis": quote["_timestamp_basis"],
                 "quote_age_minutes": round(age, 1) if age is not None else None,
                 "book_count": len(fresh_quotes),
+                "comparable_book_count": len(comparable_quotes),
                 "observed_book_count": len(quotes),
                 "consensus_median_line": median_line,
                 "line_range_points": round(line_range, 3),
@@ -164,6 +189,7 @@ def build_market_quality(rows, now=None, stale_after_minutes=45):
                 "decimal_odds": round(decimal, 5) if decimal is not None else None,
                 "best_available_decimal_odds": round(best["_decimal_odds"], 5) if best else None,
                 "best_available_book": best.get("book") if best else None,
+                "best_available_line": line if best else None,
                 "line_outlier_threshold": threshold,
                 "market_quality_flags": "|".join(flags) if flags else "NO_FLAG_IN_OBSERVED_SAMPLE",
                 "interpretation": "Observed provider sample only; not sharp-money, steam, or true market-wide consensus",

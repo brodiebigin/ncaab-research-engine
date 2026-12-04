@@ -27,16 +27,34 @@ class MarketQualityTests(unittest.TestCase):
         self.assertTrue(all(r["best_available_book"] == "Book B" for r in result))
         self.assertTrue(all(r["consensus_median_line"] == 4.5 for r in result))
 
+    def test_best_price_and_dispersion_are_compared_only_at_identical_lines(self):
+        rows = [
+            self.row("Book A", line=4.5, odds=105),
+            self.row("Book B", line=5.5, odds=120),
+            self.row("Book C", line=4.5, odds=-110),
+        ]
+        result = build_market_quality(rows, now=self.NOW)
+        by_book = {r["book"]: r for r in result}
+        self.assertEqual(by_book["Book A"]["best_available_book"], "Book A")
+        self.assertEqual(by_book["Book A"]["best_available_line"], 4.5)
+        self.assertEqual(by_book["Book A"]["comparable_book_count"], 2)
+        self.assertEqual(by_book["Book B"]["best_available_book"], "Book B")
+        self.assertEqual(by_book["Book B"]["comparable_book_count"], 1)
+        self.assertLess(by_book["Book A"]["raw_implied_probability_range"], 0.04)
+        self.assertEqual(by_book["Book B"]["raw_implied_probability_range"], 0.0)
+
     def test_flags_line_outlier_and_wide_price_dispersion(self):
         rows = [
             self.row("Book A", line=4.5, odds=-110),
             self.row("Book B", line=6.0, odds=110),
             self.row("Book C", line=4.5, odds=-110),
+            self.row("Book D", line=4.5, odds=110),
         ]
         result = build_market_quality(rows, now=self.NOW)
-        outlier = next(r for r in result if r["book"] == "Book B")
-        self.assertIn("LINE_OUTLIER", outlier["market_quality_flags"])
-        self.assertIn("WIDE_PRICE_DISPERSION", outlier["market_quality_flags"])
+        by_book = {r["book"]: r for r in result}
+        self.assertIn("LINE_OUTLIER", by_book["Book B"]["market_quality_flags"])
+        self.assertNotIn("WIDE_PRICE_DISPERSION", by_book["Book B"]["market_quality_flags"])
+        self.assertIn("WIDE_PRICE_DISPERSION", by_book["Book D"]["market_quality_flags"])
 
     def test_missing_and_stale_timestamps_are_not_treated_as_fresh(self):
         rows = [
@@ -70,6 +88,19 @@ class MarketQualityTests(unittest.TestCase):
         self.assertTrue(all(r["observed_book_count"] == 2 for r in result))
         stale = next(r for r in result if r["book"] == "Stale B")
         self.assertNotIn("WIDE_PRICE_DISPERSION", stale["market_quality_flags"])
+
+    def test_provider_and_engine_observation_timestamps_are_distinguished(self):
+        rows = [
+            self.row("Provider", captured="2026-12-04T02:55:00Z"),
+            {**self.row("Engine", captured=None), "observed_at": "2026-12-04T02:55:00Z"},
+            {**self.row("Unknown", captured=None), "observed_at": None},
+        ]
+        result = build_market_quality(rows, now=self.NOW)
+        by_book = {r["book"]: r for r in result}
+        self.assertEqual(by_book["Provider"]["quote_timestamp_basis"], "PROVIDER_CAPTURE_TIMESTAMP")
+        self.assertEqual(by_book["Engine"]["quote_timestamp_basis"], "ENGINE_OBSERVATION_TIMESTAMP")
+        self.assertEqual(by_book["Unknown"]["quote_timestamp_basis"], "UNKNOWN_TIMESTAMP")
+        self.assertIsNone(by_book["Unknown"]["quote_timestamp_utc"])
 
     def test_single_book_is_explicitly_low_coverage(self):
         result = build_market_quality([self.row("Book A")], now=self.NOW)

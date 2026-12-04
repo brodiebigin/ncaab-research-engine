@@ -15,7 +15,7 @@ def _number(value, default=0.0):
         return default
 
 
-def render_report(path: Path, games, odds, projections, evaluations, splits, divergence, movement, status, performance, availability=None, backtest_summary=None, legacy_summary=None, investigative_research=None, decision_ledger=None):
+def render_report(path: Path, games, odds, projections, evaluations, splits, divergence, movement, status, performance, availability=None, backtest_summary=None, legacy_summary=None, investigative_research=None, decision_ledger=None, market_quality=None):
     now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     pregame_count = sum(1 for p in projections if str(p.get("pregame_eligible", True)).lower() in ("true", "1", "yes"))
     started_count = len(projections) - pregame_count
@@ -64,6 +64,10 @@ def render_report(path: Path, games, odds, projections, evaluations, splits, div
         (_table([backtest_summary]) if backtest_summary else "No backtest summary available. Predictions are preserved before tip and graded against later final scores."), "",
 
         "## Market movement since previous engine snapshot", _table(movement), "",
+        "## Cross-book market quality — observed provider sample",
+        "Provider capture timestamps are distinguished from engine-observation timestamps. Stale and unknown quotes remain visible but are excluded from current best-price and consensus calculations. Coverage and dispersion describe only the observed sample; they are not proof of market-wide consensus, sharp action, steam, or whale wagers.",
+        _table((market_quality or [])[:60]),
+        "Full CSV: reports/generated/market_quality.csv.", "",
         "## Positive-EV research candidates (NOT official picks)",
         f"Showing the top {min(report_limit, len(candidates))} of {len(candidates)} rows; complete evaluations are in reports/generated/evaluations.csv.",
         _table(candidates[:report_limit]), "",
