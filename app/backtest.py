@@ -105,6 +105,25 @@ def update_projection_history(path: Path, projections: list[dict]) -> pd.DataFra
     return result
 
 
+def _directional_accuracy(predicted, actual):
+    """Score predicted game-winner direction; ties and missing values are excluded."""
+    frame = pd.DataFrame({
+        "predicted": pd.to_numeric(predicted, errors="coerce"),
+        "actual": pd.to_numeric(actual, errors="coerce"),
+    }).dropna()
+    frame = frame[(frame["predicted"] != 0) & (frame["actual"] != 0)]
+    if frame.empty:
+        return {"correct": 0, "incorrect": 0, "games": 0, "accuracy_pct": None}
+    correct = int(((frame["predicted"] > 0) == (frame["actual"] > 0)).sum())
+    games = int(len(frame))
+    return {
+        "correct": correct,
+        "incorrect": games - correct,
+        "games": games,
+        "accuracy_pct": round(100.0 * correct / games, 2),
+    }
+
+
 def evaluate_backtest(schedule_path: Path, projection_path: Path):
     empty = pd.DataFrame()
     if not schedule_path.exists() or not projection_path.exists():
@@ -155,6 +174,16 @@ def evaluate_backtest(schedule_path: Path, projection_path: Path):
         "parameter_fitting": False,
     }
 
+    v1_direction = _directional_accuracy(
+        joined["projected_margin_home"], joined["actual_margin_home"]
+    )
+    summary.update({
+        "baseline_v1_winner_correct": v1_direction["correct"],
+        "baseline_v1_winner_incorrect": v1_direction["incorrect"],
+        "baseline_v1_winner_games": v1_direction["games"],
+        "baseline_v1_winner_accuracy_pct": v1_direction["accuracy_pct"],
+    })
+
     required_v2 = {"v2_projected_margin_home", "v2_projected_total"}
     if required_v2.issubset(joined.columns):
         v2_rows = joined.dropna(subset=list(required_v2)).copy()
@@ -167,7 +196,14 @@ def evaluate_backtest(schedule_path: Path, projection_path: Path):
             )
             v2_margin_mae = float(v2_rows["v2_margin_error_home"].abs().mean())
             v2_total_mae = float(v2_rows["v2_total_error"].abs().mean())
+            v2_direction = _directional_accuracy(
+                v2_rows["v2_projected_margin_home"], v2_rows["actual_margin_home"]
+            )
             summary.update({
+                "experimental_v2_winner_correct": v2_direction["correct"],
+                "experimental_v2_winner_incorrect": v2_direction["incorrect"],
+                "experimental_v2_winner_games": v2_direction["games"],
+                "experimental_v2_winner_accuracy_pct": v2_direction["accuracy_pct"],
                 "experimental_v2_games": len(v2_rows),
                 "experimental_v2_margin_mae": round(v2_margin_mae, 3),
                 "experimental_v2_margin_rmse": round(float((v2_rows["v2_margin_error_home"] ** 2).mean() ** 0.5), 3),
