@@ -139,11 +139,18 @@ def evaluate_ratings_history_backtest(
         settled["home_score"].gt(0) & settled["away_score"].gt(0)
     ]
     missing_snapshots = 0
+    before_archive_start = 0
     invalid_tips = 0
+    archive_start = pd.to_datetime(history["observed_at_utc"], format="mixed", utc=True, errors="coerce").min()
     for game in settled.to_dict("records"):
         tip = _game_tip_utc(game["date"], game["tip_time"])
         if pd.isna(tip):
             invalid_tips += 1
+            continue
+        # Historical results before the first archived ratings timestamp are not
+        # "missing team data"; they predate collection and cannot be backfilled safely.
+        if pd.notna(archive_start) and tip <= archive_start:
+            before_archive_start += 1
             continue
         season = game.get("season")
         if pd.isna(season) if season is not None else True:
@@ -194,6 +201,8 @@ def evaluate_ratings_history_backtest(
         "games": games,
         "settled_games_available": int(len(settled)),
         "missing_snapshots": int(missing_snapshots),
+        "games_before_archive_start": int(before_archive_start),
+        "archive_start_utc": archive_start.isoformat() if pd.notna(archive_start) else None,
         "invalid_tip_rows": int(invalid_tips),
         "margin_mae": round(float(results["margin_abs_error"].mean()), 3) if games else None,
         "total_mae": round(float(results["total_abs_error"].mean()), 3) if games else None,
@@ -201,5 +210,9 @@ def evaluate_ratings_history_backtest(
         "parameter_fitting": False,
     }
     if games == 0 and len(settled):
-        summary["status"] = "WAITING_FOR_PRE_TIP_SNAPSHOTS"
+        summary["status"] = (
+            "ARCHIVE_NOT_YET_COVERING_SETTLED_GAMES"
+            if before_archive_start == len(settled) and missing_snapshots == 0
+            else "WAITING_FOR_PRE_TIP_SNAPSHOTS"
+        )
     return results if games else empty, summary
