@@ -369,6 +369,70 @@ def _apply_walk_forward_hca_residual_adjustment(
     return frame.drop(columns=["_hca_date"])
 
 
+
+def _apply_walk_forward_linear_margin_calibration(
+    results: pd.DataFrame,
+    prediction_column: str,
+    prefix: str,
+    minimum_prior_games: int = 100,
+    shrinkage: float = 0.5,
+) -> pd.DataFrame:
+    """Evaluate a conservative linear margin calibration using strictly earlier dates.
+
+    For each target date, fit actual margin on the selected model's predicted
+    margin using only games from earlier Eastern dates. The fitted map is blended
+    50% toward identity by default. This is an evaluation-only overlay; it never
+    mutates the production V1/V2 projection columns.
+    """
+    if results is None or results.empty:
+        return results.copy() if isinstance(results, pd.DataFrame) else pd.DataFrame()
+    if prediction_column not in results.columns:
+        raise ValueError(f"Missing margin prediction column: {prediction_column}")
+    if not 0.0 <= shrinkage <= 1.0:
+        raise ValueError("Margin calibration shrinkage must be between 0 and 1")
+
+    frame = results.copy()
+    date_column = f"_{prefix}_date"
+    frame[date_column] = pd.to_datetime(frame["date"], errors="coerce")
+    calibrated_column = f"{prefix}_calibrated_projected_margin_home"
+    frame[f"{prefix}_calibration_training_games"] = 0
+    frame[f"{prefix}_calibration_slope"] = 1.0
+    frame[f"{prefix}_calibration_intercept"] = 0.0
+    frame[f"{prefix}_calibration_adjustment_points"] = 0.0
+    frame[calibrated_column] = pd.to_numeric(frame[prediction_column], errors="coerce")
+
+    for game_date in sorted(frame[date_column].dropna().unique()):
+        prior = frame[frame[date_column] < game_date]
+        prior_x = pd.to_numeric(prior[prediction_column], errors="coerce")
+        prior_y = pd.to_numeric(prior["actual_margin_home"], errors="coerce")
+        valid_prior = pd.DataFrame({"x": prior_x, "y": prior_y}).dropna()
+        training_games = len(valid_prior)
+        slope, intercept = 1.0, 0.0
+        if training_games >= minimum_prior_games:
+            x_mean = float(valid_prior["x"].mean())
+            y_mean = float(valid_prior["y"].mean())
+            centered_x = valid_prior["x"] - x_mean
+            variance = float((centered_x ** 2).sum())
+            if variance > 0:
+                covariance = float((centered_x * (valid_prior["y"] - y_mean)).sum())
+                slope = covariance / variance
+                intercept = y_mean - slope * x_mean
+
+        current_day = frame[date_column].eq(game_date)
+        current_prediction = pd.to_numeric(frame.loc[current_day, prediction_column], errors="coerce")
+        fitted_prediction = intercept + slope * current_prediction
+        adjustment = shrinkage * (fitted_prediction - current_prediction)
+        frame.loc[current_day, f"{prefix}_calibration_training_games"] = training_games
+        frame.loc[current_day, f"{prefix}_calibration_slope"] = slope
+        frame.loc[current_day, f"{prefix}_calibration_intercept"] = intercept
+        frame.loc[current_day, f"{prefix}_calibration_adjustment_points"] = adjustment.fillna(0.0)
+        frame.loc[current_day, calibrated_column] = current_prediction + adjustment
+
+    frame[f"{prefix}_calibrated_margin_abs_error"] = (
+        frame[calibrated_column] - pd.to_numeric(frame["actual_margin_home"], errors="coerce")
+    ).abs()
+    return frame.drop(columns=[date_column])
+
 def evaluate_torvik_daily_archive_backtest(
     schedule_path: Path, archive_path: Path
 ) -> tuple[pd.DataFrame, dict]:
@@ -531,11 +595,14 @@ def evaluate_torvik_daily_archive_backtest(
             "ratings_source": "billmill basketball-data Torvik daily archive",
         })
     results = pd.DataFrame(rows)
-    results = _apply_walk_forward_hca_residual_adjustment(results)
     if not results.empty:
-        # Apply a strictly walk-forward home-court residual correction. The helper
-        # trains only on earlier Eastern game dates, never on same-day outcomes.
         results = _apply_walk_forward_hca_residual_adjustment(results)
+        results = _apply_walk_forward_linear_margin_calibration(
+            results, "projected_margin_home", "v1_margin_calibration"
+        )
+        results = _apply_walk_forward_linear_margin_calibration(
+            results, "v2_projected_margin_home", "v2_margin_calibration"
+        )
     games = len(results)
     if games:
         from app.backtest import _paired_bootstrap_mean_ci
