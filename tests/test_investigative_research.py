@@ -1,6 +1,6 @@
 import unittest
 
-from collectors.investigative_research import build_investigative_research, _tip_bucket
+from collectors.investigative_research import build_investigative_research, _tip_bucket, _eastern_tip_datetime
 
 
 class InvestigativeResearchTests(unittest.TestCase):
@@ -87,7 +87,9 @@ class InvestigativeResearchTests(unittest.TestCase):
                 "away_origin_timezone": "America/Los_Angeles",
             }
         }
+        self.assertIsNotNone(_eastern_tip_datetime(game["date"], game["tip_time"]))
         row = build_investigative_research([game], history, [], {}, travel_lookup=travel)[0]
+        self.assertEqual(row["home_origin_timezone"], "America/Chicago")
         self.assertEqual(row["home_team_local_tip_time"], "6:00 PM")
         self.assertEqual(row["home_team_local_tip_bucket"], "EVENING")
         self.assertEqual(row["home_team_local_tip_history_sample"], 2)
