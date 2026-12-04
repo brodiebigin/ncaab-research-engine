@@ -176,3 +176,6 @@ The first production run after adding model-market CLV diagnostics completed suc
 ## Fresh production verification request — December 4, 2026
 
 A fresh main-branch production run is required after the merged probability reliability and model-market CLV changes. The prior push-triggered run passed unit tests but correctly skipped the quota-consuming daily research step. The next tagged [daily-run] execution must validate actual generated calibration and CLV output coverage; an empty CLV result must remain a visible data-coverage finding, not a passing performance result.
+
+
+Latest CLV regression suite: passed on December 4, 2026 after the same-line price/line separation and unique-game sample-count corrections. The next production run is expected to verify the new unique-game summary schema; the first run's empty CLV result remains a snapshot-coverage finding, not evidence of zero market movement.
