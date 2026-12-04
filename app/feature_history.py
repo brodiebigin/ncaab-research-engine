@@ -24,6 +24,10 @@ def append_team_factor_snapshot(
         raise ValueError("A valid source observation timestamp is required")
 
     snapshot = factors.copy()
+    print(
+        f"[feature-history] append path={path.resolve()} input_rows={len(snapshot)} "
+        f"source_observation={observed.isoformat()} input_empty={snapshot.empty}"
+    )
     if "team" not in snapshot.columns:
         raise ValueError("Team factor snapshot requires a team column")
     snapshot["team"] = snapshot["team"].astype(str).str.strip()
@@ -39,8 +43,13 @@ def append_team_factor_snapshot(
     path.parent.mkdir(parents=True, exist_ok=True)
     if path.exists():
         previous = pd.read_csv(path)
+        print(
+            f"[feature-history] existing_rows={len(previous)} "
+            f"existing_observations={sorted(previous['observed_at_utc'].dropna().astype(str).unique().tolist())[-3:]}"
+        )
         combined = pd.concat([previous, snapshot], ignore_index=True, sort=False)
     else:
+        previous = pd.DataFrame()
         combined = snapshot
 
     required = {"season", "team", "observed_at_utc"}
@@ -58,6 +67,15 @@ def append_team_factor_snapshot(
         ["season", "_observed", "_team_key"], kind="stable"
     ).drop(columns=["_team_key", "_observed"])
     combined.to_csv(path, index=False)
+    current_rows = int(
+        pd.to_datetime(combined["observed_at_utc"], utc=True, errors="coerce")
+        .eq(observed).sum()
+    )
+    persisted_rows = len(pd.read_csv(path))
+    print(
+        f"[feature-history] combined_rows={len(combined)} current_snapshot_rows={current_rows} "
+        f"persisted_rows={persisted_rows} path_exists={path.is_file()}"
+    )
     return combined
 
 

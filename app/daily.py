@@ -650,6 +650,10 @@ def main():
         "detail": factors_detail,
     })
     try:
+        print(
+            f"[daily] factor-history input rows={len(team_factors)} "
+            f"empty={team_factors.empty} source_observation={factors_fetched_at}"
+        )
         factor_history = append_team_factor_snapshot(
             DATA / "team_factors_history.csv", season, factors_fetched_at, team_factors
         )
@@ -666,6 +670,10 @@ def main():
             & history_observations.eq(target_observation)
         ).sum()) if not factor_history.empty and pd.notna(target_observation) else 0
         expected_snapshot_rows = int(len(team_factors))
+        print(
+            f"[daily] factor-history returned rows={len(factor_history)} "
+            f"current_snapshot_rows={current_snapshot_rows} expected={expected_snapshot_rows}"
+        )
         history_snapshot_status = (
             "OK" if current_snapshot_rows == expected_snapshot_rows and expected_snapshot_rows > 0
             else "PARTIAL"
