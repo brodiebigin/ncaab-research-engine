@@ -34,7 +34,7 @@ class ESPNHistoricalVenueTests(unittest.TestCase):
             {"game_id": "g1", "date": "12/02/2026", "home_team": "Home U",
              "away_team": "Away U", "status": "final", "neutral_site": ""},
             {"game_id": "g2", "date": "12/02/2026", "home_team": "Other U",
-             "away_team": "Visitor U", "status": "final", "neutral_site": ""},
+             "away_team": "Visitor U", "status": "final", "home_score": 65, "away_score": 70, "neutral_site": ""},
         ]
         payload = {"events": [
             event("e1", "2026-12-02T23:00:00Z", "Home U", "Away U", True, "United Center"),
@@ -71,6 +71,11 @@ class ESPNHistoricalVenueTests(unittest.TestCase):
         self.assertEqual(enriched[0]["venue"], "United Center")
         self.assertEqual(enriched[1]["neutral_site"], False)
         self.assertEqual(enriched[1]["venue"], "Other Arena")
+        self.assertEqual(enriched[1]["home_team"], "Visitor U")
+        self.assertEqual(enriched[1]["away_team"], "Other U")
+        self.assertEqual(enriched[1]["home_score"], 70)
+        self.assertEqual(enriched[1]["away_score"], 65)
+        self.assertEqual(summary["reversed_orientation_games"], 1)
 
     def test_unknown_neutral_site_is_not_coerced_to_false(self):
         schedule = [{
