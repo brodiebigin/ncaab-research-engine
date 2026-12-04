@@ -174,7 +174,6 @@ def evaluate_historical_four_factor_ablation(
             "feature_source": "ESPN team-game box scores via SportsDataverse",
             "feature_adjustment_only": True,
             "same_day_games_excluded": True,
-            "same_day_games_excluded": True,
             "parameter_fitting": False,
             "betting_roi_claimed": False,
         }
@@ -185,7 +184,8 @@ def evaluate_historical_four_factor_ablation(
             "missing_factor_snapshots": int(missing_factor_snapshots),
             "invalid_tip_rows": int(invalid_tips),
             "already_four_factor_adjusted_rows_skipped": int(already_adjusted),
-            "snapshot_policy": "strict_game_tip_utc_cutoff",
+            "snapshot_policy": "prior_eastern_calendar_day_only",
+            "same_day_games_excluded": True,
             "minimum_prior_games_per_team": int(minimum_games),
             "feature_source": "ESPN team-game box scores via SportsDataverse",
             "parameter_fitting": False,
