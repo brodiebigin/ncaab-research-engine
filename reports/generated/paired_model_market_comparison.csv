@@ -1,4 +1,5 @@
 period,market,paired_games,v1_only,v2_only,line_mismatch,outcome_mismatch,v1_brier,v2_brier,v2_minus_v1_brier,v1_log_loss,v2_log_loss,v2_minus_v1_log_loss,v1_brier_better,v2_brier_better,status,parameter_fitting
+full_game,moneyline,22,0,0,0,0,0.242487,0.242984,0.000497,0.674976,0.675952,0.000976,True,False,INSUFFICIENT_SAMPLE,False
 full_game,spread,22,0,0,0,0,0.287035,0.286857,-0.000178,0.802387,0.800867,-0.001519,False,True,INSUFFICIENT_SAMPLE,False
 full_game,team_total_away,22,0,0,0,0,0.221429,0.232494,0.011064,0.631952,0.657335,0.025382,True,False,INSUFFICIENT_SAMPLE,False
 full_game,team_total_home,22,0,0,0,0,0.308185,0.324927,0.016742,0.820236,0.859245,0.03901,True,False,INSUFFICIENT_SAMPLE,False
