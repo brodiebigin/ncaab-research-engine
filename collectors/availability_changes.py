@@ -32,6 +32,13 @@ def fetch_availability_changes():
     for item in channel.findall("item"):
         title = _plain_text(item.findtext("title", default=""))
         description = _plain_text(item.findtext("description", default=""))
+        identity = re.match(
+            r"^\s*(?:#\s*\d+\s+)?(?P<player>.+?)\s+\((?P<team>[^)]+)\)\s*:\s*(?P<status>.+?)\s*$",
+            title,
+        )
+        player_name = identity.group("player").strip() if identity else ""
+        team_name = identity.group("team").strip() if identity else ""
+        status_text = identity.group("status").strip() if identity else ""
         link = (item.findtext("link", default="") or "").strip()
         pub_date = (item.findtext("pubDate", default="") or "").strip()
         if not title and not description:
@@ -71,6 +78,9 @@ def fetch_availability_changes():
             "feed_url": URL,
             "published_at_utc": published,
             "title": title,
+            "player": player_name,
+            "team": team_name,
+            "status": status_text,
             "details": description,
             "raw_text": combined,
             "source_class": "unofficial_secondary_note" if unofficial else "conference_report_change_unverified",
