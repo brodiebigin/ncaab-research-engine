@@ -106,3 +106,37 @@ class OddsCacheTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+    def test_rate_limit_attempt_blocks_retries_for_six_hours(self):
+        from collectors.odds_cache import load_odds_attempt, save_odds_attempt
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "hoopsapi_attempt.json"
+            now = datetime(2026, 12, 4, 18, 0, tzinfo=timezone.utc)
+            save_odds_attempt(path, now=now, status="RATE_LIMITED", error="429 Too Many Requests")
+            recent, age = load_odds_attempt(path, now=now + timedelta(hours=2))
+            self.assertIsNotNone(recent)
+            self.assertEqual(recent["status"], "RATE_LIMITED")
+            self.assertAlmostEqual(age, 120)
+            expired, _ = load_odds_attempt(path, now=now + timedelta(hours=6))
+            self.assertIsNone(expired)
+
+    def test_transient_error_uses_shorter_one_hour_cooldown(self):
+        from collectors.odds_cache import load_odds_attempt, save_odds_attempt
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "hoopsapi_attempt.json"
+            now = datetime(2026, 12, 4, 18, 0, tzinfo=timezone.utc)
+            save_odds_attempt(path, now=now, status="ERROR", error="timeout")
+            recent, _ = load_odds_attempt(path, now=now + timedelta(minutes=30))
+            self.assertIsNotNone(recent)
+            expired, _ = load_odds_attempt(path, now=now + timedelta(hours=1))
+            self.assertIsNone(expired)
+
+    def test_successful_attempt_never_blocks_future_refresh(self):
+        from collectors.odds_cache import load_odds_attempt, save_odds_attempt
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "hoopsapi_attempt.json"
+            now = datetime(2026, 12, 4, 18, 0, tzinfo=timezone.utc)
+            save_odds_attempt(path, now=now, status="OK")
+            recent, _ = load_odds_attempt(path, now=now + timedelta(minutes=1))
+            self.assertIsNone(recent)
