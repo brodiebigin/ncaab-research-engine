@@ -43,14 +43,90 @@ def _bool_or_none(value):
     return None
 
 
-def _daily_pairs(rows):
-    result = defaultdict(set)
-    for row in rows:
+def _local_tip_datetime(row):
+    """Parse the schedule's Eastern-local date and displayed ET tip time."""
+    date_key = _date_key(row.get("date"))
+    tip = str(row.get("tip_time", "")).strip().upper().replace(" ET", "")
+    if not date_key or not tip or tip in {"TBD", "TBA", "UNKNOWN"}:
+        return None
+    try:
+        day = datetime.strptime(date_key, "%Y-%m-%d").date()
+        clock = datetime.strptime(tip, "%I:%M %p").time()
+        return datetime.combine(day, clock)
+    except (TypeError, ValueError):
+        return None
+
+
+def _match_schedule_to_espn(schedule_rows, espn_rows, rollover_tolerance_hours=2.0):
+    """Match exact date/pair first, then allow a near-midnight adjacent-date match."""
+    by_pair = defaultdict(list)
+    for espn_row in espn_rows or []:
+        pair = _pair_key(espn_row)
+        if pair:
+            by_pair[pair].append(espn_row)
+
+    matches = {}
+    ambiguous = set()
+    tolerance_seconds = float(rollover_tolerance_hours) * 3600
+    for index, schedule_row in enumerate(schedule_rows or []):
+        pair = _pair_key(schedule_row)
+        date_key = _date_key(schedule_row.get("date"))
+        candidates = by_pair.get(pair, []) if pair and date_key else []
+        if not candidates:
+            continue
+        exact = [row for row in candidates if _date_key(row.get("date")) == date_key]
+        if len(exact) == 1:
+            matches[index] = exact[0]
+            continue
+        target_tip = _local_tip_datetime(schedule_row)
+        if exact:
+            candidates = exact
+        elif target_tip is None:
+            continue
+        else:
+            candidates = [
+                row for row in candidates
+                if _local_tip_datetime(row) is not None
+                and abs((_local_tip_datetime(row) - target_tip).total_seconds()) <= tolerance_seconds
+            ]
+        if not candidates:
+            continue
+        if len(candidates) == 1:
+            matches[index] = candidates[0]
+            continue
+        if target_tip is None:
+            ambiguous.add(index)
+            continue
+        ranked = sorted(
+            (
+                abs((_local_tip_datetime(row) - target_tip).total_seconds()),
+                row,
+            )
+            for row in candidates
+            if _local_tip_datetime(row) is not None
+        )
+        if not ranked or ranked[0][0] > tolerance_seconds:
+            continue
+        if len(ranked) > 1 and ranked[0][0] == ranked[1][0]:
+            ambiguous.add(index)
+            continue
+        matches[index] = ranked[0][1]
+    return matches, ambiguous
+
+
+def _coverage_by_date(schedule_rows, espn_rows):
+    matches, ambiguous = _match_schedule_to_espn(schedule_rows, espn_rows)
+    coverage = defaultdict(lambda: {"expected": 0, "matched": 0, "ambiguous": 0})
+    for index, row in enumerate(schedule_rows or []):
         date_key = _date_key(row.get("date"))
-        pair = _pair_key(row)
-        if date_key and pair:
-            result[date_key].add(pair)
-    return result
+        if not date_key:
+            continue
+        coverage[date_key]["expected"] += 1
+        if index in matches:
+            coverage[date_key]["matched"] += 1
+        elif index in ambiguous:
+            coverage[date_key]["ambiguous"] += 1
+    return coverage
 
 
 def fetch_historical_espn_schedule(
@@ -78,7 +154,6 @@ def fetch_historical_espn_schedule(
         if "final" in str(row.get("status", "")).lower()
         and _pair_key(row)
     ]
-    schedule_pairs = _daily_pairs(settled)
     path = Path(cache_path)
     if path.exists():
         try:
@@ -87,13 +162,12 @@ def fetch_historical_espn_schedule(
             cached = []
     else:
         cached = []
-    cached_pairs = _daily_pairs(cached)
-    expected_dates = sorted(schedule_pairs)
+    cached_coverage = _coverage_by_date(settled, cached)
+    expected_dates = sorted(cached_coverage)
     missing_dates = []
     for date_key in expected_dates:
-        expected = schedule_pairs[date_key]
-        observed = cached_pairs.get(date_key, set())
-        coverage = len(expected & observed) / len(expected) if expected else 1.0
+        metrics = cached_coverage[date_key]
+        coverage = metrics["matched"] / metrics["expected"] if metrics["expected"] else 1.0
         if coverage < minimum_date_coverage:
             missing_dates.append(date_key)
     if max_dates is not None:
@@ -133,11 +207,10 @@ def fetch_historical_espn_schedule(
         path.parent.mkdir(parents=True, exist_ok=True)
         pd.DataFrame(output).sort_values(["date", "home_team", "away_team"]).to_csv(path, index=False)
 
-    final_pairs = _daily_pairs(output)
+    final_coverage = _coverage_by_date(settled, output)
     covered_dates = 0
-    for date_key, expected in schedule_pairs.items():
-        observed = final_pairs.get(date_key, set())
-        coverage = len(expected & observed) / len(expected) if expected else 1.0
+    for date_key, metrics in final_coverage.items():
+        coverage = metrics["matched"] / metrics["expected"] if metrics["expected"] else 1.0
         if coverage >= minimum_date_coverage:
             covered_dates += 1
     return output, {
@@ -156,14 +229,10 @@ def fetch_historical_espn_schedule(
 
 
 def enrich_schedule_with_espn_venue(schedule_rows, espn_rows):
-    """Join historical neutral-site/venue fields on Eastern date + team pair."""
-    by_key = defaultdict(list)
-    for row in espn_rows or []:
-        date_key = _date_key(row.get("date"))
-        pair = _pair_key(row)
-        if date_key and pair:
-            by_key[(date_key, pair)].append(row)
-
+    """Join historical venue metadata by matchup, allowing one-minute midnight rollovers."""
+    matches_by_index, ambiguous_indices = _match_schedule_to_espn(
+        schedule_rows, espn_rows
+    )
     enriched = []
     matched = 0
     ambiguous = 0
@@ -177,11 +246,8 @@ def enrich_schedule_with_espn_venue(schedule_rows, espn_rows):
         is_settled = "final" in str(row.get("status", "")).lower()
         if is_settled:
             settled_games += 1
-        date_key = _date_key(row.get("date"))
-        pair = _pair_key(row)
-        matches = by_key.get((date_key, pair), []) if date_key and pair else []
-        if len(matches) == 1:
-            other = matches[0]
+        other = matches_by_index.get(len(enriched))
+        if other is not None:
             if is_settled:
                 matched += 1
             same_orientation = (
@@ -210,7 +276,7 @@ def enrich_schedule_with_espn_venue(schedule_rows, espn_rows):
                 elif value not in (None, "") and not pd.isna(value):
                     row[field] = value
             row["venue_metadata_source"] = "ESPN historical scoreboard"
-        elif len(matches) > 1:
+        elif len(enriched) in ambiguous_indices:
             if is_settled:
                 ambiguous += 1
             row["venue_metadata_source"] = "AMBIGUOUS_ESPN_MATCH"
