@@ -430,6 +430,7 @@ def main():
             cache_age_hours = (now - cached_at).total_seconds() / 3600
             if 0 <= cache_age_hours < 20 and isinstance(cached.get("rows"), list):
                 cached_season_rows = cached["rows"]
+                season_errors = cached.get("errors", []) or []
         if cached_season_rows:
             season_history_rows = cached_season_rows
             cache_detail = f"20-hour cache, age {cache_age_hours:.1f} hours"
