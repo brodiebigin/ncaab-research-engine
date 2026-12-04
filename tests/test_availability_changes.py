@@ -28,6 +28,25 @@ class AvailabilityChangesTests(unittest.TestCase):
         self.assertEqual(meta["items_returned"], 2)
         self.assertEqual(rows[1]["published_at_utc"], "2026-12-04T03:00:00+00:00")
 
+    @patch(
+        "collectors.availability_changes.get_text",
+        return_value="""<rss><channel><item>
+<title>#24 Lathan Sommerville (Washington): Questionable → Available</title>
+<description>Washington at USC · Game Day · posted Thu Dec 3, 7:00 PM PT</description>
+<link>https://example.com/games/2026-12-03-washington-at-usc/</link>
+<pubDate>Thu, 03 Dec 2026 20:00:00 GMT</pubDate>
+</item></channel></rss>""",
+    )
+    def test_extracts_player_team_and_status_from_rss_title(self, _mock):
+        rows, _ = fetch_availability_changes()
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["player"], "Lathan Sommerville")
+        self.assertEqual(rows[0]["team"], "Washington")
+        self.assertEqual(rows[0]["status"], "Questionable → Available")
+        self.assertEqual(rows[0]["source_game_date"], "2026-12-03")
+        self.assertEqual(rows[0]["source_class"], "conference_report_change_unverified")
+        self.assertFalse(rows[0]["model_adjustment_applied"])
+
     @patch("collectors.availability_changes.get_text", return_value="<rss><channel></channel></rss>")
     def test_empty_feed_is_empty_not_all_clear(self, _mock):
         rows, meta = fetch_availability_changes()

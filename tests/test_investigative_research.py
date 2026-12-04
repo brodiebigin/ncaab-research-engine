@@ -152,7 +152,8 @@ class InvestigativeResearchTests(unittest.TestCase):
         game = {"date": "12/03/2026", "tip_time": "7:00 PM ET",
                 "home_team": "Home U", "away_team": "Away U"}
         alerts = [{"team": "Home U", "player": "Player X", "status": "Questionable",
-                   "source": "ESPN"}]
+                   "source": "ESPN", "source_game_date": "2026-12-03",
+                   "published_at_utc": "2026-12-03T18:00:00+00:00"}]
         row = build_investigative_research([game], [], alerts, {})[0]
         self.assertEqual(row["availability_alert_count"], 1)
         self.assertIn("Player X", row["availability_alerts"])
@@ -161,7 +162,8 @@ class InvestigativeResearchTests(unittest.TestCase):
         game = {"date": "12/03/2026", "tip_time": "7:00 PM ET",
                 "home_team": "Home U", "away_team": "Away U"}
         alerts = [{"team": "Home U", "player": "Player X", "status": "Questionable",
-                   "source": "ESPN"}]
+                   "source": "ESPN", "source_game_date": "2026-12-03",
+                   "published_at_utc": "2026-12-03T18:00:00+00:00"}]
         profiles = {
             ("home u", "player x"): {
                 "min_pct": 74.0, "usage": 25.5, "bpm": 6.2, "games": 9,
@@ -182,6 +184,8 @@ class InvestigativeResearchTests(unittest.TestCase):
         alerts = [{
             "team": "Home U", "team_id": "100", "player": "Alternate Name",
             "athlete_id": "12345", "status": "Questionable", "source": "ESPN",
+            "source_game_date": "2026-12-03",
+            "published_at_utc": "2026-12-03T18:00:00+00:00",
         }]
         profiles = {
             ("espn_id", "12345", "100"): {
@@ -199,12 +203,72 @@ class InvestigativeResearchTests(unittest.TestCase):
         )
         self.assertIn("usage_pct=22.5", row["availability_alert_player_profiles"])
 
+    def test_structured_rss_team_and_player_attach_exact_profile(self):
+        game = {
+            "date": "12/04/2026", "tip_time": "7:00 PM ET",
+            "home_team": "Washington", "away_team": "USC",
+        }
+        alerts = [{
+            "team": "Washington", "player": "Lathan Sommerville",
+            "status": "Questionable → Available",
+            "title": "#24 Lathan Sommerville (Washington): Questionable → Available",
+            "source": "Tip-Off Status RSS", "source_game_date": "2026-12-04",
+            "published_at_utc": "2026-12-04T18:00:00+00:00",
+        }]
+        profiles = {
+            ("washington", "lathan sommerville"): {
+                "min_pct": 76.0, "usage": 24.0, "games": 8,
+                "_profile_source_status": "ESPN_FALLBACK_OK",
+                "_profile_fetched_at_utc": "2026-12-04T11:31:22+00:00",
+            }
+        }
+        row = build_investigative_research([game], [], alerts, {}, None, profiles)[0]
+        self.assertEqual(row["availability_alert_count"], 1)
+        self.assertEqual(row["availability_alert_player_profile_matches"], 1)
+        self.assertEqual(
+            row["availability_alert_player_profile_match_methods"],
+            "EXACT_NORMALIZED_NAME_AND_TEAM",
+        )
+        self.assertIn("Lathan Sommerville", row["availability_alert_player_profiles"])
+        self.assertEqual(
+            row["player_profile_interpretation"],
+            "SEASON_ROLE_CONTEXT_ONLY_NOT_EXPECTED_MINUTES_OR_INJURY_IMPACT",
+        )
+
+    def test_stale_or_wrong_game_availability_alerts_are_excluded(self):
+        game = {
+            "date": "12/04/2026", "tip_time": "7:00 PM ET",
+            "home_team": "Washington", "away_team": "USC",
+        }
+        alerts = [
+            {
+                "team": "Washington", "player": "Lathan Sommerville",
+                "source_game_date": "2026-12-02",
+                "published_at_utc": "2026-12-03T00:30:00+00:00",
+                "title": "Lathan Sommerville (Washington): Questionable → Available",
+            },
+            {
+                "team": "Washington", "player": "Lathan Sommerville",
+                "source_game_date": "2026-12-04",
+                "title": "Lathan Sommerville (Washington): Questionable → Available",
+            },
+        ]
+        row = build_investigative_research([game], [], alerts, {})[0]
+        self.assertEqual(row["availability_alert_count"], 0)
+        self.assertEqual(row["availability_alert_excluded_count"], 2)
+        self.assertEqual(
+            row["availability_alert_freshness_status"],
+            "TEAM_ALERTS_EXCLUDED_STALE_OR_UNTIMESTAMPED",
+        )
+
     def test_id_mismatch_does_not_fall_back_to_name_match(self):
         game = {"date": "12/03/2026", "tip_time": "7:00 PM ET",
                 "home_team": "Home U", "away_team": "Away U"}
         alerts = [{
             "team": "Home U", "team_id": "100", "player": "Player X",
             "athlete_id": "wrong-id", "status": "Questionable", "source": "ESPN",
+            "source_game_date": "2026-12-03",
+            "published_at_utc": "2026-12-03T18:00:00+00:00",
         }]
         profiles = {
             ("espn_id", "correct-id", "100"): {"min_pct": 74.0, "usage": 25.5, "bpm": 6.2, "games": 9},
