@@ -71,6 +71,14 @@ This infrastructure begins collecting valid future training/evaluation data. It 
 - Eastern tip parsing is regression-tested, including the 6:00 PM ET to 23:00 UTC conversion.
 - A usable settled-game sample can only begin after timestamped snapshots have been captured before tip on subsequent dates. Historical games will not be backfilled using current ratings.
 
+## Paired V1/V2 walk-forward replay (Dec. 4, 2026)
+
+- The strict archive replay now reconstructs V1 and V2 for the same settled games, using each team's latest adjusted-ratings snapshot and Four Factors snapshot strictly before the listed Eastern tip.
+- The output records both models' projected margin/total and absolute errors, the V2 model/factor status, and the exact ratings and feature timestamps used.
+- V2 interaction-only fallback games are distinguished from games where complete Four Factors were available; Four-Factor-only MAE is reported separately.
+- The evaluator is diagnostic and does not fit parameters or authorize picks. Samples remain insufficient until a meaningful number of post-archive games settle.
+- The first archive run cannot score the 1,811 already-settled schedule rows because all predate the initial ratings snapshot. The next valid observations must come from games with archived pre-tip inputs.
+
 ## Promotion rule
 
 Do not promote V2 because it has more features, a better-looking projection, or a short run of wins. Promote only after a paired, leakage-safe, walk-forward evaluation shows a repeatable improvement in the relevant margin, total, probability-calibration, and market-betting metrics. If evidence is insufficient, keep V1 as baseline and V2 in shadow mode.
