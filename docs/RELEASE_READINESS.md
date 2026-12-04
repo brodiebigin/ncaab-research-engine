@@ -2,19 +2,19 @@
 
 ## Current mainline validation snapshot — December 4, 2026
 
-The latest full production research run after the historical venue and midnight-join fixes was run **#1543** (workflow conclusion: success). Its key model-evaluation results are:
+The latest full production research run after the player-data reliability, historical venue, midnight-join, and calibration-reporting fixes was run **#1568** on main commit `8e785eb` (workflow conclusion: success; all unit tests, generation, artifact publication, and snapshot commit steps passed). Its key model-evaluation results are:
 
 - **Venue-aware walk-forward sample:** 1,238 settled games from the public daily Torvik archive, using only the prior Eastern calendar day's post-game ratings snapshot. ESPN matched 1,503 of 1,811 settled schedule rows; five games required a near-midnight date rollover match. Unknown neutral-site status remains excluded (308 schedule rows unknown; 48 otherwise eligible games excluded for unknown venue).
 - **V1 vs V2 interaction:** V1 margin MAE 11.584; V2 margin MAE 11.537 (only 0.047 points better). After matching home-court treatment, V2's total-MAE difference is 0.000 (95% CI -0.007 to +0.008). The interaction feature is not a meaningful demonstrated improvement.
 - **Walk-forward home-court residual correction:** margin MAE 11.443 vs V1 11.584 (improvement 0.142; paired 95% CI 0.038 to 0.246 points), but winner accuracy falls from 73.7% to 72.5%. Keep this diagnostic shadow-only.
-- **Walk-forward linear margin calibration:** prior-date-only, 50%-shrunk OLS calibration reduces V1 margin MAE to 10.466 (improvement 1.118; paired 95% CI 0.920 to 1.318) and V2 margin MAE to 10.445 (improvement 1.092; paired 95% CI 0.894 to 1.286). This is a promising margin-forecast calibration result, not evidence of betting profitability or market edge. It remains evaluation-only pending prospective shadow validation.
+- **Walk-forward linear margin calibration:** prior-date-only, 50%-shrunk OLS calibration reduces V1 margin MAE to 10.725 (improvement 0.859; paired 95% CI 0.708 to 1.010) and V2 margin MAE to 10.693 (improvement 0.844; paired 95% CI 0.694 to 0.996), using the latest generated summary. This is a promising margin-forecast calibration result, not evidence of betting profitability or market edge. It remains evaluation-only pending prospective shadow validation.
 - **Four-Factor ablation:** only 22 settled paired games; confidence intervals still include zero. No production feature promotion.
-- **Player-minute baseline:** 21,244 forecasts across 1,211 target games; season-to-date mean MAE 5.264 minutes and last-five mean MAE 5.252 minutes. Difference is negligible; provider logs are not timestamped historical snapshots, so minutes remain exploratory and do not adjust projections.
+- **Player data reliability:** the post-PR #138 run successfully downloaded the SportsDataverse timestamp sidecars and direct season Parquet assets. Metadata verifies 40,770 completed player-game rows across 1,809 team-box-matched games, 9,030 season profiles, and a 99.94% team-box match rate. This validates ingestion reliability, not player-impact forecasting. **Player-minute baseline:** 21,244 forecasts across 1,211 target games; season-to-date mean MAE 5.264 minutes and last-five mean MAE 5.252 minutes. Difference is negligible; provider logs are not timestamped historical snapshots, so minutes remain exploratory and do not adjust projections.
 - **Market validation:** no qualifying same-book near-close pre-tip observations in the strict CLV archive. Betting ROI, CLV, and positive-EV claims remain unverified.
 
 **Release decision:** V1 remains the production projection baseline. V2 interaction, HCA correction, and linear margin calibration remain separate shadow/evaluation diagnostics. Do not promote a model or authorize wagers from margin MAE alone. Keep the full-game/H1 market, injury, and official-pick guardrails active.
 
-The SportsDataverse player-box release-sidecar change (PR #138) is merged to avoid unauthenticated GitHub Releases API rate limits; a post-merge full daily run is still required to verify that direct asset download path end-to-end.
+The SportsDataverse player-box release-sidecar change (PR #138) is merged and was verified end-to-end in full production run #1568: timestamp sidecars and direct player/team Parquet asset downloads succeeded, completed player-game logs were verified, and the collector emitted fresh provenance metadata. The 8.7-hour source age was within the collector's freshness window at run time.
 
 
 ## Operational status
