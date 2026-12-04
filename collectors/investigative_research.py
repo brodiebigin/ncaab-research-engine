@@ -80,7 +80,8 @@ def _team_history(team, target_date, bucket, history):
     return {
         "prior_games_in_archive": len(games),
         "previous_game_date": previous["date"].isoformat() if previous else "",
-        "rest_days": (target_date - previous["date"]).days if previous else None,
+        # Count full calendar days off between game dates: a next-day game is 0 rest days.
+        "rest_days": max(0, (target_date - previous["date"]).days - 1) if previous else None,
         "tip_bucket_sample": len(bucket_games),
         "tip_bucket_record": f"{wins}-{losses}" if bucket_games else "NO_VERIFIED_SAMPLE",
         "tip_bucket_avg_margin": round(sum(g["margin"] for g in bucket_games) / len(bucket_games), 2) if bucket_games else None,
