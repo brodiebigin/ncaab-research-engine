@@ -242,6 +242,7 @@ def enrich_schedule_with_espn_venue(schedule_rows, espn_rows):
     neutral_unknown = 0
     settled_games = 0
     reversed_orientation_games = 0
+    midnight_rollover_matches = 0
     for source in schedule_rows or []:
         row = dict(source)
         is_settled = "final" in str(row.get("status", "")).lower()
@@ -251,6 +252,16 @@ def enrich_schedule_with_espn_venue(schedule_rows, espn_rows):
         if other is not None:
             if is_settled:
                 matched += 1
+            schedule_date = _date_key(row.get("date"))
+            espn_date = _date_key(other.get("date"))
+            date_delta_days = (
+                (datetime.strptime(espn_date, "%Y-%m-%d").date()
+                 - datetime.strptime(schedule_date, "%Y-%m-%d").date()).days
+                if schedule_date and espn_date else 0
+            )
+            row["venue_date_match_delta_days"] = date_delta_days
+            if is_settled and date_delta_days != 0:
+                midnight_rollover_matches += 1
             same_orientation = (
                 _norm_team(row.get("home_team", "")) == _norm_team(other.get("home_team", ""))
                 and _norm_team(row.get("away_team", "")) == _norm_team(other.get("away_team", ""))
@@ -298,6 +309,7 @@ def enrich_schedule_with_espn_venue(schedule_rows, espn_rows):
         "espn_match_games": matched,
         "ambiguous_games": ambiguous,
         "reversed_orientation_games": reversed_orientation_games,
+        "midnight_rollover_matches": midnight_rollover_matches,
         "neutral_site_true": neutral_true,
         "neutral_site_false": neutral_false,
         "neutral_site_unknown": neutral_unknown,
