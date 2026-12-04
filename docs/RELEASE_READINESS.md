@@ -37,8 +37,8 @@ The new walk-forward process is now collecting the evidence required for a valid
 | Probability calibration | Insufficient sample (prior archive: 22 observations per market) | No calibration claims or model-weight tuning |
 | Four Factors coverage | Partial (363 of 365 rated teams in latest source audit) | Missing teams remain unknown; V2 stays shadow-only |
 | Player availability | Sparse public coverage; player profiles are descriptive | No automatic injury point adjustment |
-| Travel/body-clock | Partial descriptive city-centroid distances and venue-local tip/timezone context; 10/21 games had both origins in first live run | No route-time or projection adjustment; exact location gaps remain unknown |
-| Venue/local tip | First live run geocoded 19/21 venues and resolved local tip/timezone for 19/21 | Missing locations remain unknown; Census city/town points are not arena coordinates |
+| Travel/body-clock | Partial descriptive geo-point distances; latest production run has 18/21 games with both origins, 21/21 destinations, and 21/21 local tips/timezones | No route-time or projection adjustment; three non-D-I away origins pending PR #112 |
+| Venue/local tip | Latest production run geocoded 21/21 venues and resolved 21/21 venue timezones/local tip times | Exact venue pins are used only when a verified venue-ID override exists; otherwise city/town points remain proxies |
 | Coaching/tactical review | Manual, source-backed requirement | A projection row alone is not a completed handicap |
 | Market splits | Optional feed; latest production request rate-limited | No whale/sharp-money claims without evidence |
 
@@ -59,13 +59,19 @@ ESPN NCAA men's basketball period 1 is the first half; period 2 is the second ha
 - The H1 probability scales remain uncalibrated assumptions. A minimum of 100 matched settled H1 observations per market is a review threshold, not an automatic promotion rule. No H1 official-bet authorization or V1/V2 projection change is enabled.
 
 
-## Live travel-feed coverage and follow-up — December 4, 2026
+## Live travel-feed coverage — December 4, 2026
 
-The first post-PR #104 production run (#47379431440) completed successfully, generated the daily report, uploaded the report artifact, and committed snapshots to main. The full test suite passed (219 tests). The real-data investigative report contained 21 games: 19 venue geocodes, 19 venue timezones/local tips, 18 home-team distances, 11 away-team distances, and 10 games with both team origins. The source schedule mapped 367 team home venues. All distances are great-circle proxies between Census internal points; no road/flight times or projection adjustments are inferred.
+The travel pipeline is descriptive and fail-closed. It uses current-season ESPN/SportsDataverse home-venue IDs, official Census Places and County Subdivisions internal points, curated SportsDataverse place/venue points, and a small source-backed manual home-venue registry. Distances are great-circle distances between the resolved points; they are not road/flight distances or travel durations. No travel variable changes V1/V2 projections or bet eligibility.
 
-The live gaps exposed two follow-up data-coverage issues. PR #105 adds the 2024 Census county-subdivision Gazetteer as an exact-name fallback for towns not represented in the Places file (Places retain precedence), and includes away-side home-venue IDs when mapping teams. PR #105 passed the full unit-test suite and was merged. The next production run must measure whether these changes improve Fairfield/Smithfield venue geocodes and missing away-team origins.
+Production coverage improved across successive live runs:
+- PR #104 baseline: 19/21 game venues geocoded, 19/21 venue local-time contexts, 10/21 games with both team origins.
+- PR #105 added the Census county-subdivision fallback and both schedule-side home-venue IDs: 21/21 destinations geocoded, 15/21 games with both origins.
+- PR #106 added 41 curated place points and 5 exact venue pins. The following run reached 16/21 games with both origins.
+- PR #110 added fallback records for Tennessee State (ESPN team ID 2634) and Hawaii (ESPN team ID 62). PR #111 corrected fallback precedence so manual evidence is used only after automatic exact-venue and city/state geocoding fail. The post-PR #111 production run (#47384276624) resolved Tennessee State at Gentry Complex using a curated building point and Hawaii at Bankoh Arena / Stan Sheriff Center using Honolulu's Census county-subdivision point.
 
-Census Gazetteer Places and County Subdivisions are official 2024 source geographies. Their internal points remain geographic proxies, not arena or campus pins. Do not treat these distances as travel times or apply a betting adjustment without out-of-sample validation.
+Latest post-PR #111 production coverage: 21 games; 21/21 destination venues geocoded; 21/21 venue timezones/local tip times; 21/21 home origins resolved; 18/21 away origins resolved; 18/21 games with both origins. The source schedule contains 380 registered team venue IDs, 367 mapped city/state home-venue locations, 41 curated place points, 5 exact venue pins, 2 manual D-I fallbacks, and 27,336 county-subdivision names. The three remaining gaps are non-D-I opponents without registered home-venue IDs: Jarvis Christian, Wartburg, and Augustana (Illinois).
+
+PR #112 adds source-backed city/state-only fallbacks for those three opponents: Hawkins, TX (Jarvis Christian), Waverly, IA (Wartburg), and Rock Island, IL (Augustana). These records contain no hand-entered coordinates; their locations must resolve through the Census geocoder. The next production run must verify whether they bring the current slate to 21/21 games with both origins. If the Census source does not match a location, it remains unknown.
 
 ## Definition of done
 
