@@ -1137,7 +1137,7 @@ def main():
         if v2:
             v2_for_markets = {**p, "projected_margin_home": v2["v2_projected_margin_home"], "projected_total": v2["v2_projected_total"], "projected_home": v2["v2_projected_home"], "projected_away": v2["v2_projected_away"]}
             for ev in grade_market_rows(v2_for_markets, game_odds):
-                ev["model_version"] = "experimental_interaction_v2"
+                ev["model_version"] = v2["v2_model"]
                 evaluations.append(ev)
 
     # Reconcile by Eastern date and normalized unordered team pair. Provider IDs can
