@@ -171,3 +171,8 @@ The new model-market CLV layer evaluates only the model's positive-edge side at 
 
 The first production run after adding model-market CLV diagnostics completed successfully but produced zero qualifying close observations: the existing daily snapshot cadence did not provide a second same-book quote within 60 minutes of tip. The schedule is therefore expanded to ten UTC runs (12:00, then hourly from 16:00 through 00:00). The 45-minute odds cache limits this to at most ten HoopsAPI odds requests per day. This is intended to create a first quote plus a recent pre-tip quote for more of the slate; GitHub scheduled-run delays and provider coverage can still leave gaps. True close is not claimed. Verify actual capture coverage and CLV sample counts over successive production days before using the metric for model selection.
 
+
+
+## Fresh production verification request — December 4, 2026
+
+A fresh main-branch production run is required after the merged probability reliability and model-market CLV changes. The prior push-triggered run passed unit tests but correctly skipped the quota-consuming daily research step. The next tagged [daily-run] execution must validate actual generated calibration and CLV output coverage; an empty CLV result must remain a visible data-coverage finding, not a passing performance result.
