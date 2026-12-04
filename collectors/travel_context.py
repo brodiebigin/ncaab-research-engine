@@ -46,7 +46,7 @@ STATE_NAMES = {
 }
 _SUFFIX = re.compile(
     r"\s+(city and borough|consolidated government(?: \(balance\))?|"
-    r"municipality|city(?: \\(balance\\))?|township|town|village|borough|cdp)$",
+    r"municipality|city(?: \(balance\))?|township|town|village|borough|cdp)$",
     re.IGNORECASE,
 )
 
@@ -286,7 +286,8 @@ def build_travel_context(games, schedule, census_places, timezone_finder=None):
             result[f"{side}_travel_distance_km"] = round(distance, 1)
             result[f"{side}_origin_city"] = origin["city"]
             result[f"{side}_origin_state"] = origin["state"]
-            result[f"{side}_origin_timezone"] = origin_tz\n            result[f"{side}_origin_geo_source"] = origin_point["source"]
+            result[f"{side}_origin_timezone"] = origin_tz
+            result[f"{side}_origin_geo_source"] = origin_point["source"]
             result[f"{side}_timezone_shift_hours"] = shift
         if result["home_travel_distance_km"] is not None and result["away_travel_distance_km"] is not None:
             result["travel_assessment"] = "CITY_CENTROID_DISTANCE_CONTEXT"
