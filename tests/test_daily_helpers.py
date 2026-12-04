@@ -1,6 +1,10 @@
 import unittest
+import json
+import tempfile
+from pathlib import Path
+import pandas as pd
 from datetime import datetime, timezone
-from app.daily import merge_schedule_sources, merge_schedule_history, is_pregame_game, align_odds_rows_to_game, filter_split_rows_to_date, non_ncaa_d1_classification, enrich_schedule_context
+from app.daily import merge_schedule_sources, merge_schedule_history, is_pregame_game, align_odds_rows_to_game, filter_split_rows_to_date, non_ncaa_d1_classification, enrich_schedule_context, load_player_stats_cache
 
 
 class DailyScheduleTests(unittest.TestCase):
@@ -122,6 +126,48 @@ class DailyScheduleTests(unittest.TestCase):
         self.assertEqual(rows[0]["venue"], "Neutral Arena")
         self.assertEqual(rows[0]["venue_city"], "New York")
         self.assertTrue(rows[0]["neutral_site"])
+
+
+class PlayerStatsCacheTests(unittest.TestCase):
+    def _cache(self, directory, fetched_at, season=2027):
+        meta = Path(directory) / "player_stats_meta.json"
+        data = Path(directory) / "player_stats.csv"
+        meta.write_text(json.dumps({"season": season, "fetched_at_utc": fetched_at}), encoding="utf-8")
+        pd.DataFrame([{
+            "player_name": f"Player {i}", "team": "Example U", "games": 8,
+            "min_pct": 72.5, "usage": 24.0, "o_rtg": 118.0, "bpm": 5.2,
+        } for i in range(500)]).to_csv(data, index=False)
+        return meta, data
+
+    def test_cached_profile_keeps_original_fetch_timestamp(self):
+        now = datetime(2026, 12, 4, 12, 0, tzinfo=timezone.utc)
+        with tempfile.TemporaryDirectory() as directory:
+            meta, data = self._cache(directory, "2026-12-04T00:00:00+00:00")
+            frame, status, detail, fetched_at = load_player_stats_cache(meta, data, 2027, now)
+        self.assertEqual(status, "CACHED")
+        self.assertEqual(len(frame), 500)
+        self.assertEqual(fetched_at, "2026-12-04T00:00:00+00:00")
+        self.assertIn("12.0 hours", detail)
+
+    def test_old_but_allowed_cache_is_labeled_stale_and_not_refreshed(self):
+        now = datetime(2026, 12, 4, 12, 0, tzinfo=timezone.utc)
+        with tempfile.TemporaryDirectory() as directory:
+            meta, data = self._cache(directory, "2026-12-02T12:00:00+00:00")
+            frame, status, detail, fetched_at = load_player_stats_cache(meta, data, 2027, now)
+        self.assertEqual(status, "STALE_CACHE")
+        self.assertEqual(fetched_at, "2026-12-02T12:00:00+00:00")
+        self.assertIn("48.0 hours", detail)
+
+    def test_wrong_season_cache_is_rejected(self):
+        now = datetime(2026, 12, 4, 12, 0, tzinfo=timezone.utc)
+        with tempfile.TemporaryDirectory() as directory:
+            meta, data = self._cache(directory, "2026-12-04T00:00:00+00:00", season=2026)
+            frame, status, detail, fetched_at = load_player_stats_cache(meta, data, 2027, now)
+        self.assertEqual(status, "ERROR")
+        self.assertTrue(frame.empty)
+        self.assertIsNone(fetched_at)
+        self.assertIn("wrong season", detail)
+
 
 
 if __name__ == "__main__":

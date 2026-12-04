@@ -63,6 +63,25 @@ class InvestigativeResearchTests(unittest.TestCase):
         self.assertEqual(row["availability_alert_count"], 1)
         self.assertIn("Player X", row["availability_alerts"])
 
+    def test_matches_alert_to_exact_player_profile_without_inventing_minutes_impact(self):
+        game = {"date": "12/03/2026", "tip_time": "7:00 PM ET",
+                "home_team": "Home U", "away_team": "Away U"}
+        alerts = [{"team": "Home U", "player": "Player X", "status": "Questionable",
+                   "source": "ESPN"}]
+        profiles = {
+            ("home u", "player x"): {
+                "min_pct": 74.0, "usage": 25.5, "bpm": 6.2, "games": 9,
+                "_profile_source_status": "OK", "_profile_fetched_at_utc": "2026-12-03T18:00:00+00:00",
+            }
+        }
+        row = build_investigative_research([game], [], alerts, {}, None, profiles)[0]
+        self.assertEqual(row["availability_alert_player_profile_matches"], 1)
+        self.assertIn("usage=25.5", row["availability_alert_player_profiles"])
+        self.assertEqual(row["player_profile_interpretation"],
+                         "SEASON_ROLE_CONTEXT_ONLY_NOT_EXPECTED_MINUTES_OR_INJURY_IMPACT")
+        self.assertEqual(row["player_profile_source_status"], "OK")
+        self.assertEqual(row["player_profile_fetched_at_utc"], "2026-12-03T18:00:00+00:00")
+
     def test_comparable_opponents_use_current_season_style_profiles(self):
         game = {"date": "12/03/2026", "tip_time": "7:00 PM ET",
                 "home_team": "Home U", "away_team": "Target Opp"}

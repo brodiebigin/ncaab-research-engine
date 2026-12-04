@@ -6,11 +6,13 @@ from zoneinfo import ZoneInfo
 from pathlib import Path
 import json
 import os
+import re
 import pandas as pd
 
 from .config import DATA, REPORTS, TRACKER
 from collectors.torvik import fetch_ratings, validate_ratings
 from collectors.torvik_factors import fetch_team_factors, validate_team_factors
+from collectors.torvik_players import fetch_player_stats, validate_player_stats
 from collectors.espn_injuries import fetch_injuries
 from collectors.availability_changes import fetch_availability_changes
 from collectors.investigative_research import build_investigative_research
@@ -66,6 +68,28 @@ def save_json(path: Path, obj):
 def save_csv(path: Path, rows):
     path.parent.mkdir(parents=True, exist_ok=True)
     pd.DataFrame(rows).to_csv(path, index=False)
+
+
+def load_player_stats_cache(meta_path: Path, cache_path: Path, season: int, now: datetime):
+    """Load only validated, same-season player cache and preserve its true fetch time."""
+    empty = pd.DataFrame()
+    if not meta_path.exists() or not cache_path.exists():
+        return empty, "ERROR", "cache unavailable", None
+    try:
+        meta = json.loads(meta_path.read_text(encoding="utf-8"))
+        fetched = datetime.fromisoformat(str(meta["fetched_at_utc"]).replace("Z", "+00:00"))
+        if fetched.tzinfo is None:
+            fetched = fetched.replace(tzinfo=timezone.utc)
+        current = now if now.tzinfo else now.replace(tzinfo=timezone.utc)
+        age_hours = (current.astimezone(timezone.utc) - fetched.astimezone(timezone.utc)).total_seconds() / 3600
+        if int(meta.get("season", 0)) != int(season) or age_hours < 0 or age_hours > 168:
+            return empty, "ERROR", "cache unavailable, wrong season, future-dated, or older than 7 days", None
+        stats = validate_player_stats(pd.read_csv(cache_path))
+        status = "CACHED" if age_hours <= 24 else "STALE_CACHE"
+        detail = f"validated same-season cache aged {age_hours:.1f} hours."
+        return stats, status, detail, fetched.astimezone(timezone.utc).isoformat()
+    except Exception as exc:
+        return empty, "ERROR", f"cache invalid: {str(exc)[:100]}", None
 
 def unwrap_splits(rows):
     normalized = []
@@ -390,6 +414,7 @@ def main():
             try:
                 meta = json.loads(factors_meta_path.read_text(encoding="utf-8"))
                 fetched = datetime.fromisoformat(meta["fetched_at_utc"].replace("Z", "+00:00"))
+                player_data_fetched_at = meta["fetched_at_utc"]
                 age_hours = (now - fetched).total_seconds() / 3600
                 if int(meta.get("season", 0)) == season and 0 <= age_hours <= 168:
                     team_factors = validate_team_factors(pd.read_csv(factors_cache_path))
@@ -416,6 +441,41 @@ def main():
         "status": factors_status,
         "rows": len(team_factors),
         "detail": factors_detail,
+    })
+
+    player_lookup = {}
+    player_data_fetched_at = now.isoformat()
+    try:
+        player_stats = fetch_player_stats(season)
+        player_stats.to_csv(DATA / "player_stats.csv", index=False)
+        save_json(DATA / "player_stats_meta.json", {
+            "season": season, "fetched_at_utc": now.isoformat(),
+            "source": f"https://barttorvik.com/getadvstats.php?year={season}&csv=1",
+        })
+        player_status = "OK"
+        player_detail = "Free public Bart Torvik player-season role/impact profile; not an injury report or expected-minutes projection."
+    except Exception as exc:
+        player_meta_path = DATA / "player_stats_meta.json"
+        player_cache_path = DATA / "player_stats.csv"
+        player_stats, player_status, cache_detail, cached_fetched_at = load_player_stats_cache(
+            player_meta_path, player_cache_path, season, now
+        )
+        player_detail = f"Live request failed: {str(exc)[:100]}; {cache_detail}"
+        if cached_fetched_at:
+            player_data_fetched_at = cached_fetched_at
+    if not player_stats.empty:
+        player_lookup = {}
+        for row in player_stats.to_dict("records"):
+            key = (_norm_team(row.get("team")), re.sub(r"[^a-z0-9]+", " ", str(row.get("player_name") or "").lower()).strip())
+            if all(key):
+                row["_profile_source_status"] = player_status
+                row["_profile_fetched_at_utc"] = player_data_fetched_at
+                player_lookup[key] = row
+    status.append({
+        "feed": "Bart Torvik player-season profiles",
+        "status": player_status,
+        "rows": len(player_stats),
+        "detail": player_detail,
     })
 
     try:
@@ -808,7 +868,7 @@ def main():
     research_schedule_rows = enrich_schedule_context(schedule_rows, espn_schedule_rows)
     investigative_rows = build_investigative_research(
         research_schedule_rows, history_df.to_dict("records") if not history_df.empty else [],
-        availability_rows, lookup, factors_lookup,
+        availability_rows, lookup, factors_lookup, player_lookup,
     )
     save_csv(REPORTS / "investigative_research.csv", investigative_rows)
     decision_ledger = build_decision_ledger(evaluations, investigative_rows, projections, now.isoformat())

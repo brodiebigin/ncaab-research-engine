@@ -28,6 +28,7 @@ Collect offensive and defensive Four Factors (eFG%, turnover rate, offensive/def
 Track adjusted offense/defense, tempo, opponent strength, Four Factors (effective FG%, turnover rate, offensive rebound rate, free-throw rate), shot distribution, rim/3-point profile, transition frequency, half-court efficiency, defensive scheme indicators, rebounding, foul rates, and recent form with regression toward season strength. Distinguish predictive pregame inputs from descriptive retrospective summaries.
 
 ### 3. Player, lineup, and rotation
+Use free Torvik player-season profiles for games played, minute share, usage, offensive rating, BPM, shooting and role context. Match injury/availability notes only on exact normalized player and team identity. Season minute share is not a projection of tonight's minutes, and BPM is not a direct injury point adjustment. Missing or ambiguous player matches remain unresolved.
 Verify availability, status changes, expected minutes, starting/closing role, usage, creation, shooting gravity, rim protection, rebounding, foul exposure, on/off impact, replacement quality, rotation depth, lineup continuity, transfers, freshmen, and role changes. Do not infer impact from player name or raw points alone. Record the source and update time; unresolved high-usage absences block confident decisions.
 
 ### 4. Matchup and tactics
