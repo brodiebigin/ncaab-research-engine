@@ -38,6 +38,32 @@ class FeatureHistoryTests(unittest.TestCase):
             })
             self.assertEqual(set(later["season"]), {2027})
 
+    def test_out_of_order_source_snapshot_is_appended_and_remains_asof_eligible(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "team_factors_history.csv"
+            later = pd.DataFrame([
+                {"team": "Team A", "efg_pct": 52.0},
+                {"team": "Team B", "efg_pct": 49.0},
+            ])
+            earlier = pd.DataFrame([
+                {"team": "Team A", "efg_pct": 50.0},
+            ])
+            append_team_factor_snapshot(
+                path, 2027, "2026-12-04T14:37:00Z", later
+            )
+            combined = append_team_factor_snapshot(
+                path, 2027, "2026-12-04T11:31:00Z", earlier
+            )
+            earlier_rows = combined[
+                combined["observed_at_utc"].eq("2026-12-04T11:31:00+00:00")
+            ]
+            self.assertEqual(len(combined), 3)
+            self.assertEqual(len(earlier_rows), 1)
+            selected = select_team_factor_snapshot_asof(
+                combined, "Team A", 2027, "2026-12-04T12:00:00Z"
+            )
+            self.assertEqual(selected["efg_pct"], 50.0)
+
     def test_stale_cache_timestamp_is_not_replaced_by_current_run_time(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "team_factors_history.csv"
