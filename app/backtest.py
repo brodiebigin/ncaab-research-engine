@@ -2,6 +2,7 @@
 from pathlib import Path
 import re
 import pandas as pd
+from models.projection import _norm_team
 
 V2_FIELDS = (
     "v2_projected_home",
@@ -204,6 +205,208 @@ def _tip_time_bucket(value) -> str:
     if 17 <= hour <= 23:
         return "EVENING"
     return "OVERNIGHT"
+
+
+def evaluate_market_probability_history(market_history_path: Path, settled_results: pd.DataFrame):
+    """Score one latest pre-tip observation per book, then one median market row per game.
+
+    Only full-game markets are eligible because the settled-results archive does not
+    retain first-half scores. This is a diagnostic scorecard, not calibration fitting.
+    """
+    detail_columns = [
+        "model_version", "game_id", "date", "matchup", "market", "line",
+        "model_probability", "outcome", "books", "snapshot_at", "snapshot_basis",
+    ]
+    summary_columns = [
+        "model_version", "market", "observations", "pushes_excluded",
+        "brier_score", "log_loss", "mean_predicted_probability",
+        "observed_win_rate", "probability_bias", "median_books",
+        "status", "parameter_fitting",
+    ]
+    empty_detail = pd.DataFrame(columns=detail_columns)
+    empty_summary = pd.DataFrame(columns=summary_columns)
+    if not market_history_path.exists() or settled_results is None or settled_results.empty:
+        return empty_detail, empty_summary
+    try:
+        market = pd.read_csv(market_history_path)
+    except Exception:
+        return empty_detail, empty_summary
+    if market.empty:
+        return empty_detail, empty_summary
+
+    required_market = {
+        "date", "captured_at", "home_team", "away_team", "book",
+        "period", "market", "side", "model_probability", "model_version",
+    }
+    required_results = {
+        "home_score", "away_score",
+    }
+    if not required_market.issubset(market.columns) or not required_results.issubset(settled_results.columns):
+        return empty_detail, empty_summary
+
+    results = settled_results.copy()
+    results["home_score"] = pd.to_numeric(results["home_score"], errors="coerce")
+    results["away_score"] = pd.to_numeric(results["away_score"], errors="coerce")
+    results = results.dropna(subset=["home_score", "away_score"])
+    results = results[(results["home_score"] > 0) & (results["away_score"] > 0)].copy()
+    if results.empty:
+        return empty_detail, empty_summary
+
+    result_dates = results.get("date_result", results.get("date_pred", pd.Series("", index=results.index)))
+    results["_local_date"] = pd.to_datetime(result_dates, errors="coerce").dt.strftime("%Y-%m-%d")
+    results["_home_key"] = results.apply(
+        lambda row: _norm_team(_first_present_text(row, "home_team_result", "home_team_pred")), axis=1
+    )
+    results["_away_key"] = results.apply(
+        lambda row: _norm_team(_first_present_text(row, "away_team_result", "away_team_pred")), axis=1
+    )
+    results["_game_key"] = (
+        results["_local_date"].fillna("") + "|" + results["_home_key"] + "|" + results["_away_key"]
+    )
+    results = results[results["_game_key"].str.count(r"\|") == 2].drop_duplicates("_game_key", keep="last")
+    if results.empty:
+        return empty_detail, empty_summary
+
+    market["_game_start_utc"] = pd.to_datetime(market["date"], utc=True, errors="coerce")
+    market["_captured_utc"] = pd.to_datetime(market["captured_at"], utc=True, errors="coerce")
+    market = market.dropna(subset=["_game_start_utc", "_captured_utc"]).copy()
+    market = market[market["_captured_utc"] < market["_game_start_utc"]].copy()
+    if market.empty:
+        return empty_detail, empty_summary
+    market["_local_date"] = (
+        market["_game_start_utc"].dt.tz_convert("America/New_York").dt.strftime("%Y-%m-%d")
+    )
+    market["_home_key"] = market["home_team"].map(_norm_team)
+    market["_away_key"] = market["away_team"].map(_norm_team)
+    market["_game_key"] = (
+        market["_local_date"].fillna("") + "|" + market["_home_key"] + "|" + market["_away_key"]
+    )
+    market = market[market["_game_key"].isin(set(results["_game_key"]))].copy()
+    if market.empty:
+        return empty_detail, empty_summary
+
+    market["period"] = market["period"].astype(str).str.lower()
+    market["market"] = market["market"].astype(str).str.lower()
+    market["side"] = market["side"].astype(str).str.lower()
+    allowed = {
+        ("spread", "home"),
+        ("total", "over"),
+        ("moneyline", "home"),
+        ("team_total_home", "over"),
+        ("team_total_away", "over"),
+    }
+    market = market[
+        (market["period"] == "ft")
+        & market.apply(lambda row: (row["market"], row["side"]) in allowed, axis=1)
+    ].copy()
+    if market.empty:
+        return empty_detail, empty_summary
+
+    market["model_probability"] = pd.to_numeric(market["model_probability"], errors="coerce")
+    market = market[
+        market["model_probability"].notna()
+        & market["model_probability"].between(0.0, 1.0)
+    ].copy()
+    market["book"] = market["book"].fillna("UNKNOWN_BOOK").astype(str)
+    market["line"] = pd.to_numeric(market.get("line"), errors="coerce")
+    if "home_handicap_line" in market:
+        market["home_handicap_line"] = pd.to_numeric(market["home_handicap_line"], errors="coerce")
+    else:
+        market["home_handicap_line"] = pd.NA
+    market["_selected_line"] = market["line"]
+    spread_mask = market["market"] == "spread"
+    market.loc[spread_mask, "_selected_line"] = market.loc[spread_mask, "home_handicap_line"].where(
+        market.loc[spread_mask, "home_handicap_line"].notna(),
+        market.loc[spread_mask, "line"],
+    )
+    market = market[
+        (market["market"] == "moneyline") | market["_selected_line"].notna()
+    ].copy()
+    if market.empty:
+        return empty_detail, empty_summary
+
+    # Keep the last captured pre-tip quote from each book; then collapse to one
+    # median probability/line per game, model and market to avoid snapshot/book inflation.
+    market = market.sort_values("_captured_utc", kind="stable").drop_duplicates(
+        ["_game_key", "model_version", "market", "side", "book"], keep="last"
+    )
+    grouped = market.groupby(
+        ["_game_key", "model_version", "market", "side"], dropna=False, sort=False
+    )
+    result_lookup = results.set_index("_game_key", drop=False)
+    detail_rows = []
+    for (game_key, model_version, market_name, side), group in grouped:
+        if game_key not in result_lookup.index:
+            continue
+        result = result_lookup.loc[game_key]
+        if isinstance(result, pd.DataFrame):
+            result = result.iloc[-1]
+        probability = float(group["model_probability"].median())
+        line_values = group["_selected_line"].dropna()
+        line = float(line_values.median()) if len(line_values) else None
+        margin = float(result["home_score"] - result["away_score"])
+        total = float(result["home_score"] + result["away_score"])
+        home_score, away_score = float(result["home_score"]), float(result["away_score"])
+        if market_name == "spread":
+            difference = margin + line
+        elif market_name == "total":
+            difference = total - line
+        elif market_name == "moneyline":
+            difference = margin
+        elif market_name == "team_total_home":
+            difference = home_score - line
+        else:
+            difference = away_score - line
+        outcome = None if abs(difference) < 1e-9 else 1 if difference > 0 else 0
+        detail_rows.append({
+            "model_version": str(model_version),
+            "game_id": _first_present_text(result, "game_id"),
+            "date": _first_present_text(result, "date_result", "date_pred"),
+            "matchup": (
+                f"{_first_present_text(result, 'away_team_result', 'away_team_pred')} @ "
+                f"{_first_present_text(result, 'home_team_result', 'home_team_pred')}"
+            ),
+            "market": str(market_name),
+            "line": round(line, 3) if line is not None else None,
+            "model_probability": round(probability, 6),
+            "outcome": outcome,
+            "books": int(group["book"].nunique()),
+            "snapshot_at": group["_captured_utc"].max().isoformat(),
+            "snapshot_basis": "LATEST_PROVIDER_CAPTURED_PRETIP_PER_BOOK; MEDIAN_ACROSS_BOOKS",
+        })
+
+    detail = pd.DataFrame(detail_rows, columns=detail_columns)
+    if detail.empty:
+        return empty_detail, empty_summary
+    summary_rows = []
+    for (model_version, market_name), group in detail.groupby(["model_version", "market"], sort=True):
+        scored = group[group["outcome"].notna()].copy()
+        n = len(scored)
+        if n:
+            probabilities = scored["model_probability"].astype(float).clip(1e-6, 1.0 - 1e-6)
+            outcomes = scored["outcome"].astype(float)
+            brier = float(((scored["model_probability"].astype(float) - outcomes) ** 2).mean())
+            log_loss = float((-(outcomes * probabilities.map(math.log)
+                                + (1.0 - outcomes) * (1.0 - probabilities).map(math.log))).mean())
+            mean_probability = float(scored["model_probability"].mean())
+            observed_rate = float(outcomes.mean())
+        else:
+            brier = log_loss = mean_probability = observed_rate = None
+        summary_rows.append({
+            "model_version": str(model_version),
+            "market": str(market_name),
+            "observations": n,
+            "pushes_excluded": int(group["outcome"].isna().sum()),
+            "brier_score": round(brier, 6) if brier is not None else None,
+            "log_loss": round(log_loss, 6) if log_loss is not None else None,
+            "mean_predicted_probability": round(mean_probability, 6) if mean_probability is not None else None,
+            "observed_win_rate": round(observed_rate, 6) if observed_rate is not None else None,
+            "probability_bias": round(mean_probability - observed_rate, 6) if n else None,
+            "median_books": round(float(group["books"].median()), 2),
+            "status": "INSUFFICIENT_SAMPLE" if n < 100 else "EVALUATION_ONLY",
+            "parameter_fitting": False,
+        })
+    return detail, pd.DataFrame(summary_rows, columns=summary_columns)
 
 
 def build_backtest_diagnostics(joined: pd.DataFrame) -> pd.DataFrame:
