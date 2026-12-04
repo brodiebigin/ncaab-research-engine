@@ -335,6 +335,37 @@ class BacktestTests(unittest.TestCase):
         self.assertIn("absolute_error", result.columns)
 
 
+
+
+    def test_backtest_reports_v1_and_v2_winner_direction_accuracy(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            schedule = root / "schedule.csv"
+            projections = root / "projections.csv"
+            pd.DataFrame([
+                {"game_id": "1", "status": "final", "home_score": 80, "away_score": 70},
+                {"game_id": "2", "status": "final", "home_score": 65, "away_score": 75},
+                {"game_id": "3", "status": "final", "home_score": 60, "away_score": 70},
+            ]).to_csv(schedule, index=False)
+            pd.DataFrame([
+                {"game_id": "1", "projected_margin_home": 5, "projected_total": 150,
+                 "v2_projected_margin_home": 1, "v2_projected_total": 149},
+                {"game_id": "2", "projected_margin_home": -4, "projected_total": 140,
+                 "v2_projected_margin_home": 3, "v2_projected_total": 141},
+                {"game_id": "3", "projected_margin_home": 2, "projected_total": 130,
+                 "v2_projected_margin_home": 1, "v2_projected_total": 131},
+            ]).to_csv(projections, index=False)
+
+            _, summary = evaluate_backtest(schedule, projections)
+            self.assertEqual(summary["baseline_v1_winner_correct"], 2)
+            self.assertEqual(summary["baseline_v1_winner_incorrect"], 1)
+            self.assertEqual(summary["baseline_v1_winner_games"], 3)
+            self.assertEqual(summary["baseline_v1_winner_accuracy_pct"], 66.67)
+            self.assertEqual(summary["experimental_v2_winner_correct"], 1)
+            self.assertEqual(summary["experimental_v2_winner_incorrect"], 2)
+            self.assertEqual(summary["experimental_v2_winner_games"], 3)
+            self.assertEqual(summary["experimental_v2_winner_accuracy_pct"], 33.33)
+
 if __name__ == "__main__":
     unittest.main()
 
