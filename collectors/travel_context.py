@@ -45,7 +45,7 @@ STATE_NAMES = {
     "washington":"WA","west virginia":"WV","wisconsin":"WI","wyoming":"WY",
 }
 _SUFFIX = re.compile(
-    r"\\s+(city and borough|consolidated government(?: \\(balance\\))?|"
+    r"\s+(city and borough|consolidated government(?: \(balance\))?|"
     r"municipality|city(?: \\(balance\\))?|township|town|village|borough|cdp)$",
     re.IGNORECASE,
 )
@@ -81,7 +81,7 @@ def parse_census_gazetteer_zip(content):
         if not names:
             raise ValueError("Census Gazetteer ZIP contains no TXT file")
         text = archive.read(names[0]).decode("utf-8", errors="replace")
-    reader = csv.DictReader(io.StringIO(text), delimiter="\\t")
+    reader = csv.DictReader(io.StringIO(text), delimiter="\t")
     reader.fieldnames = [name.strip() for name in (reader.fieldnames or [])]
     best = {}
     for raw_row in reader:
@@ -289,7 +289,7 @@ def build_travel_context(games, schedule, census_places, timezone_finder=None):
             result[f"{side}_origin_timezone"] = origin_tz\n            result[f"{side}_origin_geo_source"] = origin_point["source"]
             result[f"{side}_timezone_shift_hours"] = shift
         if result["home_travel_distance_km"] is not None and result["away_travel_distance_km"] is not None:
-            result["travel_assessment"] = "CITY_CENTROID_DISTANCE_AND_TIMEZONE_CONTEXT"
+            result["travel_assessment"] = "CITY_CENTROID_DISTANCE_CONTEXT"
             rows_with_both += 1
         elif result["home_travel_distance_km"] is not None or result["away_travel_distance_km"] is not None:
             result["travel_assessment"] = "PARTIAL_HOME_OR_AWAY_TRAVEL_CONTEXT"
