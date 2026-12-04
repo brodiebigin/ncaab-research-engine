@@ -15,11 +15,11 @@ This register distinguishes a factor being named in the research protocol from i
 | Rest and tip-time history | Rest-day and time-bucket summaries from archived game logs | PARTIAL | Venue-local time conversion, sample-size controls, opponent/venue adjustments |
 | Travel and body clock | Unknown state emitted unless evidence exists | NOT IMPLEMENTED / GUARDED | Verified team/venue coordinates, route/time-zone calculations, itinerary evidence; never infer transport mode |
 | Coaching and tactical matchup | Human review protocol only | MANUAL REQUIRED | Source-backed matchup dossiers, tactical tags, counterargument and timestamps |
-| Market prices | HoopsAPI free-tier prices and snapshot history | ACTIVE / PARTIAL | Verified opener/close, timestamp integrity, book breadth, stale/crossed price checks |
+| Market prices | HoopsAPI free-tier prices and snapshot history; new cross-book quote diagnostics for book count, median/range, best captured price, price dispersion, and timestamp quality | ACTIVE / PARTIAL | Verify live provider breadth and quote freshness; normalize line conventions; obtain true opener/close history; independently audit stale/crossed quotes |
 | Aggregate betting splits | Playbook free-tier aggregate ticket/money shares | OPTIONAL / PARTIAL | Coverage/book count and freshness; never label as individual sharp/whale tickets |
 | Referees / environment | Not integrated | NOT IMPLEMENTED | Verified assignments and adequate sample; only add if incremental value is demonstrated |
 | Probability calibration | First-pregame projection archive and score-based backtest | ACTIVE / INSUFFICIENT SAMPLE | At least 100 settled games for review, then walk-forward calibration and uncertainty intervals |
-| CLV / market quality | Latest pre-tip snapshot CLV tracker | PARTIAL | More reliable closing-line capture and consistent book/market matching |
+| CLV / market quality | Latest pre-tip snapshot CLV tracker plus cross-book market-quality and same-book snapshot-delta diagnostics | PARTIAL | More reliable closing-line capture, consistent book/market matching, and larger timestamped history; diagnostics are not sharp-money or market-wide consensus proof |
 | Portfolio and correlation | Separate official, B-tier, user-placed and performance ledgers | PARTIAL | Automated same-game/correlated exposure, stake limits, bankroll and price-limit audit |
 | Integrated decision process | V1-first market research queue with explicit blockers; V2 diagnostic | ACTIVE / GUARDED | Complete source-backed evidence and calibrated probability before any official-card gate can open |
 
