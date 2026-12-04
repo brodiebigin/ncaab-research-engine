@@ -310,6 +310,19 @@ class ModelTests(unittest.TestCase):
 
 
 
+    def test_espn_factor_rows_are_filtered_to_the_d1_ratings_universe(self):
+        from models.projection import filter_factor_rows_to_rated_teams
+        rows = [
+            {"team": "Houston", "efg_pct": 55},
+            {"team": "Miami Hurricanes", "efg_pct": 54},
+            {"team": "Bethesda", "efg_pct": 40},
+        ]
+        rated = {"houston": {}, "miami fl": {}}
+        filtered = filter_factor_rows_to_rated_teams(rows, rated)
+        self.assertEqual([row["team"] for row in filtered], [
+            "Houston", "Miami Hurricanes"
+        ])
+
     def test_four_factor_lookup_rejects_alias_collisions_and_implausible_units(self):
         import pandas as pd
         with self.assertRaises(ValueError):
