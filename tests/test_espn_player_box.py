@@ -9,7 +9,7 @@ from unittest.mock import patch
 import pandas as pd
 
 from collectors.espn_player_box import (
-    LICENSE, build_player_profiles, build_team_four_factors, fetch_player_profiles, fetch_team_four_factors, load_profile_cache,
+    LICENSE, build_player_profiles, build_team_four_factors, fetch_player_profiles, fetch_team_four_factors, load_team_four_factors_cache, load_profile_cache,
     validate_player_box, validate_player_profiles, validate_team_box,
 )
 
@@ -244,6 +244,45 @@ class ESPNPlayerBoxTests(unittest.TestCase):
         self.assertEqual(meta["usage_quality_counts"]["LOW_SAMPLE"], 500)
         self.assertTrue(profiles["usage"].isna().all())
         self.assertEqual(meta["source_updated_at_utc"], "2026-12-03T08:46:02+00:00")
+
+    def test_team_four_factor_cache_reuses_fresh_same_season_source(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            meta_path, cache_path = root / "meta.json", root / "factors.csv"
+            frame = pd.DataFrame([{
+                "team": "Alpha", "games_played": 5,
+                "efg_pct": 52.0, "efg_pct_def": 49.0,
+                "to_pct": 16.0, "to_pct_def": 18.0,
+                "or_pct": 31.0, "dr_pct": 69.0,
+                "ftr": .30, "ftr_def": .28,
+                "source": "ESPN_TEAM_BOX_SPORTSDAVERSE",
+            }])
+            frame.to_csv(cache_path, index=False)
+            meta_path.write_text(json.dumps({
+                "season": 2027,
+                "source_updated_at_utc": "2026-12-04T11:00:00+00:00",
+                "release_tag": "espn_mens_college_basketball_team_boxscores",
+                "paired_team_games": 100,
+                "minimum_games": 2,
+            }), encoding="utf-8")
+            loaded, meta = load_team_four_factors_cache(
+                meta_path, cache_path, 2027,
+                now=datetime(2026, 12, 4, 14, 0, tzinfo=timezone.utc),
+                max_age_hours=48, minimum_rows=1,
+            )
+            self.assertEqual(loaded.iloc[0]["team"], "Alpha")
+            self.assertEqual(meta["cache_age_hours"], 3.0)
+            with self.assertRaisesRegex(ValueError, "different season"):
+                load_team_four_factors_cache(
+                    meta_path, cache_path, 2026,
+                    now=datetime(2026, 12, 4, 14, 0, tzinfo=timezone.utc),
+                )
+            with self.assertRaisesRegex(ValueError, "stale or future-dated"):
+                load_team_four_factors_cache(
+                    meta_path, cache_path, 2027,
+                    now=datetime(2026, 12, 7, 14, 0, tzinfo=timezone.utc),
+                    max_age_hours=48,
+                )
 
     def test_fetch_team_four_factors_uses_fresh_release_asset(self):
         rows = []
