@@ -24,6 +24,14 @@ class RenderModelVersionTests(unittest.TestCase):
             render_report(
                 path, [], [], projections, [], [], [], [], [], [],
                 backtest_summary=summary,
+                ratings_history_summary={
+                    "status": "INSUFFICIENT_SAMPLE",
+                    "games": 8,
+                    "v2_margin_mae_delta_vs_v1": -0.25,
+                    "v2_total_mae_delta_vs_v1": 0.40,
+                    "v2_four_factor_games": 6,
+                    "v2_four_factor_margin_mae_delta_vs_v1": -0.10,
+                },
             )
             report = path.read_text(encoding="utf-8")
         self.assertIn("latest evaluated V2 version Torvik midpoint", report)
@@ -31,6 +39,9 @@ class RenderModelVersionTests(unittest.TestCase):
             "Current slate V2 model: v2_four_factor_matchup_prior_v1_espn (0 settled games for this version)",
             report,
         )
+        self.assertIn("Leakage-safe walk-forward V1/V2 replay", report)
+        self.assertIn("v2_margin_mae_delta_vs_v1", report)
+        self.assertIn("v2_four_factor_margin_mae_delta_vs_v1", report)
 
 
 if __name__ == "__main__":
