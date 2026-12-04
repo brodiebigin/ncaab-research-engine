@@ -1198,7 +1198,7 @@ def main():
         movement = []
         status.append({
             "feed":"HoopsAPI odds", "status":"CACHED", "rows":len(odds_rows),
-            "detail":f"Using same-day snapshot captured {cached_odds['captured_at']} ({cached_odds['age_hours']:.1f} hours old), filtered to Eastern slate date {target_slate_date}; no API request made.",
+            "detail":f"Using same-day snapshot captured {cached_odds['captured_at']} ({cached_odds['age_hours']:.1f} hours old), filtered to Eastern slate date {target_slate_date}; discarded {cached_odds.get('rejected_quote_count', 0)} stale, invalid-timestamp, or future-dated quote rows; no API request made.",
         })
     else:
         attempt_path = DATA / "hoopsapi_attempt.json"
@@ -1245,7 +1245,7 @@ def main():
                 status_name = "STALE_CACHE_RATE_LIMIT_COOLDOWN" if "RATE_LIMITED" in fetch_error else "STALE_CACHE_AFTER_ERROR"
                 status.append({
                     "feed":"HoopsAPI odds", "status":status_name, "rows":len(odds_rows),
-                    "detail":f"{fetch_error} Using same-day snapshot captured {fallback['captured_at']} ({fallback['age_hours']:.1f} hours old), filtered to Eastern slate date {target_slate_date}. Recheck prices before use.",
+                    "detail":f"{fetch_error} Using same-day snapshot captured {fallback['captured_at']} ({fallback['age_hours']:.1f} hours old), filtered to Eastern slate date {target_slate_date}; discarded {fallback.get('rejected_quote_count', 0)} stale, invalid-timestamp, or future-dated quote rows. Recheck prices before use.",
                 })
             else:
                 odds_rows = []
