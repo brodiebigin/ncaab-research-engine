@@ -13,6 +13,20 @@ class ESPNInjuryTests(unittest.TestCase):
         self.assertEqual(payload, {"injuries": []})
 
     @patch("collectors.espn_injuries.get_json")
+    def test_records_secondary_endpoint_when_primary_endpoint_fails(self, get_json):
+        get_json.side_effect = [
+            RuntimeError("primary endpoint unavailable"),
+            {"injuries": [{
+                "athlete": {"displayName": "Example Player"},
+                "team": {"displayName": "Example University"},
+                "status": "Questionable",
+            }]},
+        ]
+        rows, _ = fetch_injuries()
+        self.assertEqual(len(rows), 1)
+        self.assertIn("site.web.api.espn.com", rows[0]["source_url"])
+
+    @patch("collectors.espn_injuries.get_json")
     def test_preserves_athlete_and_team_ids(self, get_json):
         get_json.return_value = {
             "injuries": [{
