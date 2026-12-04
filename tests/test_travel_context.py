@@ -11,6 +11,7 @@ from collectors.travel_context import (
     load_census_places,
     load_curated_venue_places,
     load_curated_venue_overrides,
+    load_team_home_venue_overrides,
     parse_census_gazetteer_zip,
 )
 
@@ -226,6 +227,48 @@ class TravelContextTests(unittest.TestCase):
         venues = build_team_home_venues(schedule)
         self.assertEqual(venues["30"]["home_venue_id"], "303")
         self.assertEqual(venues["30"]["city"], "Away City")
+
+
+    def test_manual_team_home_override_loads_with_source_provenance(self):
+        import tempfile
+        from pathlib import Path
+
+        payload = (
+            "team_espn_id,team_name,home_venue_id,home_venue_name,city,state,latitude,longitude,geo_source,source_url,source_note\\n"
+            "2634,Tennessee State,manual:2634,Gentry Complex,Nashville,TN,36.1691,-86.8294,MANUAL_VERIFIED_TEAM_HOME_VENUE_POINT,https://example.org/source,Verified venue point\\n"
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "team_home_venue_overrides.csv"
+            path.write_text(payload, encoding="utf-8")
+            overrides = load_team_home_venue_overrides(path)
+        self.assertEqual(overrides["2634"]["home_venue_name"], "Gentry Complex")
+        self.assertEqual(overrides["2634"]["city"], "Nashville")
+        self.assertEqual(overrides["2634"]["source"], "MANUAL_VERIFIED_TEAM_HOME_VENUE_POINT")
+        self.assertIn("https://example.org/source", overrides["2634"]["geo_note"])
+
+    def test_manual_team_home_override_supplies_missing_d1_origin(self):
+        game = {
+            "game_id": "manual-origin", "date": "12/04/2026", "tip_time": "7:00 PM ET",
+            "home_team_espn_id": "2634", "away_team_espn_id": "20",
+            "venue_city": "Neutral City", "venue_state": "TN", "neutral_site": True,
+        }
+        manual = {
+            "2634": {
+                "home_venue_id": "manual:2634", "home_venue_name": "Gentry Complex",
+                "city": "Nashville", "state": "TN", "latitude": 36.1691,
+                "longitude": -86.8294, "source": "MANUAL_VERIFIED_TEAM_HOME_VENUE_POINT",
+                "geo_note": "Verified manual source",
+            }
+        }
+        lookup, _ = build_travel_context(
+            [game], schedule_fixture(), census_fixture(), FakeTimezoneFinder(), {}, manual
+        )
+        row = lookup["manual-origin"]
+        self.assertEqual(row["home_origin_city"], "Nashville")
+        self.assertEqual(row["home_origin_venue_name"], "Gentry Complex")
+        self.assertEqual(row["home_origin_geo_source"], "MANUAL_VERIFIED_TEAM_HOME_VENUE_POINT")
+        self.assertEqual(row["home_origin_geo_note"], "Verified manual source")
+        self.assertGreater(row["home_travel_distance_km"], 0)
 
     def test_neutral_site_reports_both_distances_and_body_clock_shift(self):
         game = {
