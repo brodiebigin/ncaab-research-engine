@@ -41,6 +41,7 @@ from .backtest import (
     build_backtest_diagnostics, build_backtest_outliers,
     append_model_market_history, build_model_comparison,
 )
+from .calibration import build_calibration_diagnostics
 from .clv import update_clv_all
 from .feature_history import append_team_factor_snapshot
 from .ratings_history import append_ratings_snapshot, evaluate_ratings_history_backtest
@@ -1576,6 +1577,18 @@ def main():
             first_half_probability_results, period="h1"
         ),
     ], ignore_index=True)
+    full_calibration_bins, full_calibration_summary = build_calibration_diagnostics(
+        probability_results, period="full_game"
+    )
+    h1_calibration_bins, h1_calibration_summary = build_calibration_diagnostics(
+        first_half_probability_results, period="h1"
+    )
+    calibration_bins = pd.concat(
+        [full_calibration_bins, h1_calibration_bins], ignore_index=True
+    )
+    calibration_summary = pd.concat(
+        [full_calibration_summary, h1_calibration_summary], ignore_index=True
+    )
     REPORTS.mkdir(parents=True, exist_ok=True)
     try:
         ratings_replay_rows, ratings_replay_summary = evaluate_ratings_history_backtest(
@@ -1625,6 +1638,28 @@ def main():
     paired_market_comparison.to_csv(
         REPORTS / "paired_model_market_comparison.csv", index=False
     )
+    calibration_bins.to_csv(
+        REPORTS / "backtest_calibration_bins.csv", index=False
+    )
+    calibration_summary.to_csv(
+        REPORTS / "backtest_calibration_summary.csv", index=False
+    )
+    calibration_status = (
+        "NO_SETTLED_PROBABILITIES" if calibration_summary.empty
+        else "INSUFFICIENT_SAMPLE"
+        if calibration_summary["status"].eq("INSUFFICIENT_SAMPLE").any()
+        else "REVIEW_ONLY"
+    )
+    status.append({
+        "feed": "Probability reliability and calibration diagnostics",
+        "status": calibration_status,
+        "rows": int(calibration_summary["observations"].sum()) if not calibration_summary.empty else 0,
+        "detail": (
+            "Fixed-width reliability bins, calibration-in-the-large, weighted ECE, and maximum bin gap; "
+            "pushes and invalid probabilities are excluded. Empty/small bins are explicitly flagged. "
+            "Descriptive only: no calibration map is fitted or applied and no model promotion is authorized."
+        ),
+    })
     if paired_market_comparison.empty:
         paired_status = "NO_PAIRED_MARKET_OBSERVATIONS"
         paired_detail = "No exact V1/V2 paired market outcomes are available."
