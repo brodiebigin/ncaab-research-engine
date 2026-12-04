@@ -27,6 +27,9 @@ Automated NCAA Division I men's basketball research pipeline.
 - Separate official, B-tier, user-placed, whale-signal and performance ledgers.
 - Automatic grading when final scores are supplied by the NCAA scoreboard.
 
+## Qualitative handicapping standard
+The daily engine's situational CSV is supporting evidence, not a completed qualitative handicap. Every matchup must still receive source-backed review of availability and player impact, travel/rest/local tip time, current-season comparable opponents, coaching/tactical interaction, venue/schedule context, and market behavior. Follow [the required qualitative research protocol](research/qualitative_research_protocol.md). Unknowns remain unknown; qualitative observations do not change model weights without out-of-sample evidence.
+
 ## Important limits
 The original baseline formula is preserved as model v1. An experimental interaction model v2 is evaluated alongside it; v2 does not replace v1. The out-of-sample pipeline now saves the first pregame projection for each game and grades it against later final scores, but the settled sample is still being accumulated. Neither model is calibrated or a proven positive-EV system. Do not issue official bets until at least 100 settled games are available for calibration review, market freshness is confirmed, and relevant player availability is independently verified. The ESPN public injury endpoint is sparse; an empty feed is not confirmation that players are available. Missing inputs are reported, never guessed. The situational research dossier does not change V1/V2 projections; travel remains unknown until verified team/venue coordinates are available, and coaching/tactical research remains a source-backed manual-review task. Public split divergence is not proof of professional or large-wager activity.
 
