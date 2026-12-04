@@ -1,5 +1,6 @@
 """Persistent out-of-sample model evaluation; no parameter fitting occurs here."""
 from pathlib import Path
+import math
 import re
 import pandas as pd
 from models.projection import _norm_team
