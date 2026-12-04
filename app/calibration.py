@@ -165,3 +165,133 @@ def build_calibration_diagnostics(
         pd.DataFrame(bin_rows, columns=bin_columns),
         pd.DataFrame(summary_rows, columns=summary_columns),
     )
+
+
+def build_walk_forward_calibration_evaluation(
+    detail: pd.DataFrame,
+    minimum_training_observations: int = 100,
+) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Evaluate a calibration overlay using strictly earlier settled dates only.
+
+    For each target date, fit a diagnostic logistic map on prior dates in the
+    same model/market group, then score only target-date outcomes. All games on
+    a target date share the same pre-date training set. This is an evaluation
+    harness, not authorization to use the overlay in production.
+    """
+    if minimum_training_observations < 1:
+        raise ValueError("minimum_training_observations must be positive")
+    detail_columns = [
+        "period", "model_version", "market", "game_id", "target_date",
+        "training_through_date", "training_observations",
+        "raw_probability", "calibrated_probability", "outcome",
+        "calibration_intercept", "calibration_slope",
+    ]
+    summary_columns = [
+        "period", "model_version", "market", "observations",
+        "calibrated_observations", "raw_brier_score", "calibrated_brier_score",
+        "brier_improvement", "raw_log_loss", "calibrated_log_loss",
+        "log_loss_improvement", "minimum_training_observations", "status",
+        "parameter_fitting",
+    ]
+    empty_detail = pd.DataFrame(columns=detail_columns)
+    empty_summary = pd.DataFrame(columns=summary_columns)
+    required = {
+        "model_version", "market", "model_probability", "outcome", "date",
+    }
+    if detail is None or detail.empty or not required.issubset(detail.columns):
+        return empty_detail, empty_summary
+    frame = detail.copy()
+    frame["model_probability"] = pd.to_numeric(frame["model_probability"], errors="coerce")
+    frame["outcome"] = pd.to_numeric(frame["outcome"], errors="coerce")
+    frame["_date"] = pd.to_datetime(frame["date"], errors="coerce").dt.strftime("%Y-%m-%d")
+    frame = frame.dropna(subset=[
+        "model_version", "market", "model_probability", "outcome", "_date",
+    ])
+    frame = frame[
+        frame["model_probability"].between(0.0, 1.0)
+        & frame["outcome"].isin([0.0, 1.0])
+    ].copy()
+    if frame.empty:
+        return empty_detail, empty_summary
+
+    output = []
+    summaries = []
+    for (model, market), group in frame.groupby(["model_version", "market"], sort=True):
+        group = group.sort_values("_date", kind="stable")
+        calibrated_rows = []
+        for target_date in sorted(group["_date"].unique()):
+            prior = group[group["_date"] < target_date]
+            target = group[group["_date"] == target_date]
+            if len(prior) < minimum_training_observations:
+                continue
+            prior_y = prior["outcome"].astype(float)
+            if prior_y.nunique() < 2:
+                continue
+            prior_p = prior["model_probability"].astype(float).clip(1e-15, 1 - 1e-15)
+            intercept, slope, fit_status = _diagnostic_calibration_slope_intercept(
+                prior_p.tolist(), prior_y.tolist()
+            )
+            if fit_status != "DIAGNOSTIC_ONLY" or intercept is None or slope is None:
+                continue
+            for row in target.to_dict("records"):
+                raw_probability = min(1 - 1e-15, max(1e-15, float(row["model_probability"])))
+                logit = math.log(raw_probability / (1 - raw_probability))
+                z = max(-30.0, min(30.0, intercept + slope * logit))
+                calibrated_probability = 1.0 / (1.0 + math.exp(-z))
+                item = {
+                    "period": row.get("period", "full_game"),
+                    "model_version": str(model),
+                    "market": str(market),
+                    "game_id": row.get("game_id"),
+                    "target_date": target_date,
+                    "training_through_date": max(prior["_date"]),
+                    "training_observations": int(len(prior)),
+                    "raw_probability": raw_probability,
+                    "calibrated_probability": calibrated_probability,
+                    "outcome": float(row["outcome"]),
+                    "calibration_intercept": intercept,
+                    "calibration_slope": slope,
+                }
+                output.append(item)
+                calibrated_rows.append(item)
+
+        if calibrated_rows:
+            scored = pd.DataFrame(calibrated_rows)
+            y = scored["outcome"].astype(float)
+            raw = scored["raw_probability"].astype(float).clip(1e-15, 1 - 1e-15)
+            cal = scored["calibrated_probability"].astype(float).clip(1e-15, 1 - 1e-15)
+            raw_brier = float(((raw - y) ** 2).mean())
+            cal_brier = float(((cal - y) ** 2).mean())
+            raw_log = float((-(y * raw.map(math.log) + (1-y) * (1-raw).map(math.log))).mean())
+            cal_log = float((-(y * cal.map(math.log) + (1-y) * (1-cal).map(math.log))).mean())
+            summaries.append({
+                "period": str(scored["period"].iloc[0]),
+                "model_version": str(model),
+                "market": str(market),
+                "observations": int(len(group)),
+                "calibrated_observations": int(len(scored)),
+                "raw_brier_score": round(raw_brier, 6),
+                "calibrated_brier_score": round(cal_brier, 6),
+                "brier_improvement": round(raw_brier - cal_brier, 6),
+                "raw_log_loss": round(raw_log, 6),
+                "calibrated_log_loss": round(cal_log, 6),
+                "log_loss_improvement": round(raw_log - cal_log, 6),
+                "minimum_training_observations": minimum_training_observations,
+                "status": "WALK_FORWARD_EVALUATION_ONLY",
+                "parameter_fitting": False,
+            })
+        else:
+            summaries.append({
+                "period": str(group["period"].iloc[0]) if "period" in group else "full_game",
+                "model_version": str(model),
+                "market": str(market),
+                "observations": int(len(group)),
+                "calibrated_observations": 0,
+                "minimum_training_observations": minimum_training_observations,
+                "status": "INSUFFICIENT_PRIOR_HISTORY",
+                "parameter_fitting": False,
+            })
+    return (
+        pd.DataFrame(output, columns=detail_columns),
+        pd.DataFrame(summaries, columns=summary_columns),
+    )
