@@ -29,6 +29,8 @@ def fetch_event_summary(event_id: str) -> dict:
 
 
 def _score(value):
+    if isinstance(value, bool):
+        return None
     try:
         number = float(value)
     except (TypeError, ValueError, OverflowError):
@@ -56,11 +58,11 @@ def extract_first_half_scores(payload: dict) -> dict | None:
     competition = competitions[0]
     status_container = competition.get("status") or payload.get("status") or {}
     status = status_container.get("type") or status_container
-    if not status.get("completed"):
+    if status.get("completed") is not True:
         return None
 
     competitors = competition.get("competitors") or []
-    if len(competitors) < 2:
+    if len(competitors) != 2:
         return None
 
     result = {}
@@ -77,7 +79,10 @@ def extract_first_half_scores(payload: dict) -> dict | None:
             except (TypeError, ValueError, OverflowError):
                 period = None
             if period in (1, 2):
-                value = _score(segment.get("value", segment.get("displayValue")))
+                raw_score = segment.get("value")
+                if raw_score is None:
+                    raw_score = segment.get("displayValue")
+                value = _score(raw_score)
                 if value is None or period in periods:
                     return None
                 periods[period] = value
