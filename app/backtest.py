@@ -123,6 +123,9 @@ def evaluate_backtest(schedule_path: Path, projection_path: Path):
     joined = joined.dropna(
         subset=["home_score", "away_score", "projected_margin_home", "projected_total"]
     )
+    # A provider can label an unplayed/postponed game FINAL while leaving a 0-0
+    # placeholder. Zero-point finals are not valid NCAA basketball results.
+    joined = joined[(joined["home_score"] > 0) & (joined["away_score"] > 0)].copy()
     if "status" in joined:
         joined = joined[joined["status"].astype(str).str.lower().str.contains("final", na=False)]
     if joined.empty:
