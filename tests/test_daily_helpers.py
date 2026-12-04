@@ -4,7 +4,7 @@ import tempfile
 from pathlib import Path
 import pandas as pd
 from datetime import datetime, timezone
-from app.daily import merge_schedule_sources, merge_schedule_history, is_pregame_game, align_odds_rows_to_game, filter_split_rows_to_date, non_ncaa_d1_classification, enrich_schedule_context, load_player_stats_cache, add_odds_observation_timestamps, filter_cached_odds_to_slate, build_odds_matchup_summary, canonicalize_odds_rows_to_schedule
+from app.daily import merge_schedule_sources, merge_schedule_history, is_pregame_game, align_odds_rows_to_game, filter_split_rows_to_date, non_ncaa_d1_classification, enrich_schedule_context, load_player_stats_cache, add_odds_observation_timestamps, filter_cached_odds_to_slate, has_fresh_provider_quotes, build_odds_matchup_summary, canonicalize_odds_rows_to_schedule
 
 
 class DailyScheduleTests(unittest.TestCase):
@@ -103,6 +103,24 @@ class DailyScheduleTests(unittest.TestCase):
         self.assertEqual([row["game_id"] for row in selected], ["target-day"])
         self.assertIsNone(filter_cached_odds_to_slate({"rows": []}, __import__("datetime").date(2026, 12, 3)))
 
+
+    def test_secondary_odds_is_needed_when_primary_quotes_are_stale(self):
+        now = datetime(2026, 12, 4, 22, 0, tzinfo=timezone.utc)
+        stale = [{"captured_at": "2026-12-04T20:00:00Z"}]
+        self.assertFalse(has_fresh_provider_quotes(stale, now))
+        fresh = [{"captured_at": "2026-12-04T21:30:00Z"}]
+        self.assertTrue(has_fresh_provider_quotes(fresh, now))
+
+    def test_engine_observation_time_never_makes_quote_fresh(self):
+        now = datetime(2026, 12, 4, 22, 0, tzinfo=timezone.utc)
+        observed_only = [{
+            "captured_at": "",
+            "observed_at": "2026-12-04T21:59:00Z",
+        }]
+        self.assertFalse(has_fresh_provider_quotes(observed_only, now))
+        self.assertFalse(has_fresh_provider_quotes(
+            [{"captured_at": "2026-12-04T22:01:00Z"}], now
+        ))
 
     def test_market_quality_timestamp_fallback_preserves_provider_and_cache_times(self):
         rows = [
