@@ -24,6 +24,7 @@ from collectors.ncaa import fetch_day, normalize_scoreboard
 from collectors.espn_scoreboard import fetch_scoreboard, normalize_espn_scoreboard, is_complete_schedule_crosscheck
 from collectors.ncaa_season import fetch_season_results
 from collectors.market_history import append_and_compare
+from collectors.market_quality import build_market_quality
 from models.projection import build_team_lookup, project_game, project_game_v2, grade_market_rows, _norm_team
 from reports.render import render_report
 from .settle import settle_all, performance_summary
@@ -356,6 +357,21 @@ def filter_split_rows_to_date(rows, target_date, timezone_name="America/New_York
     return filtered
 
 
+def add_odds_observation_timestamps(rows, observed_at):
+    """Add engine-observation time only when provider and observation times are absent."""
+    prepared = []
+    for source in rows or []:
+        row = dict(source)
+        captured = row.get("captured_at")
+        observed = row.get("observed_at")
+        captured_missing = captured is None or pd.isna(captured) or not str(captured).strip()
+        observed_missing = observed is None or pd.isna(observed) or not str(observed).strip()
+        if captured_missing and observed_missing:
+            row["observed_at"] = observed_at
+        prepared.append(row)
+    return prepared
+
+
 def main():
     DATA.mkdir(parents=True, exist_ok=True)
     now = datetime.now(timezone.utc)
@@ -626,8 +642,10 @@ def main():
     target_slate_date = slate_date
     games = []
     odds_cache_path = DATA / "odds.csv"
+    odds_observed_at = now.isoformat()
     cached_odds = load_same_day_odds(odds_cache_path, now, max_age_hours=4)
     if cached_odds:
+        odds_observed_at = cached_odds["captured_at"]
         odds_rows = filter_odds_rows_to_date(cached_odds["rows"], target_slate_date)
         cached_frame = pd.DataFrame(odds_rows)
         games = cached_frame[["game_id", "date", "home_team", "away_team"]].drop_duplicates("game_id").to_dict("records") if not cached_frame.empty else []
@@ -655,6 +673,7 @@ def main():
         except Exception as exc:
             fallback = load_same_day_odds(odds_cache_path, now, max_age_hours=6)
             if fallback:
+                odds_observed_at = fallback["captured_at"]
                 odds_rows = filter_odds_rows_to_date(fallback["rows"], target_slate_date)
                 cached_frame = pd.DataFrame(odds_rows)
                 games = cached_frame[["game_id", "date", "home_team", "away_team"]].drop_duplicates("game_id").to_dict("records") if not cached_frame.empty else []
@@ -671,6 +690,15 @@ def main():
     # explicit odds_format column, so normalize them before EV calculations.
     for odds_row in odds_rows:
         odds_row.setdefault("odds_format", "decimal")
+    odds_rows = add_odds_observation_timestamps(odds_rows, odds_observed_at)
+    market_quality_rows = build_market_quality(odds_rows, now=now)
+    save_csv(REPORTS / "market_quality.csv", market_quality_rows)
+    status.append({
+        "feed": "Cross-book market quality diagnostics",
+        "status": "OK" if market_quality_rows else "NO_MARKET_ROWS",
+        "rows": len(market_quality_rows),
+        "detail": "Timestamp-aware per-book quote coverage, median/range, best observed price and raw price dispersion. Provider capture times are distinguished from engine observation times; stale/unknown quotes are not treated as current. Observed sample only, not market-wide consensus or sharp-money evidence.",
+    })
 
     playbook_key = os.getenv("PLAYBOOK_API_KEY", "")
     if playbook_key:
@@ -906,7 +934,7 @@ def main():
     legacy_summary = pd.read_csv(legacy_path).to_dict("records") if legacy_path.exists() else []
     save_csv(REPORTS / "performance.csv", performance)
     status.append({"feed":"Tracker settlement","status":"OK","rows":len(settled),"detail":"Only settled picks with verified final scores; B-tier remains 0u unless marked placed_by_user"})
-    render_report(REPORTS / "daily_report.md", games, odds_rows, projections, evaluations, split_rows, divergence, movement, status, performance, availability_rows, backtest_summary, legacy_summary, investigative_rows, decision_ledger)
+    render_report(REPORTS / "daily_report.md", games, odds_rows, projections, evaluations, split_rows, divergence, movement, status, performance, availability_rows, backtest_summary, legacy_summary, investigative_rows, decision_ledger, market_quality_rows)
     print(f"Settled picks this run: {len(settled)}")
     print(f"Generated report: {REPORTS / 'daily_report.md'}")
 
