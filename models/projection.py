@@ -147,7 +147,7 @@ TEAM_ALIASES = {
     "w michigan": "western michigan",
     "western mich": "western michigan",
     "ul monroe": "louisiana monroe",
-    "louisiana monroe": "ulm",
+    "louisiana monroe": "louisiana monroe",
     "sc st": "south carolina state",
     "sc st": "south carolina state",
     "uic": "illinois chicago",
