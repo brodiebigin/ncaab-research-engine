@@ -145,6 +145,38 @@ def update_projection_history(path: Path, projections: list[dict]) -> pd.DataFra
     return result
 
 
+def _paired_bootstrap_mean_ci(values, confidence=0.95, iterations=5000, seed=20261204):
+    """Deterministic percentile-bootstrap CI for a paired per-game error delta.
+
+    Positive values mean V2 has larger absolute error than V1. This is a
+    descriptive uncertainty interval, not a promotion test or a substitute
+    for a sufficiently large chronological out-of-sample sample.
+    """
+    import random
+
+    sample = [float(value) for value in values if pd.notna(value)]
+    n = len(sample)
+    if not n:
+        return {"games": 0, "mean": None, "ci_low": None, "ci_high": None}
+    mean = sum(sample) / n
+    if n == 1:
+        return {"games": 1, "mean": round(mean, 6), "ci_low": None, "ci_high": None}
+    rng = random.Random(seed)
+    estimates = []
+    for _ in range(max(100, int(iterations))):
+        estimates.append(sum(rng.choice(sample) for _ in range(n)) / n)
+    estimates.sort()
+    alpha = (1.0 - confidence) / 2.0
+    low_index = max(0, min(len(estimates) - 1, int(math.floor(alpha * len(estimates)))))
+    high_index = max(0, min(len(estimates) - 1, int(math.ceil((1.0 - alpha) * len(estimates))) - 1))
+    return {
+        "games": n,
+        "mean": round(mean, 6),
+        "ci_low": round(estimates[low_index], 6),
+        "ci_high": round(estimates[high_index], 6),
+    }
+
+
 def _directional_accuracy(predicted, actual):
     """Score predicted game-winner direction; ties and missing values are excluded."""
     frame = pd.DataFrame({
@@ -345,7 +377,21 @@ def evaluate_backtest(schedule_path: Path, projection_path: Path):
             summary["experimental_v2_model_versions"] = ";".join(sorted(version_metrics))
             summary["experimental_v2_version_metrics"] = str(version_metrics)
 
+            margin_delta_ci = _paired_bootstrap_mean_ci(
+                v2_rows["v2_margin_error_home"].abs() - v2_rows["margin_error_home"].abs()
+            )
+            total_delta_ci = _paired_bootstrap_mean_ci(
+                v2_rows["v2_total_error"].abs() - v2_rows["total_error"].abs(),
+                seed=20261205,
+            )
             summary.update({
+                "v2_vs_v1_margin_mae_delta_ci_games": margin_delta_ci["games"],
+                "v2_vs_v1_margin_mae_delta_ci95_low": margin_delta_ci["ci_low"],
+                "v2_vs_v1_margin_mae_delta_ci95_high": margin_delta_ci["ci_high"],
+                "v2_vs_v1_total_mae_delta_ci_games": total_delta_ci["games"],
+                "v2_vs_v1_total_mae_delta_ci95_low": total_delta_ci["ci_low"],
+                "v2_vs_v1_total_mae_delta_ci95_high": total_delta_ci["ci_high"],
+                "v2_vs_v1_uncertainty_method": "paired_game_bootstrap_percentile_95pct",
                 "experimental_v2_winner_correct": v2_direction["correct"],
                 "experimental_v2_winner_incorrect": v2_direction["incorrect"],
                 "experimental_v2_winner_games": v2_direction["games"],
