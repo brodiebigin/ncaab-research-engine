@@ -478,8 +478,8 @@ def evaluate_torvik_daily_archive_backtest(
         v1_winner = results["projected_margin_home"].apply(lambda value: 1 if value > 0 else -1 if value < 0 else 0)
         v2_winner = results["v2_projected_margin_home"].apply(lambda value: 1 if value > 0 else -1 if value < 0 else 0)
     else:
-        margin_delta = total_delta = pd.Series(dtype=float)
-        margin_ci = total_ci = {"ci_low": None, "ci_high": None}
+        margin_delta = total_delta = hca_neutral_total_delta = pd.Series(dtype=float)
+        margin_ci = total_ci = hca_neutral_total_ci = {"ci_low": None, "ci_high": None}
         v1_margin_error = v2_margin_error = v1_total_error = v2_total_error = pd.Series(dtype=float)
         actual_winner = v1_winner = v2_winner = pd.Series(dtype=float)
 
