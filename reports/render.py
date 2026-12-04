@@ -69,6 +69,10 @@ def render_report(path: Path, games, odds, projections, evaluations, splits, div
                 "result": row.get("result"), "leg_results": row.get("leg_results"),
                 "stake_units": row.get("stake_units"), "ticket_odds": row.get("ticket_odds"),
                 "ticket_price_text": row.get("ticket_price_text"), "profit_units": row.get("profit_units"),
+                "leg1_closing_line": row.get("leg1_closing_line"), "leg1_clv": row.get("leg1_clv"),
+                "leg1_clv_type": row.get("leg1_clv_type"),
+                "leg2_closing_line": row.get("leg2_closing_line"), "leg2_clv": row.get("leg2_clv"),
+                "leg2_clv_type": row.get("leg2_clv_type"),
             } for row in (user_tickets or [])[-20:]])
             if user_tickets else "No user-placed tickets have been recorded."
         ),
