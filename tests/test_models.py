@@ -1,5 +1,5 @@
 import unittest
-from models.projection import american_to_implied, ev_per_unit, decimal_to_implied, ev_per_unit_decimal, grade_market_rows, project_game, project_game_v2, build_team_lookup, build_factor_lookup, _norm_team
+from models.projection import american_to_implied, ev_per_unit, decimal_to_implied, ev_per_unit_decimal, grade_market_rows, project_game, project_game_v2, build_team_lookup, build_factor_lookup, filter_factor_rows_to_rated_teams, _norm_team
 
 class ModelTests(unittest.TestCase):
     def test_implied_probability(self):
@@ -328,6 +328,19 @@ class ModelTests(unittest.TestCase):
         self.assertIsNotNone(adjustment(valid, opponent))
         invalid = {**valid, "ftr": 30.0}
         self.assertIsNone(adjustment(invalid, opponent))
+
+
+    def test_espn_factor_rows_are_filtered_to_the_d1_ratings_universe(self):
+        rows = [
+            {"team": "Houston", "efg_pct": 55},
+            {"team": "Miami Hurricanes", "efg_pct": 54},
+            {"team": "Bethesda", "efg_pct": 40},
+        ]
+        rated = {"houston": {}, "miami fl": {}}
+        filtered = filter_factor_rows_to_rated_teams(rows, rated)
+        self.assertEqual([row["team"] for row in filtered], [
+            "Houston", "Miami Hurricanes"
+        ])
 
 if __name__ == "__main__":
     unittest.main()
