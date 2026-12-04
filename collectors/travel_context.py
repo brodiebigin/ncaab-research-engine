@@ -134,8 +134,11 @@ def load_census_places(session=requests):
 
 
 def build_team_home_venues(schedule):
-    """Map ESPN team id to its most frequently registered home venue and city/state."""
-    required = {"home_id", "home_venue_id", "venue_id", "venue_address_city", "venue_address_state"}
+    """Map ESPN team id to its registered home venue using home and away schedule rows."""
+    required = {
+        "home_id", "home_venue_id", "away_id", "away_venue_id",
+        "venue_id", "venue_address_city", "venue_address_state",
+    }
     if not required.issubset(schedule.columns):
         return {}
     venue_locations = {}
@@ -150,23 +153,36 @@ def build_team_home_venues(schedule):
             "city": city, "state": normalize_state(state),
         }
 
+    # ESPN publishes a registered home venue for both competitors. Use both
+    # sides so teams with a missing home_id/home_venue_id pairing on their own
+    # home-game rows can still be resolved from their away-side metadata.
+    pair_frames = []
+    for team_col, venue_col in (
+        ("home_id", "home_venue_id"),
+        ("away_id", "away_venue_id"),
+    ):
+        part = schedule[[team_col, venue_col]].dropna().copy()
+        part.columns = ["team_id", "home_venue_id"]
+        pair_frames.append(part)
+    pairs = pd.concat(pair_frames, ignore_index=True) if pair_frames else pd.DataFrame()
     team_home = {}
-    teams = schedule.dropna(subset=["home_id", "home_venue_id"])
-    for team_id, group in teams.groupby("home_id"):
-        counts = group["home_venue_id"].dropna().astype(str).value_counts()
+    if pairs.empty:
+        return team_home
+    for team_id, group in pairs.groupby("team_id"):
+        counts = group["home_venue_id"].astype(str).value_counts()
         if counts.empty:
             continue
-        raw_venue_id = counts.index[0]
         try:
-            venue_id = str(int(float(raw_venue_id)))
+            venue_id = str(int(float(counts.index[0])))
+            normalized_team_id = str(int(float(team_id)))
         except (TypeError, ValueError):
             continue
         location = venue_locations.get(venue_id)
         if location:
-            team_home[str(int(float(team_id)))] = {
+            team_home[normalized_team_id] = {
                 "home_venue_id": venue_id,
                 **location,
-                "source": "SPORTSDATAVERSE_MBB_SCHEDULE_HOME_VENUE_ID",
+                "source": "SPORTSDATAVERSE_MBB_SCHEDULE_HOME_AND_AWAY_VENUE_IDS",
             }
     return team_home
 
