@@ -34,6 +34,28 @@ class TorvikDailyArchiveTests(unittest.TestCase):
             self.assertEqual(len(saved), 1)
             self.assertEqual(float(saved.iloc[0]["adj_oe"]), 111.0)
 
+    def test_backtest_excludes_unknown_neutral_site_instead_of_assuming_home(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            schedule = root / "schedule.csv"
+            archive = root / "archive.csv"
+            pd.DataFrame([{
+                "game_id": "g1", "date": "12/04/2026", "home_team": "Home U",
+                "away_team": "Away U", "status": "final", "home_score": 80,
+                "away_score": 70, "neutral_site": "", "season": 2027,
+            }]).to_csv(schedule, index=False)
+            pd.DataFrame([
+                {"season": 2027, "date": "2026-12-03", "team": "Home U",
+                 "adj_oe": 115.0, "adj_de": 95.0, "adj_tempo": 70.0},
+                {"season": 2027, "date": "2026-12-03", "team": "Away U",
+                 "adj_oe": 100.0, "adj_de": 105.0, "adj_tempo": 68.0},
+            ]).to_csv(archive, index=False)
+            rows, summary = evaluate_torvik_daily_archive_backtest(schedule, archive)
+        self.assertTrue(rows.empty)
+        self.assertEqual(summary["games"], 0)
+        self.assertEqual(summary["unknown_neutral_site_excluded"], 1)
+
+
     def test_backtest_uses_only_prior_calendar_day_snapshot_and_scores_v1_v2(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -60,6 +82,10 @@ class TorvikDailyArchiveTests(unittest.TestCase):
             self.assertEqual(rows.iloc[0]["snapshot_date"], "2026-12-02")
             self.assertEqual(summary["snapshot_policy"], "prior_eastern_calendar_day_post_game_snapshot_only")
             self.assertFalse(summary["four_factor_adjustments_included"])
+            self.assertFalse(rows.iloc[0]["neutral_site"])
+            self.assertEqual(summary["neutral_site_status_required"], True)
+            self.assertEqual(summary["paired_uncertainty_method"], "paired_game_bootstrap_percentile_95pct")
+            self.assertIsNone(summary["v2_minus_v1_margin_mae_ci95_low"])
             self.assertAlmostEqual(summary["v2_interaction_margin_mae"], rows.iloc[0]["v2_margin_abs_error"])
 
 
