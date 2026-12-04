@@ -99,3 +99,5 @@ PR #109 added a provenance-bearing manual fallback for Tennessee State (ESPN tea
 The TSU coordinate is a curated third-party building point, not a measured arena entrance. The Hawaii fallback uses an official team venue/city record and Census geography. Both are descriptive only; no road/flight duration or model adjustment is enabled. A post-PR #110 production run must verify both origins and update D-I travel coverage.
 
 PR #110 fills two remaining D-I ID-only home venues without overriding usable schedule locations: Tennessee State's Gentry Complex (curated building point) and Hawaii's Bankoh Arena at Stan Sheriff Center (Honolulu Census city/county-subdivision point). Registered ESPN home venue IDs are preserved. Post-merge production validation is required to confirm both origin lookups.
+
+PR #110 is merged and its unit tests pass. The first post-merge production workflow was cancelled by concurrent-run handling, so Tennessee State and Hawaii origin coverage remains pending until a fresh daily run completes.
