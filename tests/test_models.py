@@ -285,3 +285,23 @@ class ModelTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+    def test_four_factor_lookup_rejects_alias_collisions_and_implausible_units(self):
+        import pandas as pd
+        with self.assertRaises(ValueError):
+            build_factor_lookup([
+                {"team": "Miami", "efg_pct": 50},
+                {"team": "Miami FL", "efg_pct": 51},
+            ])
+        adjustment = __import__("models.projection", fromlist=["_four_factor_efficiency_adjustment"])._four_factor_efficiency_adjustment
+        valid = {
+            "efg_pct": 52.0, "to_pct": 18.0, "or_pct": 30.0, "ftr": .30,
+        }
+        opponent = {
+            "efg_pct_def": 50.0, "to_pct_def": 18.0,
+            "dr_pct": 70.0, "ftr_def": .30,
+        }
+        self.assertIsNotNone(adjustment(valid, opponent))
+        invalid = {**valid, "ftr": 30.0}
+        self.assertIsNone(adjustment(invalid, opponent))
