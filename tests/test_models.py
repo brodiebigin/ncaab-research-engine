@@ -312,6 +312,8 @@ class ModelTests(unittest.TestCase):
 
     def test_espn_factor_rows_are_filtered_to_the_d1_ratings_universe(self):
         from models.projection import filter_factor_rows_to_rated_teams, _norm_team
+        self.assertEqual(_norm_team("ULM"), _norm_team("Louisiana Monroe"))
+        self.assertEqual(_norm_team("San José State"), _norm_team("San Jose St."))
         rated = {
             _norm_team("Michigan St."): {},
             _norm_team("Queens"): {},
