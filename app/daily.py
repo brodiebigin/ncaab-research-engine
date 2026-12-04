@@ -372,6 +372,14 @@ def add_odds_observation_timestamps(rows, observed_at):
     return prepared
 
 
+def filter_cached_odds_to_slate(cached, target_slate_date):
+    """Return cached rows only when the cache actually contains the requested Eastern slate date."""
+    if not cached:
+        return None
+    rows = filter_odds_rows_to_date(cached.get("rows", []), target_slate_date)
+    return rows if rows else None
+
+
 def main():
     DATA.mkdir(parents=True, exist_ok=True)
     now = datetime.now(timezone.utc)
@@ -644,9 +652,18 @@ def main():
     odds_cache_path = DATA / "odds.csv"
     odds_observed_at = now.isoformat()
     cached_odds = load_same_day_odds(odds_cache_path, now, max_age_hours=4)
+    cached_rows_for_slate = filter_cached_odds_to_slate(cached_odds, target_slate_date)
+    if cached_odds and cached_rows_for_slate is None:
+        status.append({
+            "feed": "HoopsAPI odds cache",
+            "status": "SLATE_DATE_MISMATCH",
+            "rows": 0,
+            "detail": f"Fresh cache contains no quotes for requested Eastern slate date {target_slate_date}; it will not suppress a date-correct live fetch.",
+        })
+        cached_odds = None
     if cached_odds:
         odds_observed_at = cached_odds.get("observed_at")
-        odds_rows = filter_odds_rows_to_date(cached_odds["rows"], target_slate_date)
+        odds_rows = cached_rows_for_slate
         cached_frame = pd.DataFrame(odds_rows)
         games = cached_frame[["game_id", "date", "home_team", "away_team"]].drop_duplicates("game_id").to_dict("records") if not cached_frame.empty else []
         movement = []
@@ -673,9 +690,10 @@ def main():
             })
         except Exception as exc:
             fallback = load_same_day_odds(odds_cache_path, now, max_age_hours=6)
-            if fallback:
+            fallback_rows_for_slate = filter_cached_odds_to_slate(fallback, target_slate_date)
+            if fallback and fallback_rows_for_slate is not None:
                 odds_observed_at = fallback.get("observed_at")
-                odds_rows = filter_odds_rows_to_date(fallback["rows"], target_slate_date)
+                odds_rows = fallback_rows_for_slate
                 cached_frame = pd.DataFrame(odds_rows)
                 games = cached_frame[["game_id", "date", "home_team", "away_team"]].drop_duplicates("game_id").to_dict("records") if not cached_frame.empty else []
                 movement = []
@@ -685,7 +703,8 @@ def main():
                 })
             else:
                 odds_rows = []
-                status.append({"feed":"HoopsAPI odds","status":"ERROR","rows":0,"detail":str(exc)[:220]})
+                fallback_note = "Fallback cache contained no rows for the requested slate date. " if fallback else ""
+                status.append({"feed":"HoopsAPI odds","status":"ERROR","rows":0,"detail":(fallback_note + str(exc))[:220]})
 
     # HoopsAPI prices are decimal. Older same-day CSV caches predate the
     # explicit odds_format column, so normalize them before EV calculations.
