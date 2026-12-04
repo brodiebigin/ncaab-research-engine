@@ -43,7 +43,7 @@ from .backtest import (
     build_backtest_diagnostics, build_backtest_outliers,
     append_model_market_history, build_model_comparison,
 )
-from .calibration import build_calibration_diagnostics
+from .calibration import build_calibration_diagnostics, build_walk_forward_calibration_evaluation
 from .clv import update_clv_all
 from .model_market_clv import build_model_market_clv
 from .feature_history import append_team_factor_snapshot
@@ -1858,6 +1858,35 @@ def main():
     calibration_summary.to_csv(
         REPORTS / "backtest_calibration_summary.csv", index=False
     )
+    walk_forward_calibration_detail, walk_forward_calibration_summary = (
+        build_walk_forward_calibration_evaluation(
+            pd.concat([probability_results, first_half_probability_results], ignore_index=True),
+            minimum_training_observations=100,
+        )
+    )
+    walk_forward_calibration_detail.to_csv(
+        REPORTS / "walk_forward_calibration_results.csv", index=False
+    )
+    walk_forward_calibration_summary.to_csv(
+        REPORTS / "walk_forward_calibration_summary.csv", index=False
+    )
+    walk_forward_status = (
+        "NO_SETTLED_PROBABILITIES" if walk_forward_calibration_summary.empty
+        else "WALK_FORWARD_EVALUATION_ONLY"
+        if walk_forward_calibration_summary["status"].eq("WALK_FORWARD_EVALUATION_ONLY").any()
+        else "INSUFFICIENT_PRIOR_HISTORY"
+    )
+    status.append({
+        "feed": "Chronological walk-forward calibration overlay evaluation",
+        "status": walk_forward_status,
+        "rows": int(walk_forward_calibration_summary["calibrated_observations"].sum())
+        if not walk_forward_calibration_summary.empty else 0,
+        "detail": (
+            "Each target date is calibrated only from strictly earlier settled dates in the same model/market group; "
+            "same-day observations are excluded from training. Minimum 100 prior observations and both outcome classes "
+            "are required. Overlay is evaluation-only and is never applied to live projections or official bets."
+        ),
+    })
     calibration_status = (
         "NO_SETTLED_PROBABILITIES" if calibration_summary.empty
         else "INSUFFICIENT_SAMPLE"
