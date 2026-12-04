@@ -42,6 +42,7 @@ collisions fail the replay rather than silently selecting a team.
 - No parameters are fit on the replay outcomes.
 - V1 and V2 do not use identical home-court treatment for totals. The report therefore includes an apples-to-apples control that subtracts V1's home-court offset from non-neutral totals before evaluating the V2 interaction effect.
 - A separate walk-forward HCA diagnostic estimates the prior-date median residual gap between non-neutral and neutral games, shrinks it toward zero using prior sample counts, caps it at +/-5 points, and applies it only to non-neutral games. Same-day outcomes never enter the adjustment; this experiment does not alter production V1 or V2.
+- A second evaluation-only overlay fits actual margin on projected margin using only prior Eastern dates, requires at least 100 prior games, blends the fitted line 50% toward the identity line, and caps each prediction adjustment at +/-5 points. It is reported separately for V1 and V2 and does not change production projections.
 - The output is an evaluation dataset, not a betting ROI or edge claim.
 - A sample below 100 games is labeled `INSUFFICIENT_SAMPLE`; even a larger
   sample is not a substitute for chronological multi-season validation.
