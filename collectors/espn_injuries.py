@@ -5,6 +5,8 @@ listed by this endpoint, not that every player is confirmed available.
 """
 from datetime import datetime, timezone
 
+from datetime import datetime, timezone
+
 from collectors.http import get_json
 
 URLS = (
@@ -44,6 +46,7 @@ def fetch_injuries():
     entries = payload.get("injuries") or []
     if not isinstance(entries, list):
         raise ValueError("ESPN injury endpoint returned an unexpected injuries field")
+    fetched_at = datetime.now(timezone.utc).isoformat()
     fetched_at = datetime.now(timezone.utc).isoformat()
     rows = []
     for item in entries:
