@@ -11,7 +11,7 @@ from app.ratings_history import evaluate_torvik_daily_archive_backtest
 class TorvikDailyArchiveTests(unittest.TestCase):
     def test_archive_validation_maps_source_columns_and_rejects_wrong_season(self):
         source = pd.DataFrame([
-            {"season": 2027, "date": "2026-12-02", "team": "Home U",
+            {"season": 2027, "date": "2026-12-03", "team": "Home U",
              "adj_oe": 112.0, "adj_de": 98.0, "adj_tempo": 70.0},
             {"season": 2026, "date": "2026-12-03", "team": "Old U",
              "adj_oe": 105.0, "adj_de": 101.0, "adj_tempo": 68.0},
@@ -45,14 +45,14 @@ class TorvikDailyArchiveTests(unittest.TestCase):
                 "away_score": 70, "neutral_site": False, "season": 2027,
             }]).to_csv(schedule, index=False)
             pd.DataFrame([
-                {"season": 2027, "date": "2026-12-03", "team": "Home U",
+                {"season": 2027, "date": "2026-12-02", "team": "Home U",
                  "adj_oe": 115.0, "adj_de": 95.0, "adj_tempo": 70.0},
                 {"season": 2027, "date": "2026-12-02", "team": "Away U",
                  "adj_oe": 100.0, "adj_de": 105.0, "adj_tempo": 68.0},
                 # Same-day ratings must never be selected.
-                {"season": 2027, "date": "2026-12-04", "team": "Home U",
+                {"season": 2027, "date": "2026-12-03", "team": "Home U",
                  "adj_oe": 140.0, "adj_de": 80.0, "adj_tempo": 75.0},
-                {"season": 2027, "date": "2026-12-04", "team": "Away U",
+                {"season": 2027, "date": "2026-12-03", "team": "Away U",
                  "adj_oe": 80.0, "adj_de": 120.0, "adj_tempo": 75.0},
             ]).to_csv(archive, index=False)
             rows, summary = evaluate_torvik_daily_archive_backtest(schedule, archive)
