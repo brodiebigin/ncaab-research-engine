@@ -533,9 +533,10 @@ def evaluate_torvik_daily_archive_backtest(
         "parameter_fitting": False,
     }
     if games == 0 and len(settled):
-        summary["status"] = (
-            "ARCHIVE_NOT_YET_COVERING_SETTLED_GAMES"
-            if before_archive_start == len(settled) and missing_snapshots == 0
-            else "WAITING_FOR_PRIOR_DAY_SNAPSHOTS"
-        )
+        if before_archive_start == len(settled) and missing_snapshots == 0:
+            summary["status"] = "ARCHIVE_NOT_YET_COVERING_SETTLED_GAMES"
+        elif unknown_neutral_site and missing_snapshots == 0:
+            summary["status"] = "WAITING_FOR_VENUE_METADATA"
+        else:
+            summary["status"] = "WAITING_FOR_PRIOR_DAY_SNAPSHOTS"
     return results if games else empty, summary
