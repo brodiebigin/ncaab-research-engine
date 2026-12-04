@@ -3,6 +3,7 @@ from datetime import date
 from unittest.mock import patch
 
 from collectors.the_odds_api import normalize_events, fetch_odds
+from models.projection import grade_market_rows
 
 
 class TheOddsApiNormalizerTests(unittest.TestCase):
@@ -79,6 +80,27 @@ class TheOddsApiNormalizerTests(unittest.TestCase):
         params = mock_get.call_args.kwargs["params"]
         self.assertEqual(params["commenceTimeFrom"], "2026-12-04T06:00:00+00:00")
         self.assertEqual(params["commenceTimeTo"], "2026-12-05T05:59:59.999999+00:00")
+
+    def test_normalized_quotes_flow_through_market_grader_as_american_odds(self):
+        projection = {
+            "projected_margin_home": 5.0,
+            "projected_total": 145.0,
+            "projected_home": 75.0,
+            "projected_away": 70.0,
+        }
+        rows = [
+            {"period": "ft", "market": "moneyline", "side": "home",
+             "odds": -120, "odds_format": "american"},
+            {"period": "ft", "market": "spread", "side": "home",
+             "line": -2.5, "line_convention": "selected_side",
+             "odds": -110, "odds_format": "american"},
+            {"period": "ft", "market": "total", "side": "over",
+             "line": 140.5, "odds": -105, "odds_format": "american"},
+        ]
+        graded = grade_market_rows(projection, rows)
+        self.assertEqual(len(graded), 3)
+        self.assertTrue(all(row["odds_format"] == "american" for row in graded))
+        self.assertTrue(all(row["model_probability"] > 0 for row in graded))
 
     def test_ignores_unrecognized_team_and_market_outcomes(self):
         events = [{
