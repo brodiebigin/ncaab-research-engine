@@ -246,8 +246,6 @@ class ModelTests(unittest.TestCase):
             with self.subTest(scoreboard_name=scoreboard_name):
                 self.assertEqual(_norm_team(scoreboard_name), _norm_team(ratings_name))
 
-if __name__ == "__main__":
-    unittest.main()
 
 
     def test_v2_uses_four_factors_and_reports_missing_data(self):
@@ -284,3 +282,6 @@ if __name__ == "__main__":
             _norm_team("Home U"): factors[_norm_team("Home U")]
         })
         self.assertEqual(partial["v2_four_factor_status"], "MISSING_TEAM_FACTORS")
+
+if __name__ == "__main__":
+    unittest.main()
