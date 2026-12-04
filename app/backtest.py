@@ -291,6 +291,7 @@ def evaluate_backtest(schedule_path: Path, projection_path: Path):
         column for column in joined.columns
         if column.startswith("v2model_") and column.endswith("_projected_margin_home")
     ]
+    latest_v2_versions = []
     for margin_column in version_margin_columns:
         prefix = margin_column[:-len("projected_margin_home")]
         total_column = prefix + "projected_total"
@@ -319,6 +320,12 @@ def evaluate_backtest(schedule_path: Path, projection_path: Path):
             else prefix.removeprefix("v2model_").rstrip("_")
         )
         slug = _v2_version_slug(version_label)
+        time_column = prefix + "projected_at_utc"
+        version_time = (
+            pd.to_datetime(version_rows[time_column], utc=True, errors="coerce").max()
+            if time_column in version_rows else pd.NaT
+        )
+        latest_v2_versions.append((version_time, version_label, len(version_rows)))
         direction = _directional_accuracy(
             version_rows[margin_column], version_rows["actual_margin_home"]
         )
@@ -359,6 +366,21 @@ def evaluate_backtest(schedule_path: Path, projection_path: Path):
             ),
             on="game_id", how="left",
         )
+    if latest_v2_versions:
+        latest_v2_versions.sort(
+            key=lambda item: item[0] if pd.notna(item[0]) else pd.Timestamp.min.tz_localize("UTC")
+        )
+        _, latest_label, latest_games = latest_v2_versions[-1]
+        summary["experimental_v2_latest_version"] = latest_label
+        summary["experimental_v2_latest_version_games"] = latest_games
+    elif "v2_model" in joined and joined["v2_model"].notna().any():
+        summary["experimental_v2_latest_version"] = str(joined["v2_model"].dropna().iloc[0])
+        summary["experimental_v2_latest_version_games"] = int(
+            joined.dropna(subset=["v2_projected_margin_home", "v2_projected_total"]).shape[0]
+        )
+    elif "experimental_v2_games" in summary:
+        summary["experimental_v2_latest_version"] = "legacy_unversioned_v2"
+        summary["experimental_v2_latest_version_games"] = summary["experimental_v2_games"]
     return joined, summary
 
 def _tip_time_bucket(value) -> str:
