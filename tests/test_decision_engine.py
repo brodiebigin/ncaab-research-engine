@@ -121,6 +121,30 @@ class DecisionEngineTests(unittest.TestCase):
         self.assertIn("No game-specific investigative dossier matched", rows[0]["decision_blockers"])
         self.assertIn("No eligible pregame projection", rows[0]["decision_blockers"])
 
+    def test_alert_without_exact_player_profile_adds_role_impact_blocker(self):
+        rows = build_decision_ledger(
+            [{
+                "game_id": "g-alert", "model_version": "original_baseline_v1",
+                "home_team": "Home U", "away_team": "Away U",
+                "expected_value_per_unit": 0.05,
+                "captured_at": "2026-12-03T18:00:00+00:00",
+            }],
+            [{
+                "game_id": "g-alert", "home_team": "Home U", "away_team": "Away U",
+                "qualitative_research_status": "PARTIAL_EVIDENCE_ONLY",
+                "availability_alert_count": 1, "availability_alert_player_profile_matches": 0,
+                "four_factors_source": "Bart Torvik public season Four Factors CSV",
+                "four_factors_interpretation": "DESCRIPTIVE_TEAM_SEASON_PROFILE_NOT_MATCHUP_ADJUSTMENT",
+                "venue_metadata_source": "ESPN",
+                "travel_assessment": "UNKNOWN_NO_VERIFIED_TEAM_AND_VENUE_COORDINATES",
+            }],
+            [{"game_id": "g-alert", "home_team": "Home U", "away_team": "Away U",
+              "pregame_eligible": True}],
+            "2026-12-03T18:10:00+00:00",
+        )
+        self.assertIn("no exact player-season profile match", rows[0]["decision_blockers"])
+        self.assertEqual(rows[0]["availability_alert_player_profile_matches"], 0)
+
     def test_negative_ev_is_pass_and_missing_timestamp_is_unknown(self):
         rows = build_decision_ledger(
             [{"game_id": "g3", "model_version": "original_baseline_v1",
