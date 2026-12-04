@@ -96,6 +96,23 @@ class ESPNFirstHalfTests(unittest.TestCase):
         self.assertEqual(len(rows), 1)
         self.assertEqual(rows[0]["event_id"], "401234568")
 
+
+    def test_rejects_boolean_scores_and_non_boolean_completed_status(self):
+        payload = summary()
+        payload["header"]["competitions"][0]["competitors"][0]["linescores"][0]["value"] = True
+        self.assertIsNone(extract_first_half_scores(payload))
+        payload = summary()
+        payload["header"]["competitions"][0]["status"]["type"]["completed"] = "false"
+        self.assertIsNone(extract_first_half_scores(payload))
+
+    def test_uses_display_value_when_numeric_value_is_missing(self):
+        payload = summary()
+        line = payload["header"]["competitions"][0]["competitors"][0]["linescores"][0]
+        line["value"] = None
+        line["displayValue"] = "35"
+        result = extract_first_half_scores(payload)
+        self.assertEqual(result["home_first_half_score"], 77)
+
     def test_rejects_live_event(self):
         self.assertIsNone(extract_first_half_scores(summary(completed=False)))
 
