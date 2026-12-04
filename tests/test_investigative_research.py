@@ -1,0 +1,50 @@
+import unittest
+
+from collectors.investigative_research import build_investigative_research, _tip_bucket
+
+
+class InvestigativeResearchTests(unittest.TestCase):
+    def test_tip_time_buckets(self):
+        self.assertEqual(_tip_bucket("11:00 AM ET"), "MORNING")
+        self.assertEqual(_tip_bucket("2:30 PM ET"), "AFTERNOON")
+        self.assertEqual(_tip_bucket("8:00 PM ET"), "EVENING")
+        self.assertEqual(_tip_bucket("unknown"), "UNKNOWN")
+
+    def test_uses_only_prior_completed_games_and_keeps_missing_factors_unknown(self):
+        game = {
+            "game_id": "today", "date": "12/03/2026", "tip_time": "8:00 PM ET",
+            "home_team": "Home U", "away_team": "Away U", "venue": "Arena",
+        }
+        history = [
+            {"game_id": "old", "date": "12/01/2026", "tip_time": "8:00 PM ET",
+             "home_team": "Home U", "away_team": "Other U", "home_score": 80,
+             "away_score": 70, "status": "STATUS_FINAL"},
+            {"game_id": "future", "date": "12/04/2026", "tip_time": "8:00 PM ET",
+             "home_team": "Home U", "away_team": "Other U", "home_score": 60,
+             "away_score": 90, "status": "STATUS_FINAL"},
+            {"game_id": "live", "date": "12/02/2026", "tip_time": "8:00 PM ET",
+             "home_team": "Home U", "away_team": "Other U", "home_score": 40,
+             "away_score": 30, "status": "STATUS_IN_PROGRESS"},
+        ]
+        rows = build_investigative_research([game], history, [], {})
+        self.assertEqual(len(rows), 1)
+        row = rows[0]
+        self.assertEqual(row["home_rest_days_from_archive"], 2)
+        self.assertEqual(row["home_tip_bucket_record"], "1-0")
+        self.assertEqual(row["home_tip_bucket_sample"], 1)
+        self.assertEqual(row["travel_assessment"], "UNKNOWN_NO_VERIFIED_TEAM_AND_VENUE_COORDINATES")
+        self.assertIn("NOT_YET_BUILT", row["comparable_matchups"])
+        self.assertEqual(row["availability_alert_count"], 0)
+
+    def test_matches_team_availability_alerts(self):
+        game = {"date": "12/03/2026", "tip_time": "7:00 PM ET",
+                "home_team": "Home U", "away_team": "Away U"}
+        alerts = [{"team": "Home U", "player": "Player X", "status": "Questionable",
+                   "source": "ESPN"}]
+        row = build_investigative_research([game], [], alerts, {})[0]
+        self.assertEqual(row["availability_alert_count"], 1)
+        self.assertIn("Player X", row["availability_alerts"])
+
+
+if __name__ == "__main__":
+    unittest.main()
