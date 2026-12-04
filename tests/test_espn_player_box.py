@@ -130,6 +130,14 @@ class ESPNPlayerBoxTests(unittest.TestCase):
         fallback["team_turnovers"] = 2
         fallback_clean = validate_team_box(fallback, 2027, minimum_rows=1, minimum_teams=1)
         self.assertAlmostEqual(fallback_clean.iloc[0]["team_uses"], 48.8, places=2)
+        player_rows = validate_player_box(
+            small_box(), 2027, minimum_rows=1, minimum_players=5, minimum_teams=1
+        )
+        partial_team_box = validate_team_box(
+            small_team_box().iloc[[0]], 2027, minimum_rows=1, minimum_teams=1
+        )
+        with self.assertRaisesRegex(ValueError, "coverage below 95 percent"):
+            build_player_profiles(player_rows, partial_team_box)
 
     def test_fetches_fresh_parquet_asset_and_records_license_and_source_time(self):
         frame = large_box()
@@ -166,6 +174,7 @@ class ESPNPlayerBoxTests(unittest.TestCase):
         self.assertEqual(meta["license"], LICENSE)
         self.assertEqual(meta["source_rows"], 500)
         self.assertEqual(meta["team_box_source_rows"], 100)
+        self.assertEqual(meta["team_box_match_rate"], 1.0)
         self.assertEqual(meta["profile_rows"], 500)
         self.assertEqual(meta["source_updated_at_utc"], "2026-12-03T08:46:02+00:00")
 
