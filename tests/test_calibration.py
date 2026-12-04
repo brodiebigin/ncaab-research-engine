@@ -22,7 +22,8 @@ class CalibrationDiagnosticsTests(unittest.TestCase):
         self.assertEqual(int(bins.iloc[-1]["bin_index"]), 4)
         self.assertEqual(bins.iloc[-1]["bin_upper"], 1.0)
         self.assertEqual(summary.iloc[0]["status"], "INSUFFICIENT_SAMPLE")
-        self.assertFalse(bool(summary.iloc[0]["parameter_fitting"]))
+        self.assertTrue(bool(summary.iloc[0]["training_fit_performed"]))
+        self.assertFalse(bool(summary.iloc[0]["production_map_applied"]))
         self.assertEqual(int(summary.iloc[0]["wins"]), 2)
         self.assertEqual(int(summary.iloc[0]["losses"]), 1)
         self.assertGreaterEqual(float(summary.iloc[0]["brier_score"]), 0.0)
@@ -92,6 +93,8 @@ class CalibrationDiagnosticsTests(unittest.TestCase):
         self.assertTrue(detail.empty)
         self.assertEqual(summary.iloc[0]["status"], "INSUFFICIENT_PRIOR_HISTORY")
         self.assertEqual(int(summary.iloc[0]["calibrated_observations"]), 0)
+        self.assertFalse(bool(summary.iloc[0]["training_fit_performed"]))
+        self.assertFalse(bool(summary.iloc[0]["production_map_applied"]))
 
 
     def test_walk_forward_keeps_full_game_and_first_half_separate(self):
