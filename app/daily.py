@@ -851,7 +851,7 @@ def main():
             odds_status = "OK" if odds_rows else ("MISSING KEY" if not hoops_key else "EMPTY_FOR_TARGET_DATE" if raw_games else "EMPTY")
             status.append({
                 "feed":"HoopsAPI odds", "status":odds_status, "rows":len(odds_rows),
-                "detail":f"Fetched {len(raw_games)} provider games; retained {len(games)} for Eastern slate date {target_slate_date}. Same-day caching protects the free-tier 10-requests/day limit.",
+                "detail":f"Fetched {len(raw_games)} provider event objects; retained {len(games)} provider event IDs for Eastern slate date {target_slate_date}. Same-day caching protects the free-tier 10-requests/day limit.",
             })
         except Exception as exc:
             fallback = load_same_day_odds(odds_cache_path, now, max_age_hours=6)
