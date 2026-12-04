@@ -96,7 +96,7 @@ game_id,date,tip_time,home_team,away_team,venue,neutral_site,status,home_score,a
 6649129,12/03/2026,10:00 PM ET,Cal St. Fullerton,Sacramento St.,,,final,94,84,NCAA.com scoreboard via ncaa-api.henrygd.me,
 6651754,12/03/2026,10:00 PM ET,CSUN,Cal Poly,,,final,96,92,NCAA.com scoreboard via ncaa-api.henrygd.me,
 6653424,12/03/2026,10:00 PM ET,Long Beach St.,Utah Valley,,,final,80,68,NCAA.com scoreboard via ncaa-api.henrygd.me,
-6654401,12/03/2026,10:00 PM ET,UC Irvine,UC Riverside,,,final,0,0,NCAA.com scoreboard via ncaa-api.henrygd.me,
+6654401,12/03/2026,10:00 PM ET,UC Irvine,UC Riverside,,,RESULT_UNVERIFIED_SCORE,0,0,NCAA.com scoreboard via ncaa-api.henrygd.me,
 6655015,12/03/2026,10:00 PM ET,Portland St.,Eastern Wash.,,,final,86,71,NCAA.com scoreboard via ncaa-api.henrygd.me,
 6648948,12/03/2026,10:30 PM ET,UC San Diego,California Baptist,,,final,77,83,NCAA.com scoreboard via ncaa-api.henrygd.me,
 6651023,11/01/2026,9:30 AM ET,Villanova,Notre Dame,,,final,72,74,NCAA.com scoreboard via ncaa-api.henrygd.me,

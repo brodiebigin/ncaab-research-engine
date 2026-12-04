@@ -1,6 +1,6 @@
 {
   "season": 2027,
-  "fetched_at_utc": "2026-12-04T05:53:35.074509+00:00",
+  "fetched_at_utc": "2026-12-04T05:54:55.849672+00:00",
   "source_updated_at_utc": "2026-12-03T08:46:02+00:00",
   "source_url": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_mens_college_basketball_player_boxscores/player_box_2027.parquet",
   "team_box_source_url": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_mens_college_basketball_team_boxscores/team_box_2027.parquet",
@@ -25,8 +25,8 @@
   "team_box_asset_updated_at_utc": "2026-12-03T08:46:02+00:00",
   "team_box_source_rows": 3418,
   "team_box_match_rate": 0.9994,
-  "player_box_freshness_age_hours": 21.11,
-  "team_box_freshness_age_hours": 21.13,
-  "freshness_age_hours": 21.13,
+  "player_box_freshness_age_hours": 21.14,
+  "team_box_freshness_age_hours": 21.15,
+  "freshness_age_hours": 21.15,
   "profile_interpretation": "SEASON_ROLE_CONTEXT_ONLY_NOT_EXPECTED_MINUTES_OR_INJURY_IMPACT"
 }
