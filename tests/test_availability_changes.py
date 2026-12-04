@@ -43,6 +43,7 @@ class AvailabilityChangesTests(unittest.TestCase):
         self.assertEqual(rows[0]["player"], "Lathan Sommerville")
         self.assertEqual(rows[0]["team"], "Washington")
         self.assertEqual(rows[0]["status"], "Questionable → Available")
+        self.assertEqual(rows[0]["source_game_date"], "2026-12-03")
         self.assertEqual(rows[0]["source_class"], "conference_report_change_unverified")
         self.assertFalse(rows[0]["model_adjustment_applied"])
 
