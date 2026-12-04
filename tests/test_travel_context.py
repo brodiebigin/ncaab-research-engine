@@ -29,6 +29,7 @@ def census_fixture():
         "NC\tHome City city\t100000\t35.0\t-78.0\n"
         "TX\tAway City city\t200000\t32.0\t-97.0\n"
         "TN\tNeutral City city\t150000\t36.0\t-86.0\n"
+        "HI\tHonolulu CCD\t250000\t21.3\t-157.8\n"
     )
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, "w") as archive:
@@ -345,6 +346,75 @@ class TravelContextTests(unittest.TestCase):
             lookup["automatic-wins"]["home_origin_geo_source"],
             "US_CENSUS_2024_GAZETTEER_CITY_INTERNAL_POINT",
         )
+
+
+    def test_city_state_only_manual_override_uses_census_geocoder(self):
+        schedule = pd.DataFrame([
+            {
+                "home_id": 62, "home_venue_id": 540, "venue_id": 540,
+                "venue_address_city": None, "venue_address_state": None,
+                "away_id": 20, "away_venue_id": 202,
+            },
+            {
+                "home_id": 20, "home_venue_id": 202, "venue_id": 202,
+                "venue_address_city": "Away City", "venue_address_state": "TX",
+                "away_id": 62, "away_venue_id": 540,
+            },
+        ])
+        game = {
+            "game_id": "hawaii-origin", "date": "12/04/2026", "tip_time": "7:00 PM ET",
+            "home_team_espn_id": "62", "away_team_espn_id": "20",
+            "venue_city": "Neutral City", "venue_state": "TN", "neutral_site": True,
+        }
+        manual = {
+            "62": {
+                "home_venue_id": "540", "home_venue_name": "Bankoh Arena at Stan Sheriff Center",
+                "city": "Honolulu", "state": "HI", "latitude": None, "longitude": None,
+                "source": "MANUAL_CURATED_TEAM_HOME_VENUE_CITY_STATE",
+                "geo_note": "Official UH Athletics source",
+            }
+        }
+        lookup, _ = build_travel_context(
+            [game], schedule, census_fixture(), FakeTimezoneFinder(),
+            team_home_overrides=manual,
+        )
+        row = lookup["hawaii-origin"]
+        self.assertEqual(row["home_origin_venue_id"], "540")
+        self.assertEqual(row["home_origin_city"], "Honolulu")
+        self.assertEqual(row["home_origin_venue_name"], "Bankoh Arena at Stan Sheriff Center")
+        self.assertEqual(row["home_origin_geo_source"], "US_CENSUS_2024_GAZETTEER_COUNTY_SUBDIVISION_INTERNAL_POINT")
+        self.assertEqual(row["home_origin_geo_note"], "Official UH Athletics source")
+        self.assertGreater(row["home_travel_distance_km"], 0)
+
+    def test_manual_point_fills_unlocated_schedule_venue_without_replacing_id(self):
+        schedule = schedule_fixture()
+        schedule.loc[len(schedule)] = {
+            "home_id": 2634, "home_venue_id": 2113, "venue_id": 2113,
+            "venue_address_city": None, "venue_address_state": None,
+            "away_id": 20, "away_venue_id": 202,
+        }
+        game = {
+            "game_id": "tsu-origin", "date": "12/04/2026", "tip_time": "7:00 PM ET",
+            "home_team_espn_id": "2634", "away_team_espn_id": "20",
+            "venue_city": "Neutral City", "venue_state": "TN", "neutral_site": True,
+        }
+        manual = {
+            "2634": {
+                "home_venue_id": "2113", "home_venue_name": "Gentry Complex",
+                "city": "Nashville", "state": "TN", "latitude": 36.1691,
+                "longitude": -86.8294, "source": "MANUAL_CURATED_TEAM_HOME_VENUE_POINT",
+                "geo_note": "Official TSU map and curated venue point",
+            }
+        }
+        lookup, _ = build_travel_context(
+            [game], schedule, census_fixture(), FakeTimezoneFinder(),
+            team_home_overrides=manual,
+        )
+        row = lookup["tsu-origin"]
+        self.assertEqual(row["home_origin_venue_id"], "2113")
+        self.assertEqual(row["home_origin_venue_name"], "Gentry Complex")
+        self.assertEqual(row["home_origin_geo_source"], "MANUAL_CURATED_TEAM_HOME_VENUE_POINT")
+        self.assertGreater(row["home_travel_distance_km"], 0)
 
     def test_neutral_site_reports_both_distances_and_body_clock_shift(self):
         game = {
