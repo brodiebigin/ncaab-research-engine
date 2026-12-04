@@ -78,7 +78,14 @@ def build_market_quality(rows, now=None, stale_after_minutes=45):
         key = tuple(str(row.get(k) or "").strip().lower() for k in GROUP_KEYS)
         if not all(key):
             continue
-        row["_captured_dt"] = _parse_time(row.get("captured_at") or row.get("observed_at"))
+        provider_time = _parse_time(row.get("captured_at"))
+        observed_time = _parse_time(row.get("observed_at"))
+        row["_captured_dt"] = provider_time or observed_time
+        row["_timestamp_basis"] = (
+            "PROVIDER_CAPTURE_TIMESTAMP" if provider_time is not None
+            else "ENGINE_OBSERVATION_TIMESTAMP" if observed_time is not None
+            else "UNKNOWN_TIMESTAMP"
+        )
         grouped.setdefault(key, []).append(row)
 
     output = []
@@ -154,7 +161,9 @@ def build_market_quality(rows, now=None, stale_after_minutes=45):
                 "line": line,
                 "odds": quote.get("odds"),
                 "odds_format": quote.get("odds_format", "american"),
-                "captured_at": quote.get("captured_at") or quote.get("observed_at"),
+                "captured_at": quote.get("captured_at"),
+                "quote_timestamp_utc": captured.isoformat() if captured is not None else None,
+                "quote_timestamp_basis": quote["_timestamp_basis"],
                 "quote_age_minutes": round(age, 1) if age is not None else None,
                 "book_count": len(fresh_quotes),
                 "observed_book_count": len(quotes),
