@@ -298,10 +298,10 @@ def evaluate_ratings_history_backtest(
 def evaluate_torvik_daily_archive_backtest(
     schedule_path: Path, archive_path: Path
 ) -> tuple[pd.DataFrame, dict]:
-    """Replay V1 and interaction-only V2 from morning ratings dated the prior day.
+    """Replay V1 and interaction-only V2 from the prior day's post-game ratings snapshot.
 
     The source archive is date-keyed rather than timestamp-keyed. Its published
-    contract describes each row as the morning rating for that date. We therefore
+    contract describes each row as ratings after that date's games. We therefore
     use only the prior Eastern calendar day's snapshot for a game and never
     manufacture a capture timestamp. Four-Factor adjustments are unavailable in
     this archive and are not included in this comparison.
@@ -435,7 +435,7 @@ def evaluate_torvik_daily_archive_backtest(
         "v2_minus_v1_total_mae": round(float(results["v2_total_abs_error"].mean() - results["total_abs_error"].mean()), 3) if games else None,
         "v2_margin_better_games": int((results["v2_margin_abs_error"] < results["margin_abs_error"]).sum()) if games else 0,
         "v2_total_better_games": int((results["v2_total_abs_error"] < results["total_abs_error"]).sum()) if games else 0,
-        "snapshot_policy": "prior_eastern_calendar_day_morning_only",
+        "snapshot_policy": "prior_eastern_calendar_day_post_game_snapshot_only",
         "four_factor_adjustments_included": False,
         "parameter_fitting": False,
     }
