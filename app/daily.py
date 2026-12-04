@@ -29,6 +29,7 @@ from collectors.playbook import (
 )
 from collectors.ncaa import fetch_day, normalize_scoreboard
 from collectors.espn_scoreboard import fetch_scoreboard, normalize_espn_scoreboard, is_complete_schedule_crosscheck
+from collectors.espn_schedule_history import fetch_historical_espn_schedule, enrich_schedule_with_espn_venue
 from collectors.espn_first_half import extract_first_half_scores_from_scoreboard, append_first_half_results
 from collectors.ncaa_season import fetch_season_results
 from collectors.market_history import append_and_compare
@@ -1070,6 +1071,45 @@ def main():
         })
 
     combined = merge_schedule_history(prior_history, historical_rows, schedule_rows, season_history_rows)
+    # NCAA's historical scoreboard does not reliably include venue or neutral
+    # site. Backfill ESPN metadata by Eastern date + unordered team pair; never
+    # coerce unknown neutral-site status to a home game in historical replay.
+    try:
+        espn_history_rows, espn_history_fetch_summary = fetch_historical_espn_schedule(
+            combined, DATA / "espn_schedule_history.csv", now=now,
+        )
+        combined, espn_venue_summary = enrich_schedule_with_espn_venue(
+            combined, espn_history_rows
+        )
+        venue_status = (
+            "OK" if espn_venue_summary["neutral_site_unknown"] == 0
+            else "PARTIAL" if espn_venue_summary["espn_match_games"] else "UNAVAILABLE"
+        )
+        status.append({
+            "feed": "Historical ESPN venue and neutral-site archive",
+            "status": venue_status,
+            "rows": espn_venue_summary["espn_match_games"],
+            "detail": (
+                f"Historical games: {espn_venue_summary['games']}; ESPN matchup joins: "
+                f"{espn_venue_summary['espn_match_games']}; neutral=true: "
+                f"{espn_venue_summary['neutral_site_true']}; neutral=false: "
+                f"{espn_venue_summary['neutral_site_false']}; unknown: "
+                f"{espn_venue_summary['neutral_site_unknown']}; dates covered: "
+                f"{espn_history_fetch_summary['covered_dates']}/"
+                f"{espn_history_fetch_summary['expected_dates']}; fetch errors: "
+                f"{espn_history_fetch_summary['fetch_errors']}. Unknown values remain unknown."
+            ),
+        })
+        save_csv(REPORTS / "espn_schedule_history_summary.csv", [{
+            **espn_history_fetch_summary, **espn_venue_summary,
+        }])
+    except Exception as venue_exc:
+        status.append({
+            "feed": "Historical ESPN venue and neutral-site archive",
+            "status": "ERROR",
+            "rows": 0,
+            "detail": f"Historical venue metadata unavailable; unknown neutral status will be excluded: {str(venue_exc)[:180]}",
+        })
     history_df = pd.DataFrame(combined)
     if not history_df.empty and "game_id" in history_df:
         history_df.to_csv(history_path, index=False)
