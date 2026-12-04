@@ -150,8 +150,8 @@ class TravelContextTests(unittest.TestCase):
 
     def test_census_places_survive_optional_county_subdivision_outage(self):
         place_payload = (
-            "USPS\\tNAME\\tALAND\\tINTPTLAT\\tINTPTLONG\\n"
-            "NC\\tHome City city\\t100000\\t35.0\\t-78.0\\n"
+            "USPS\tNAME\tALAND\tINTPTLAT\tINTPTLONG\n"
+            "NC\tHome City city\t100000\t35.0\t-78.0\n"
         )
         places = load_census_places(FailingSubdivisionSession(
             census_zip("2024_Gaz_place_national.txt", place_payload), b""
