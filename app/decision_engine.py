@@ -186,6 +186,7 @@ def build_decision_ledger(evaluations, research_rows, projections, as_of_utc=Non
         soft_gap_markers = (
             "Player availability", "No matched alert", "not proof of full player availability",
             "Venue and local tip-time", "Travel route/time-zone", "Investigative dossier",
+            "No game-specific investigative dossier", "Source-backed tactical/coaching review",
             "Four Factors profile unavailable", "exact player-season profile match",
             "stale cache; refresh before relying on role context",
             "Fewer than two fresh books", "Wide price dispersion",
