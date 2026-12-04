@@ -111,6 +111,9 @@ TEAM_ALIASES = {
     "central ark": "central arkansas",
     "ohio st": "ohio state",
     "miami": "miami fl",
+    "miami hurricanes": "miami fl",
+    "miami redhawks": "miami ohio",
+    "miami oh": "miami ohio",
     "usc": "southern california",
     "army": "army west point",
     "w carolina": "western carolina",
@@ -292,6 +295,13 @@ def _four_factor_efficiency_adjustment(offense: dict, opponent: dict):
         + 0.35 * (expected_or - 30.0)
         + 35.0 * (expected_ftr - 0.30)
     )
+    # Raw team-box factors are noisy early in the season. Shrink the matchup
+    # signal toward zero using the smaller sample of the two opponents.
+    own_games = _factor_value(offense, "games_played")
+    opponent_games = _factor_value(opponent, "games_played")
+    if own_games is not None and opponent_games is not None:
+        paired_games = max(0.0, min(own_games, opponent_games))
+        adjustment *= paired_games / (paired_games + 3.0)
     return max(-4.0, min(4.0, adjustment))
 
 
@@ -318,7 +328,9 @@ def project_game_v2(
     a_eff = (a_o + h_d) / 2.0 + 0.15 * ((a_o - 100.0) * (h_d - 100.0) / 100.0)
 
     factor_status = "UNAVAILABLE"
+    factor_source = "NONE"
     h_factor_adj = a_factor_adj = 0.0
+    h_factor_games = a_factor_games = None
     if factor_lookup:
         hf = factor_lookup.get(_norm_team(home))
         af = factor_lookup.get(_norm_team(away))
@@ -327,7 +339,17 @@ def project_game_v2(
             a_adj = _four_factor_efficiency_adjustment(af, hf)
             if h_adj is not None and a_adj is not None:
                 h_factor_adj, a_factor_adj = h_adj, a_adj
+                h_factor_games = _factor_value(hf, "games_played")
+                a_factor_games = _factor_value(af, "games_played")
                 factor_status = "APPLIED"
+                home_source = str(hf.get("source", "BART_TORVIK")).upper()
+                away_source = str(af.get("source", "BART_TORVIK")).upper()
+                if "ESPN" in home_source and "ESPN" in away_source:
+                    factor_source = "ESPN"
+                elif "TORVIK" in home_source and "TORVIK" in away_source:
+                    factor_source = "TORVIK"
+                else:
+                    factor_source = "MIXED"
             else:
                 factor_status = "INCOMPLETE_TEAM_FACTORS"
         else:
@@ -347,7 +369,13 @@ def project_game_v2(
         "v2_home_four_factor_adjustment_per100": round(h_factor_adj, 4),
         "v2_away_four_factor_adjustment_per100": round(a_factor_adj, 4),
         "v2_four_factor_status": factor_status,
-        "v2_model": ("v2_four_factor_matchup_prior_v1" if factor_status == "APPLIED" else "v2_interaction_fallback_v1"),
+        "v2_four_factor_source": factor_source,
+        "v2_home_factor_games": h_factor_games,
+        "v2_away_factor_games": a_factor_games,
+        "v2_model": (
+            f"v2_four_factor_matchup_prior_v1_{factor_source.lower()}"
+            if factor_status == "APPLIED" else "v2_interaction_fallback_v1"
+        ),
     }
 
 def normal_cdf(x: float, mean: float, sd: float) -> float:

@@ -14,7 +14,7 @@ from .config import DATA, REPORTS, TRACKER
 from collectors.torvik import fetch_ratings, validate_ratings
 from collectors.torvik_factors import fetch_team_factors, validate_team_factors
 from collectors.torvik_players import fetch_player_stats, validate_player_stats
-from collectors.espn_player_box import fetch_player_profiles as fetch_espn_player_profiles, load_profile_cache as load_espn_profile_cache
+from collectors.espn_player_box import fetch_player_profiles as fetch_espn_player_profiles, fetch_team_four_factors as fetch_espn_team_four_factors, load_profile_cache as load_espn_profile_cache
 from collectors.espn_injuries import fetch_injuries
 from collectors.availability_changes import fetch_availability_changes
 from collectors.investigative_research import build_investigative_research
@@ -583,6 +583,30 @@ def main():
         else:
             team_factors = pd.DataFrame()
             factors_status = "ERROR"
+    if team_factors.empty or factors_status == "STALE_CACHE":
+        try:
+            espn_team_factors, espn_factors_meta = fetch_espn_team_four_factors(
+                season, now=now, max_age_hours=48.0, minimum_games=2
+            )
+            espn_team_factors = validate_team_factors(
+                espn_team_factors, minimum_rows=250
+            )
+            team_factors = espn_team_factors
+            factors_fetched_at = now.isoformat()
+            factors_status = "ESPN_TEAM_BOX_FALLBACK"
+            factors_detail += (
+                f"; using ESPN/SportsDataverse team-game box-score Four Factors, "
+                f"source asset age {espn_factors_meta['freshness_age_hours']:.1f}h, "
+                f"{espn_factors_meta['paired_team_games']} paired games, "
+                f"minimum {espn_factors_meta['minimum_games']} games/team; "
+                "early-season effects are shrunk by sample size."
+            )
+            save_csv(DATA / "espn_team_factors.csv", team_factors.to_dict("records"))
+            save_json(DATA / "espn_team_factors_meta.json", espn_factors_meta)
+        except Exception as espn_factor_exc:
+            factors_detail += (
+                f"; ESPN team-box fallback unavailable: {str(espn_factor_exc)[:140]}"
+            )
     if not team_factors.empty:
         try:
             factors_lookup = build_factor_lookup(team_factors.to_dict("records"))
@@ -591,7 +615,7 @@ def main():
             factors_status = "ERROR"
             factors_detail += f"; team alias collision: {str(exc)[:160]}"
     status.append({
-        "feed": "Bart Torvik Four Factors",
+        "feed": "Team Four Factors",
         "status": factors_status,
         "rows": len(team_factors),
         "detail": factors_detail,

@@ -457,5 +457,29 @@ class BacktestTests(unittest.TestCase):
         self.assertEqual(total_band.iloc[0]["segment"], "165_PLUS")
         self.assertEqual(int(margin_band.iloc[0]["games"]), 1)
 
+
+    def test_outlier_review_includes_versioned_v2_misses(self):
+        from app.backtest import build_backtest_outliers
+        rows = pd.DataFrame([{
+            "game_id": "99", "date_pred": "2026-12-04",
+            "tip_time_pred": "7:00 PM ET", "home_team_pred": "Home",
+            "away_team_pred": "Away", "source": "NCAA",
+            "projected_margin_home": 2.0, "actual_margin_home": 10.0,
+            "margin_error_home": -8.0, "projected_total": 150.0,
+            "actual_total": 160.0, "total_error": -10.0,
+            "v2model_v2_four_factor_matchup_prior_v1_espn_projected_margin_home": 14.0,
+            "v2model_v2_four_factor_matchup_prior_v1_espn_projected_total": 170.0,
+            "v2model_v2_four_factor_matchup_prior_v1_espn_margin_error_home": 4.0,
+            "v2model_v2_four_factor_matchup_prior_v1_espn_total_error": 10.0,
+            "v2model_v2_four_factor_matchup_prior_v1_espn_model": "v2_four_factor_matchup_prior_v1_espn",
+        }])
+        outliers = build_backtest_outliers(rows)
+        v2 = outliers[outliers["model_version"] == "v2_four_factor_matchup_prior_v1_espn"]
+        self.assertEqual(set(v2["metric"]), {"margin", "total"})
+        total = v2[v2["metric"] == "total"].iloc[0]
+        self.assertEqual(total["projected"], 170.0)
+        self.assertEqual(total["actual"], 160.0)
+        self.assertEqual(total["signed_error"], -10.0)
+
 if __name__ == "__main__":
     unittest.main()

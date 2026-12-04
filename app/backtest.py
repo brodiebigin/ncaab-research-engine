@@ -14,6 +14,9 @@ V2_FIELDS = (
     "v2_home_four_factor_adjustment_per100",
     "v2_away_four_factor_adjustment_per100",
     "v2_four_factor_status",
+    "v2_four_factor_source",
+    "v2_home_factor_games",
+    "v2_away_factor_games",
     "v2_model",
 )
 
@@ -745,9 +748,36 @@ def build_backtest_outliers(joined: pd.DataFrame, limit_per_group: int = 5) -> p
     specs = [
         ("original_baseline_v1", "margin", "projected_margin_home", "actual_margin_home", "margin_error_home"),
         ("original_baseline_v1", "total", "projected_total", "actual_total", "total_error"),
-        ("experimental_interaction_v2", "margin", "v2_projected_margin_home", "actual_margin_home", "v2_margin_error_home"),
-        ("experimental_interaction_v2", "total", "v2_projected_total", "actual_total", "v2_total_error"),
     ]
+    if {"v2_projected_margin_home", "v2_margin_error_home",
+        "v2_projected_total", "v2_total_error"}.issubset(work.columns):
+        legacy_label = (
+            str(work["v2_model"].dropna().iloc[0])
+            if "v2_model" in work and work["v2_model"].notna().any()
+            else "experimental_interaction_v2"
+        )
+        specs.extend([
+            (legacy_label, "margin", "v2_projected_margin_home", "actual_margin_home", "v2_margin_error_home"),
+            (legacy_label, "total", "v2_projected_total", "actual_total", "v2_total_error"),
+        ])
+    for margin_projection in [
+        col for col in work.columns
+        if col.startswith("v2model_") and col.endswith("_projected_margin_home")
+    ]:
+        prefix = margin_projection[:-len("projected_margin_home")]
+        total_projection = prefix + "projected_total"
+        margin_error = prefix + "margin_error_home"
+        total_error = prefix + "total_error"
+        model_column = prefix + "model"
+        label = (
+            str(work[model_column].dropna().iloc[0])
+            if model_column in work and work[model_column].notna().any()
+            else prefix.removeprefix("v2model_").rstrip("_")
+        )
+        specs.extend([
+            (label, "margin", margin_projection, "actual_margin_home", margin_error),
+            (label, "total", total_projection, "actual_total", total_error),
+        ])
     output = []
     for model, metric, projected_col, actual_col, error_col in specs:
         if any(column not in work for column in (projected_col, actual_col, error_col)):

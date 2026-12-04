@@ -9,7 +9,7 @@ from unittest.mock import patch
 import pandas as pd
 
 from collectors.espn_player_box import (
-    LICENSE, build_player_profiles, fetch_player_profiles, load_profile_cache,
+    LICENSE, build_player_profiles, build_team_four_factors, fetch_player_profiles, fetch_team_four_factors, load_profile_cache,
     validate_player_box, validate_player_profiles, validate_team_box,
 )
 
@@ -161,6 +161,47 @@ class ESPNPlayerBoxTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "coverage below 95 percent"):
             build_player_profiles(player_rows, partial_team_box)
 
+    def test_builds_as_of_four_factors_from_paired_team_boxes(self):
+        rows = []
+        for game_id, game_time in (
+            ("g1", "2026-12-01T19:00:00-05:00"),
+            ("g2", "2026-12-02T19:00:00-05:00"),
+            ("g3", "2026-12-04T15:00:00Z"),
+        ):
+            rows.extend([
+                {
+                    "game_id": game_id, "season": 2027, "game_date_time": game_time,
+                    "team_id": 100, "team_name": "Alpha", "opponent_team_id": 200,
+                    "team_score": 80, "opponent_team_score": 70,
+                    "field_goals_made": 20, "field_goals_attempted": 40,
+                    "three_point_field_goals_made": 8, "free_throws_attempted": 10,
+                    "offensive_rebounds": 8, "defensive_rebounds": 20,
+                    "total_turnovers": 10,
+                },
+                {
+                    "game_id": game_id, "season": 2027, "game_date_time": game_time,
+                    "team_id": 200, "team_name": "Beta", "opponent_team_id": 100,
+                    "team_score": 70, "opponent_team_score": 80,
+                    "field_goals_made": 15, "field_goals_attempted": 40,
+                    "three_point_field_goals_made": 4, "free_throws_attempted": 8,
+                    "offensive_rebounds": 6, "defensive_rebounds": 18,
+                    "total_turnovers": 12,
+                },
+            ])
+        factors = build_team_four_factors(
+            pd.DataFrame(rows), 2027,
+            as_of=datetime(2026, 12, 4, 12, 0, tzinfo=timezone.utc),
+            minimum_games=2,
+        )
+        alpha = factors.loc[factors["team"].eq("Alpha")].iloc[0]
+        self.assertEqual(alpha["games_played"], 2)
+        self.assertAlmostEqual(alpha["efg_pct"], 60.0, places=2)
+        self.assertAlmostEqual(alpha["efg_pct_def"], 42.5, places=2)
+        self.assertAlmostEqual(alpha["or_pct"], 30.77, places=2)
+        self.assertAlmostEqual(alpha["dr_pct"], 76.92, places=2)
+        self.assertAlmostEqual(alpha["ftr"], .25, places=3)
+        self.assertEqual(alpha["source"], "ESPN_TEAM_BOX_SPORTSDAVERSE")
+
     def test_fetches_fresh_parquet_asset_and_records_license_and_source_time(self):
         frame = large_box()
         buffer = BytesIO()
@@ -201,6 +242,55 @@ class ESPNPlayerBoxTests(unittest.TestCase):
         self.assertEqual(meta["usage_quality_counts"]["LOW_SAMPLE"], 500)
         self.assertTrue(profiles["usage"].isna().all())
         self.assertEqual(meta["source_updated_at_utc"], "2026-12-03T08:46:02+00:00")
+
+    def test_fetch_team_four_factors_uses_fresh_release_asset(self):
+        rows = []
+        for index in range(30):
+            game_id = f"factor-game-{index}"
+            game_time = f"2026-12-{1 + index % 3:02d}T{12 + index // 3:02d}:00:00Z"
+            rows.extend([
+                {
+                    "game_id": game_id, "season": 2027, "game_date_time": game_time,
+                    "team_id": 100, "team_name": "Alpha", "opponent_team_id": 200,
+                    "team_score": 80, "opponent_team_score": 70,
+                    "field_goals_made": 20, "field_goals_attempted": 40,
+                    "three_point_field_goals_made": 8, "free_throws_attempted": 10,
+                    "offensive_rebounds": 8, "defensive_rebounds": 20,
+                    "total_turnovers": 10,
+                },
+                {
+                    "game_id": game_id, "season": 2027, "game_date_time": game_time,
+                    "team_id": 200, "team_name": "Beta", "opponent_team_id": 100,
+                    "team_score": 70, "opponent_team_score": 80,
+                    "field_goals_made": 15, "field_goals_attempted": 40,
+                    "three_point_field_goals_made": 4, "free_throws_attempted": 8,
+                    "offensive_rebounds": 6, "defensive_rebounds": 18,
+                    "total_turnovers": 12,
+                },
+            ])
+        buffer = BytesIO()
+        pd.DataFrame(rows).to_parquet(buffer, index=False)
+        now = datetime(2026, 12, 4, 14, 30, tzinfo=timezone.utc)
+        release = {"assets": [{
+            "name": "team_box_2027.parquet",
+            "updated_at": "2026-12-04T11:31:22Z",
+            "browser_download_url": "https://example.test/team_box_2027.parquet",
+        }]}
+
+        class Response:
+            content = buffer.getvalue()
+            def raise_for_status(self):
+                return None
+
+        with patch("collectors.espn_player_box.get_json", return_value=release), patch(
+            "collectors.espn_player_box.SESSION.get", return_value=Response()
+        ):
+            factors, meta = fetch_team_four_factors(2027, now=now, minimum_games=2)
+        self.assertEqual(set(factors["team"]), {"Alpha", "Beta"})
+        self.assertEqual(meta["license"], LICENSE)
+        self.assertEqual(meta["minimum_games"], 2)
+        self.assertEqual(meta["paired_team_games"], 30)
+        self.assertLess(meta["freshness_age_hours"], 4.0)
 
     def test_rejects_stale_release_asset_before_download(self):
         now = datetime(2026, 12, 4, 4, 30, tzinfo=timezone.utc)
