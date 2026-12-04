@@ -11,6 +11,9 @@ V2_FIELDS = (
     "v2_projected_margin_home",
     "v2_projected_total",
     "v2_projected_pace",
+    "v2_home_four_factor_adjustment_per100",
+    "v2_away_four_factor_adjustment_per100",
+    "v2_four_factor_status",
     "v2_model",
 )
 
@@ -28,18 +31,23 @@ def _game_key(value):
     return text
 
 
-def update_projection_history(path: Path, projections: list[dict]) -> pd.DataFrame:
-    """Keep the first pregame baseline and first pregame V2 projection independently.
+def _v2_version_slug(value) -> str:
+    label = str(value or "UNVERSIONED").strip()
+    return re.sub(r"[^a-z0-9]+", "_", label.lower()).strip("_") or "unknown"
 
-    V2 was added after baseline history collection began. A later pre-tip run may
-    therefore enrich an existing game's V2 fields without overwriting its original
-    baseline prediction. Each model retains its own timestamp to make this explicit.
+
+def update_projection_history(path: Path, projections: list[dict]) -> pd.DataFrame:
+    """Keep first V1 baseline and first V2 snapshot for every model version.
+
+    Legacy v2_* columns remain a backward-compatible first-V2 snapshot. Additional
+    versions receive namespaced columns, preventing a new V2 release from overwriting
+    or being pooled into the prior V2 model's historical predictions.
     """
     path.parent.mkdir(parents=True, exist_ok=True)
     new = pd.DataFrame(projections)
     if path.exists():
         old = pd.read_csv(path)
-        combined = pd.concat([old, new], ignore_index=True)
+        combined = pd.concat([old, new], ignore_index=True, sort=False)
     else:
         combined = new
     if combined.empty:
@@ -59,6 +67,7 @@ def update_projection_history(path: Path, projections: list[dict]) -> pd.DataFra
     )
 
     rows = []
+    v2_required = {"v2_projected_margin_home", "v2_projected_total"}
     for game_id, group in combined.groupby("game_id", sort=False):
         baseline_candidates = group.dropna(
             subset=["projected_margin_home", "projected_total"]
@@ -68,9 +77,10 @@ def update_projection_history(path: Path, projections: list[dict]) -> pd.DataFra
         else:
             base = baseline_candidates.iloc[0].drop(labels=["_projection_time"]).to_dict()
 
-        v2_candidates = group.dropna(
-            subset=["v2_projected_margin_home", "v2_projected_total"]
-        ).copy() if {"v2_projected_margin_home", "v2_projected_total"}.issubset(group.columns) else pd.DataFrame()
+        if v2_required.issubset(group.columns):
+            v2_candidates = group.dropna(subset=list(v2_required)).copy()
+        else:
+            v2_candidates = pd.DataFrame()
 
         if not v2_candidates.empty:
             if "v2_projected_at_utc" in v2_candidates:
@@ -83,16 +93,42 @@ def update_projection_history(path: Path, projections: list[dict]) -> pd.DataFra
             v2_candidates["_v2_time"] = pd.to_datetime(
                 v2_candidates["_v2_time"], utc=True, errors="coerce"
             )
-            v2 = v2_candidates.sort_values(
+            if "v2_model" in v2_candidates:
+                v2_candidates["_v2_version"] = v2_candidates["v2_model"].fillna(
+                    "UNVERSIONED"
+                ).astype(str)
+            else:
+                v2_candidates["_v2_version"] = "UNVERSIONED"
+
+            for version, version_group in v2_candidates.groupby(
+                "_v2_version", sort=False
+            ):
+                snapshot = version_group.sort_values(
+                    "_v2_time", na_position="last", kind="stable"
+                ).iloc[0]
+                slug = _v2_version_slug(version)
+                prefix = f"v2model_{slug}_"
+                for field in V2_FIELDS:
+                    if field in snapshot.index and pd.notna(snapshot[field]):
+                        suffix = field[3:] if field.startswith("v2_") else field
+                        base[f"{prefix}{suffix}"] = snapshot[field]
+                base[f"{prefix}projected_at_utc"] = (
+                    snapshot.get("v2_projected_at_utc")
+                    if pd.notna(snapshot.get("v2_projected_at_utc"))
+                    else snapshot.get("projected_at_utc")
+                )
+
+            # Preserve original v2_* columns as the first observed V2 version.
+            first = v2_candidates.sort_values(
                 "_v2_time", na_position="last", kind="stable"
             ).iloc[0]
             for field in V2_FIELDS:
-                if field in v2.index and pd.notna(v2[field]):
-                    base[field] = v2[field]
+                if field in first.index and pd.notna(first[field]):
+                    base[field] = first[field]
             base["v2_projected_at_utc"] = (
-                v2.get("v2_projected_at_utc")
-                if pd.notna(v2.get("v2_projected_at_utc"))
-                else v2.get("projected_at_utc")
+                first.get("v2_projected_at_utc")
+                if pd.notna(first.get("v2_projected_at_utc"))
+                else first.get("projected_at_utc")
             )
         elif "v2_projected_at_utc" not in base:
             base["v2_projected_at_utc"] = pd.NA
