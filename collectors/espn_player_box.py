@@ -158,9 +158,10 @@ def build_team_four_factors(
 ) -> pd.DataFrame:
     """Derive season-to-date Four Factors from completed ESPN team boxes.
 
-    Only completed, paired D-I team-game rows with a timestamp strictly before
-    the as-of time are used. Opponent rows supply defensive factors; unmatched
-    opponents (including non-D-I opponents) are excluded rather than guessed.
+    Only completed, paired team-game rows with a timestamp strictly before the
+    as-of time are used. Opponent rows supply defensive factors; unpaired
+    opponents are excluded. Daily orchestration separately restricts the output
+    to teams in the validated Division I ratings universe.
     """
     if minimum_games < 1:
         raise ValueError("minimum_games must be positive")
