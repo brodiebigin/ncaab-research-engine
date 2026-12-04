@@ -167,7 +167,7 @@ def build_team_four_factors(
     clean = validate_team_box(frame, season, minimum_rows=1, minimum_teams=2)
     required = {
         "game_date_time", "team_name", "opponent_team_id", "team_score",
-        "opponent_team_score", "field_goals_made", "field_goals_attempted",
+        "opponent_team_score", "team_winner", "field_goals_made", "field_goals_attempted",
         "three_point_field_goals_made", "free_throws_attempted",
         "offensive_rebounds", "defensive_rebounds",
     }
@@ -181,12 +181,16 @@ def build_team_four_factors(
         & clean["game_date_time"].lt(pd.Timestamp(current))
         & clean["team_score"].gt(0)
         & clean["opponent_team_score"].gt(0)
+        & clean["team_winner"].notna()
     ].copy()
     if clean.empty:
         raise ValueError("No completed ESPN team boxes strictly before the requested as-of time")
 
     opponent_columns = {
         "team_id": "opponent_team_id",
+        "team_score": "opp_team_score",
+        "opponent_team_score": "opp_row_opponent_team_score",
+        "team_winner": "opp_team_winner",
         "field_goals_made": "opp_fgm",
         "field_goals_attempted": "opp_fga",
         "three_point_field_goals_made": "opp_tpm",
@@ -200,8 +204,16 @@ def build_team_four_factors(
         opponent, on=["game_id", "opponent_team_id"], how="inner",
         validate="one_to_one",
     )
+    # ESPN exposes the final winner flag only after a result is settled.
+    # Require reciprocal scores and exactly one winner to prevent live/incomplete
+    # box-score rows from leaking into pregame features.
+    paired = paired[
+        paired["team_score"].eq(paired["opp_row_opponent_team_score"])
+        & paired["opponent_team_score"].eq(paired["opp_team_score"])
+        & paired["team_winner"].ne(paired["opp_team_winner"])
+    ].copy()
     if paired.empty:
-        raise ValueError("No paired opponent team-box rows available for Four Factors")
+        raise ValueError("No verified completed paired opponent team boxes available for Four Factors")
     name_column = next(
         (column for column in ("team_location", "team_display_name", "team_name")
          if column in paired and paired[column].fillna("").astype(str).str.strip().ne("").any()),
