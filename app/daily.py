@@ -40,6 +40,7 @@ from .backtest import (
 )
 from .clv import update_clv_all
 from .feature_history import append_team_factor_snapshot
+from .ratings_history import append_ratings_snapshot
 
 # Opponents verified not to be NCAA Division I. Their ratings are intentionally
 # not fabricated or borrowed from an NCAA-DI team. Sources are retained in reports.
@@ -545,6 +546,46 @@ def main():
                 status.append({"feed":"Bart Torvik ratings","status":"ERROR","rows":0,"detail":f"Live request failed; cache invalid: {str(cache_exc)[:120]}"})
         else:
             status.append({"feed":"Bart Torvik ratings","status":"ERROR","rows":0,"detail":str(exc)[:220]})
+
+    # Preserve the exact observation time of each validated adjusted-ratings export.
+    # A cached export keeps its original fetched_at_utc instead of being relabeled as fresh.
+    ratings_observed_at = now.isoformat()
+    ratings_meta_path = DATA / "team_stats_meta.json"
+    if ratings_meta_path.exists():
+        try:
+            ratings_meta = json.loads(ratings_meta_path.read_text(encoding="utf-8"))
+            ratings_observed_at = ratings_meta.get("fetched_at_utc", ratings_observed_at)
+        except Exception:
+            pass
+    if lookup:
+        try:
+            ratings_history = append_ratings_snapshot(
+                DATA / "ratings_history.csv", season, ratings_observed_at, ratings
+            )
+            status.append({
+                "feed": "Timestamped adjusted-ratings history",
+                "status": "OK",
+                "rows": len(ratings_history),
+                "detail": (
+                    f"Append-only archive contains {len(ratings_history)} team snapshots; "
+                    f"source observation {ratings_observed_at}; historical joins must use "
+                    "the latest snapshot strictly before game tip."
+                ),
+            })
+        except Exception as ratings_history_exc:
+            status.append({
+                "feed": "Timestamped adjusted-ratings history",
+                "status": "ERROR",
+                "rows": 0,
+                "detail": f"Could not persist ratings snapshot: {str(ratings_history_exc)[:180]}",
+            })
+    else:
+        status.append({
+            "feed": "Timestamped adjusted-ratings history",
+            "status": "BLOCKED",
+            "rows": 0,
+            "detail": "No validated ratings lookup was available; no snapshot was written.",
+        })
 
     factors_lookup = {}
     factors_fetched_at = now.isoformat()
