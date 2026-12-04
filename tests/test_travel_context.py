@@ -8,6 +8,7 @@ from collectors.travel_context import (
     build_team_home_venues,
     build_travel_context,
     haversine_km,
+    load_census_places,
     parse_census_gazetteer_zip,
 )
 
@@ -30,6 +31,35 @@ def census_fixture():
     with zipfile.ZipFile(buffer, "w") as archive:
         archive.writestr("2024_Gaz_place_national.txt", payload)
     return parse_census_gazetteer_zip(buffer.getvalue())
+
+
+
+def census_zip(filename, payload):
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w") as archive:
+        archive.writestr(filename, payload)
+    return buffer.getvalue()
+
+
+class FakeCensusResponse:
+    def __init__(self, content):
+        self.content = content
+
+    def raise_for_status(self):
+        return None
+
+
+class FakeCensusSession:
+    def __init__(self, places_zip, subdivisions_zip):
+        self.places_zip = places_zip
+        self.subdivisions_zip = subdivisions_zip
+
+    def get(self, url, **kwargs):
+        if "place_national" in url:
+            return FakeCensusResponse(self.places_zip)
+        if "cousubs_national" in url:
+            return FakeCensusResponse(self.subdivisions_zip)
+        raise AssertionError(f"Unexpected Census URL: {url}")
 
 
 def schedule_fixture():
@@ -65,12 +95,48 @@ class TravelContextTests(unittest.TestCase):
             "US_CENSUS_2024_GAZETTEER_CITY_INTERNAL_POINT",
         )
 
+
+    def test_census_county_subdivisions_fill_town_gaps_without_overriding_places(self):
+        place_payload = (
+            "USPS\\tNAME\\tALAND\\tINTPTLAT\\tINTPTLONG\\n"
+            "NC\\tHome City city\\t100000\\t35.0\\t-78.0\\n"
+        )
+        subdivision_payload = (
+            "USPS\\tNAME\\tALAND\\tINTPTLAT\\tINTPTLONG\\n"
+            "CT\\tFairfield town\\t200000\\t41.14\\t-73.26\\n"
+            "RI\\tSmithfield town\\t300000\\t41.90\\t-71.53\\n"
+            "NC\\tHome City town\\t999999\\t34.0\\t-79.0\\n"
+        )
+        places = load_census_places(FakeCensusSession(
+            census_zip("2024_Gaz_place_national.txt", place_payload),
+            census_zip("2024_Gaz_cousubs_national.txt", subdivision_payload),
+        ))
+        self.assertEqual(places[("fairfield", "CT")]["latitude"], 41.14)
+        self.assertEqual(places[("smithfield", "RI")]["longitude"], -71.53)
+        self.assertEqual(
+            places[("fairfield", "CT")]["source"],
+            "US_CENSUS_2024_GAZETTEER_COUNTY_SUBDIVISION_INTERNAL_POINT",
+        )
+        self.assertEqual(places[("home city", "NC")]["latitude"], 35.0)
+
     def test_team_home_venue_lookup_uses_registered_venue_id(self):
         venues = build_team_home_venues(schedule_fixture())
         self.assertEqual(venues["10"]["home_venue_id"], "101")
         self.assertEqual(venues["10"]["city"], "Home City")
         self.assertEqual(venues["20"]["home_venue_id"], "202")
         self.assertEqual(venues["20"]["city"], "Away City")
+
+
+    def test_team_home_venue_lookup_uses_away_side_home_venue_id(self):
+        schedule = schedule_fixture()
+        schedule.loc[len(schedule)] = {
+            "home_id": 10, "home_venue_id": 101, "venue_id": 303,
+            "venue_address_city": "Away City", "venue_address_state": "TX",
+            "away_id": 30, "away_venue_id": 303,
+        }
+        venues = build_team_home_venues(schedule)
+        self.assertEqual(venues["30"]["home_venue_id"], "303")
+        self.assertEqual(venues["30"]["city"], "Away City")
 
     def test_neutral_site_reports_both_distances_and_body_clock_shift(self):
         game = {
