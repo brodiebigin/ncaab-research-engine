@@ -284,3 +284,13 @@ The December 4 daily research workflow was previously verified on run #1618, but
 Run #1622's full daily generation had not completed at the time of this update. Its result, artifact publication, and snapshot commit remain pending verification. The workflow now has a 45-minute job-level timeout so a stalled collection/generation process cannot remain active indefinitely. This is an operational guardrail, not proof that the underlying provider or generation bottleneck has been resolved.
 
 V1 remains the production projection baseline and V2 remains shadow-only. No current official bet is authorized by this code change. Calibration, near-close same-book CLV, player-impact validation, and complete source-backed matchup research remain outstanding evidence requirements.
+
+## Secondary odds fallback engineering — December 4, 2026
+
+The optional The Odds API adapter is now integrated behind the primary HoopsAPI feed. It supports full-game moneyline, spread and total quotes, preserves bookmaker-level market-update timestamps, and uses a separate 45-minute cache. The fallback is invoked when the primary has no quote inside the 45-minute provider-timestamp freshness window, including when a stale primary cache is retained for research. Fresh primary quotes suppress secondary requests to conserve quota.
+
+The adapter's normalization, date-boundary, quote-timestamp, cache-freshness and stale-primary fallback tests are being validated through GitHub Actions. The workflow exposes THE_ODDS_API_KEY, but live secondary-provider coverage has not been demonstrated until that repository secret is configured and a full daily generation succeeds. This is not yet evidence that the live market feed is redundant in production.
+
+ESPN injury rows now retain endpoint identity, collection timestamp and an explicit unconfirmed-availability classification. This improves provenance but does not add a comprehensive official injury source. Empty ESPN or Tip-Off Status feeds remain unknown, not an all-clear.
+
+No model weights, probability calibration, official-card gates or V1/V2 promotion rules were changed. V1 remains the production baseline; V2 remains shadow-only.
