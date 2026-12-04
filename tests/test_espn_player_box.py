@@ -143,6 +143,10 @@ class ESPNPlayerBoxTests(unittest.TestCase):
         duplicate = pd.concat([small_team_box(), small_team_box().iloc[[0]]], ignore_index=True)
         with self.assertRaisesRegex(ValueError, "duplicate game/team"):
             validate_team_box(duplicate, 2027, 1, 1)
+        missing_turnovers = small_team_box().copy()
+        missing_turnovers["total_turnovers"] = pd.NA
+        with self.assertRaisesRegex(ValueError, "coverage is unexpectedly small"):
+            validate_team_box(missing_turnovers, 2027, minimum_rows=1, minimum_teams=1)
         fallback = small_team_box().drop(columns=["total_turnovers"])
         fallback["turnovers"] = 8
         fallback["team_turnovers"] = 2
