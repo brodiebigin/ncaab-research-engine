@@ -507,8 +507,12 @@ def main():
                     f"using ESPN player-game boxes mirrored by SportsDataverse, "
                     f"asset age {espn_meta['freshness_age_hours']:.1f}h, "
                     f"{espn_meta['source_rows']} player rows, {espn_meta['team_box_source_rows']} team rows, "
-                    f"{espn_meta['team_box_match_rate']:.1%} team-game join / {espn_meta['profile_rows']} profiles. "
-                    "CC BY 4.0; usage estimate uses matched team-box totals; descriptive role context only; BPM and offensive rating unavailable."
+                    f"{espn_meta['team_box_match_rate']:.1%} team-game join / {espn_meta['profile_rows']} profiles; usage quality "
+                    f"valid={espn_meta['usage_quality_counts'].get('VALID', 0)}, "
+                    f"low_sample={espn_meta['usage_quality_counts'].get('LOW_SAMPLE', 0)}, "
+                    f"out_of_range={espn_meta['usage_quality_counts'].get('OUT_OF_RANGE', 0)}, "
+                    f"unavailable={espn_meta['usage_quality_counts'].get('UNAVAILABLE', 0)}. "
+                    "CC BY 4.0; usage estimates use matched team-box totals; unstable percentages are withheld and per-40 use volume retained; BPM and offensive rating unavailable."
                 )
             except Exception as espn_exc:
                 espn_cache, espn_cache_status, espn_cache_detail, espn_cached_at = load_espn_profile_cache(

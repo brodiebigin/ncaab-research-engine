@@ -76,7 +76,7 @@ class InvestigativeResearchTests(unittest.TestCase):
         }
         row = build_investigative_research([game], [], alerts, {}, None, profiles)[0]
         self.assertEqual(row["availability_alert_player_profile_matches"], 1)
-        self.assertIn("usage=25.5", row["availability_alert_player_profiles"])
+        self.assertIn("usage_pct=25.5", row["availability_alert_player_profiles"])
         self.assertEqual(row["player_profile_interpretation"],
                          "SEASON_ROLE_CONTEXT_ONLY_NOT_EXPECTED_MINUTES_OR_INJURY_IMPACT")
         self.assertEqual(row["player_profile_source_status"], "OK")
@@ -103,7 +103,7 @@ class InvestigativeResearchTests(unittest.TestCase):
             row["availability_alert_player_profile_match_methods"],
             "EXACT_ESPN_ATHLETE_AND_TEAM_ID",
         )
-        self.assertIn("usage=22.5", row["availability_alert_player_profiles"])
+        self.assertIn("usage_pct=22.5", row["availability_alert_player_profiles"])
 
     def test_id_mismatch_does_not_fall_back_to_name_match(self):
         game = {"date": "12/03/2026", "tip_time": "7:00 PM ET",

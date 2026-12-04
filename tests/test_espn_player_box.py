@@ -100,12 +100,30 @@ class ESPNPlayerBoxTests(unittest.TestCase):
         self.assertEqual(star["avg_minutes"], 40.0)
         self.assertEqual(star["min_pct"], 20.0)
         self.assertAlmostEqual(star["usage"], 28.2, places=1)
+        self.assertEqual(star["usage_quality"], "VALID")
+        self.assertAlmostEqual(star["uses_per40"], 13.76, places=2)
         self.assertEqual(star["usage_method"], "BOX_SCORE_ESTIMATE_TEAM_TOTALS")
         self.assertEqual(star["recent_5g_games"], 2)
         self.assertEqual(star["recent_5g_avg_minutes"], 40.0)
         self.assertEqual(star["e_fg"], 60.0)
         self.assertIsNone(star["bpm"])
         self.assertFalse(profiles["player_id"].eq("99").any())
+
+    def test_withholds_out_of_range_usage_but_keeps_per40_role_context(self):
+        frame = small_box()
+        frame.loc[frame["athlete_id"].eq(1), "field_goals_attempted"] = 60
+        clean = validate_player_box(
+            frame, 2027, minimum_rows=1, minimum_players=5, minimum_teams=1
+        )
+        team_box = validate_team_box(small_team_box(), 2027, minimum_rows=1, minimum_teams=1)
+        profiles = validate_player_profiles(
+            build_player_profiles(clean, team_box), 2027, minimum_rows=5
+        )
+        star = profiles.loc[profiles["player_id"].eq("1")].iloc[0]
+        self.assertTrue(pd.isna(star["usage"]))
+        self.assertGreater(star["usage_raw"], 100)
+        self.assertEqual(star["usage_quality"], "OUT_OF_RANGE")
+        self.assertEqual(star["uses_per40"], 63.76)
 
     def test_rejects_wrong_season_missing_schema_and_duplicate_player_game(self):
         frame = small_box()
@@ -176,6 +194,8 @@ class ESPNPlayerBoxTests(unittest.TestCase):
         self.assertEqual(meta["team_box_source_rows"], 100)
         self.assertEqual(meta["team_box_match_rate"], 1.0)
         self.assertEqual(meta["profile_rows"], 500)
+        self.assertEqual(meta["usage_quality_counts"]["LOW_SAMPLE"], 500)
+        self.assertTrue(profiles["usage"].isna().all())
         self.assertEqual(meta["source_updated_at_utc"], "2026-12-03T08:46:02+00:00")
 
     def test_rejects_stale_release_asset_before_download(self):
