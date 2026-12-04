@@ -21,7 +21,7 @@ class ESPNScoreboardTests(unittest.TestCase):
                 "status": {"type": {"name": "STATUS_FINAL"}},
                 "competitions": [{
                     "neutralSite": True,
-                    "venue": {"fullName": "Neutral Arena", "address": {"city": "Las Vegas", "state": "NV", "country": "USA"}},
+                    "venue": {"id": "999", "fullName": "Neutral Arena", "address": {"city": "Las Vegas", "state": "NV", "country": "USA"}},
                     "competitors": [
                         {"homeAway": "home", "score": "78", "team": {"id": "100", "displayName": "Home U"}},
                         {"homeAway": "away", "score": "71", "team": {"id": "200", "displayName": "Away U"}},
@@ -40,6 +40,7 @@ class ESPNScoreboardTests(unittest.TestCase):
         self.assertEqual(rows[0]["home_team_espn_id"], "100")
         self.assertEqual(rows[0]["away_team_espn_id"], "200")
         self.assertEqual(rows[0]["venue_city"], "Las Vegas")
+        self.assertEqual(rows[0]["venue_id"], "999")
 
     def test_partial_secondary_feed_cannot_expand_primary_slate(self):
         self.assertFalse(is_complete_schedule_crosscheck(29, 1))
