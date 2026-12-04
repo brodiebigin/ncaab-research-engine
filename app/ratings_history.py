@@ -295,3 +295,248 @@ def evaluate_ratings_history_backtest(
     return results if games else empty, summary
 
 
+def evaluate_torvik_daily_archive_backtest(
+    schedule_path: Path, archive_path: Path
+) -> tuple[pd.DataFrame, dict]:
+    """Replay V1 and interaction-only V2 from the prior day's post-game ratings snapshot.
+
+    The source archive is date-keyed rather than timestamp-keyed. Its published
+    contract describes each row as ratings after that date's games. We therefore
+    use only the prior Eastern calendar day's snapshot for a game and never
+    manufacture a capture timestamp. Four-Factor adjustments are unavailable in
+    this archive and are not included in this comparison.
+    """
+    from datetime import timedelta
+    from models.projection import project_game, project_game_v2, HOME_COURT_POINTS
+
+    empty = pd.DataFrame()
+    if not schedule_path.exists() or not archive_path.exists():
+        return empty, {"status": "NO_DATA", "games": 0, "missing_snapshots": 0}
+    schedule = pd.read_csv(schedule_path)
+    archive = pd.read_csv(archive_path)
+    required_schedule = {
+        "date", "home_team", "away_team", "status", "home_score", "away_score"
+    }
+    required_archive = {"season", "date", "team", "adj_oe", "adj_de", "adj_tempo"}
+    if not required_schedule.issubset(schedule.columns):
+        return empty, {"status": "INVALID_SCHEDULE_SCHEMA", "games": 0, "missing_snapshots": 0}
+    if not required_archive.issubset(archive.columns):
+        return empty, {"status": "INVALID_ARCHIVE_SCHEMA", "games": 0, "missing_snapshots": 0}
+    if schedule.empty or archive.empty:
+        return empty, {"status": "NO_DATA", "games": 0, "missing_snapshots": 0}
+
+    archive = archive.copy()
+    archive["season"] = pd.to_numeric(archive["season"], errors="coerce")
+    archive["_date"] = pd.to_datetime(archive["date"], errors="coerce").dt.date
+    archive["_team_key"] = archive["team"].map(_norm_team)
+    archive = archive.dropna(subset=["season", "_date", "adj_oe", "adj_de", "adj_tempo"])
+    archive = archive.drop_duplicates(["season", "_date", "team"], keep="last")
+    if archive.duplicated(["season", "_date", "_team_key"]).any():
+        raise ValueError("Torvik archive contains normalized team-name collisions on a snapshot date")
+    archive_start = archive["_date"].min()
+    settled = schedule[
+        schedule["status"].astype(str).str.lower().str.contains("final", na=False)
+    ].copy()
+    settled["home_score"] = pd.to_numeric(settled["home_score"], errors="coerce")
+    settled["away_score"] = pd.to_numeric(settled["away_score"], errors="coerce")
+    settled = settled[settled["home_score"].gt(0) & settled["away_score"].gt(0)]
+
+    rows = []
+    missing_snapshots = 0
+    missing_prior_day_snapshot = 0
+    missing_home_team = 0
+    missing_away_team = 0
+    missing_both_teams = 0
+    unknown_neutral_site = 0
+    before_archive_start = 0
+    invalid_tips = 0
+    for game in settled.to_dict("records"):
+        game_date = pd.to_datetime(game.get("date"), errors="coerce")
+        if pd.isna(game_date):
+            invalid_tips += 1
+            continue
+        # Scoreboard timestamps may be UTC instants; the schedule's game date
+        # and the archive's date key are Eastern-local calendar dates.
+        if getattr(game_date, "tzinfo", None) is not None:
+            game_date = game_date.tz_convert("America/New_York")
+        game_date = game_date.date()
+        snapshot_date = game_date - timedelta(days=1)
+        season_value = game.get("season")
+        season = (
+            int(season_value) if season_value is not None and pd.notna(season_value)
+            else _season_for_game(game.get("date"))
+        )
+        if season is None:
+            invalid_tips += 1
+            continue
+        if pd.notna(archive_start) and snapshot_date < archive_start:
+            before_archive_start += 1
+            continue
+        snapshot = archive[
+            archive["season"].eq(int(season)) & archive["_date"].eq(snapshot_date)
+        ]
+        if snapshot.empty:
+            missing_snapshots += 1
+            missing_prior_day_snapshot += 1
+            continue
+        lookup = {}
+        for row in snapshot.to_dict("records"):
+            key = row["_team_key"]
+            if not key:
+                continue
+            if key in lookup:
+                raise ValueError("Torvik archive contains duplicate normalized team names for one date")
+            lookup[key] = {
+                **row,
+                "adjoe": row["adj_oe"],
+                "adjde": row["adj_de"],
+                "adjt": row["adj_tempo"],
+                "rank": row.get("rk", row.get("rank")),
+            }
+        home_key = _norm_team(game["home_team"])
+        away_key = _norm_team(game["away_team"])
+        has_home = home_key in lookup
+        has_away = away_key in lookup
+        if not has_home:
+            missing_home_team += 1
+        if not has_away:
+            missing_away_team += 1
+        if not has_home and not has_away:
+            missing_both_teams += 1
+        if not has_home or not has_away:
+            missing_snapshots += 1
+            continue
+        neutral_raw = game.get("neutral_site")
+        neutral_text = str(neutral_raw).strip().lower()
+        if neutral_text in {"true", "1", "yes", "y"}:
+            neutral = True
+        elif neutral_text in {"false", "0", "no", "n"}:
+            neutral = False
+        else:
+            # Unknown is not synonymous with a true home game. Exclude it from
+            # venue-sensitive projections until an independent source resolves it.
+            unknown_neutral_site += 1
+            continue
+        v1 = project_game(game["home_team"], game["away_team"], lookup, neutral_site=neutral)
+        v2 = project_game_v2(game["home_team"], game["away_team"], lookup, neutral_site=neutral)
+        if v1 is None or v2 is None:
+            missing_snapshots += 1
+            continue
+        actual_margin = float(game["home_score"]) - float(game["away_score"])
+        actual_total = float(game["home_score"]) + float(game["away_score"])
+        rows.append({
+            "game_id": game.get("game_id"),
+            "date": game.get("date"),
+            "snapshot_date": snapshot_date.isoformat(),
+            "home_team": game["home_team"],
+            "away_team": game["away_team"],
+            "neutral_site": neutral,
+            "venue": game.get("venue"),
+            "venue_city": game.get("venue_city"),
+            "venue_state": game.get("venue_state"),
+            "venue_metadata_source": game.get("venue_metadata_source"),
+            "actual_margin_home": actual_margin,
+            "projected_margin_home": v1["projected_margin_home"],
+            "margin_abs_error": abs(v1["projected_margin_home"] - actual_margin),
+            "actual_total": actual_total,
+            "projected_total": v1["projected_total"],
+            "total_abs_error": abs(v1["projected_total"] - actual_total),
+            "v1_hca_neutral_projected_total": (
+                v1["projected_total"] - (0.0 if neutral else HOME_COURT_POINTS)
+            ),
+            "v1_hca_neutral_total_abs_error": abs(
+                v1["projected_total"] - (0.0 if neutral else HOME_COURT_POINTS) - actual_total
+            ),
+            "v2_projected_margin_home": v2["v2_projected_margin_home"],
+            "v2_margin_abs_error": abs(v2["v2_projected_margin_home"] - actual_margin),
+            "v2_projected_total": v2["v2_projected_total"],
+            "v2_total_abs_error": abs(v2["v2_projected_total"] - actual_total),
+            "v2_model": "v2_interaction_fallback_v1",
+            "v2_four_factor_status": "NOT_IN_DAILY_ARCHIVE",
+            "ratings_source": "billmill basketball-data Torvik daily archive",
+        })
+    results = pd.DataFrame(rows)
+    games = len(results)
+    if games:
+        from app.backtest import _paired_bootstrap_mean_ci
+
+        margin_delta = results["v2_margin_abs_error"] - results["margin_abs_error"]
+        total_delta = results["v2_total_abs_error"] - results["total_abs_error"]
+        hca_neutral_total_delta = (
+            results["v2_total_abs_error"] - results["v1_hca_neutral_total_abs_error"]
+        )
+        margin_ci = _paired_bootstrap_mean_ci(margin_delta, seed=20261211)
+        total_ci = _paired_bootstrap_mean_ci(total_delta, seed=20261212)
+        hca_neutral_total_ci = _paired_bootstrap_mean_ci(
+            hca_neutral_total_delta, seed=20261213
+        )
+        v1_margin_error = results["projected_margin_home"] - results["actual_margin_home"]
+        v2_margin_error = results["v2_projected_margin_home"] - results["actual_margin_home"]
+        v1_total_error = results["projected_total"] - results["actual_total"]
+        v2_total_error = results["v2_projected_total"] - results["actual_total"]
+        actual_winner = results["actual_margin_home"].apply(lambda value: 1 if value > 0 else -1 if value < 0 else 0)
+        v1_winner = results["projected_margin_home"].apply(lambda value: 1 if value > 0 else -1 if value < 0 else 0)
+        v2_winner = results["v2_projected_margin_home"].apply(lambda value: 1 if value > 0 else -1 if value < 0 else 0)
+    else:
+        margin_delta = total_delta = hca_neutral_total_delta = pd.Series(dtype=float)
+        margin_ci = total_ci = hca_neutral_total_ci = {"ci_low": None, "ci_high": None}
+        v1_margin_error = v2_margin_error = v1_total_error = v2_total_error = pd.Series(dtype=float)
+        actual_winner = v1_winner = v2_winner = pd.Series(dtype=float)
+
+    summary = {
+        "status": "INSUFFICIENT_SAMPLE" if games < 100 else "EVALUATION_ONLY",
+        "games": games,
+        "settled_games_available": int(len(settled)),
+        "missing_snapshots": int(missing_snapshots),
+        "missing_prior_day_snapshot": int(missing_prior_day_snapshot),
+        "missing_home_team_rating": int(missing_home_team),
+        "missing_away_team_rating": int(missing_away_team),
+        "missing_both_team_ratings": int(missing_both_teams),
+        "unknown_neutral_site_excluded": int(unknown_neutral_site),
+        "games_before_archive_start": int(before_archive_start),
+        "archive_start_date": archive_start.isoformat() if pd.notna(archive_start) else None,
+        "invalid_date_rows": int(invalid_tips),
+        "v1_margin_mae": round(float(results["margin_abs_error"].mean()), 3) if games else None,
+        "v1_margin_rmse": round(float((v1_margin_error.pow(2).mean()) ** 0.5), 3) if games else None,
+        "v1_margin_bias": round(float(v1_margin_error.mean()), 3) if games else None,
+        "v1_winner_accuracy_pct": round(float((v1_winner == actual_winner).mean() * 100), 1) if games else None,
+        "v1_total_mae": round(float(results["total_abs_error"].mean()), 3) if games else None,
+        "v1_hca_neutral_total_mae": round(float(results["v1_hca_neutral_total_abs_error"].mean()), 3) if games else None,
+        "v1_hca_total_convention_mae_delta": round(
+            float(results["total_abs_error"].mean() - results["v1_hca_neutral_total_abs_error"].mean()), 3
+        ) if games else None,
+        "v1_total_rmse": round(float((v1_total_error.pow(2).mean()) ** 0.5), 3) if games else None,
+        "v1_total_bias": round(float(v1_total_error.mean()), 3) if games else None,
+        "v2_interaction_margin_mae": round(float(results["v2_margin_abs_error"].mean()), 3) if games else None,
+        "v2_interaction_margin_rmse": round(float((v2_margin_error.pow(2).mean()) ** 0.5), 3) if games else None,
+        "v2_interaction_margin_bias": round(float(v2_margin_error.mean()), 3) if games else None,
+        "v2_interaction_winner_accuracy_pct": round(float((v2_winner == actual_winner).mean() * 100), 1) if games else None,
+        "v2_interaction_total_mae": round(float(results["v2_total_abs_error"].mean()), 3) if games else None,
+        "v2_interaction_total_rmse": round(float((v2_total_error.pow(2).mean()) ** 0.5), 3) if games else None,
+        "v2_interaction_total_bias": round(float(v2_total_error.mean()), 3) if games else None,
+        "v2_minus_v1_margin_mae": round(float(margin_delta.mean()), 3) if games else None,
+        "v2_minus_v1_margin_mae_ci95_low": margin_ci["ci_low"],
+        "v2_minus_v1_margin_mae_ci95_high": margin_ci["ci_high"],
+        "v2_minus_v1_total_mae": round(float(total_delta.mean()), 3) if games else None,
+        "v2_minus_v1_total_mae_ci95_low": total_ci["ci_low"],
+        "v2_minus_v1_total_mae_ci95_high": total_ci["ci_high"],
+        "v2_minus_v1_hca_neutral_total_mae": round(float(hca_neutral_total_delta.mean()), 3) if games else None,
+        "v2_minus_v1_hca_neutral_total_mae_ci95_low": hca_neutral_total_ci["ci_low"],
+        "v2_minus_v1_hca_neutral_total_mae_ci95_high": hca_neutral_total_ci["ci_high"],
+        "paired_uncertainty_method": "paired_game_bootstrap_percentile_95pct",
+        "v2_margin_better_games": int((margin_delta < 0).sum()) if games else 0,
+        "v2_total_better_games": int((total_delta < 0).sum()) if games else 0,
+        "neutral_site_status_required": True,
+        "hca_treatment_policy": "Raw V1/V2 total comparison differs by HCA convention; apples-to-apples V2 comparison uses V1 total minus HCA for non-neutral games.",
+        "snapshot_policy": "prior_eastern_calendar_day_post_game_snapshot_only",
+        "four_factor_adjustments_included": False,
+        "parameter_fitting": False,
+    }
+    if games == 0 and len(settled):
+        if before_archive_start == len(settled) and missing_snapshots == 0:
+            summary["status"] = "ARCHIVE_NOT_YET_COVERING_SETTLED_GAMES"
+        elif unknown_neutral_site and missing_snapshots == 0:
+            summary["status"] = "WAITING_FOR_VENUE_METADATA"
+        else:
+            summary["status"] = "WAITING_FOR_PRIOR_DAY_SNAPSHOTS"
+    return results if games else empty, summary
