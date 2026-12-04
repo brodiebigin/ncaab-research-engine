@@ -39,7 +39,7 @@ def _pair_key(row):
         if not value:
             return None
         names.append(value)
-    return tuple(sorted(names))
+    return tuple(names)
 
 
 def build_decision_ledger(evaluations, research_rows, projections, as_of_utc=None):
@@ -52,8 +52,6 @@ def build_decision_ledger(evaluations, research_rows, projections, as_of_utc=Non
     as_of = _parse_time(as_of_utc) or datetime.now(timezone.utc)
     research = {_game_key(row): row for row in (research_rows or [])}
     projection = {_game_key(row): row for row in (projections or [])}
-    research_by_pair = {_pair_key(row): row for row in (research_rows or []) if _pair_key(row)}
-    projection_by_pair = {_pair_key(row): row for row in (projections or []) if _pair_key(row)}
     research_by_pair = {_pair_key(row): row for row in (research_rows or []) if _pair_key(row)}
     projection_by_pair = {_pair_key(row): row for row in (projections or []) if _pair_key(row)}
     output = []
