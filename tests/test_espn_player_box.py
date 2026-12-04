@@ -321,7 +321,7 @@ class ESPNPlayerBoxTests(unittest.TestCase):
         }]}
 
         class TimestampResponse:
-            text = "2026-12-04T06:31:22"
+            text = "2026-12-04 06:31:22 EST"
             def raise_for_status(self):
                 return None
 
