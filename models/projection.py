@@ -204,7 +204,7 @@ def _norm_team(name: str) -> str:
     raw = raw.encode("ascii", "ignore").decode("ascii")
     value = re.sub(r"[^a-z0-9 ]", "", raw.replace("&", "and").replace("-", " "))
     value = " ".join(value.split())
-    value = re.sub(r"\\bstate\\b", "st", value)
+    value = re.sub(r"\bstate\b", "st", value)
     return TEAM_ALIASES.get(value, value)
 
 def build_team_lookup(ratings: pd.DataFrame) -> dict:
