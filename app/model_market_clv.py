@@ -126,7 +126,7 @@ def build_model_market_clv(history_path: Path, close_window_minutes: int=60, min
         p=pd.to_numeric(g.no_vig_probability_clv,errors="coerce").dropna()
         pts=pd.to_numeric(g.point_clv,errors="coerce").dropna(); n=len(p)
         pos=int((p>0).sum()); neg=int((p<0).sum()); zero=int((p==0).sum())
-        out.append({"model_version":model,"period":period,"market":market,"observations":len(g),
+        out.append({"model_version":model,"period":period,"market":market,"observations":len(g),"book_level_rows":len(book_rows),
           "no_vig_probability_observations":n,"point_clv_observations":len(pts),
           "positive_no_vig_clv":pos,"negative_no_vig_clv":neg,"zero_no_vig_clv":zero,
           "mean_no_vig_probability_clv":round(float(p.mean()),8) if n else None,
