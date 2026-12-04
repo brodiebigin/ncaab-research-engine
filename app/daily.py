@@ -1406,7 +1406,8 @@ def main():
     REPORTS.mkdir(parents=True, exist_ok=True)
     try:
         ratings_replay_rows, ratings_replay_summary = evaluate_ratings_history_backtest(
-            DATA / "schedule_history.csv", DATA / "ratings_history.csv"
+            DATA / "schedule_history.csv", DATA / "ratings_history.csv",
+            DATA / "team_factors_history.csv",
         )
     except Exception as replay_exc:
         ratings_replay_rows = pd.DataFrame()
@@ -1423,8 +1424,9 @@ def main():
         "detail": (
             f"Settled games available: {ratings_replay_summary.get('settled_games_available', 0)}; "
             f"games without both pre-tip team snapshots: {ratings_replay_summary.get('missing_snapshots', 0)}. "
-            "Reconstructs the V1 efficiency baseline from each team's latest same-season snapshot strictly before tip; "
-            "no future ratings, parameter fitting, or market edge claims."
+            "Reconstructs V1 and V2 on the same settled games using each team's latest same-season ratings and Four Factors snapshots strictly before tip; "
+            "reports V2 interaction fallback separately from games with complete Four Factors; "
+            "no future features, parameter fitting, or market edge claims."
         ),
     })
     probability_results.to_csv(REPORTS / "backtest_probability_results.csv", index=False)

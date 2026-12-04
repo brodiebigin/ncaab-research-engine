@@ -113,16 +113,24 @@ def _season_for_game(date_value):
 
 
 def evaluate_ratings_history_backtest(
-    schedule_path: Path, history_path: Path
+    schedule_path: Path, history_path: Path, factor_history_path: Path | None = None
 ) -> tuple[pd.DataFrame, dict]:
-    """Replay the V1 efficiency baseline using only each team's latest pre-tip snapshot."""
-    from models.projection import _norm_team, project_game
+    """Replay V1 and V2 using each team's latest same-season snapshots strictly before tip."""
+    from models.projection import (
+        _norm_team, project_game, project_game_v2,
+    )
+    from app.feature_history import select_team_factor_snapshot_asof
 
     empty = pd.DataFrame()
     if not schedule_path.exists() or not history_path.exists():
         return empty, {"status": "NO_DATA", "games": 0, "missing_snapshots": 0}
     schedule = pd.read_csv(schedule_path)
     history = pd.read_csv(history_path)
+    factor_history = (
+        pd.read_csv(factor_history_path)
+        if factor_history_path is not None and factor_history_path.exists()
+        else pd.DataFrame()
+    )
     if schedule.empty or history.empty:
         return empty, {"status": "NO_DATA", "games": 0, "missing_snapshots": 0}
     required = {"date", "tip_time", "home_team", "away_team", "status", "home_score", "away_score"}
@@ -175,6 +183,23 @@ def evaluate_ratings_history_backtest(
         if projection is None:
             missing_snapshots += 1
             continue
+
+        home_factor = select_team_factor_snapshot_asof(
+            factor_history, game["home_team"], int(season), tip
+        ) if not factor_history.empty else None
+        away_factor = select_team_factor_snapshot_asof(
+            factor_history, game["away_team"], int(season), tip
+        ) if not factor_history.empty else None
+        factor_lookup = None
+        if home_factor is not None and away_factor is not None:
+            factor_lookup = {
+                _norm_team(home_factor["team"]): home_factor,
+                _norm_team(away_factor["team"]): away_factor,
+            }
+        v2_projection = project_game_v2(
+            game["home_team"], game["away_team"], lookup,
+            neutral_site=neutral, factor_lookup=factor_lookup,
+        )
         actual_margin = float(game["home_score"]) - float(game["away_score"])
         actual_total = float(game["home_score"]) + float(game["away_score"])
         rows.append({
@@ -189,6 +214,14 @@ def evaluate_ratings_history_backtest(
             "actual_total": actual_total,
             "projected_total": projection["projected_total"],
             "total_abs_error": abs(projection["projected_total"] - actual_total),
+            "v2_projected_margin_home": v2_projection["v2_projected_margin_home"],
+            "v2_margin_abs_error": abs(v2_projection["v2_projected_margin_home"] - actual_margin),
+            "v2_projected_total": v2_projection["v2_projected_total"],
+            "v2_total_abs_error": abs(v2_projection["v2_projected_total"] - actual_total),
+            "v2_model": v2_projection["v2_model"],
+            "v2_four_factor_status": v2_projection["v2_four_factor_status"],
+            "home_factor_snapshot_at_utc": home_factor["observed_at_utc"] if home_factor else None,
+            "away_factor_snapshot_at_utc": away_factor["observed_at_utc"] if away_factor else None,
             "home_snapshot_at_utc": home["observed_at_utc"],
             "away_snapshot_at_utc": away["observed_at_utc"],
             "tip_time_utc": tip.isoformat(),
@@ -206,6 +239,18 @@ def evaluate_ratings_history_backtest(
         "invalid_tip_rows": int(invalid_tips),
         "margin_mae": round(float(results["margin_abs_error"].mean()), 3) if games else None,
         "total_mae": round(float(results["total_abs_error"].mean()), 3) if games else None,
+        "v2_games": int(results["v2_margin_abs_error"].notna().sum()) if games else 0,
+        "v2_margin_mae": round(float(results["v2_margin_abs_error"].mean()), 3) if games else None,
+        "v2_total_mae": round(float(results["v2_total_abs_error"].mean()), 3) if games else None,
+        "v2_four_factor_games": int(results["v2_four_factor_status"].eq("APPLIED").sum()) if games else 0,
+        "v2_four_factor_margin_mae": (
+            round(float(results.loc[results["v2_four_factor_status"].eq("APPLIED"), "v2_margin_abs_error"].mean()), 3)
+            if games and results["v2_four_factor_status"].eq("APPLIED").any() else None
+        ),
+        "v2_four_factor_total_mae": (
+            round(float(results.loc[results["v2_four_factor_status"].eq("APPLIED"), "v2_total_abs_error"].mean()), 3)
+            if games and results["v2_four_factor_status"].eq("APPLIED").any() else None
+        ),
         "strict_pre_tip_only": True,
         "parameter_fitting": False,
     }
