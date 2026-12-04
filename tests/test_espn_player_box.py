@@ -281,20 +281,44 @@ class ESPNPlayerBoxTests(unittest.TestCase):
             "browser_download_url": "https://example.test/team_box_2027.parquet",
         }]}
 
-        class Response:
+        class TimestampResponse:
+            text = "2026-12-04T11:31:22Z"
+            def raise_for_status(self):
+                return None
+
+        class AssetResponse:
             content = buffer.getvalue()
             def raise_for_status(self):
                 return None
 
-        with patch("collectors.espn_player_box.get_json", return_value=release), patch(
-            "collectors.espn_player_box.SESSION.get", return_value=Response()
-        ):
+        with patch(
+            "collectors.espn_player_box.SESSION.get",
+            side_effect=[TimestampResponse(), AssetResponse()],
+        ) as download:
             factors, meta = fetch_team_four_factors(2027, now=now, minimum_games=2)
+        self.assertIn("/timestamp.txt", download.call_args_list[0].args[0])
+        self.assertTrue(download.call_args_list[1].args[0].endswith("/team_box_2027.parquet"))
         self.assertEqual(set(factors["team"]), {"Alpha", "Beta"})
         self.assertEqual(meta["license"], LICENSE)
         self.assertEqual(meta["minimum_games"], 2)
         self.assertEqual(meta["paired_team_games"], 30)
         self.assertLess(meta["freshness_age_hours"], 4.0)
+
+    def test_rejects_stale_team_release_timestamp_before_asset_download(self):
+        now = datetime(2026, 12, 4, 14, 30, tzinfo=timezone.utc)
+
+        class TimestampResponse:
+            text = "2026-12-01T00:00:00Z"
+            def raise_for_status(self):
+                return None
+
+        with patch(
+            "collectors.espn_player_box.SESSION.get",
+            return_value=TimestampResponse(),
+        ) as download:
+            with self.assertRaisesRegex(ValueError, "stale or future-dated"):
+                fetch_team_four_factors(2027, now=now, max_age_hours=48)
+        self.assertEqual(download.call_count, 1)
 
     def test_rejects_stale_release_asset_before_download(self):
         now = datetime(2026, 12, 4, 4, 30, tzinfo=timezone.utc)
