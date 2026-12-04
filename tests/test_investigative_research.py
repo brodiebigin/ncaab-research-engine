@@ -71,6 +71,7 @@ class InvestigativeResearchTests(unittest.TestCase):
         profiles = {
             ("home u", "player x"): {
                 "min_pct": 74.0, "usage": 25.5, "bpm": 6.2, "games": 9,
+                "_profile_source_status": "OK", "_profile_fetched_at_utc": "2026-12-03T18:00:00+00:00",
             }
         }
         row = build_investigative_research([game], [], alerts, {}, None, profiles)[0]
@@ -78,6 +79,8 @@ class InvestigativeResearchTests(unittest.TestCase):
         self.assertIn("usage=25.5", row["availability_alert_player_profiles"])
         self.assertEqual(row["player_profile_interpretation"],
                          "SEASON_ROLE_CONTEXT_ONLY_NOT_EXPECTED_MINUTES_OR_INJURY_IMPACT")
+        self.assertEqual(row["player_profile_source_status"], "OK")
+        self.assertEqual(row["player_profile_fetched_at_utc"], "2026-12-03T18:00:00+00:00")
 
     def test_comparable_opponents_use_current_season_style_profiles(self):
         game = {"date": "12/03/2026", "tip_time": "7:00 PM ET",
