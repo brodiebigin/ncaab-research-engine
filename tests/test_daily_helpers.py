@@ -133,6 +133,31 @@ class DailyScheduleTests(unittest.TestCase):
         self.assertEqual(merged[0]["home_score"], 80)
         self.assertEqual(merged[0]["away_score"], 70)
 
+    def test_zero_zero_final_is_unverified_and_cannot_overwrite_real_final(self):
+        real_final = {
+            "game_id": "zero-game", "date": "12/03/2026", "home_team": "Home U",
+            "away_team": "Away U", "status": "STATUS_FINAL",
+            "home_score": 81, "away_score": 75,
+        }
+        false_final = {
+            **real_final, "home_score": 0, "away_score": 0,
+        }
+        merged = merge_schedule_history([real_final], [false_final])
+        self.assertEqual(merged[0]["status"], "STATUS_FINAL")
+        self.assertEqual(merged[0]["home_score"], 81)
+        self.assertEqual(merged[0]["away_score"], 75)
+
+        only_placeholder = merge_schedule_history([false_final])
+        self.assertEqual(only_placeholder[0]["status"], "RESULT_UNVERIFIED_SCORE")
+        from datetime import datetime, timezone
+        self.assertFalse(is_pregame_game(
+            only_placeholder[0], datetime(2026, 12, 4, 12, 0, tzinfo=timezone.utc)
+        ))
+
+        later_real = merge_schedule_history([false_final], [real_final])
+        self.assertEqual(later_real[0]["status"], "STATUS_FINAL")
+        self.assertEqual(later_real[0]["home_score"], 81)
+
     def test_final_result_cannot_be_overwritten_by_live_snapshot(self):
         final = {"game_id": "123", "date":"12/03/2026", "home_team":"Home U", "away_team":"Away U", "status": "STATUS_FINAL", "home_score": 81, "away_score": 75}
         live = {"game_id": "123.0", "date":"12/03/2026", "home_team":"Home U", "away_team":"Away U", "status": "STATUS_IN_PROGRESS", "home_score": 40, "away_score": 38}
