@@ -137,7 +137,7 @@ def _comparable_opponent_summary(team, target_opponent, target_date, history, ra
     }
 
 
-def build_investigative_research(games, schedule_history, availability, ratings_lookup, factors_lookup=None, player_lookup=None):
+def build_investigative_research(games, schedule_history, availability, ratings_lookup, factors_lookup=None, player_lookup=None, travel_lookup=None):
     """Build a per-game evidence ledger from verified local inputs only."""
     output = []
     history = list(schedule_history or [])
@@ -177,12 +177,13 @@ def build_investigative_research(games, schedule_history, availability, ratings_
         hf = factors_lookup.get(_norm_team(home), {}) if factors_lookup else {}
         af = factors_lookup.get(_norm_team(away), {}) if factors_lookup else {}
         profiled_alerts = [x for x in matched_alerts if x.get("player_profile")]
+        travel_context = (travel_lookup or {}).get(str(game.get("game_id") or ""), {})
         output.append({
             "game_id": game.get("game_id"),
             "date": game.get("date"),
             "tip_time": game.get("tip_time"),
             "tip_bucket": bucket,
-            "tip_time_basis": "Eastern-time scoreboard clock; not venue-local biological time",
+            "tip_time_basis": travel_context.get("tip_time_basis", "Eastern-time scoreboard clock; not venue-local biological time"),
             "home_team": home,
             "away_team": away,
             "venue": game.get("venue") or "",
@@ -191,6 +192,7 @@ def build_investigative_research(games, schedule_history, availability, ratings_
             "venue_country": game.get("venue_country") or "",
             "venue_metadata_source": game.get("venue_metadata_source") or "NOT_AVAILABLE",
             "neutral_site": game.get("neutral_site"),
+            **travel_context,
             "home_rest_days_from_archive": home_history.get("rest_days"),
             "away_rest_days_from_archive": away_history.get("rest_days"),
             "home_tip_bucket_record": home_history.get("tip_bucket_record", "NO_VERIFIED_SAMPLE"),
@@ -241,7 +243,6 @@ def build_investigative_research(games, schedule_history, availability, ratings_
             "away_def_free_throw_rate_allowed": af.get("ftr_def"),
             "away_three_point_attempt_rate": af.get("fg3_rate"),
             "four_factors_interpretation": "DESCRIPTIVE_TEAM_SEASON_PROFILE_NOT_MATCHUP_ADJUSTMENT" if hf and af else "UNKNOWN_NO_VERIFIED_TEAM_FACTOR_DATA",
-            "travel_assessment": "UNKNOWN_NO_VERIFIED_TEAM_AND_VENUE_COORDINATES",
             "home_vs_opponents_similar_to_away_style_count": home_comps["count"],
             "home_vs_similar_style_record": home_comps["record"],
             "home_vs_similar_style_avg_margin": home_comps["avg_margin"],
@@ -253,6 +254,6 @@ def build_investigative_research(games, schedule_history, availability, ratings_
             "comparable_matchups": "CURRENT_SEASON_ARCHIVE_AND_TEAM_RATINGS; DESCRIPTIVE_ONLY",
             "coaching_tactical_research": "MANUAL_SOURCE_REVIEW_REQUIRED",
             "qualitative_research_status": "PARTIAL_EVIDENCE_ONLY",
-            "research_guardrail": "No unsupported travel, injury, matchup, or coaching assumptions; no automatic projection adjustment.",
+            "research_guardrail": "Travel distances are city-centroid proxies, not route times; unknowns remain unknown; no unsupported injury, matchup, or coaching assumptions; no automatic projection adjustment.",
         })
     return output
