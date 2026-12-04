@@ -193,6 +193,30 @@ def combine_market_probability_periods(
     return pd.concat(frames, ignore_index=True, sort=False)
 
 
+def build_period_aware_walk_forward_calibration_evaluation(
+    full_game_detail: pd.DataFrame,
+    first_half_detail: pd.DataFrame,
+    minimum_training_observations: int = 100,
+) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Evaluate full-game and H1 histories independently, then combine outputs.
+
+    Running period-specific evaluators separately makes the period boundary
+    explicit and prevents an upstream schema/label issue from silently dropping
+    an entire market period from the walk-forward report.
+    """
+    full_detail, full_summary = build_walk_forward_calibration_evaluation(
+        combine_market_probability_periods(full_game_detail, None),
+        minimum_training_observations=minimum_training_observations,
+    )
+    h1_detail, h1_summary = build_walk_forward_calibration_evaluation(
+        combine_market_probability_periods(None, first_half_detail),
+        minimum_training_observations=minimum_training_observations,
+    )
+    detail = pd.concat([full_detail, h1_detail], ignore_index=True, sort=False)
+    summary = pd.concat([full_summary, h1_summary], ignore_index=True, sort=False)
+    return detail, summary
+
+
 def build_walk_forward_calibration_evaluation(
     detail: pd.DataFrame,
     minimum_training_observations: int = 100,
