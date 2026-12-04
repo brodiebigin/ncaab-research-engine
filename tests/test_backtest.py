@@ -17,7 +17,7 @@ class BacktestTests(unittest.TestCase):
             baseline = {
                 "game_id": "10.0", "projected_margin_home": 5.0,
                 "projected_total": 150.0, "model": "baseline",
-                "projected_at_utc": "2026-12-03T12:00:00Z",
+                "projected_at_utc": "2026-12-03T12:00:00.123456Z",
             }
             update_projection_history(history, [baseline])
             v2_snapshot = {
@@ -45,7 +45,7 @@ class BacktestTests(unittest.TestCase):
             self.assertEqual(saved.loc[0, "projected_total"], 150.0)
             self.assertEqual(saved.loc[0, "v2_projected_margin_home"], 6.0)
             self.assertEqual(saved.loc[0, "v2_projected_total"], 152.0)
-            self.assertEqual(saved.loc[0, "projected_at_utc"], "2026-12-03T12:00:00Z")
+            self.assertEqual(saved.loc[0, "projected_at_utc"], "2026-12-03T12:00:00.123456Z")
             self.assertEqual(saved.loc[0, "v2_projected_at_utc"], "2026-12-03T18:00:00Z")
 
             pd.DataFrame([{

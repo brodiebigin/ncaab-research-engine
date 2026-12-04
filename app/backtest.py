@@ -63,7 +63,7 @@ def update_projection_history(path: Path, projections: list[dict]) -> pd.DataFra
     if "projected_at_utc" not in combined:
         combined["projected_at_utc"] = pd.NA
     combined["_projection_time"] = pd.to_datetime(
-        combined["projected_at_utc"], utc=True, errors="coerce"
+        combined["projected_at_utc"], format="mixed", utc=True, errors="coerce"
     )
     combined = combined.sort_values(
         ["_projection_time"], na_position="last", kind="stable"
@@ -94,7 +94,7 @@ def update_projection_history(path: Path, projections: list[dict]) -> pd.DataFra
             else:
                 v2_candidates["_v2_time"] = v2_candidates["projected_at_utc"]
             v2_candidates["_v2_time"] = pd.to_datetime(
-                v2_candidates["_v2_time"], utc=True, errors="coerce"
+                v2_candidates["_v2_time"], format="mixed", utc=True, errors="coerce"
             )
             if "v2_model" in v2_candidates:
                 v2_candidates["_v2_version"] = v2_candidates["v2_model"].fillna(
@@ -325,7 +325,7 @@ def evaluate_backtest(schedule_path: Path, projection_path: Path):
         slug = _v2_version_slug(version_label)
         time_column = prefix + "projected_at_utc"
         version_time = (
-            pd.to_datetime(version_rows[time_column], utc=True, errors="coerce").max()
+            pd.to_datetime(version_rows[time_column], format="mixed", utc=True, errors="coerce").max()
             if time_column in version_rows else pd.NaT
         )
         latest_v2_versions.append((version_time, version_label, len(version_rows)))
@@ -469,8 +469,8 @@ def evaluate_market_probability_history(market_history_path: Path, settled_resul
     if results.empty:
         return empty_detail, empty_summary
 
-    market["_game_start_utc"] = pd.to_datetime(market["date"], utc=True, errors="coerce")
-    market["_captured_utc"] = pd.to_datetime(market["captured_at"], utc=True, errors="coerce")
+    market["_game_start_utc"] = pd.to_datetime(market["date"], format="mixed", utc=True, errors="coerce")
+    market["_captured_utc"] = pd.to_datetime(market["captured_at"], format="mixed", utc=True, errors="coerce")
     market = market.dropna(subset=["_game_start_utc", "_captured_utc"]).copy()
     market = market[market["_captured_utc"] < market["_game_start_utc"]].copy()
     if market.empty:

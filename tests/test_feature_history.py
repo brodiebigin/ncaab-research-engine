@@ -49,13 +49,13 @@ class FeatureHistoryTests(unittest.TestCase):
                 {"team": "Team A", "efg_pct": 50.0},
             ])
             append_team_factor_snapshot(
-                path, 2027, "2026-12-04T14:37:00Z", later
+                path, 2027, "2026-12-04T14:37:17.737573+00:00", later
             )
             combined = append_team_factor_snapshot(
-                path, 2027, "2026-12-04T11:31:00Z", earlier
+                path, 2027, "2026-12-04T11:31:22+00:00", earlier
             )
             earlier_rows = combined[
-                combined["observed_at_utc"].eq("2026-12-04T11:31:00+00:00")
+                combined["observed_at_utc"].eq("2026-12-04T11:31:22+00:00")
             ]
             self.assertEqual(len(combined), 3)
             self.assertEqual(len(earlier_rows), 1)

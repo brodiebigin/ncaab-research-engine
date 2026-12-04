@@ -660,7 +660,7 @@ def main():
         target_observation = pd.to_datetime(factors_fetched_at, utc=True, errors="coerce")
         history_observations = pd.to_datetime(
             factor_history.get("observed_at_utc", pd.Series(dtype="string")),
-            utc=True, errors="coerce",
+            format="mixed", utc=True, errors="coerce",
         )
         history_seasons = pd.to_numeric(
             factor_history.get("season", pd.Series(dtype="float64")), errors="coerce"

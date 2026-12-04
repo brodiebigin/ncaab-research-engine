@@ -58,7 +58,7 @@ def append_team_factor_snapshot(
     combined["_team_key"] = combined["team"].astype(str).str.strip().str.casefold().str.replace(
         r"\s+", " ", regex=True
     )
-    combined["_observed"] = pd.to_datetime(combined["observed_at_utc"], utc=True, errors="coerce")
+    combined["_observed"] = pd.to_datetime(combined["observed_at_utc"], format="mixed", utc=True, errors="coerce")
     combined = combined.dropna(subset=["_observed"])
     combined = combined.drop_duplicates(
         subset=["season", "_team_key", "_observed"], keep="last"
@@ -100,7 +100,7 @@ def select_team_factor_snapshot_asof(
         r"\s+", " ", regex=True
     )
     candidates["_observed"] = pd.to_datetime(
-        candidates["observed_at_utc"], utc=True, errors="coerce"
+        candidates["observed_at_utc"], format="mixed", utc=True, errors="coerce"
     )
     candidates = candidates[
         (pd.to_numeric(candidates["season"], errors="coerce") == int(season))
