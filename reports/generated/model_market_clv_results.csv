@@ -1,0 +1,1 @@
+game_id,date,home_team,away_team,book,period,market,side,model_version,entry_snapshot_at,close_snapshot_at,close_age_minutes,entry_line,close_line,point_clv,entry_no_vig_probability,close_no_vig_probability,no_vig_probability_clv,entry_model_probability,entry_edge_probability,entry_odds,entry_odds_format,close_odds,close_odds_format,close_basis
