@@ -31,10 +31,18 @@ on:
       - 'requirements.txt'
   workflow_dispatch:
   schedule:
+    # One early baseline snapshot, then hourly pre-tip captures. The 45-minute
+    # odds cache means these ten UTC runs consume at most ten HoopsAPI requests/day.
     - cron: "0 12 * * *"
-    - cron: "0 13 * * *"
-    - cron: "30 17 * * *"
-    - cron: "30 21 * * *"
+    - cron: "0 16 * * *"
+    - cron: "0 17 * * *"
+    - cron: "0 18 * * *"
+    - cron: "0 19 * * *"
+    - cron: "0 20 * * *"
+    - cron: "0 21 * * *"
+    - cron: "0 22 * * *"
+    - cron: "0 23 * * *"
+    - cron: "0 0 * * *"
 
 permissions:
   contents: write
