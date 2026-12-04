@@ -15,7 +15,7 @@ def _number(value, default=0.0):
         return default
 
 
-def render_report(path: Path, games, odds, projections, evaluations, splits, divergence, movement, status, performance, availability=None, backtest_summary=None, legacy_summary=None):
+def render_report(path: Path, games, odds, projections, evaluations, splits, divergence, movement, status, performance, availability=None, backtest_summary=None, legacy_summary=None, investigative_research=None):
     now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     pregame_count = sum(1 for p in projections if str(p.get("pregame_eligible", True)).lower() in ("true", "1", "yes"))
     started_count = len(projections) - pregame_count
@@ -47,6 +47,10 @@ def render_report(path: Path, games, odds, projections, evaluations, splits, div
             "pregame eligible": p.get("pregame_eligible"),
         } for p in projections if str(p.get("pregame_eligible", True)).lower() in ("true", "1", "yes")]),
         "Full market-by-market V1/V2 evaluations are archived separately; these are projections, not official betting picks.", "",
+        "## Game-by-game investigative / situational research",
+        "This is an evidence ledger, not a substitute for source-backed human handicapping. Rest and historical tip-time performance are calculated only from completed games present in the local archive; small samples are labeled. Travel remains unknown until verified team and venue coordinates are available. Comparable-opponent and coaching/tactical research are not yet populated; no qualitative factor automatically changes V1 or V2 projections.",
+        _table(investigative_research or []),
+        "Full CSV: reports/investigative_research.csv. Unknown fields must be researched; they must not be interpreted as neutral or all-clear.", "",
         "## Performance tracker (separate buckets)", _table(performance), "",
         "## Historical tracker baseline (user-reported aggregates; not pick-level verified)",
         (_table(legacy_summary) if legacy_summary else "No legacy aggregate history imported."), "",
