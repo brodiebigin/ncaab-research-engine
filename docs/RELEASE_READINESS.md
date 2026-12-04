@@ -37,7 +37,7 @@ The new walk-forward process is now collecting the evidence required for a valid
 | Probability calibration | Insufficient sample (prior archive: 22 observations per market) | No calibration claims or model-weight tuning |
 | Four Factors coverage | Partial (363 of 365 rated teams in latest source audit) | Missing teams remain unknown; V2 stays shadow-only |
 | Player availability | Sparse public coverage; player profiles are descriptive | No automatic injury point adjustment |
-| Travel/body-clock | Partial descriptive geo-point distances; latest production run has 18/21 games with both origins, 21/21 destinations, and 21/21 local tips/timezones | No route-time or projection adjustment; three non-D-I away origins pending PR #112 |
+| Travel/body-clock | Current slate has 21/21 games with both origins, 21/21 destinations, and 21/21 venue-local tips/timezones | No road/flight routing or projection adjustment; team-local historical tip-time performance remains pending |
 | Venue/local tip | Latest production run geocoded 21/21 venues and resolved 21/21 venue timezones/local tip times | Exact venue pins are used only when a verified venue-ID override exists; otherwise city/town points remain proxies |
 | Coaching/tactical review | Manual, source-backed requirement | A projection row alone is not a completed handicap |
 | Market splits | Optional feed; latest production request rate-limited | No whale/sharp-money claims without evidence |
@@ -71,7 +71,9 @@ Production coverage improved across successive live runs:
 
 Latest post-PR #111 production coverage: 21 games; 21/21 destination venues geocoded; 21/21 venue timezones/local tip times; 21/21 home origins resolved; 18/21 away origins resolved; 18/21 games with both origins. The source schedule contains 380 registered team venue IDs, 367 mapped city/state home-venue locations, 41 curated place points, 5 exact venue pins, 2 manual D-I fallbacks, and 27,336 county-subdivision names. The three remaining gaps are non-D-I opponents without registered home-venue IDs: Jarvis Christian, Wartburg, and Augustana (Illinois).
 
-PR #112 adds source-backed city/state-only fallbacks for those three opponents: Hawkins, TX (Jarvis Christian), Waverly, IA (Wartburg), and Rock Island, IL (Augustana). These records contain no hand-entered coordinates; their locations must resolve through the Census geocoder. The next production run must verify whether they bring the current slate to 21/21 games with both origins. If the Census source does not match a location, it remains unknown.
+PR #112 added source-backed city/state-only fallbacks for those three opponents: Hawkins, TX (Jarvis Christian), Waverly, IA (Wartburg), and Rock Island, IL (Augustana). These records contain no hand-entered coordinates; their locations resolve through Census geography. The post-PR #112 production run (#47384920370) succeeded and reached 21/21 games with both origins, 21/21 home distances, 21/21 away distances, 21/21 destination geocodes, and 21/21 venue-local tip/timezone contexts. The three new city/state fallbacks all resolved.
+
+The latest run mapped 370 home-venue city/state locations from 383 registered team venue IDs, loaded 41 curated place points, 5 exact venue pins, 5 manual team-home fallbacks, and 27,336 county-subdivision names. This is full coverage for the current 21-game slate, not a guarantee that every future team's origin will resolve; unknown locations remain fail-closed. No travel adjustment is applied to V1/V2 projections. Team-local biological tip-time history and actual road/flight duration remain separate future work.
 
 ## Definition of done
 
