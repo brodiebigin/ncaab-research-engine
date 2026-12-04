@@ -100,6 +100,8 @@ class MarketQualityTests(unittest.TestCase):
         by_book = {r["book"]: r for r in result}
         self.assertEqual(by_book["Provider"]["quote_timestamp_basis"], "PROVIDER_CAPTURE_TIMESTAMP")
         self.assertEqual(by_book["Engine"]["quote_timestamp_basis"], "ENGINE_OBSERVATION_TIMESTAMP")
+        self.assertIn("ENGINE_OBSERVATION_ONLY", by_book["Engine"]["market_quality_flags"])
+        self.assertEqual(by_book["Engine"]["book_count"], 1)
         self.assertEqual(by_book["Unknown"]["quote_timestamp_basis"], "UNKNOWN_TIMESTAMP")
         self.assertIsNone(by_book["Unknown"]["quote_timestamp_utc"])
 
@@ -122,6 +124,16 @@ class MarketQualityTests(unittest.TestCase):
             self.row("Book B", captured="2026-12-04T02:55:00Z"),
         ], now=self.NOW)
         self.assertEqual(market_quality_feed_status(rows), "OK")
+
+    def test_engine_observation_time_does_not_make_unknown_source_quote_current(self):
+        rows = build_market_quality([
+            {**self.row("Engine Only", captured=None), "observed_at": "2026-12-04T02:59:00Z"},
+        ], now=self.NOW)
+        self.assertEqual(len(rows), 1)
+        self.assertIn("ENGINE_OBSERVATION_ONLY", rows[0]["market_quality_flags"])
+        self.assertEqual(rows[0]["book_count"], 0)
+        self.assertIsNone(rows[0]["best_available_book"])
+        self.assertEqual(market_quality_feed_status(rows), "STALE")
 
     def test_single_book_is_explicitly_low_coverage(self):
         result = build_market_quality([self.row("Book A")], now=self.NOW)
