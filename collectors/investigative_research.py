@@ -205,7 +205,7 @@ def build_investigative_research(games, schedule_history, availability, ratings_
             ),
             "availability_alert_player_profile_matches": len(profiled_alerts),
             "availability_alert_player_profiles": " | ".join(
-                f"{x.get('player')}: min_share={x['player_profile'].get('min_pct')}, usage={x['player_profile'].get('usage')} ({x['player_profile'].get('usage_method') or 'Torvik advanced usage'}), avg_minutes={x['player_profile'].get('avg_minutes')}, recent_5g_minutes={x['player_profile'].get('recent_5g_avg_minutes')}, BPM={x['player_profile'].get('bpm')}, games={x['player_profile'].get('games')}"
+                f"{x.get('player')}: min_share={x['player_profile'].get('min_pct')}, usage_pct={x['player_profile'].get('usage')} [{x['player_profile'].get('usage_quality') or 'TORVIK_ADVANCED'}], uses_per40={x['player_profile'].get('uses_per40')}, avg_minutes={x['player_profile'].get('avg_minutes')}, recent_5g_minutes={x['player_profile'].get('recent_5g_avg_minutes')}, BPM={x['player_profile'].get('bpm')}, games={x['player_profile'].get('games')}"
                 for x in profiled_alerts
             ),
             "availability_alert_player_profile_match_methods": " | ".join(
