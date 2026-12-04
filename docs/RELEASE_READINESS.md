@@ -243,3 +243,35 @@ Zero-minute outcomes are especially uncertain: 86 observations (83 players, 76 t
 
 **Decision:** no player-minute coefficients, role adjustments, expected-minutes projections, injury adjustments, or production weights are changed. The provider logs still lack historical publication timestamps; strict prior Eastern game-date filtering is not equivalent to a timestamped pre-tip snapshot. The next worthwhile step is prospective capture of timestamped player availability/rotation inputs and evaluation on future games, with player- and game-clustered uncertainty. Until then, keep this diagnostic exploratory and do not use it to authorize wagers.
 
+
+
+## Follow-up engineering verification — December 4, 2026, 20:59 UTC
+
+Full daily run #1609 completed successfully: 286 tests, daily research generation,
+report artifact publication, and snapshot/report commit all passed. A subsequent
+push-only run #1614 passed 288 tests after adding two regressions and a stricter
+period-specific calibration orchestration path; it did not run daily generation.
+A tagged [daily-run] validation is required to verify the regenerated report.
+
+The generated historical Four-Factor ablation currently covers 22 games with no
+missing factor snapshots. Relative to interaction-only V2, the Four-Factor adjustment
+reduced margin MAE by 0.402 points and total MAE by 1.231 points, but both paired
+95% confidence intervals cross zero (margin: -0.984 to +0.180; total: -2.821 to
++0.427). Against V1, margin MAE is lower by 0.400 and total MAE by 0.285, again
+with confidence intervals crossing zero. This is an encouraging exploratory signal,
+not a statistically established gain; the feature remains shadow-only and the
+22-game sample is not a basis for promotion.
+
+The full-game/H1 walk-forward calibration report is being regenerated through two
+independent period-specific evaluations, then concatenated. The preceding report
+had 172 matched H1 probability observations in its H1 scorecard but omitted H1 from
+the walk-forward summary; the new integration test explicitly requires both periods
+and separate market groups.
+
+Odds freshness remains the main operational blocker. The latest snapshot was about
+4.1 hours old at report generation; the 45-minute quality window therefore correctly
+reported zero fresh and zero comparable books, even where multiple stale moneyline
+quotes were observed. HoopsAPI had persisted a 429 rate-limit attempt at 19:01 UTC
+and correctly entered a six-hour cooldown. No stale quote may be used to authorize
+a bet or to claim CLV. Model-market CLV remains empty because no qualifying same-book
+near-tip close proxy was captured.
