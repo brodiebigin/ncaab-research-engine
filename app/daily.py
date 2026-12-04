@@ -366,7 +366,7 @@ def add_odds_observation_timestamps(rows, observed_at):
         observed = row.get("observed_at")
         captured_missing = captured is None or pd.isna(captured) or not str(captured).strip()
         observed_missing = observed is None or pd.isna(observed) or not str(observed).strip()
-        if captured_missing and observed_missing:
+        if captured_missing and observed_missing and observed_at is not None:
             row["observed_at"] = observed_at
         prepared.append(row)
     return prepared
@@ -645,7 +645,7 @@ def main():
     odds_observed_at = now.isoformat()
     cached_odds = load_same_day_odds(odds_cache_path, now, max_age_hours=4)
     if cached_odds:
-        odds_observed_at = cached_odds["captured_at"]
+        odds_observed_at = cached_odds.get("observed_at")
         odds_rows = filter_odds_rows_to_date(cached_odds["rows"], target_slate_date)
         cached_frame = pd.DataFrame(odds_rows)
         games = cached_frame[["game_id", "date", "home_team", "away_team"]].drop_duplicates("game_id").to_dict("records") if not cached_frame.empty else []
@@ -660,6 +660,7 @@ def main():
             save_json(DATA / "raw" / "hoopsapi_games.json", raw_games)
             all_odds_rows = normalize_odds(raw_games)
             save_csv(odds_cache_path, all_odds_rows)
+            save_json(DATA / "odds_meta.json", {"observed_at_utc": now.isoformat()})
             odds_rows = filter_odds_rows_to_date(all_odds_rows, target_slate_date)
             current_frame = pd.DataFrame(odds_rows)
             games = current_frame[["game_id", "date", "home_team", "away_team"]].drop_duplicates("game_id").to_dict("records") if not current_frame.empty else []
@@ -673,7 +674,7 @@ def main():
         except Exception as exc:
             fallback = load_same_day_odds(odds_cache_path, now, max_age_hours=6)
             if fallback:
-                odds_observed_at = fallback["captured_at"]
+                odds_observed_at = fallback.get("observed_at")
                 odds_rows = filter_odds_rows_to_date(fallback["rows"], target_slate_date)
                 cached_frame = pd.DataFrame(odds_rows)
                 games = cached_frame[["game_id", "date", "home_team", "away_team"]].drop_duplicates("game_id").to_dict("records") if not cached_frame.empty else []
