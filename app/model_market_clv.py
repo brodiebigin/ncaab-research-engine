@@ -41,7 +41,7 @@ def build_model_market_clv(history_path: Path, close_window_minutes: int=60, min
       "entry_no_vig_probability","close_no_vig_probability","no_vig_probability_clv",
       "entry_model_probability","entry_edge_probability","entry_odds","entry_odds_format",
       "close_odds","close_odds_format","close_basis"]
-    sums=["model_version","period","market","observations","no_vig_probability_observations","point_clv_observations","positive_no_vig_clv","negative_no_vig_clv",
+    sums=["model_version","period","market","observations","book_level_rows","no_vig_probability_observations","point_clv_observations","positive_no_vig_clv","negative_no_vig_clv",
       "zero_no_vig_clv","mean_no_vig_probability_clv","median_no_vig_probability_clv",
       "positive_no_vig_clv_pct","mean_point_clv","positive_point_clv_pct","close_window_minutes",
       "status","true_close_verified","bet_roi_inferred"]
@@ -65,7 +65,7 @@ def build_model_market_clv(history_path: Path, close_window_minutes: int=60, min
     f["_linekey"]=f.apply(_line_key,axis=1)
     f=f[f["_home"].ne("")&f["_away"].ne("")&f["_side"].ne("")&f["_linekey"].notna()&f["_prob"].between(0,1)].copy()
     rows=[]
-    keys=["_date","_home","_away","book","period","_market","model_version","_side"]
+    keys=["game_id","_date","_home","_away","book","period","_market","model_version","_side"]
     for _,g in f.groupby(keys,dropna=False,sort=False):
         g=g.sort_values("_time",kind="stable"); entry=g.iloc[0]
         # Evaluate only the model's positive-edge side at entry. Counting both
@@ -83,7 +83,7 @@ def build_model_market_clv(history_path: Path, close_window_minutes: int=60, min
         age=(close["_start"]-close["_time"]).total_seconds()/60
         if age<0 or age>close_window_minutes: continue
         def paired(snap):
-            m=f[(f["_date"]==snap["_date"])&(f["_home"]==snap["_home"])&(f["_away"]==snap["_away"])
+            m=f[(f["game_id"].astype(str)==str(snap["game_id"]))&(f["_date"]==snap["_date"])&(f["_home"]==snap["_home"])&(f["_away"]==snap["_away"])
               &(f.book.astype(str)==str(snap.book))&(f.period.astype(str)==str(snap.period))
               &(f["_market"]==snap["_market"])&(f.model_version.astype(str)==str(snap.model_version))
               &(f["_time"]==snap["_time"])&(f["_linekey"]==snap["_linekey"])]
@@ -112,8 +112,17 @@ def build_model_market_clv(history_path: Path, close_window_minutes: int=60, min
           "close_basis":"LATEST_SAME_BOOK_PRETIP_WITHIN_WINDOW; PAIRED_NO_VIG"})
     result=pd.DataFrame(rows,columns=cols)
     if result.empty: return result,pd.DataFrame(columns=sums)
+    # Multiple books for one game are useful for the detailed audit, but
+    # they are not independent settled-game samples. Select one best positive-
+    # edge entry per game/model/period/market for aggregate review.
+    unique_keys=["game_id","date","home_team","away_team","model_version","period","market"]
+    game_level=(result.sort_values("entry_edge_probability",ascending=False,kind="stable")
+        .drop_duplicates(subset=unique_keys,keep="first"))
     out=[]
-    for (model,period,market),g in result.groupby(["model_version","period","market"],sort=True):
+    for (model,period,market),g in game_level.groupby(["model_version","period","market"],sort=True):
+        book_rows=result[
+            (result["model_version"]==model)&(result["period"]==period)&(result["market"]==market)
+        ]
         p=pd.to_numeric(g.no_vig_probability_clv,errors="coerce").dropna()
         pts=pd.to_numeric(g.point_clv,errors="coerce").dropna(); n=len(p)
         pos=int((p>0).sum()); neg=int((p<0).sum()); zero=int((p==0).sum())
