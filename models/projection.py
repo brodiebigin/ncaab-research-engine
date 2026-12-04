@@ -330,6 +330,7 @@ def project_game_v2(
     factor_status = "UNAVAILABLE"
     factor_source = "NONE"
     h_factor_adj = a_factor_adj = 0.0
+    h_factor_games = a_factor_games = None
     if factor_lookup:
         hf = factor_lookup.get(_norm_team(home))
         af = factor_lookup.get(_norm_team(away))
@@ -338,6 +339,8 @@ def project_game_v2(
             a_adj = _four_factor_efficiency_adjustment(af, hf)
             if h_adj is not None and a_adj is not None:
                 h_factor_adj, a_factor_adj = h_adj, a_adj
+                h_factor_games = _factor_value(hf, "games_played")
+                a_factor_games = _factor_value(af, "games_played")
                 factor_status = "APPLIED"
                 home_source = str(hf.get("source", "BART_TORVIK")).upper()
                 away_source = str(af.get("source", "BART_TORVIK")).upper()
@@ -367,6 +370,8 @@ def project_game_v2(
         "v2_away_four_factor_adjustment_per100": round(a_factor_adj, 4),
         "v2_four_factor_status": factor_status,
         "v2_four_factor_source": factor_source,
+        "v2_home_factor_games": h_factor_games,
+        "v2_away_factor_games": a_factor_games,
         "v2_model": (
             f"v2_four_factor_matchup_prior_v1_{factor_source.lower()}"
             if factor_status == "APPLIED" else "v2_interaction_fallback_v1"
