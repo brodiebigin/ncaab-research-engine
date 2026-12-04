@@ -167,7 +167,7 @@ def _pregame_tip_utc(date_value, tip_value):
     """Parse a listed Eastern tip time into an aware UTC timestamp."""
     if pd.isna(date_value) or pd.isna(tip_value):
         return pd.NaT
-    clock = re.sub(r"\\s+(ET|EST|EDT)$", "", str(tip_value).strip(), flags=re.I)
+    clock = re.sub(r"\s+(ET|EST|EDT)$", "", str(tip_value).strip(), flags=re.I)
     local = pd.to_datetime(f"{str(date_value).strip()} {clock}", errors="coerce")
     if pd.isna(local):
         return pd.NaT
