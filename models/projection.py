@@ -241,10 +241,6 @@ def _four_factor_efficiency_adjustment(offense: dict, opponent: dict):
     The total adjustment is tightly capped until walk-forward evidence supports
     learning or widening the weights.
     """
-    keys = ("efg_pct", "efg_pct_def", "to_pct", "to_pct_def",
-            "or_pct", "dr_pct", "ftr", "ftr_def")
-    if any(_factor_value(offense, key) is None for key in keys if key in offense):
-        pass
     own_efg = _factor_value(offense, "efg_pct")
     opp_efg_allowed = _factor_value(opponent, "efg_pct_def")
     own_to = _factor_value(offense, "to_pct")
