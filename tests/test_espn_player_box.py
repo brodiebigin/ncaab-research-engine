@@ -245,9 +245,9 @@ class ESPNPlayerBoxTests(unittest.TestCase):
 
     def test_fetch_team_four_factors_uses_fresh_release_asset(self):
         rows = []
-        for index in range(12):
+        for index in range(30):
             game_id = f"factor-game-{index}"
-            game_time = f"2026-12-{index + 1:02d}T18:00:00Z"
+            game_time = f"2026-12-{1 + index % 3:02d}T{12 + index // 3:02d}:00:00Z"
             rows.extend([
                 {
                     "game_id": game_id, "season": 2027, "game_date_time": game_time,
@@ -289,7 +289,7 @@ class ESPNPlayerBoxTests(unittest.TestCase):
         self.assertEqual(set(factors["team"]), {"Alpha", "Beta"})
         self.assertEqual(meta["license"], LICENSE)
         self.assertEqual(meta["minimum_games"], 2)
-        self.assertEqual(meta["paired_team_games"], 12)
+        self.assertEqual(meta["paired_team_games"], 30)
         self.assertLess(meta["freshness_age_hours"], 4.0)
 
     def test_rejects_stale_release_asset_before_download(self):
