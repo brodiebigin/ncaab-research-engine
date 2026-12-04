@@ -63,6 +63,9 @@ This infrastructure begins collecting valid future training/evaluation data. It 
 - Games without both eligible snapshots, with invalid tip metadata, or without positive final scores are not scored.
 - This is a forward-only replay beginning when the timestamped archive started. It cannot produce a full-season historical backtest from today's ratings.
 - The replay is diagnostic only; it does not tune coefficients, change production projections, or authorize wagers.
+- V1 and V2 are scored on identical eligible games; the summary reports paired MAE deltas and counts of games where V2's absolute error is lower.
+- The complete-Four-Factors subset also reports V1 and V2 MAE on that same subset, isolating the incremental Four Factors contribution from the interaction-only fallback.
+- Feature-history team joins use the same canonical NCAA aliases as the projection model, with regression tests for provider/schedule name differences and duplicate aliases.
 
 ## Replay coverage interpretation (Dec. 4, 2026)
 
