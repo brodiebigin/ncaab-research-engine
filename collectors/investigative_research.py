@@ -156,8 +156,20 @@ def build_investigative_research(games, schedule_history, availability, ratings_
                 item = dict(alert)
                 player_name = re.sub(r"[^a-z0-9]+", " ", str(alert.get("player") or "").lower()).strip()
                 alert_team = _norm_team(alert.get("team") or "")
-                profile = (player_lookup or {}).get((alert_team, player_name)) if player_name else None
+                athlete_id = str(alert.get("athlete_id") or "").strip()
+                team_id = str(alert.get("team_id") or "").strip()
+                profile = None
+                match_method = "NO_EXACT_MATCH"
+                if athlete_id and team_id:
+                    profile = (player_lookup or {}).get(("espn_id", athlete_id, team_id))
+                    if profile:
+                        match_method = "EXACT_ESPN_ATHLETE_AND_TEAM_ID"
+                elif player_name:
+                    profile = (player_lookup or {}).get((alert_team, player_name))
+                    if profile:
+                        match_method = "EXACT_NORMALIZED_NAME_AND_TEAM"
                 item["player_profile"] = profile or {}
+                item["player_profile_match_method"] = match_method
                 matched_alerts.append(item)
         h = ratings_lookup.get(_norm_team(home), {}) if ratings_lookup else {}
         a = ratings_lookup.get(_norm_team(away), {}) if ratings_lookup else {}
