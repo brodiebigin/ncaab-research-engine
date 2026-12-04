@@ -367,8 +367,6 @@ class BacktestTests(unittest.TestCase):
             self.assertEqual(summary["experimental_v2_winner_accuracy_pct"], 33.33)
 
 
-if __name__ == "__main__":
-    unittest.main()
 
 
     def test_projection_history_preserves_multiple_v2_model_versions(self):
@@ -433,3 +431,6 @@ if __name__ == "__main__":
             self.assertEqual(summary["v2_version_legacy_interaction_v2_winner_accuracy_pct"], 100.0)
             self.assertEqual(summary["v2_version_v2_four_factor_matchup_prior_v1_games"], 2)
             self.assertEqual(summary["v2_version_v2_four_factor_matchup_prior_v1_winner_accuracy_pct"], 50.0)
+
+if __name__ == "__main__":
+    unittest.main()
