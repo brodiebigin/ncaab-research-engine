@@ -1,6 +1,6 @@
 # NCAA Division I Men's Basketball — Research Report
 
-Generated: 2026-12-04 04:34 UTC
+Generated: 2026-12-04 04:35 UTC
 
 > Research output only. Baseline v1 and experimental v2 are uncalibrated; automated out-of-sample grading is active, but no settled prediction sample is available yet. Do not treat model EV as a verified edge.
 
