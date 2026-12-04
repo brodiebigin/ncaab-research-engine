@@ -6,6 +6,8 @@ Automated NCAA Division I men's basketball research pipeline.
 - NCAA.com daily D-I men's scoreboard through the public NCAA API proxy.
 - ESPN public men's college basketball scoreboard as an independent schedule/results cross-check; partial secondary feeds are not allowed to expand the canonical slate.
 - Bart Torvik season ratings CSV: adjusted offense, adjusted defense, adjusted tempo and team ratings; no key required.
+- Bart Torvik Four Factors and player advanced profiles: free public CSV exports; the player endpoint may return 403, so source availability is monitored.
+- ESPN men's college basketball player-game box scores mirrored by [SportsDataverse hoopR-mbb-data](https://github.com/sportsdataverse/hoopR-mbb-data): public GitHub release asset, no API key, CC BY 4.0. The engine checks the asset's GitHub updated_at timestamp and rejects it if older than 48 hours; source ages over 24 hours are explicitly marked stale and block confidence in an availability/profile match. Attribution: hoopR-mbb-data / SportsDataverse; upstream source ESPN. [CC BY 4.0 license](https://creativecommons.org/licenses/by/4.0/).
 - HoopsAPI NCAA odds: free tier advertises 10 requests/day; API key required.
 - Playbook API aggregate betting splits: free tier advertises 500 requests/month; API key required.
 - No paid individual large-wager feed is used. Aggregate money-share divergence is not a verified whale ticket.
@@ -25,7 +27,7 @@ Automated NCAA Division I men's basketball research pipeline.
 - Aggregate ticket-share vs money-share divergence watch.
 - Game-by-game investigative research dossier: NCAA season-to-date game logs, archived rest-day and tip-time results, current-season comparable-opponent style summaries, matched availability alerts, matchup efficiency context, and explicit unknowns for travel and tactical research.
 - Free Bart Torvik Four Factors and shooting-profile context (offensive/defensive eFG%, turnover rate, rebounding, free-throw rate, and three-point attempt rate), kept descriptive and separate from V1 projections.
-- Free Bart Torvik player-season profiles (minutes share, usage, offensive rating, BPM, shooting and role stats) matched to availability alerts by exact normalized player and team identity; context only, never treated as confirmed status or projected minutes.\n- Integrated V1-first decision ledger: market-level research queue, price freshness checks, model/market disagreement flags, evidence blockers, and explicit prohibition on promoting uncalibrated raw EV into official picks.
+- Player-season profiles: Bart Torvik is primary when available; otherwise a fresh CC BY 4.0 ESPN/SportsDataverse player-box fallback supplies minutes share, a box-score-derived usage estimate, starts, recent minutes, and shooting/box-score context. ESPN injury alerts are joined by exact athlete and team IDs; other alerts require exact normalized player and team identity. The ESPN fallback does not invent BPM/offensive rating, expected minutes, injury impact, or point adjustments.\n- Integrated V1-first decision ledger: market-level research queue, price freshness checks, model/market disagreement flags, evidence blockers, and explicit prohibition on promoting uncalibrated raw EV into official picks.
 - Separate official, B-tier, user-placed, whale-signal and performance ledgers.
 - Automatic grading when final scores are supplied by the NCAA scoreboard.
 

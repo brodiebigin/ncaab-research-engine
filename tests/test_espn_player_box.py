@@ -1,0 +1,180 @@
+import json
+import tempfile
+import unittest
+from datetime import datetime, timezone
+from io import BytesIO
+from pathlib import Path
+from unittest.mock import patch
+
+import pandas as pd
+
+from collectors.espn_player_box import (
+    LICENSE, build_player_profiles, fetch_player_profiles, load_profile_cache,
+    validate_player_box, validate_player_profiles,
+)
+
+
+def small_box():
+    rows = []
+    for game_id, game_date in (("g1", "2026-12-01"), ("g2", "2026-12-02")):
+        for player_id in range(1, 6):
+            primary = player_id == 1
+            rows.append({
+                "game_id": game_id, "season": 2027, "game_date": game_date,
+                "athlete_id": player_id, "athlete_display_name": f"Player {player_id}",
+                "team_id": 100, "team_name": "Example University",
+                "minutes": 40.0,
+                "field_goals_made": 5 if primary else 2,
+                "field_goals_attempted": 10 if primary else 5,
+                "three_point_field_goals_made": 2 if primary else 1,
+                "three_point_field_goals_attempted": 4 if primary else 2,
+                "free_throws_made": 4 if primary else 2,
+                "free_throws_attempted": 4 if primary else 2,
+                "rebounds": 5, "assists": 4 if primary else 1,
+                "steals": 1, "blocks": 0, "turnovers": 2 if primary else 1,
+                "points": 16 if primary else 7,
+                "starter": True, "did_not_play": False,
+            })
+        rows.append({
+            "game_id": game_id, "season": 2027, "game_date": game_date,
+            "athlete_id": 99, "athlete_display_name": "DNP Player",
+            "team_id": 100, "team_name": "Example University",
+            "minutes": 0.0, "field_goals_made": 0, "field_goals_attempted": 0,
+            "three_point_field_goals_made": 0, "three_point_field_goals_attempted": 0,
+            "free_throws_made": 0, "free_throws_attempted": 0, "rebounds": 0,
+            "assists": 0, "steals": 0, "blocks": 0, "turnovers": 0,
+            "points": 0, "starter": False, "did_not_play": True,
+        })
+    return pd.DataFrame(rows)
+
+
+def large_box():
+    rows = []
+    for team_index in range(100):
+        for player_index in range(5):
+            athlete_id = team_index * 5 + player_index + 1
+            rows.append({
+                "game_id": f"game-{team_index}", "season": 2027,
+                "game_date": "2026-12-02", "athlete_id": athlete_id,
+                "athlete_display_name": f"Player {athlete_id}",
+                "team_id": team_index + 1, "team_name": f"Team {team_index}",
+                "minutes": 40.0, "field_goals_made": 2,
+                "field_goals_attempted": 5, "three_point_field_goals_made": 1,
+                "three_point_field_goals_attempted": 2, "free_throws_made": 2,
+                "free_throws_attempted": 2, "rebounds": 4, "assists": 2,
+                "steals": 1, "blocks": 0, "turnovers": 1, "points": 7,
+                "starter": player_index < 5, "did_not_play": False,
+            })
+    return pd.DataFrame(rows)
+
+
+class ESPNPlayerBoxTests(unittest.TestCase):
+    def test_aggregates_minutes_share_usage_and_recent_role_context(self):
+        clean = validate_player_box(
+            small_box(), 2027, minimum_rows=1, minimum_players=5, minimum_teams=1
+        )
+        profiles = validate_player_profiles(
+            build_player_profiles(clean), 2027, minimum_rows=5
+        )
+        star = profiles.loc[profiles["player_id"].eq("1")].iloc[0]
+        self.assertEqual(star["games"], 2)
+        self.assertEqual(star["starts"], 2)
+        self.assertEqual(star["avg_minutes"], 40.0)
+        self.assertEqual(star["min_pct"], 20.0)
+        self.assertAlmostEqual(star["usage"], 33.33, places=2)
+        self.assertEqual(star["usage_method"], "BOX_SCORE_ESTIMATE")
+        self.assertEqual(star["recent_5g_games"], 2)
+        self.assertEqual(star["recent_5g_avg_minutes"], 40.0)
+        self.assertEqual(star["e_fg"], 60.0)
+        self.assertIsNone(star["bpm"])
+        self.assertFalse(profiles["player_id"].eq("99").any())
+
+    def test_rejects_wrong_season_missing_schema_and_duplicate_player_game(self):
+        frame = small_box()
+        with self.assertRaisesRegex(ValueError, "season mismatch"):
+            validate_player_box(frame.assign(season=2026), 2027, 1, 1, 1)
+        with self.assertRaisesRegex(ValueError, "missing fields"):
+            validate_player_box(frame.drop(columns=["team_id"]), 2027, 1, 1, 1)
+        duplicate = pd.concat([frame, frame.iloc[[0]]], ignore_index=True)
+        with self.assertRaisesRegex(ValueError, "duplicate game/player"):
+            validate_player_box(duplicate, 2027, 1, 1, 1)
+
+    def test_fetches_fresh_parquet_asset_and_records_license_and_source_time(self):
+        frame = large_box()
+        buffer = BytesIO()
+        frame.to_parquet(buffer, index=False)
+        now = datetime(2026, 12, 4, 4, 30, tzinfo=timezone.utc)
+        release = {
+            "assets": [{
+                "name": "player_box_2027.parquet",
+                "updated_at": "2026-12-03T08:46:48Z",
+                "browser_download_url": "https://example.test/player_box_2027.parquet",
+            }]
+        }
+
+        class Response:
+            content = buffer.getvalue()
+            def raise_for_status(self):
+                return None
+
+        with patch("collectors.espn_player_box.get_json", return_value=release), patch(
+            "collectors.espn_player_box.SESSION.get", return_value=Response()
+        ):
+            profiles, meta = fetch_player_profiles(2027, now=now, max_age_hours=48)
+        self.assertEqual(len(profiles), 500)
+        self.assertEqual(meta["license"], LICENSE)
+        self.assertEqual(meta["source_rows"], 500)
+        self.assertEqual(meta["profile_rows"], 500)
+        self.assertEqual(meta["source_updated_at_utc"], "2026-12-03T08:46:48+00:00")
+
+    def test_rejects_stale_release_asset_before_download(self):
+        now = datetime(2026, 12, 4, 4, 30, tzinfo=timezone.utc)
+        release = {"assets": [{
+            "name": "player_box_2027.parquet",
+            "updated_at": "2026-12-01T00:00:00Z",
+            "browser_download_url": "https://example.test/player_box_2027.parquet",
+        }]}
+        with patch("collectors.espn_player_box.get_json", return_value=release), patch(
+            "collectors.espn_player_box.SESSION.get"
+        ) as download:
+            with self.assertRaisesRegex(ValueError, "stale or future-dated"):
+                fetch_player_profiles(2027, now=now, max_age_hours=48)
+        download.assert_not_called()
+
+    def test_profile_cache_marks_older_than_24_hours_stale_and_rejects_wrong_season(self):
+        profiles = build_player_profiles(validate_player_box(large_box(), 2027))
+        now = datetime(2026, 12, 4, 4, 30, tzinfo=timezone.utc)
+        with tempfile.TemporaryDirectory() as tmp:
+            meta_path, cache_path = Path(tmp) / "meta.json", Path(tmp) / "profiles.csv"
+            cache_path.write_text(profiles.to_csv(index=False), encoding="utf-8")
+            meta_path.write_text(json.dumps({
+                "season": 2027,
+                "source_updated_at_utc": "2026-12-02T20:00:00+00:00",
+            }), encoding="utf-8")
+            loaded, status, _, _ = load_profile_cache(meta_path, cache_path, 2027, now)
+            self.assertEqual(len(loaded), 500)
+            self.assertEqual(status, "STALE_CACHE")
+            wrong_season, wrong_status, _, _ = load_profile_cache(meta_path, cache_path, 2026, now)
+            self.assertTrue(wrong_season.empty)
+            self.assertEqual(wrong_status, "ERROR")
+
+    def test_loads_only_same_season_profile_cache_and_preserves_source_timestamp(self):
+        profiles = build_player_profiles(validate_player_box(large_box(), 2027))
+        now = datetime(2026, 12, 4, 4, 30, tzinfo=timezone.utc)
+        with tempfile.TemporaryDirectory() as tmp:
+            meta_path, cache_path = Path(tmp) / "meta.json", Path(tmp) / "profiles.csv"
+            cache_path.write_text(profiles.to_csv(index=False), encoding="utf-8")
+            meta_path.write_text(json.dumps({
+                "season": 2027,
+                "source_updated_at_utc": "2026-12-03T08:46:48+00:00",
+            }), encoding="utf-8")
+            loaded, status, detail, fetched_at = load_profile_cache(
+                meta_path, cache_path, 2027, now
+            )
+        self.assertEqual(len(loaded), 500)
+        self.assertEqual(status, "ESPN_CACHED")
+        self.assertEqual(fetched_at, "2026-12-03T08:46:48+00:00")
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -156,8 +156,20 @@ def build_investigative_research(games, schedule_history, availability, ratings_
                 item = dict(alert)
                 player_name = re.sub(r"[^a-z0-9]+", " ", str(alert.get("player") or "").lower()).strip()
                 alert_team = _norm_team(alert.get("team") or "")
-                profile = (player_lookup or {}).get((alert_team, player_name)) if player_name else None
+                athlete_id = str(alert.get("athlete_id") or "").strip()
+                team_id = str(alert.get("team_id") or "").strip()
+                profile = None
+                match_method = "NO_EXACT_MATCH"
+                if athlete_id and team_id:
+                    profile = (player_lookup or {}).get(("espn_id", athlete_id, team_id))
+                    if profile:
+                        match_method = "EXACT_ESPN_ATHLETE_AND_TEAM_ID"
+                elif player_name:
+                    profile = (player_lookup or {}).get((alert_team, player_name))
+                    if profile:
+                        match_method = "EXACT_NORMALIZED_NAME_AND_TEAM"
                 item["player_profile"] = profile or {}
+                item["player_profile_match_method"] = match_method
                 matched_alerts.append(item)
         h = ratings_lookup.get(_norm_team(home), {}) if ratings_lookup else {}
         a = ratings_lookup.get(_norm_team(away), {}) if ratings_lookup else {}
@@ -193,8 +205,11 @@ def build_investigative_research(games, schedule_history, availability, ratings_
             ),
             "availability_alert_player_profile_matches": len(profiled_alerts),
             "availability_alert_player_profiles": " | ".join(
-                f"{x.get('player')}: min_share={x['player_profile'].get('min_pct')}, usage={x['player_profile'].get('usage')}, BPM={x['player_profile'].get('bpm')}, games={x['player_profile'].get('games')}"
+                f"{x.get('player')}: min_share={x['player_profile'].get('min_pct')}, usage={x['player_profile'].get('usage')} ({x['player_profile'].get('usage_method') or 'Torvik advanced usage'}), avg_minutes={x['player_profile'].get('avg_minutes')}, recent_5g_minutes={x['player_profile'].get('recent_5g_avg_minutes')}, BPM={x['player_profile'].get('bpm')}, games={x['player_profile'].get('games')}"
                 for x in profiled_alerts
+            ),
+            "availability_alert_player_profile_match_methods": " | ".join(
+                str(x.get("player_profile_match_method") or "UNKNOWN") for x in profiled_alerts
             ),
             "player_profile_interpretation": "SEASON_ROLE_CONTEXT_ONLY_NOT_EXPECTED_MINUTES_OR_INJURY_IMPACT" if profiled_alerts else "NO_EXACT_PLAYER_PROFILE_MATCH",
             "player_profile_source_status": " | ".join(sorted({str(x["player_profile"].get("_profile_source_status", "UNKNOWN")) for x in profiled_alerts})) if profiled_alerts else "NO_MATCH",

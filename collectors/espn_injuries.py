@@ -48,7 +48,9 @@ def fetch_injuries():
         team = item.get("team") or {}
         rows.append({
             "team": _label(team),
+            "team_id": str(team.get("id")) if isinstance(team, dict) and team.get("id") is not None else "",
             "player": _label(athlete),
+            "athlete_id": str(athlete.get("id")) if isinstance(athlete, dict) and athlete.get("id") is not None else "",
             "status": item.get("status") or item.get("availability") or "",
             "injury_type": item.get("type") or item.get("injuryType") or "",
             "date": item.get("date") or item.get("updated") or "",
