@@ -2,7 +2,7 @@ name: Daily NCAAB Research
 
 # Free-tier schedule, ratings, odds and aggregate-splits research pipeline.
 # Daily output is saved as both a repository report and a downloadable Actions artifact.
-# Code pushes and pull requests run tests only; scheduled/manual main runs collect data to protect free-tier API quotas.
+# Code pushes and pull requests run tests only unless a merge commit explicitly includes [daily-run]; scheduled/manual main runs collect data to protect free-tier API quotas.
 
 on:
   push:
@@ -55,13 +55,13 @@ jobs:
       - name: Unit tests
         run: python -m unittest discover -s tests
       - name: Generate daily research
-        if: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
+        if: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[daily-run]'))) }}
         env:
           HOOPSAPI_API_KEY: ${{ secrets.HOOPSAPI_API_KEY }}
           PLAYBOOK_API_KEY: ${{ secrets.PLAYBOOK_API_KEY }}
         run: python -m app.daily
       - name: Publish report artifact
-        if: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
+        if: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[daily-run]'))) }}
         uses: actions/upload-artifact@v4
         with:
           name: ncaab-daily-research-report
@@ -69,7 +69,7 @@ jobs:
           if-no-files-found: error
           retention-days: 14
       - name: Commit data snapshots, trackers and report
-        if: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
+        if: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[daily-run]'))) }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
