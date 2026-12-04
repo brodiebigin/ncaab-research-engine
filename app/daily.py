@@ -1707,7 +1707,7 @@ def main():
             f"Settled games: {torvik_archive_summary.get('settled_games_available', 0)}; "
             f"replayed: {torvik_archive_summary.get('games', 0)}; "
             f"missing prior-day snapshots: {torvik_archive_summary.get('missing_snapshots', 0)}. "
-            "Uses previous Eastern calendar day's morning Torvik ratings only; "
+            "Uses only the previous Eastern calendar day's post-game Torvik ratings snapshot; "
             "V2 is interaction-only because daily Four Factors are not in this archive; "
             "no fitting or betting ROI claims."
         ),
