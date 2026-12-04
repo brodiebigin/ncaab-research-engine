@@ -13,6 +13,19 @@ class ESPNInjuryTests(unittest.TestCase):
         self.assertEqual(payload, {"injuries": []})
 
     @patch("collectors.espn_injuries.get_json")
+    def test_preserves_athlete_and_team_ids(self, get_json):
+        get_json.return_value = {
+            "injuries": [{
+                "athlete": {"id": "12345", "displayName": "Example Player"},
+                "team": {"id": "100", "displayName": "Example University"},
+                "status": "Questionable",
+            }]
+        }
+        rows, _ = fetch_injuries()
+        self.assertEqual(rows[0]["athlete_id"], "12345")
+        self.assertEqual(rows[0]["team_id"], "100")
+
+    @patch("collectors.espn_injuries.get_json")
     def test_normalizes_reported_injury_without_claiming_available(self, get_json):
         get_json.return_value = {
             "injuries": [{
