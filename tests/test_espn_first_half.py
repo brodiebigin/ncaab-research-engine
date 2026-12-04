@@ -40,11 +40,11 @@ def summary(completed=True):
 
 
 class ESPNFirstHalfTests(unittest.TestCase):
-    def test_extracts_sum_of_first_two_periods_only(self):
+    def test_uses_first_period_only_and_ignores_second_half(self):
         result = extract_first_half_scores(summary())
         self.assertEqual(result["event_id"], "401234567")
-        self.assertEqual(result["home_first_half_score"], 77)
-        self.assertEqual(result["away_first_half_score"], 67)
+        self.assertEqual(result["home_first_half_score"], 35)
+        self.assertEqual(result["away_first_half_score"], 31)
         self.assertEqual(result["home_team_id"], "100")
 
 
@@ -80,8 +80,8 @@ class ESPNFirstHalfTests(unittest.TestCase):
         }
         result = extract_first_half_scores(event)
         self.assertEqual(result["event_id"], "401234568")
-        self.assertEqual(result["home_first_half_score"], 74)
-        self.assertEqual(result["away_first_half_score"], 65)
+        self.assertEqual(result["home_first_half_score"], 34)
+        self.assertEqual(result["away_first_half_score"], 30)
 
     def test_scoreboard_collection_skips_live_and_incomplete_events(self):
         from collectors.espn_first_half import extract_first_half_scores_from_scoreboard
@@ -113,7 +113,7 @@ class ESPNFirstHalfTests(unittest.TestCase):
         line["value"] = None
         line["displayValue"] = "35"
         result = extract_first_half_scores(payload)
-        self.assertEqual(result["home_first_half_score"], 77)
+        self.assertEqual(result["home_first_half_score"], 35)
 
     def test_rejects_live_event(self):
         self.assertIsNone(extract_first_half_scores(summary(completed=False)))
@@ -151,10 +151,11 @@ class ESPNFirstHalfTests(unittest.TestCase):
             "away_team": "Away",
             "home_first_half_score": 74,
             "away_first_half_score": 65,
-            "source": "ESPN public scoreboard competitor period line scores",
+            "source": "ESPN public scoreboard period 1 first-half line score",
+            "score_basis": "ESPN_PERIOD_1_FIRST_HALF_ONLY",
         }
         with tempfile.TemporaryDirectory() as tmp:
-            path = Path(tmp) / "first_half_history.csv"
+            path = Path(tmp) / "first_half_history_v2.csv"
             first = append_first_half_results(path, [row], "2026-12-04T16:00:00Z")
             second = append_first_half_results(path, [row], "2026-12-04T17:00:00Z")
             corrected = dict(row, home_first_half_score=75)

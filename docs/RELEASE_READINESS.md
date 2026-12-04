@@ -44,14 +44,18 @@ The new walk-forward process is now collecting the evidence required for a valid
 
 ## Production verification checkpoint
 
-The first scheduled runs on December 4, 2026 occurred before the first-half archive and scoring changes were merged. Unit-test CI therefore does not establish live archive coverage. A production collection run on the updated main branch is required to verify the ESPN scoreboard payload, append `data/first_half_history.csv`, and generate the separate H1 diagnostic outputs. Until that run completes successfully, live H1 archive status is unverified.
+The first updated-main production run on December 4, 2026 completed successfully and generated H1 outputs, but exposed a period-semantics defect: the collector had summed first- and second-half scores. Those rows have been quarantined. The clean period-one v2 archive still requires a new production run after PR #102 merges.
+
+## Critical first-half data correction — December 4, 2026
+
+ESPN NCAA men's basketball period 1 is the first half; period 2 is the second half. The initial collector summed periods 1 and 2 and therefore archived full-game totals under halftime field names. The first production archive `data/first_half_history_quarantined_period_sum_invalid.csv` is invalid for H1 grading and must remain quarantined. PR #102 creates a separate `data/first_half_history_v2.csv` using period 1 only, requires period 2 to be present as a completion check, and tags each row with `score_basis=ESPN_PERIOD_1_FIRST_HALF_ONLY`. The evaluator rejects legacy rows. Do not use any v1 archive rows or claim first-half backtest results from them.
 
 ## First-half market research status — December 4, 2026
 
-- PR #99 merged the append-only ESPN first-half results archive. It uses explicit completed-game scoreboard period scores (periods 1 + 2), rejects incomplete/live/malformed data, deduplicates identical observations, and retains later score corrections as timestamped revisions.
-- PR #100 merged separate H1 market probability diagnostics. The daily report writes `first_half_market_probability_results.csv` and `first_half_market_probability_summary.csv`; H1 quotes are scored separately from full-game markets using provider-captured pre-tip timestamps and the latest archived halftime score revision.
+- PR #99 merged the append-only ESPN first-half results archive. It initially summed completed-game scoreboard periods 1 + 2, which was later found to be incorrect for NCAA basketball. The corrected v2 collector uses period 1 only, rejects incomplete/live/malformed data, deduplicates identical observations, and retains later score corrections as timestamped revisions.
+- PR #100 merged separate H1 market probability diagnostics. The daily report writes `first_half_market_probability_results.csv` and `first_half_market_probability_summary.csv`; the evaluator can score H1 quotes separately from full-game markets using provider-captured pre-tip timestamps and schema-validated period-one scores. The first live production run contained no H1 market quote rows, so the output files were header-only and no H1 market backtest was possible.
 - These changes do not create historical halftime outcomes. The archive starts collecting verified results prospectively; no first-half backfill is inferred from final scores.
-- Pull-request and main push CI validated the unit tests, but push CI skips daily report generation. The next scheduled production run must confirm real ESPN scoreboard line-score coverage and populate the archive before first-half market metrics can be interpreted.
+- Pull-request and main push CI validated the unit tests, but push CI skips daily report generation. The first live production run populated `data/first_half_history_quarantined_period_sum_invalid.csv`, but those rows were contaminated by the period-summing error and are quarantined. PR #102 switches to `data/first_half_history_v2.csv`, uses period 1 alone, and requires explicit score-basis provenance. A fresh production run after PR #102 must populate and validate v2; H1 market quote collection must also be verified before any H1 metric is interpreted.
 - The H1 probability scales remain uncalibrated assumptions. A minimum of 100 matched settled H1 observations per market is a review threshold, not an automatic promotion rule. No H1 official-bet authorization or V1/V2 projection change is enabled.
 
 ## Definition of done
