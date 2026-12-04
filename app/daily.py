@@ -21,7 +21,10 @@ from collectors.investigative_research import build_investigative_research
 from .decision_engine import build_decision_ledger
 from collectors.hoopsapi import fetch_games, normalize_odds, filter_odds_rows_to_date
 from collectors.odds_cache import load_same_day_odds
-from collectors.playbook import fetch_splits, load_splits_cache, save_splits_cache, load_splits_cache, save_splits_cache
+from collectors.playbook import (
+    fetch_splits, load_splits_cache, save_splits_cache,
+    load_splits_attempt, save_splits_attempt, sanitize_splits_error,
+)
 from collectors.ncaa import fetch_day, normalize_scoreboard
 from collectors.espn_scoreboard import fetch_scoreboard, normalize_espn_scoreboard, is_complete_schedule_crosscheck
 from collectors.ncaa_season import fetch_season_results
@@ -830,6 +833,7 @@ def main():
     playbook_key = os.getenv("PLAYBOOK_API_KEY", "")
     playbook_cache_path = DATA / "raw" / "playbook_splits.json"
     playbook_meta_path = DATA / "raw" / "playbook_splits_meta.json"
+    playbook_attempt_path = DATA / "raw" / "playbook_splits_attempt.json"
     all_split_rows = []
     split_rows = []
     split_status = "MISSING KEY"
@@ -852,23 +856,10 @@ def main():
                 "an empty cached response is still reused during its freshness window; no individual wager-size data."
             )
         else:
-            try:
-                splits = fetch_splits(playbook_key)
-                if not isinstance(splits, list) or any(not isinstance(item, dict) for item in splits):
-                    raise ValueError("Playbook returned an invalid aggregate-splits payload")
-                all_split_rows = unwrap_splits(splits)
-                split_rows = filter_split_rows_to_date(all_split_rows, slate_date)
-                save_splits_cache(
-                    playbook_cache_path, playbook_meta_path, splits,
-                    now=now, slate_date=slate_date.isoformat(),
-                )
-                split_status = "OK" if split_rows else "CHECK"
-                split_detail = (
-                    f"Live free-tier aggregate ticket and money percentages; filtered to {slate_date.isoformat()} "
-                    f"Eastern slate date ({len(all_split_rows)} source rows, {len(split_rows)} retained); "
-                    "no individual wager-size data."
-                )
-            except Exception as exc:
+            recent_attempt, attempt_age = load_splits_attempt(
+                playbook_attempt_path, now=now, cooldown_hours=6.0
+            )
+            if recent_attempt and recent_attempt.get("status") == "ERROR":
                 stale_splits, stale_state, stale_age = load_splits_cache(
                     playbook_cache_path, playbook_meta_path, now=now,
                     max_age_hours=0.0, stale_max_age_hours=168.0,
@@ -876,17 +867,63 @@ def main():
                 )
                 stale_all_rows = unwrap_splits(stale_splits or [])
                 stale_target_rows = filter_split_rows_to_date(stale_all_rows, slate_date)
+                recent_error = sanitize_splits_error(recent_attempt.get("error", "recent request failed"))
                 if stale_state == "STALE" and stale_target_rows:
                     all_split_rows = stale_all_rows
                     split_rows = stale_target_rows
                     split_status = "STALE_CACHE_AFTER_ERROR"
                     split_detail = (
-                        f"Live request failed ({str(exc)[:120]}); using same-slate cache aged {stale_age:.1f}h. "
-                        "Data is explicitly stale and aggregate only."
+                        f"Skipping retry during 6h API cooldown; last request failed {attempt_age:.1f}h ago "
+                        f"({recent_error[:100]}). Using same-slate cache aged {stale_age:.1f}h; data is stale."
                     )
                 else:
-                    split_status = "ERROR"
-                    split_detail = f"Live request failed ({str(exc)[:180]}); no usable same-slate cache."
+                    split_status = "ERROR_COOLDOWN"
+                    split_detail = (
+                        f"Skipping retry during 6h API cooldown; last request failed {attempt_age:.1f}h ago "
+                        f"({recent_error[:150]}). No usable same-slate cache."
+                    )
+            else:
+                try:
+                    splits = fetch_splits(playbook_key)
+                    if not isinstance(splits, list) or any(not isinstance(item, dict) for item in splits):
+                        raise ValueError("Playbook returned an invalid aggregate-splits payload")
+                    all_split_rows = unwrap_splits(splits)
+                    split_rows = filter_split_rows_to_date(all_split_rows, slate_date)
+                    save_splits_cache(
+                        playbook_cache_path, playbook_meta_path, splits,
+                        now=now, slate_date=slate_date.isoformat(),
+                    )
+                    save_splits_attempt(playbook_attempt_path, now=now, status="OK")
+                    split_status = "OK" if split_rows else "CHECK"
+                    split_detail = (
+                        f"Live free-tier aggregate ticket and money percentages; filtered to {slate_date.isoformat()} "
+                        f"Eastern slate date ({len(all_split_rows)} source rows, {len(split_rows)} retained); "
+                        "no individual wager-size data."
+                    )
+                except Exception as exc:
+                    safe_error = sanitize_splits_error(exc)
+                    save_splits_attempt(playbook_attempt_path, now=now, status="ERROR", error=safe_error)
+                    stale_splits, stale_state, stale_age = load_splits_cache(
+                        playbook_cache_path, playbook_meta_path, now=now,
+                        max_age_hours=0.0, stale_max_age_hours=168.0,
+                        expected_slate_date=slate_date.isoformat(),
+                    )
+                    stale_all_rows = unwrap_splits(stale_splits or [])
+                    stale_target_rows = filter_split_rows_to_date(stale_all_rows, slate_date)
+                    if stale_state == "STALE" and stale_target_rows:
+                        all_split_rows = stale_all_rows
+                        split_rows = stale_target_rows
+                        split_status = "STALE_CACHE_AFTER_ERROR"
+                        split_detail = (
+                            f"Live request failed ({safe_error[:100]}); using same-slate cache aged {stale_age:.1f}h. "
+                            "Data is explicitly stale and aggregate only; retries are paused for 6h."
+                        )
+                    else:
+                        split_status = "ERROR"
+                        split_detail = (
+                            f"Live request failed ({safe_error[:150]}); no usable same-slate cache. "
+                            "Retries are paused for 6h."
+                        )
     save_csv(DATA / "market_signals.csv", split_rows)
     status.append({
         "feed": "Playbook aggregate splits",
