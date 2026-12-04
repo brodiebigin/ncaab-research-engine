@@ -6,6 +6,12 @@ import pandas as pd
 KEYS = ["game_id", "book", "period", "market", "side"]
 
 
+def _has_value(value):
+    if value is None or pd.isna(value):
+        return False
+    return str(value).strip().lower() not in ("", "nan", "none", "nat")
+
+
 def _minutes_between(previous, current):
     try:
         a = datetime.fromisoformat(str(previous).replace("Z", "+00:00"))
@@ -63,7 +69,7 @@ def append_and_compare(current_rows, history_path: Path, observed_at: str):
                 "source_captured_at_current": r.get("captured_at"),
                 "source_timestamp_basis": (
                     "PROVIDER_CAPTURE_TIMESTAMPS_PRESENT"
-                    if pd.notna(r.get("captured_at_prior")) and pd.notna(r.get("captured_at"))
+                    if _has_value(r.get("captured_at_prior")) and _has_value(r.get("captured_at"))
                     else "ENGINE_OBSERVATION_TIMESTAMPS_ONLY"
                 ),
                 "line_change": line_change,
