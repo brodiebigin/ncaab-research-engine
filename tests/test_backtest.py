@@ -1,5 +1,6 @@
 import tempfile
 import unittest
+import math
 from pathlib import Path
 
 import pandas as pd
@@ -257,6 +258,73 @@ class BacktestTests(unittest.TestCase):
         self.assertEqual(v1_margin["matchup"], "Away U @ Home U")
         self.assertEqual(v1_margin["date"], "2026-12-03")
         self.assertEqual(v1_margin["tip_time"], "7:00 PM ET")
+
+    def test_market_probability_scores_use_latest_pretip_quote_per_book(self):
+        from app.backtest import evaluate_market_probability_history
+        with tempfile.TemporaryDirectory() as tmp:
+            history_path = Path(tmp) / "market_history.csv"
+            game_start = "2026-12-05T00:00:00Z"
+            rows = []
+
+            def add(game_id, home, away, market, side, line, probability, book, captured, period="ft", home_line=None):
+                rows.append({
+                    "game_id": game_id, "date": game_start, "home_team": home, "away_team": away,
+                    "book": book, "period": period, "market": market, "side": side,
+                    "line": line, "home_handicap_line": home_line, "model_probability": probability,
+                    "model_version": "original_baseline_v1", "captured_at": captured,
+                })
+
+            # Two books plus an earlier quote from Book A; latest pre-tip per book is used.
+            add("provider-1", "Home U", "Away U", "spread", "home", -5.5, 0.60, "Book A", "2026-12-04T21:00:00Z", home_line=-5.5)
+            add("provider-1", "Home U", "Away U", "spread", "home", -5.5, 0.70, "Book A", "2026-12-04T22:00:00Z", home_line=-5.5)
+            add("provider-1", "Home U", "Away U", "spread", "home", -5.5, 0.72, "Book B", "2026-12-04T22:15:00Z", home_line=-5.5)
+            add("provider-1", "Home U", "Away U", "total", "over", 145.5, 0.60, "Book A", "2026-12-04T22:00:00Z")
+            add("provider-1", "Home U", "Away U", "moneyline", "home", None, 0.75, "Book A", "2026-12-04T22:00:00Z")
+            add("provider-1", "Home U", "Away U", "team_total_home", "over", 75.5, 0.55, "Book A", "2026-12-04T22:00:00Z")
+            add("provider-1", "Home U", "Away U", "team_total_away", "over", 75.5, 0.35, "Book A", "2026-12-04T22:00:00Z")
+            # Post-tip and first-half quotes must not enter full-game settled scoring.
+            add("provider-1", "Home U", "Away U", "spread", "home", -5.5, 0.99, "PostTip", "2026-12-05T00:01:00Z", home_line=-5.5)
+            add("provider-1", "Home U", "Away U", "spread", "home", -2.5, 0.99, "Half", "2026-12-04T22:00:00Z", period="h1", home_line=-2.5)
+            # Exact total line is a push and is excluded from Brier/log-loss.
+            add("provider-2", "Push U", "Push Opp", "total", "over", 145.0, 0.60, "Book A", "2026-12-04T22:00:00Z")
+            pd.DataFrame(rows).to_csv(history_path, index=False)
+
+            results = pd.DataFrame([
+                {
+                    "game_id": "6651", "date_result": "12/04/2026",
+                    "home_team_result": "Home U", "away_team_result": "Away U",
+                    "home_score": 80, "away_score": 70,
+                },
+                {
+                    "game_id": "6652", "date_result": "12/04/2026",
+                    "home_team_result": "Push U", "away_team_result": "Push Opp",
+                    "home_score": 75, "away_score": 70,
+                },
+            ])
+            detail, summary = evaluate_market_probability_history(history_path, results)
+
+        spread = detail[detail["market"] == "spread"].iloc[0]
+        self.assertAlmostEqual(float(spread["model_probability"]), 0.71)
+        self.assertEqual(int(spread["books"]), 2)
+        self.assertEqual(spread["outcome"], 1)
+        self.assertNotIn(0.99, detail["model_probability"].tolist())
+        total = summary[summary["market"] == "total"].iloc[0]
+        self.assertEqual(total["observations"], 1)
+        self.assertEqual(total["pushes_excluded"], 1)
+        self.assertAlmostEqual(float(total["brier_score"]), 0.16)
+        self.assertAlmostEqual(float(total["log_loss"]), -math.log(0.60), places=5)
+        self.assertEqual(total["status"], "INSUFFICIENT_SAMPLE")
+        self.assertFalse(bool(total["parameter_fitting"]))
+
+    def test_market_probability_scoring_empty_history_is_schema_stable(self):
+        from app.backtest import evaluate_market_probability_history
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "missing.csv"
+            detail, summary = evaluate_market_probability_history(path, pd.DataFrame())
+        self.assertTrue(detail.empty)
+        self.assertIn("model_probability", detail.columns)
+        self.assertTrue(summary.empty)
+        self.assertIn("brier_score", summary.columns)
 
     def test_backtest_outliers_empty_input_has_stable_columns(self):
         from app.backtest import build_backtest_outliers
