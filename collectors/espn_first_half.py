@@ -45,12 +45,15 @@ def extract_first_half_scores(payload: dict) -> dict | None:
     """
     if not isinstance(payload, dict):
         return None
+    # ESPN's event-summary shape nests competitions under header; the
+    # scoreboard shape puts competitions and status directly on each event.
     header = payload.get("header") or {}
-    competitions = header.get("competitions") or []
+    competitions = header.get("competitions") or payload.get("competitions") or []
     if not competitions:
         return None
     competition = competitions[0]
-    status = ((competition.get("status") or {}).get("type") or {})
+    status_container = competition.get("status") or payload.get("status") or {}
+    status = status_container.get("type") or status_container
     if not status.get("completed"):
         return None
 
@@ -66,7 +69,11 @@ def extract_first_half_scores(payload: dict) -> dict | None:
         team = competitor.get("team") or {}
         periods = {}
         for segment in competitor.get("linescores") or []:
-            period = segment.get("period")
+            raw_period = segment.get("period")
+            try:
+                period = int(raw_period)
+            except (TypeError, ValueError, OverflowError):
+                period = None
             if period in (1, 2):
                 value = _score(segment.get("value", segment.get("displayValue")))
                 if value is None or period in periods:
@@ -83,7 +90,7 @@ def extract_first_half_scores(payload: dict) -> dict | None:
     if set(result) != {"home", "away"}:
         return None
     return {
-        "event_id": str((header.get("id") or competition.get("id") or "")).strip() or None,
+        "event_id": str((header.get("id") or payload.get("id") or competition.get("id") or "")).strip() or None,
         "home_team_id": result["home"]["team_id"],
         "away_team_id": result["away"]["team_id"],
         "home_team": result["home"]["team"],
@@ -92,3 +99,23 @@ def extract_first_half_scores(payload: dict) -> dict | None:
         "away_first_half_score": result["away"]["first_half_score"],
         "source": "ESPN public event summary period 1+2 line scores",
     }
+
+
+
+def extract_first_half_scores_from_scoreboard(payload: dict) -> list[dict]:
+    """Normalize completed scoreboard events with explicit periods 1 and 2.
+
+    This uses the scoreboard's embedded competitor line scores when present,
+    avoiding one summary request per event. Missing period scores are skipped.
+    """
+    if not isinstance(payload, dict):
+        return []
+    rows = []
+    for event in payload.get("events") or []:
+        result = extract_first_half_scores(event)
+        if result is None:
+            continue
+        result["date"] = event.get("date")
+        result["source"] = "ESPN public scoreboard competitor period line scores"
+        rows.append(result)
+    return rows
