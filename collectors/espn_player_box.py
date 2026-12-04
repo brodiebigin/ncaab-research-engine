@@ -97,7 +97,14 @@ def validate_team_box(
     clean["season"] = pd.to_numeric(clean["season"], errors="coerce")
     if clean["season"].isna().any() or not clean["season"].eq(int(season)).all():
         raise ValueError(f"ESPN team-box season mismatch; expected {season}")
-    for column in ("field_goals_attempted", "free_throws_attempted", "total_turnovers", "turnovers", "team_turnovers"):
+    numeric_team_columns = (
+        "field_goals_made", "field_goals_attempted",
+        "three_point_field_goals_made", "three_point_field_goals_attempted",
+        "free_throws_made", "free_throws_attempted", "offensive_rebounds",
+        "defensive_rebounds", "team_score", "opponent_team_score",
+        "total_turnovers", "turnovers", "team_turnovers",
+    )
+    for column in numeric_team_columns:
         if column in clean:
             clean[column] = pd.to_numeric(clean[column], errors="coerce")
     fallback_turnovers = clean["turnovers"].fillna(0.0) if "turnovers" in clean else None
@@ -113,8 +120,13 @@ def validate_team_box(
         clean["team_turnovers_for_usage"] = fallback_turnovers
     else:
         raise ValueError("ESPN team-box schema has no usable turnover total")
-    for column in ("game_id", "team_id"):
-        clean[column] = clean[column].astype("string").str.strip()
+    for column in ("game_id", "team_id", "opponent_team_id"):
+        if column in clean:
+            clean[column] = clean[column].astype("string").str.strip()
+    if "game_date_time" in clean:
+        clean["game_date_time"] = pd.to_datetime(clean["game_date_time"], errors="coerce", utc=True)
+    elif "game_date" in clean:
+        clean["game_date_time"] = pd.to_datetime(clean["game_date"], errors="coerce", utc=True)
     clean = clean.dropna(subset=[
         "game_id", "team_id", "field_goals_attempted",
         "free_throws_attempted", "team_turnovers_for_usage",
@@ -137,7 +149,169 @@ def validate_team_box(
     )
     if clean["team_uses"].le(0).any():
         raise ValueError("ESPN team-box has non-positive team possession inputs")
-    return clean[["game_id", "team_id", "team_uses"]].reset_index(drop=True)
+    return clean.reset_index(drop=True)
+
+
+def build_team_four_factors(
+    frame: pd.DataFrame, season: int, as_of: datetime | None = None,
+    minimum_games: int = 2,
+) -> pd.DataFrame:
+    """Derive season-to-date Four Factors from completed ESPN team boxes.
+
+    Only completed, paired D-I team-game rows with a timestamp strictly before
+    the as-of time are used. Opponent rows supply defensive factors; unmatched
+    opponents (including non-D-I opponents) are excluded rather than guessed.
+    """
+    if minimum_games < 1:
+        raise ValueError("minimum_games must be positive")
+    clean = validate_team_box(frame, season, minimum_rows=1, minimum_teams=2)
+    required = {
+        "game_date_time", "team_name", "opponent_team_id", "team_score",
+        "opponent_team_score", "field_goals_made", "field_goals_attempted",
+        "three_point_field_goals_made", "free_throws_attempted",
+        "offensive_rebounds", "defensive_rebounds",
+    }
+    missing = required - set(clean.columns)
+    if missing:
+        raise ValueError(f"ESPN team-box Four Factors missing fields: {sorted(missing)}")
+    current = as_of or datetime.now(timezone.utc)
+    current = current.astimezone(timezone.utc) if current.tzinfo else current.replace(tzinfo=timezone.utc)
+    clean = clean[
+        clean["game_date_time"].notna()
+        & clean["game_date_time"].lt(pd.Timestamp(current))
+        & clean["team_score"].gt(0)
+        & clean["opponent_team_score"].gt(0)
+    ].copy()
+    if clean.empty:
+        raise ValueError("No completed ESPN team boxes strictly before the requested as-of time")
+
+    opponent_columns = {
+        "team_id": "opponent_team_id",
+        "field_goals_made": "opp_fgm",
+        "field_goals_attempted": "opp_fga",
+        "three_point_field_goals_made": "opp_tpm",
+        "free_throws_attempted": "opp_fta",
+        "offensive_rebounds": "opp_oreb",
+        "defensive_rebounds": "opp_dreb",
+        "team_turnovers_for_usage": "opp_turnovers",
+    }
+    opponent = clean[["game_id", *opponent_columns]].rename(columns=opponent_columns)
+    paired = clean.merge(
+        opponent, on=["game_id", "opponent_team_id"], how="inner",
+        validate="one_to_one",
+    )
+    if paired.empty:
+        raise ValueError("No paired opponent team-box rows available for Four Factors")
+    name_column = next(
+        (column for column in ("team_location", "team_display_name", "team_name")
+         if column in paired and paired[column].fillna("").astype(str).str.strip().ne("").any()),
+        "team_name",
+    )
+    numeric = [
+        "field_goals_made", "field_goals_attempted",
+        "three_point_field_goals_made", "free_throws_attempted",
+        "offensive_rebounds", "defensive_rebounds", "team_turnovers_for_usage",
+        "opp_fgm", "opp_fga", "opp_tpm", "opp_fta", "opp_oreb", "opp_dreb",
+        "opp_turnovers",
+    ]
+    for column in numeric:
+        paired[column] = pd.to_numeric(paired[column], errors="coerce")
+    paired = paired.dropna(subset=numeric)
+    if paired.empty:
+        raise ValueError("Paired ESPN team boxes lack complete Four Factors inputs")
+
+    sums = paired.groupby("team_id", sort=False).agg(
+        team=(name_column, "first"),
+        games_played=("game_id", "nunique"),
+        fgm=("field_goals_made", "sum"),
+        fga=("field_goals_attempted", "sum"),
+        tpm=("three_point_field_goals_made", "sum"),
+        fta=("free_throws_attempted", "sum"),
+        oreb=("offensive_rebounds", "sum"),
+        dreb=("defensive_rebounds", "sum"),
+        turnovers=("team_turnovers_for_usage", "sum"),
+        opp_fgm=("opp_fgm", "sum"),
+        opp_fga=("opp_fga", "sum"),
+        opp_tpm=("opp_tpm", "sum"),
+        opp_fta=("opp_fta", "sum"),
+        opp_oreb=("opp_oreb", "sum"),
+        opp_dreb=("opp_dreb", "sum"),
+        opp_turnovers=("opp_turnovers", "sum"),
+    ).reset_index()
+    sums = sums[sums["games_played"].ge(minimum_games)].copy()
+    sums = sums[
+        sums["fga"].gt(0) & sums["opp_fga"].gt(0)
+        & (sums["oreb"] + sums["opp_dreb"]).gt(0)
+        & (sums["dreb"] + sums["opp_oreb"]).gt(0)
+    ].copy()
+    if sums.empty:
+        raise ValueError("No teams meet the minimum paired-game Four Factors sample")
+    sums["efg_pct"] = 100.0 * (sums["fgm"] + 0.5 * sums["tpm"]) / sums["fga"]
+    sums["efg_pct_def"] = 100.0 * (sums["opp_fgm"] + 0.5 * sums["opp_tpm"]) / sums["opp_fga"]
+    sums["to_pct"] = 100.0 * sums["turnovers"] / (
+        sums["fga"] + 0.44 * sums["fta"] + sums["turnovers"]
+    )
+    sums["to_pct_def"] = 100.0 * sums["opp_turnovers"] / (
+        sums["opp_fga"] + 0.44 * sums["opp_fta"] + sums["opp_turnovers"]
+    )
+    sums["or_pct"] = 100.0 * sums["oreb"] / (sums["oreb"] + sums["opp_dreb"])
+    sums["dr_pct"] = 100.0 * sums["dreb"] / (sums["dreb"] + sums["opp_oreb"])
+    sums["ftr"] = sums["fta"] / sums["fga"]
+    sums["ftr_def"] = sums["opp_fta"] / sums["opp_fga"]
+    result = sums[[
+        "team", "games_played", "efg_pct", "efg_pct_def", "to_pct",
+        "to_pct_def", "or_pct", "dr_pct", "ftr", "ftr_def",
+    ]].copy()
+    result["source"] = "ESPN_TEAM_BOX_SPORTSDAVERSE"
+    return result.reset_index(drop=True)
+
+
+def fetch_team_four_factors(
+    season: int, now: datetime | None = None, max_age_hours: float = 48.0,
+    minimum_games: int = 2,
+):
+    """Fetch current-season team boxes and derive a fresh, as-of Four Factors table."""
+    current = now or datetime.now(timezone.utc)
+    current = current.astimezone(timezone.utc) if current.tzinfo else current.replace(tzinfo=timezone.utc)
+    release = get_json(TEAM_RELEASE_API)
+    asset_name = f"team_box_{int(season)}.parquet"
+    asset = next((item for item in release.get("assets", []) if item.get("name") == asset_name), None)
+    if not asset:
+        raise ValueError("SportsDataverse team-box release is missing the current-season Parquet asset")
+    updated = _utc_datetime(asset.get("updated_at"))
+    age_hours = (current - updated).total_seconds() / 3600.0
+    if age_hours < 0 or age_hours > max_age_hours:
+        raise ValueError(f"ESPN team-box asset stale or future-dated: {age_hours:.1f} hours")
+    url = asset.get("browser_download_url")
+    if not url:
+        raise ValueError("SportsDataverse team-box asset has no download URL")
+    response = SESSION.get(url, timeout=60)
+    response.raise_for_status()
+    if len(response.content) < 1024 or len(response.content) > 100 * 1024 * 1024:
+        raise ValueError(f"ESPN team-box asset size outside expected bounds: {len(response.content)} bytes")
+    raw = pd.read_parquet(BytesIO(response.content))
+    factors = build_team_four_factors(raw, season, as_of=current, minimum_games=minimum_games)
+    meta = {
+        "season": int(season),
+        "fetched_at_utc": current.isoformat(),
+        "source_updated_at_utc": updated.isoformat(),
+        "source_url": url,
+        "release_api": TEAM_RELEASE_API,
+        "release_tag": "espn_mens_college_basketball_team_boxscores",
+        "source": "ESPN men's college basketball team-game boxes mirrored by SportsDataverse hoopR-mbb-data",
+        "license": LICENSE,
+        "license_url": LICENSE_URL,
+        "attribution": ATTRIBUTION,
+        "team_box_source_rows": int(len(raw)),
+        "paired_team_games": int(len(raw) - raw["game_id"].nunique()) if "game_id" in raw else 0,
+        "factor_team_rows": int(len(factors)),
+        "minimum_games": int(minimum_games),
+        "asset_size_bytes": int(len(response.content)),
+        "freshness_age_hours": round(age_hours, 2),
+        "as_of_utc": current.isoformat(),
+        "interpretation": "UNADJUSTED_SEASON_TO_DATE_BOX_SCORE_FACTORS_WITH_OPPONENT_SPLITS",
+    }
+    return factors, meta
 
 
 def build_player_profiles(frame: pd.DataFrame, team_box_frame: pd.DataFrame) -> pd.DataFrame:
