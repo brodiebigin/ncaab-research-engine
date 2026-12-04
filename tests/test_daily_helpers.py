@@ -33,6 +33,8 @@ class DailyScheduleTests(unittest.TestCase):
         self.assertEqual(prepared[1]["observed_at"], "2026-12-04T02:00:00+00:00")
         self.assertEqual(prepared[2]["observed_at"], "2026-12-04T00:50:00Z")
         self.assertEqual(prepared[3]["observed_at"], "2026-12-04T02:00:00+00:00")
+        legacy_cache = add_odds_observation_timestamps([{"book": "Unknown legacy cache"}], None)
+        self.assertNotIn("observed_at", legacy_cache[0])
 
     def test_aggregate_splits_are_filtered_to_eastern_slate_date(self):
         rows = [
