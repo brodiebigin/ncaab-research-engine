@@ -30,7 +30,7 @@ def render_report(path: Path, games, odds, projections, evaluations, splits, div
         f"Generated: {now}", "",
         (
             f"> Research output only. V1 has {int(_number((backtest_summary or {}).get('games')))} settled pregame games and remains uncalibrated; "
-            f"V2 has {int(_number((backtest_summary or {}).get('experimental_v2_games')))} paired settled games and remains diagnostic only. "
+            f"Latest V2 version {(backtest_summary or {}).get('experimental_v2_latest_version', 'not yet versioned')} has {int(_number((backtest_summary or {}).get('experimental_v2_latest_version_games', (backtest_summary or {}).get('experimental_v2_games'))))} paired settled games and remains diagnostic only. "
             "Neither sample establishes a verified betting edge. Do not treat raw model EV as a verified edge."
         ), "",
         "## Data health", _table(status), "",
