@@ -43,6 +43,7 @@ from .backtest import (
 )
 from .calibration import build_calibration_diagnostics
 from .clv import update_clv_all
+from .model_market_clv import build_model_market_clv
 from .feature_history import append_team_factor_snapshot
 from .ratings_history import append_ratings_snapshot, evaluate_ratings_history_backtest
 from collectors.player_minutes_backtest import evaluate_player_minutes_walk_forward
@@ -1737,6 +1738,27 @@ def main():
         "status":"UPDATED" if clv_updates else "WAITING",
         "rows":clv_updates,
         "detail":"Uses the latest available pre-tip snapshot, not a guaranteed true close; records snapshot time and CLV units in tracker rows.",
+    })
+    model_market_clv, model_market_clv_summary = build_model_market_clv(
+        DATA / "model_market_history.csv"
+    )
+    model_market_clv.to_csv(REPORTS / "model_market_clv_results.csv", index=False)
+    model_market_clv_summary.to_csv(REPORTS / "model_market_clv_summary.csv", index=False)
+    model_clv_status = (
+        "NO_QUALIFYING_CLOSE_SNAPSHOTS" if model_market_clv_summary.empty
+        else "INSUFFICIENT_SAMPLE"
+        if model_market_clv_summary["status"].eq("INSUFFICIENT_SAMPLE").any()
+        else "REVIEW_ONLY"
+    )
+    status.append({
+        "feed": "Model-market CLV diagnostics",
+        "status": model_clv_status,
+        "rows": int(model_market_clv_summary["observations"].sum()) if not model_market_clv_summary.empty else 0,
+        "detail": (
+            "Positive-edge side only; first captured quote versus latest same-book pre-tip snapshot within 60 minutes. "
+            "No-vig probabilities require paired opposite-side prices at the same timestamp and line. "
+            "Not a verified true close, not a placed-bet record, and not ROI."
+        ),
     })
     settled = settle_all()
     performance = performance_summary()
