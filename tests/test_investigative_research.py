@@ -1,9 +1,15 @@
 import unittest
 
-from collectors.investigative_research import build_investigative_research, _tip_bucket, _eastern_tip_datetime
+from collectors.investigative_research import build_investigative_research, _tip_bucket, _eastern_tip_datetime, _game_date
 
 
 class InvestigativeResearchTests(unittest.TestCase):
+    def test_utc_timestamps_use_eastern_local_game_date(self):
+        # 01:30 UTC on Dec 5 is still the Dec 4 game date in Eastern time.
+        self.assertEqual(_game_date({"date": "2026-12-05T01:30:00Z"}).isoformat(), "2026-12-04")
+        # An Eastern offset is also normalized to the same local calendar date.
+        self.assertEqual(_game_date({"date": "2026-12-04T23:30:00-05:00"}).isoformat(), "2026-12-04")
+
     def test_tip_time_buckets(self):
         self.assertEqual(_tip_bucket("11:00 AM ET"), "MORNING")
         self.assertEqual(_tip_bucket("2:30 PM ET"), "AFTERNOON")
