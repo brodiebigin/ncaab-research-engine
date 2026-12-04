@@ -510,7 +510,8 @@ def main():
                     f"{espn_meta['team_box_match_rate']:.1%} team-game join / {espn_meta['profile_rows']} profiles; usage quality "
                     f"valid={espn_meta['usage_quality_counts'].get('VALID', 0)}, "
                     f"low_sample={espn_meta['usage_quality_counts'].get('LOW_SAMPLE', 0)}, "
-                    f"out_of_range={espn_meta['usage_quality_counts'].get('OUT_OF_RANGE', 0)}. "
+                    f"out_of_range={espn_meta['usage_quality_counts'].get('OUT_OF_RANGE', 0)}, "
+                    f"unavailable={espn_meta['usage_quality_counts'].get('UNAVAILABLE', 0)}. "
                     "CC BY 4.0; usage estimates use matched team-box totals; unstable percentages are withheld and per-40 use volume retained; BPM and offensive rating unavailable."
                 )
             except Exception as espn_exc:
