@@ -5,6 +5,7 @@ feeds already collected. Missing evidence stays explicitly unknown. It is a
 research dossier, not an automatic point-adjustment model.
 """
 from datetime import date, datetime
+from zoneinfo import ZoneInfo
 import re
 
 from models.projection import _norm_team
@@ -41,6 +42,97 @@ def _tip_bucket(value):
     if hour < 17:
         return "AFTERNOON"
     return "EVENING"
+
+
+
+def _eastern_tip_datetime(date_value, tip_time):
+    """Parse an Eastern-time scoreboard tip into an aware datetime."""
+    played = _game_date({"date": date_value})
+    if played is None:
+        return None
+    raw = str(tip_time or "").strip().upper()
+    if raw.endswith(" ET"):
+        raw = raw[:-3].strip()
+    for fmt in ("%I:%M %p", "%I %p"):
+        try:
+            clock = datetime.strptime(raw, fmt).time()
+            return datetime(
+                played.year, played.month, played.day, clock.hour, clock.minute,
+                tzinfo=ZoneInfo("America/New_York"),
+            )
+        except ValueError:
+            continue
+    try:
+        parsed = datetime.fromisoformat(str(tip_time).replace("Z", "+00:00"))
+        if parsed.tzinfo is None:
+            return None
+        return parsed.astimezone(ZoneInfo("America/New_York"))
+    except (TypeError, ValueError):
+        return None
+
+
+def _team_local_tip_history(team, target_tip_et, timezone_name, history):
+    """Summarize prior results at the current tip's team-home-timezone clock hour."""
+    empty = {
+        "local_tip_timezone": timezone_name or "",
+        "local_tip_time": None,
+        "local_tip_bucket": "UNKNOWN",
+        "local_tip_history_prior_games": 0,
+        "local_tip_history_sample": 0,
+        "local_tip_history_record": "NO_VERIFIED_SAMPLE",
+        "local_tip_history_avg_margin": None,
+        "local_tip_history_status": "HOME_TIMEZONE_UNKNOWN",
+    }
+    if target_tip_et is None or not timezone_name:
+        return empty
+    try:
+        home_zone = ZoneInfo(str(timezone_name))
+    except Exception:
+        return empty
+    target_local = target_tip_et.astimezone(home_zone)
+    target_bucket = _tip_bucket(target_local.isoformat())
+    prior_games = []
+    key = _norm_team(team)
+    for row in history:
+        home, away = _norm_team(row.get("home_team", "")), _norm_team(row.get("away_team", ""))
+        if key not in (home, away):
+            continue
+        tip_et = _eastern_tip_datetime(row.get("date"), row.get("tip_time"))
+        if tip_et is None or tip_et >= target_tip_et:
+            continue
+        hs, aws = _score(row, "home_score"), _score(row, "away_score")
+        if hs is None or aws is None:
+            continue
+        status = str(row.get("status", "")).lower()
+        if status and not any(x in status for x in ("final", "completed")):
+            continue
+        is_home = home == key
+        team_score, opponent_score = (hs, aws) if is_home else (aws, hs)
+        local_tip = tip_et.astimezone(home_zone)
+        prior_games.append({
+            "bucket": _tip_bucket(local_tip.isoformat()),
+            "margin": team_score - opponent_score,
+        })
+    matching = [g for g in prior_games if g["bucket"] == target_bucket]
+    wins = sum(g["margin"] > 0 for g in matching)
+    losses = sum(g["margin"] < 0 for g in matching)
+    status = (
+        "DESCRIPTIVE_SAMPLE" if len(matching) >= 5
+        else "LOW_SAMPLE" if matching
+        else "NO_VERIFIED_SAMPLE"
+    )
+    return {
+        "local_tip_timezone": str(timezone_name),
+        "local_tip_time": target_local.strftime("%I:%M %p").lstrip("0"),
+        "local_tip_bucket": target_bucket,
+        "local_tip_history_prior_games": len(prior_games),
+        "local_tip_history_sample": len(matching),
+        "local_tip_history_record": f"{wins}-{losses}" if matching else "NO_VERIFIED_SAMPLE",
+        "local_tip_history_avg_margin": (
+            round(sum(g["margin"] for g in matching) / len(matching), 2) if matching else None
+        ),
+        "local_tip_history_status": status,
+    }
 
 
 def _score(row, key):
@@ -209,12 +301,26 @@ def build_investigative_research(games, schedule_history, availability, ratings_
             "travel_adjustment": "DESCRIPTIVE_ONLY_NO_MODEL_ADJUSTMENT",
             **(travel_lookup or {}).get(str(game.get("game_id") or ""), {}),
         }
+        target_tip_et = _eastern_tip_datetime(game.get("date"), game.get("tip_time"))
+        home_local_tip = _team_local_tip_history(
+            home, target_tip_et, travel_context.get("home_origin_timezone"), history
+        )
+        away_local_tip = _team_local_tip_history(
+            away, target_tip_et, travel_context.get("away_origin_timezone"), history
+        )
+        for prefix, local in (("home", home_local_tip), ("away", away_local_tip)):
+            for key, value in local.items():
+                travel_context[f"{prefix}_team_{key}"] = value
+        travel_context["team_local_tip_time_basis"] = (
+            "Eastern scoreboard tip converted to each team's registered home timezone; "
+            "historical samples use the same timezone and strict pre-tip cutoff"
+        )
         output.append({
             "game_id": game.get("game_id"),
             "date": game.get("date"),
             "tip_time": game.get("tip_time"),
             "tip_bucket": bucket,
-            "tip_time_basis": travel_context.get("tip_time_basis", "Eastern-time scoreboard clock; not venue-local biological time"),
+            "tip_time_basis": travel_context.get("tip_time_basis", "Eastern-time scoreboard clock; team-home-timezone clock proxy reported separately"),
             "home_team": home,
             "away_team": away,
             "venue": game.get("venue") or "",
