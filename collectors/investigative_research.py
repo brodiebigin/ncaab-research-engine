@@ -197,6 +197,8 @@ def build_investigative_research(games, schedule_history, availability, ratings_
                 for x in profiled_alerts
             ),
             "player_profile_interpretation": "SEASON_ROLE_CONTEXT_ONLY_NOT_EXPECTED_MINUTES_OR_INJURY_IMPACT" if profiled_alerts else "NO_EXACT_PLAYER_PROFILE_MATCH",
+            "player_profile_source_status": " | ".join(sorted({str(x["player_profile"].get("_profile_source_status", "UNKNOWN")) for x in profiled_alerts})) if profiled_alerts else "NO_MATCH",
+            "player_profile_fetched_at_utc": " | ".join(sorted({str(x["player_profile"].get("_profile_fetched_at_utc", "")) for x in profiled_alerts})) if profiled_alerts else "",
             "home_adj_offense": h.get("adjoe"),
             "home_adj_defense": h.get("adjde"),
             "home_adj_tempo": h.get("adjt"),
