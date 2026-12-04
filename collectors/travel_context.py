@@ -12,6 +12,7 @@ import re
 import unicodedata
 import zipfile
 from datetime import datetime, timezone
+from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import pandas as pd
@@ -228,6 +229,42 @@ def load_curated_venue_overrides(session=requests):
     return overrides
 
 
+
+def load_team_home_venue_overrides(path=None):
+    """Load manually curated team home-venue points with explicit provenance."""
+    if path is None:
+        path = Path(__file__).resolve().parents[1] / "data" / "team_home_venue_overrides.csv"
+    path = Path(path)
+    if not path.exists():
+        return {}
+    overrides = {}
+    with path.open("r", newline="", encoding="utf-8-sig") as handle:
+        for row in csv.DictReader(handle):
+            team_id = canonical_venue_id(row.get("team_espn_id"))
+            try:
+                lat, lon = float(row.get("latitude")), float(row.get("longitude"))
+            except (TypeError, ValueError):
+                continue
+            city = str(row.get("city") or "").strip()
+            state = normalize_state(row.get("state"))
+            if not team_id or not city or not state or not (-90 <= lat <= 90 and -180 <= lon <= 180):
+                continue
+            source_url = str(row.get("source_url") or "").strip()
+            source_note = str(row.get("source_note") or "").strip()
+            overrides[team_id] = {
+                "home_venue_id": str(row.get("home_venue_id") or ("manual:" + team_id)).strip(),
+                "home_venue_name": str(row.get("home_venue_name") or "").strip(),
+                "city": city,
+                "state": state,
+                "latitude": lat,
+                "longitude": lon,
+                "location_status": "MANUAL_CURATED_GEO_POINT",
+                "source": str(row.get("geo_source") or "MANUAL_VERIFIED_TEAM_HOME_VENUE_POINT").strip(),
+                "geo_note": " ".join(part for part in (source_note, source_url) if part),
+            }
+    return overrides
+
+
 def build_team_home_venues(schedule):
     """Map ESPN team IDs to registered home venues using both schedule sides."""
     required = {
@@ -326,13 +363,17 @@ def _offset_hours(zone_name, instant_utc):
         return None
 
 
-def build_travel_context(games, schedule, census_places, timezone_finder=None, venue_overrides=None):
-    """Build descriptive travel proxies keyed by the canonical schedule game_id.
+def build_travel_context(games, schedule, census_places, timezone_finder=None, venue_overrides=None, team_home_overrides=None):
+    """Build provenance-labeled straight-line travel context by canonical game ID.
 
-    Origins are teams' registered home venues. Destinations are the actual game's
-    ESPN venue city/state. Both are Census city internal points, not arena pins.
+    Origins use schedule-registered home venues first and explicit manual team
+    points only as a fallback. Destinations prefer exact ESPN venue pins, then
+    curated/Census place points. No road/flight duration or model adjustment.
     """
     home_venues = build_team_home_venues(schedule)
+    for team_id, override in (team_home_overrides or {}).items():
+        # Manual records are fallback evidence only; never replace a schedule match.
+        home_venues.setdefault(str(team_id), override)
     lookup = {}
     rows_with_both = 0
     for game in games or []:
@@ -373,6 +414,8 @@ def build_travel_context(games, schedule, census_places, timezone_finder=None, v
             "away_origin_city": None,
             "home_origin_venue_id": None,
             "away_origin_venue_id": None,
+            "home_origin_venue_name": None,
+            "away_origin_venue_name": None,
             "home_origin_location_status": "NO_REGISTERED_HOME_VENUE_ID",
             "away_origin_location_status": "NO_REGISTERED_HOME_VENUE_ID",
             "home_origin_geo_note": None,
@@ -393,12 +436,21 @@ def build_travel_context(games, schedule, census_places, timezone_finder=None, v
                 continue
             origin_venue_id = origin["home_venue_id"]
             result[f"{side}_origin_venue_id"] = origin_venue_id
+            result[f"{side}_origin_venue_name"] = origin.get("home_venue_name")
             result[f"{side}_origin_location_status"] = origin.get("location_status", "VENUE_ID_ONLY_UNLOCATED")
-            origin_point = overrides.get(origin_venue_id)
-            if not origin_point and origin.get("city") and origin.get("state"):
-                origin_point = census_places.get(
-                    (normalize_place(origin["city"]), origin["state"])
-                )
+            if origin.get("latitude") is not None and origin.get("longitude") is not None:
+                origin_point = {
+                    "latitude": origin["latitude"],
+                    "longitude": origin["longitude"],
+                    "source": origin.get("source", "MANUAL_VERIFIED_TEAM_HOME_VENUE_POINT"),
+                    "geo_note": origin.get("geo_note"),
+                }
+            else:
+                origin_point = overrides.get(origin_venue_id)
+                if not origin_point and origin.get("city") and origin.get("state"):
+                    origin_point = census_places.get(
+                        (normalize_place(origin["city"]), origin["state"])
+                    )
             if not origin_point:
                 result[f"{side}_origin_location_status"] = "VENUE_ID_KNOWN_COORDINATES_UNRESOLVED"
                 continue
@@ -458,8 +510,15 @@ def fetch_travel_context(games, season=None):
         overrides = {}
     finder = TimezoneFinder(in_memory=True) if TimezoneFinder is not None else None
     geo_source_meta = places.pop("__meta__", {})
-    lookup, meta = build_travel_context(games, schedule, places, finder, overrides)
+    try:
+        team_home_overrides = load_team_home_venue_overrides()
+    except Exception:
+        team_home_overrides = {}
+    lookup, meta = build_travel_context(
+        games, schedule, places, finder, overrides, team_home_overrides
+    )
     meta.update(geo_source_meta)
+    meta["manual_team_home_overrides"] = len(team_home_overrides)
     meta["curated_place_points"] = len(curated_places)
     meta["exact_venue_overrides"] = len(overrides)
     return lookup, meta

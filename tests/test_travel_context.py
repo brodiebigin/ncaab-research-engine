@@ -11,6 +11,7 @@ from collectors.travel_context import (
     load_census_places,
     load_curated_venue_places,
     load_curated_venue_overrides,
+    load_team_home_venue_overrides,
     parse_census_gazetteer_zip,
 )
 
@@ -277,6 +278,73 @@ class TravelContextTests(unittest.TestCase):
         self.assertEqual(row["home_origin_geo_source"], "SPORTSDATAVERSE_CURATED_EXACT_VENUE")
         self.assertEqual(meta["team_home_venue_ids_known"], 3)
         self.assertEqual(meta["team_home_venues_matched"], 2)
+
+
+    def test_manual_team_home_override_loads_with_provenance(self):
+        import tempfile
+        from pathlib import Path
+
+        payload = (
+            "team_espn_id,team_name,home_venue_id,home_venue_name,city,state,latitude,longitude,geo_source,source_url,source_note\n"
+            "2634,Tennessee State,manual:2634,Gentry Complex,Nashville,TN,36.1691,-86.8294,MANUAL_CURATED_TEAM_HOME_VENUE_POINT,https://example.org/map,Verified building point\n"
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "team_home_venue_overrides.csv"
+            path.write_text(payload, encoding="utf-8")
+            overrides = load_team_home_venue_overrides(path)
+        self.assertEqual(overrides["2634"]["home_venue_name"], "Gentry Complex")
+        self.assertEqual(overrides["2634"]["city"], "Nashville")
+        self.assertEqual(overrides["2634"]["source"], "MANUAL_CURATED_TEAM_HOME_VENUE_POINT")
+        self.assertIn("https://example.org/map", overrides["2634"]["geo_note"])
+
+    def test_manual_team_home_override_resolves_missing_d1_origin(self):
+        game = {
+            "game_id": "manual-origin", "date": "12/04/2026", "tip_time": "7:00 PM ET",
+            "home_team_espn_id": "2634", "away_team_espn_id": "20",
+            "venue_city": "Neutral City", "venue_state": "TN", "neutral_site": True,
+        }
+        manual = {
+            "2634": {
+                "home_venue_id": "manual:2634", "home_venue_name": "Gentry Complex",
+                "city": "Nashville", "state": "TN", "latitude": 36.1691,
+                "longitude": -86.8294, "source": "MANUAL_CURATED_TEAM_HOME_VENUE_POINT",
+                "geo_note": "Verified point and source URL",
+            }
+        }
+        lookup, _ = build_travel_context(
+            [game], schedule_fixture(), census_fixture(), FakeTimezoneFinder(),
+            team_home_overrides=manual,
+        )
+        row = lookup["manual-origin"]
+        self.assertGreater(row["home_travel_distance_km"], 0)
+        self.assertEqual(row["home_origin_venue_id"], "manual:2634")
+        self.assertEqual(row["home_origin_venue_name"], "Gentry Complex")
+        self.assertEqual(row["home_origin_geo_source"], "MANUAL_CURATED_TEAM_HOME_VENUE_POINT")
+        self.assertEqual(row["home_origin_location_status"], "GEO_POINT_RESOLVED")
+
+    def test_manual_team_home_override_does_not_replace_automatic_mapping(self):
+        game = {
+            "game_id": "automatic-wins", "date": "12/04/2026", "tip_time": "7:00 PM ET",
+            "home_team_espn_id": "10", "away_team_espn_id": "20",
+            "venue_city": "Neutral City", "venue_state": "TN", "neutral_site": True,
+        }
+        manual = {
+            "10": {
+                "home_venue_id": "manual:10", "home_venue_name": "Wrong Manual Venue",
+                "city": "Elsewhere", "state": "CA", "latitude": 34.0,
+                "longitude": -118.0, "source": "MANUAL_CURATED_TEAM_HOME_VENUE_POINT",
+                "geo_note": "Must not override schedule data",
+            }
+        }
+        lookup, _ = build_travel_context(
+            [game], schedule_fixture(), census_fixture(), FakeTimezoneFinder(),
+            team_home_overrides=manual,
+        )
+        self.assertEqual(lookup["automatic-wins"]["home_origin_city"], "Home City")
+        self.assertEqual(
+            lookup["automatic-wins"]["home_origin_geo_source"],
+            "US_CENSUS_2024_GAZETTEER_CITY_INTERNAL_POINT",
+        )
 
     def test_neutral_site_reports_both_distances_and_body_clock_shift(self):
         game = {
