@@ -1259,35 +1259,60 @@ def main():
     secondary_key = os.getenv("THE_ODDS_API_KEY", "")
     if not odds_rows and secondary_key:
         try:
-            secondary_rows, secondary_meta = fetch_secondary_odds(
-                secondary_key, target_slate_date, timezone_name="America/New_York"
+            secondary_cache_path = DATA / "secondary_odds" / "odds.csv"
+            secondary_cache = load_same_day_odds(
+                secondary_cache_path, now, max_age_hours=0.75
             )
-            secondary_rows = filter_odds_rows_to_date(secondary_rows, target_slate_date)
+            secondary_cached_rows = (
+                filter_cached_odds_to_slate(secondary_cache, target_slate_date)
+                if secondary_cache else None
+            )
+            if secondary_cached_rows:
+                secondary_rows = secondary_cached_rows
+                secondary_status = "CACHED"
+                secondary_detail = (
+                    "Reused independently captured secondary quotes "
+                    f"{secondary_cache.get('age_hours', 0):.1f} hours old."
+                )
+            else:
+                secondary_rows, secondary_meta = fetch_secondary_odds(
+                    secondary_key, target_slate_date, timezone_name="America/New_York"
+                )
+                secondary_rows = filter_odds_rows_to_date(secondary_rows, target_slate_date)
+                secondary_status = secondary_meta.get("status", "EMPTY")
+                secondary_detail = (
+                    f"Fetched {secondary_meta.get('events_returned', 0)} events from "
+                    f"secondary provider; {len(secondary_rows)} normalized quote rows."
+                )
+                if secondary_rows:
+                    secondary_cache_path.parent.mkdir(parents=True, exist_ok=True)
+                    save_csv(secondary_cache_path, secondary_rows)
+                    save_json(
+                        secondary_cache_path.with_name("odds_meta.json"),
+                        {"observed_at_utc": now.isoformat(), **secondary_meta},
+                    )
             if secondary_rows:
                 odds_rows = secondary_rows
-                odds_fetched_live = True
+                odds_fetched_live = secondary_status != "CACHED"
                 secondary_frame = pd.DataFrame(odds_rows)
                 games = (
                     secondary_frame[["game_id", "date", "home_team", "away_team"]]
                     .drop_duplicates("game_id").to_dict("records")
                 )
-                save_csv(DATA / "odds_secondary.csv", odds_rows)
-                save_json(DATA / "odds_secondary_meta.json", secondary_meta)
                 status.append({
                     "feed": "The Odds API secondary odds",
-                    "status": "OK",
+                    "status": secondary_status,
                     "rows": len(odds_rows),
                     "detail": (
-                        f"Primary provider supplied no usable quotes. Secondary provider "
-                        f"returned {secondary_meta.get('events_returned', 0)} events and "
-                        f"{len(odds_rows)} quote rows. Bookmaker market-update timestamps "
-                        "are retained; verify freshness per quote."
+                        f"Primary provider supplied no usable quotes. {secondary_detail} "
+                        "Bookmaker market-update timestamps are retained; freshness is "
+                        "validated per quote."
                     ),
                 })
             else:
                 status.append({
                     "feed": "The Odds API secondary odds",
-                    "status": secondary_meta.get("status", "EMPTY"),
+                    "status": secondary_status,
                     "rows": 0,
                     "detail": "Secondary provider returned no usable quotes for the requested Eastern slate date.",
                 })
