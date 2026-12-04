@@ -33,7 +33,7 @@ class InvestigativeResearchTests(unittest.TestCase):
         self.assertEqual(row["home_tip_bucket_record"], "1-0")
         self.assertEqual(row["home_tip_bucket_sample"], 1)
         self.assertEqual(row["travel_assessment"], "UNKNOWN_NO_VERIFIED_TEAM_AND_VENUE_COORDINATES")
-        self.assertIn("NOT_YET_BUILT", row["comparable_matchups"])
+        self.assertIn("CURRENT_SEASON_ARCHIVE", row["comparable_matchups"])
         self.assertEqual(row["availability_alert_count"], 0)
 
     def test_matches_team_availability_alerts(self):
