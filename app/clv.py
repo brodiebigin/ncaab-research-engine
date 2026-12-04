@@ -44,13 +44,33 @@ def _local_date(value):
             return ""
 
 
+def _snapshot_odds_format(row):
+    """Resolve legacy quote format only when its source makes it unambiguous."""
+    value = str(row.get("odds_format") or "").strip().lower()
+    if value in ("american", "decimal"):
+        return value
+    source = str(row.get("source") or "").strip().lower()
+    if source == "hoopsapi":
+        # Historical odds_history.csv predates odds_format and stores HoopsAPI decimal prices.
+        return "decimal"
+    return "unknown"
+
+
 def _implied_probability(odds, odds_format):
-    price = float(odds)
-    if str(odds_format).lower() == "decimal":
+    try:
+        price = float(odds)
+    except (TypeError, ValueError, OverflowError):
+        return None
+    fmt = str(odds_format).strip().lower()
+    if fmt == "decimal":
         return 1.0 / price if price > 1.0 else None
-    if price < 0:
-        return abs(price) / (abs(price) + 100.0)
-    return 100.0 / (price + 100.0)
+    if fmt == "american":
+        if price == 0 or abs(price) < 100:
+            return None
+        if price < 0:
+            return abs(price) / (abs(price) + 100.0)
+        return 100.0 / (price + 100.0)
+    return None
 
 
 def _ticket_selected_line(row):
@@ -157,8 +177,9 @@ def _latest_closing_snapshot(ticket, history, now_utc):
     selected = list(latest_by_book.values())
     lines = [float(r["line"]) for r in selected if pd.notna(r.get("line"))]
     valid_prices = [
-        (float(r["odds"]), str(r.get("odds_format", "american")).lower())
-        for r in selected if pd.notna(r.get("odds"))
+        (float(r["odds"]), _snapshot_odds_format(r))
+        for r in selected
+        if pd.notna(r.get("odds")) and _snapshot_odds_format(r) in ("american", "decimal")
     ]
     implied_prices = [
         _implied_probability(price, odds_format)
