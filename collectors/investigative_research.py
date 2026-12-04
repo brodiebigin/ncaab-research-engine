@@ -193,6 +193,8 @@ def build_investigative_research(games, schedule_history, availability, ratings_
             "away_origin_state": None,
             "home_origin_timezone": None,
             "away_origin_timezone": None,
+            "home_origin_geo_source": None,
+            "away_origin_geo_source": None,
             "home_timezone_shift_hours": None,
             "away_timezone_shift_hours": None,
             "travel_adjustment": "DESCRIPTIVE_ONLY_NO_MODEL_ADJUSTMENT",
