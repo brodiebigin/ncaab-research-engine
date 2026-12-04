@@ -269,8 +269,15 @@ def validate_player_profiles(frame: pd.DataFrame, season: int, minimum_rows: int
     clean["min_pct"] = pd.to_numeric(clean["min_pct"], errors="coerce")
     clean["usage"] = pd.to_numeric(clean["usage"], errors="coerce")
     clean["uses_per40"] = pd.to_numeric(clean["uses_per40"], errors="coerce")
-    if clean["games"].isna().any() or clean["games"].le(0).any() or clean["min_pct"].isna().any():
-        raise ValueError("ESPN player-profile cache missing valid games/minutes share")
+    if (
+        clean["games"].isna().any() or clean["games"].le(0).any()
+        or clean["min_pct"].isna().any()
+        or clean["player_id"].isna().any() or clean["team_id"].isna().any()
+        or clean["player_name"].fillna("").astype(str).str.strip().eq("").any()
+        or clean["team"].fillna("").astype(str).str.strip().eq("").any()
+        or clean["usage_quality"].isna().any()
+    ):
+        raise ValueError("ESPN player-profile cache missing valid identity, games, minutes share or usage quality")
     if clean["min_pct"].lt(0).any() or clean["min_pct"].gt(100).any():
         raise ValueError("ESPN player-profile minutes share outside 0-100")
     if clean["uses_per40"].notna().mean() < 0.80 or clean["uses_per40"].dropna().lt(0).any():
