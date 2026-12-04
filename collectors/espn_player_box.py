@@ -15,11 +15,6 @@ TEAM_RELEASE_TAG = "espn_mens_college_basketball_team_boxscores"
 RELEASE_DOWNLOAD_ROOT = "https://github.com/sportsdataverse/sportsdataverse-data/releases/download"
 RELEASE_DOWNLOAD_BASE = f"{RELEASE_DOWNLOAD_ROOT}/{RELEASE_TAG}"
 TEAM_RELEASE_DOWNLOAD_BASE = f"{RELEASE_DOWNLOAD_ROOT}/{TEAM_RELEASE_TAG}"
-TEAM_RELEASE_TAG = "espn_mens_college_basketball_team_boxscores"
-TEAM_RELEASE_DOWNLOAD_BASE = (
-    "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/"
-    + TEAM_RELEASE_TAG
-)
 LICENSE = "CC BY 4.0"
 LICENSE_URL = "https://creativecommons.org/licenses/by/4.0/"
 ATTRIBUTION = "hoopR-mbb-data / SportsDataverse; upstream source: ESPN men's college basketball API"
