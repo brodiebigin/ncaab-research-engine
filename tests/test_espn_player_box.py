@@ -9,7 +9,7 @@ from unittest.mock import patch
 import pandas as pd
 
 from collectors.espn_player_box import (
-    LICENSE, build_player_profiles, build_team_four_factors, fetch_player_profiles, fetch_team_four_factors, load_team_four_factors_cache, load_profile_cache,
+    LICENSE, _parse_release_timestamp, build_player_profiles, build_team_four_factors, fetch_player_profiles, fetch_team_four_factors, load_team_four_factors_cache, load_profile_cache,
     validate_player_box, validate_player_profiles, validate_team_box,
 )
 
@@ -283,6 +283,14 @@ class ESPNPlayerBoxTests(unittest.TestCase):
                     now=datetime(2026, 12, 7, 14, 0, tzinfo=timezone.utc),
                     max_age_hours=48,
                 )
+
+    def test_parses_est_edt_and_explicit_utc_release_timestamps(self):
+        est = _parse_release_timestamp("2026-12-04 06:31:22 EST")
+        edt = _parse_release_timestamp("2026-07-04 06:31:22 EDT")
+        explicit_utc = _parse_release_timestamp("2026-12-04T11:31:22Z")
+        self.assertEqual(est.isoformat(), "2026-12-04T11:31:22+00:00")
+        self.assertEqual(edt.isoformat(), "2026-07-04T10:31:22+00:00")
+        self.assertEqual(explicit_utc.isoformat(), "2026-12-04T11:31:22+00:00")
 
     def test_fetch_team_four_factors_uses_fresh_release_asset(self):
         rows = []
