@@ -15,8 +15,8 @@ pbk_c449c1873d9236c1c470,2026-12-04T00:30:00Z,Green Bay Phoenix,Northern Illinoi
 pbk_c449c1873d9236c1c470,2026-12-04T00:30:00Z,Green Bay Phoenix,Northern Illinois Huskies,Playbook API aggregate splits,spread,home,48.0,33.0,-15.0,10,aggregate ticket-share lead,False
 pbk_dab39203cc90386eaed8,2026-12-04T01:00:00Z,Arkansas St Red Wolves,Missouri St Bears,Playbook API aggregate splits,total,over,33.0,53.0,20.0,12,aggregate money-share lead,False
 pbk_dab39203cc90386eaed8,2026-12-04T01:00:00Z,Arkansas St Red Wolves,Missouri St Bears,Playbook API aggregate splits,total,under,67.0,47.0,-20.0,12,aggregate ticket-share lead,False
-pbk_6332e66d1998c5470685,2026-12-04T01:00:00Z,N Colorado Bears,Idaho Vandals,Playbook API aggregate splits,spread,away,55.0,40.0,-15.0,12,aggregate ticket-share lead,False
-pbk_6332e66d1998c5470685,2026-12-04T01:00:00Z,N Colorado Bears,Idaho Vandals,Playbook API aggregate splits,spread,home,45.0,60.0,15.0,12,aggregate money-share lead,False
+pbk_6332e66d1998c5470685,2026-12-04T01:00:00Z,N Colorado Bears,Idaho Vandals,Playbook API aggregate splits,spread,away,55.0,39.0,-16.0,12,aggregate ticket-share lead,False
+pbk_6332e66d1998c5470685,2026-12-04T01:00:00Z,N Colorado Bears,Idaho Vandals,Playbook API aggregate splits,spread,home,45.0,61.0,16.0,12,aggregate money-share lead,False
 pbk_6332e66d1998c5470685,2026-12-04T01:00:00Z,N Colorado Bears,Idaho Vandals,Playbook API aggregate splits,moneyline,away,52.0,31.0,-21.0,10,aggregate ticket-share lead,False
 pbk_6332e66d1998c5470685,2026-12-04T01:00:00Z,N Colorado Bears,Idaho Vandals,Playbook API aggregate splits,moneyline,home,48.0,69.0,21.0,10,aggregate money-share lead,False
 pbk_476c795893d8a9975f0b,2026-12-04T01:00:00Z,Southern Illinois Salukis,Washington St Cougars,Playbook API aggregate splits,moneyline,away,57.0,74.0,17.0,12,aggregate money-share lead,False
