@@ -963,6 +963,28 @@ def main():
                 "detail":f"ESPN returned {len(espn_schedule_rows)} games versus {len(ncaa_schedule_rows)} NCAA games; secondary feed failed completeness threshold and was not allowed to expand the canonical slate.",
             })
 
+    # Enrich the canonical live slate with the independent ESPN venue/neutral-site
+    # cross-check before any projections or market evaluations are created. The
+    # investigative dossier already used this metadata, but the live model did not.
+    if schedule_rows and espn_schedule_rows:
+        schedule_rows = enrich_schedule_context(schedule_rows, espn_schedule_rows)
+        save_csv(DATA / "schedule.csv", schedule_rows)
+        venue_matched = sum(
+            row.get("venue_metadata_source") == "ESPN public scoreboard cross-check"
+            for row in schedule_rows
+        )
+        neutral_known = sum(row.get("neutral_site") not in (None, "") for row in schedule_rows)
+        status.append({
+            "feed": "Live schedule venue/neutral-site enrichment",
+            "status": "OK" if venue_matched == len(schedule_rows) and neutral_known == len(schedule_rows) else "PARTIAL",
+            "rows": venue_matched,
+            "detail": (
+                f"Applied ESPN venue metadata to canonical live schedule before projections; "
+                f"{venue_matched}/{len(schedule_rows)} matchups joined, "
+                f"{neutral_known}/{len(schedule_rows)} neutral-site flags known."
+            ),
+        })
+
     # Always preserve today's schedule, even if yesterday's scoreboard request fails.
     history_path = DATA / "schedule_history.csv"
     historical_rows = []
