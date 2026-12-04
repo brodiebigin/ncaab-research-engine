@@ -69,6 +69,28 @@ def save_csv(path: Path, rows):
     path.parent.mkdir(parents=True, exist_ok=True)
     pd.DataFrame(rows).to_csv(path, index=False)
 
+
+def load_player_stats_cache(meta_path: Path, cache_path: Path, season: int, now: datetime):
+    """Load only validated, same-season player cache and preserve its true fetch time."""
+    empty = pd.DataFrame()
+    if not meta_path.exists() or not cache_path.exists():
+        return empty, "ERROR", "cache unavailable", None
+    try:
+        meta = json.loads(meta_path.read_text(encoding="utf-8"))
+        fetched = datetime.fromisoformat(str(meta["fetched_at_utc"]).replace("Z", "+00:00"))
+        if fetched.tzinfo is None:
+            fetched = fetched.replace(tzinfo=timezone.utc)
+        current = now if now.tzinfo else now.replace(tzinfo=timezone.utc)
+        age_hours = (current.astimezone(timezone.utc) - fetched.astimezone(timezone.utc)).total_seconds() / 3600
+        if int(meta.get("season", 0)) != int(season) or age_hours < 0 or age_hours > 168:
+            return empty, "ERROR", "cache unavailable, wrong season, future-dated, or older than 7 days", None
+        stats = validate_player_stats(pd.read_csv(cache_path))
+        status = "CACHED" if age_hours <= 24 else "STALE_CACHE"
+        detail = f"validated same-season cache aged {age_hours:.1f} hours."
+        return stats, status, detail, fetched.astimezone(timezone.utc).isoformat()
+    except Exception as exc:
+        return empty, "ERROR", f"cache invalid: {str(exc)[:100]}", None
+
 def unwrap_splits(rows):
     normalized = []
     for game in rows:
@@ -435,27 +457,12 @@ def main():
     except Exception as exc:
         player_meta_path = DATA / "player_stats_meta.json"
         player_cache_path = DATA / "player_stats.csv"
-        player_detail = f"Live request failed: {str(exc)[:100]}"
-        if player_meta_path.exists() and player_cache_path.exists():
-            try:
-                meta = json.loads(player_meta_path.read_text(encoding="utf-8"))
-                fetched = datetime.fromisoformat(meta["fetched_at_utc"].replace("Z", "+00:00"))
-                age_hours = (now - fetched).total_seconds() / 3600
-                if int(meta.get("season", 0)) == season and 0 <= age_hours <= 168:
-                    player_stats = validate_player_stats(pd.read_csv(player_cache_path))
-                    player_status = "CACHED" if age_hours <= 24 else "STALE_CACHE"
-                    player_detail += f"; validated same-season cache aged {age_hours:.1f} hours."
-                else:
-                    player_stats = pd.DataFrame()
-                    player_status = "ERROR"
-                    player_detail += "; cache unavailable, wrong season, or older than 7 days."
-            except Exception as cache_exc:
-                player_stats = pd.DataFrame()
-                player_status = "ERROR"
-                player_detail += f"; cache invalid: {str(cache_exc)[:100]}"
-        else:
-            player_stats = pd.DataFrame()
-            player_status = "ERROR"
+        player_stats, player_status, cache_detail, cached_fetched_at = load_player_stats_cache(
+            player_meta_path, player_cache_path, season, now
+        )
+        player_detail = f"Live request failed: {str(exc)[:100]}; {cache_detail}"
+        if cached_fetched_at:
+            player_data_fetched_at = cached_fetched_at
     if not player_stats.empty:
         player_lookup = {}
         for row in player_stats.to_dict("records"):
