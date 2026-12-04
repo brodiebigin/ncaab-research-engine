@@ -1,7 +1,7 @@
 """Daily orchestration using free-tier sources only; no paid wager feed.
 Uses a validated same-season ratings cache for up to 7 days if Torvik temporarily blocks collection; age is always reported.
 """
-from datetime import datetime, timezone, timedelta
+from datetime import date, datetime, timezone, timedelta
 from zoneinfo import ZoneInfo
 from pathlib import Path
 import json
@@ -12,11 +12,13 @@ from .config import DATA, REPORTS, TRACKER
 from collectors.torvik import fetch_ratings, validate_ratings
 from collectors.espn_injuries import fetch_injuries
 from collectors.availability_changes import fetch_availability_changes
+from collectors.investigative_research import build_investigative_research
 from collectors.hoopsapi import fetch_games, normalize_odds, filter_odds_rows_to_date
 from collectors.odds_cache import load_same_day_odds
 from collectors.playbook import fetch_splits
 from collectors.ncaa import fetch_day, normalize_scoreboard
 from collectors.espn_scoreboard import fetch_scoreboard, normalize_espn_scoreboard, is_complete_schedule_crosscheck
+from collectors.ncaa_season import fetch_season_results
 from collectors.market_history import append_and_compare
 from models.projection import build_team_lookup, project_game, project_game_v2, grade_market_rows, _norm_team
 from reports.render import render_report
@@ -139,6 +141,29 @@ def merge_schedule_sources(ncaa_rows, espn_rows, require_complete=True):
         existing.add(pair)
         added += 1
     return merged, added
+
+
+
+def enrich_schedule_context(ncaa_rows, espn_rows):
+    """Attach ESPN venue metadata to matching NCAA games without changing IDs/teams."""
+    by_pair = {
+        frozenset((_norm_team(row.get("home_team", "")), _norm_team(row.get("away_team", "")))): row
+        for row in espn_rows
+    }
+    enriched = []
+    for source in ncaa_rows:
+        row = dict(source)
+        pair = frozenset((_norm_team(row.get("home_team", "")), _norm_team(row.get("away_team", ""))))
+        other = by_pair.get(pair)
+        if other:
+            for field in ("venue", "venue_city", "venue_state", "venue_country", "neutral_site"):
+                if row.get(field) in (None, "") and other.get(field) not in (None, ""):
+                    row[field] = other[field]
+            row["venue_metadata_source"] = "ESPN public scoreboard cross-check"
+        else:
+            row["venue_metadata_source"] = "NOT_AVAILABLE"
+        enriched.append(row)
+    return enriched
 
 
 def align_odds_rows_to_game(game, odds_rows):
@@ -414,7 +439,51 @@ def main():
         status.append({"feed":"ESPN prior-day results archive","status":prior_merge_status,"rows":len(prior_espn_rows),"detail":f"Fetched prior-day ESPN results; pair-match ratio {prior_pair_ratio:.0%}; added {prior_espn_added} ESPN-only games to the results archive."})
     except Exception as exc:
         status.append({"feed":"ESPN prior-day results archive","status":"ERROR","rows":0,"detail":f"Prior-day ESPN results unavailable: {str(exc)[:160]}"})
-    combined = merge_schedule_history(prior_history, historical_rows, schedule_rows)
+    # Full-season NCAA game log supplies current-season comparable-opponent evidence.
+    # Cache for 20 hours; re-fetch the full season once daily, while the prior-day
+    # scoreboard above continues to refresh more frequently for settlement.
+    season_history_rows = []
+    season_cache_path = DATA / "raw" / "ncaa_season_archive.json"
+    season_errors = []
+    try:
+        cached_season_rows = []
+        if season_cache_path.exists():
+            cached = json.loads(season_cache_path.read_text(encoding="utf-8"))
+            cached_at = datetime.fromisoformat(cached.get("fetched_at_utc", "").replace("Z", "+00:00"))
+            cache_age_hours = (now - cached_at).total_seconds() / 3600
+            if 0 <= cache_age_hours < 20 and isinstance(cached.get("rows"), list):
+                cached_season_rows = cached["rows"]
+                season_errors = cached.get("errors", []) or []
+        if cached_season_rows:
+            season_history_rows = cached_season_rows
+            cache_detail = f"20-hour cache, age {cache_age_hours:.1f} hours"
+        else:
+            season_start = date(season - 1, 11, 1)
+            season_history_rows, season_errors = fetch_season_results(season_start, slate_date)
+            save_json(season_cache_path, {
+                "fetched_at_utc": now.isoformat(),
+                "start_date": season_start.isoformat(),
+                "end_date": slate_date.isoformat(),
+                "rows": season_history_rows,
+                "errors": season_errors,
+            })
+            cache_detail = "fresh NCAA.com season-to-date archive"
+        archive_status = "OK" if season_history_rows and not season_errors else ("PARTIAL" if season_history_rows else "CHECK")
+        status.append({
+            "feed": "NCAA current-season completed-game archive",
+            "status": archive_status,
+            "rows": len(season_history_rows),
+            "detail": f"Season-to-date public NCAA scoreboard game log ({cache_detail}); {len(season_errors)} date fetch errors. Comparable results are descriptive research evidence, not retroactive model inputs.",
+        })
+    except Exception as exc:
+        status.append({
+            "feed": "NCAA current-season completed-game archive",
+            "status": "ERROR",
+            "rows": 0,
+            "detail": f"Comparable-opponent and historical situational samples may be incomplete: {str(exc)[:180]}",
+        })
+
+    combined = merge_schedule_history(prior_history, historical_rows, schedule_rows, season_history_rows)
     history_df = pd.DataFrame(combined)
     if not history_df.empty and "game_id" in history_df:
         history_df.to_csv(history_path, index=False)
@@ -688,6 +757,12 @@ def main():
             "detail":f"Secondary availability monitor unavailable; ESPN and official team checks remain separate: {str(exc)[:180]}",
         })
     save_csv(DATA / "availability.csv", availability_rows)
+    research_schedule_rows = enrich_schedule_context(schedule_rows, espn_schedule_rows)
+    investigative_rows = build_investigative_research(
+        research_schedule_rows, history_df.to_dict("records") if not history_df.empty else [],
+        availability_rows, lookup,
+    )
+    save_csv(REPORTS / "investigative_research.csv", investigative_rows)
     pregame_projections = [p for p in projections if p.get("pregame_eligible") is True]
     for projection in pregame_projections:
         projection.setdefault("projected_at_utc", now.isoformat())
@@ -715,7 +790,7 @@ def main():
     legacy_summary = pd.read_csv(legacy_path).to_dict("records") if legacy_path.exists() else []
     save_csv(REPORTS / "performance.csv", performance)
     status.append({"feed":"Tracker settlement","status":"OK","rows":len(settled),"detail":"Only settled picks with verified final scores; B-tier remains 0u unless marked placed_by_user"})
-    render_report(REPORTS / "daily_report.md", games, odds_rows, projections, evaluations, split_rows, divergence, movement, status, performance, availability_rows, backtest_summary, legacy_summary)
+    render_report(REPORTS / "daily_report.md", games, odds_rows, projections, evaluations, split_rows, divergence, movement, status, performance, availability_rows, backtest_summary, legacy_summary, investigative_rows)
     print(f"Settled picks this run: {len(settled)}")
     print(f"Generated report: {REPORTS / 'daily_report.md'}")
 
