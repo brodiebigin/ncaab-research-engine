@@ -528,6 +528,26 @@ def add_odds_observation_timestamps(rows, observed_at):
     return prepared
 
 
+def has_fresh_provider_quotes(rows, now, max_age_minutes=45):
+    """True only when at least one quote has a valid provider timestamp inside the freshness window."""
+    current = pd.Timestamp(now)
+    if current.tzinfo is None:
+        current = current.tz_localize("UTC")
+    else:
+        current = current.tz_convert("UTC")
+    for row in rows or []:
+        raw = row.get("captured_at")
+        if raw is None or not str(raw).strip():
+            continue
+        captured = pd.to_datetime(raw, utc=True, errors="coerce")
+        if pd.isna(captured):
+            continue
+        age_minutes = (current - captured).total_seconds() / 60.0
+        if 0 <= age_minutes <= max_age_minutes:
+            return True
+    return False
+
+
 def filter_cached_odds_to_slate(cached, target_slate_date):
     """Return cached rows only when the cache actually contains the requested Eastern slate date."""
     if not cached:
@@ -1257,7 +1277,8 @@ def main():
     # quotes for this slate. Preserve bookmaker update timestamps and American
     # odds; do not label request time as quote time.
     secondary_key = os.getenv("THE_ODDS_API_KEY", "")
-    if not odds_rows and secondary_key:
+    primary_quotes_fresh = has_fresh_provider_quotes(odds_rows, now)
+    if not primary_quotes_fresh and secondary_key:
         try:
             secondary_cache_path = DATA / "secondary_odds" / "odds.csv"
             secondary_cache = load_same_day_odds(
@@ -1323,12 +1344,23 @@ def main():
                 "rows": 0,
                 "detail": f"Secondary live odds unavailable: {str(secondary_exc)[:180]}",
             })
-    elif not odds_rows:
+    elif not primary_quotes_fresh:
         status.append({
             "feed": "The Odds API secondary odds",
             "status": "NOT_CONFIGURED",
             "rows": 0,
-            "detail": "Set THE_ODDS_API_KEY in GitHub Actions secrets to enable independent live fallback pricing.",
+            "detail": (
+                "No fresh primary-provider quote was available. Set THE_ODDS_API_KEY "
+                "in GitHub Actions secrets to enable independent live fallback pricing. "
+                "Any retained primary cache remains stale and cannot authorize a wager."
+            ),
+        })
+    else:
+        status.append({
+            "feed": "The Odds API secondary odds",
+            "status": "SKIPPED_PRIMARY_FRESH",
+            "rows": 0,
+            "detail": "Primary provider supplied fresh timestamped quotes; secondary requests were skipped to conserve API quota.",
         })
 
     # HoopsAPI prices are decimal. Older same-day CSV caches predate the
