@@ -81,6 +81,25 @@ class TheOddsApiNormalizerTests(unittest.TestCase):
         self.assertEqual(params["commenceTimeFrom"], "2026-12-04T06:00:00+00:00")
         self.assertEqual(params["commenceTimeTo"], "2026-12-05T05:59:59.999999+00:00")
 
+    @patch("collectors.the_odds_api.get_json")
+    def test_request_errors_never_expose_api_key_or_request_url(self, mock_get):
+        class Response:
+            status_code = 422
+
+        class RequestFailure(Exception):
+            response = Response()
+
+        mock_get.side_effect = RequestFailure(
+            "422 Client Error: Unprocessable Entity for url: "
+            "https://example.test/odds?apiKey=super-secret"
+        )
+        with self.assertRaises(RuntimeError) as caught:
+            fetch_odds("super-secret", date(2026, 12, 4))
+        self.assertIn("HTTP 422", str(caught.exception))
+        self.assertNotIn("super-secret", str(caught.exception))
+        self.assertNotIn("apiKey", str(caught.exception))
+        self.assertNotIn("https://", str(caught.exception))
+
     def test_normalized_quotes_flow_through_market_grader_as_american_odds(self):
         projection = {
             "projected_margin_home": 5.0,
