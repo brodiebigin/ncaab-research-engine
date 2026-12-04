@@ -278,6 +278,7 @@ class BacktestTests(unittest.TestCase):
             add("provider-1", "Home U", "Away U", "spread", "home", -5.5, 0.60, "Book A", "2026-12-04T21:00:00Z", home_line=-5.5)
             add("provider-1", "Home U", "Away U", "spread", "home", -5.5, 0.70, "Book A", "2026-12-04T22:00:00Z", home_line=-5.5)
             add("provider-1", "Home U", "Away U", "spread", "home", -5.5, 0.72, "Book B", "2026-12-04T22:15:00Z", home_line=-5.5)
+            add("provider-1", "Home U", "Away U", "spread", "home", -6.5, 0.80, "Book C", "2026-12-04T22:20:00Z", home_line=-6.5)
             add("provider-1", "Home U", "Away U", "total", "over", 145.5, 0.60, "Book A", "2026-12-04T22:00:00Z")
             add("provider-1", "Home U", "Away U", "moneyline", "home", None, 0.75, "Book A", "2026-12-04T22:00:00Z")
             add("provider-1", "Home U", "Away U", "team_total_home", "over", 75.5, 0.55, "Book A", "2026-12-04T22:00:00Z")
@@ -305,6 +306,7 @@ class BacktestTests(unittest.TestCase):
 
         spread = detail[detail["market"] == "spread"].iloc[0]
         self.assertAlmostEqual(float(spread["model_probability"]), 0.71)
+        self.assertEqual(float(spread["line"]), -5.5)
         self.assertEqual(int(spread["books"]), 2)
         self.assertEqual(spread["outcome"], 1)
         self.assertNotIn(0.99, detail["model_probability"].tolist())
