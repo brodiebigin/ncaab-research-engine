@@ -111,6 +111,25 @@ class ESPNHistoricalVenueTests(unittest.TestCase):
         self.assertEqual(enriched[0]["venue_date_match_delta_days"], -1)
 
 
+    def test_adjacent_date_match_is_rejected_when_tip_times_are_not_close(self):
+        schedule = [{
+            "game_id": "g-not-midnight", "date": "11/02/2026",
+            "tip_time": "6:00 PM ET", "home_team": "High Point",
+            "away_team": "Liberty", "status": "final",
+            "neutral_site": "",
+        }]
+        espn_rows = [{
+            "date": "2026-11-01", "tip_time": "11:59 PM ET",
+            "home_team": "High Point", "away_team": "Liberty",
+            "neutral_site": True, "venue": "Unrelated Arena",
+        }]
+        enriched, summary = enrich_schedule_with_espn_venue(schedule, espn_rows)
+        self.assertEqual(summary["espn_match_games"], 0)
+        self.assertEqual(summary["neutral_site_unknown"], 1)
+        self.assertEqual(enriched[0]["neutral_site"], "")
+        self.assertEqual(enriched[0]["venue_metadata_source"], "UNAVAILABLE")
+
+
     def test_unknown_neutral_site_is_not_coerced_to_false(self):
         schedule = [{
             "game_id": "g1", "date": "12/02/2026", "home_team": "Home U",
