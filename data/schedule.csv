@@ -1,9 +1,9 @@
 game_id,date,tip_time,home_team,away_team,venue,neutral_site,status,home_score,away_score,source,venue_id,venue_city,venue_state,home_team_espn_id,away_team_espn_id,venue_metadata_source
-6660636,12/04/2026,4:00 PM ET,Prairie View,Jarvis Christian,William J. Nicks Building,False,live,77,38,NCAA.com scoreboard via ncaa-api.henrygd.me,2027,Prairie View,TX,2504,2299,ESPN public scoreboard cross-check
-6655976,12/04/2026,5:00 PM ET,Tennessee St.,Grambling,CareFirst Arena,True,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,5946,Washington,DC,2634,2755,ESPN public scoreboard cross-check
-6652594,12/04/2026,6:00 PM ET,Bryant,Brown,Chace Athletic Center,False,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,2182,Smithfield,RI,2803,225,ESPN public scoreboard cross-check
-6652937,12/04/2026,6:00 PM ET,New Haven,Columbia,Jeffery P. Hazell Athletics Center,False,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,11540,West Haven,CT,2441,171,ESPN public scoreboard cross-check
-6653828,12/04/2026,6:30 PM ET,Niagara,Mount St. Mary's,Gallagher Center,False,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,2177,Niagara Falls,NY,315,116,ESPN public scoreboard cross-check
+6660636,12/04/2026,4:00 PM ET,Prairie View,Jarvis Christian,William J. Nicks Building,False,final,87,38,NCAA.com scoreboard via ncaa-api.henrygd.me,2027,Prairie View,TX,2504,2299,ESPN public scoreboard cross-check
+6655976,12/04/2026,5:00 PM ET,Tennessee St.,Grambling,CareFirst Arena,True,live,26,27,NCAA.com scoreboard via ncaa-api.henrygd.me,5946,Washington,DC,2634,2755,ESPN public scoreboard cross-check
+6652594,12/04/2026,6:00 PM ET,Bryant,Brown,Chace Athletic Center,False,live,31,41,NCAA.com scoreboard via ncaa-api.henrygd.me,2182,Smithfield,RI,2803,225,ESPN public scoreboard cross-check
+6652937,12/04/2026,6:00 PM ET,New Haven,Columbia,Jeffery P. Hazell Athletics Center,False,live,35,24,NCAA.com scoreboard via ncaa-api.henrygd.me,11540,West Haven,CT,2441,171,ESPN public scoreboard cross-check
+6653828,12/04/2026,6:30 PM ET,Niagara,Mount St. Mary's,Gallagher Center,False,live,25,13,NCAA.com scoreboard via ncaa-api.henrygd.me,2177,Niagara Falls,NY,315,116,ESPN public scoreboard cross-check
 6650507,12/04/2026,7:00 PM ET,Canisius,Rider,Koessler Athletic Center,False,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,2037,Buffalo,NY,2099,2520,ESPN public scoreboard cross-check
 6650825,12/04/2026,7:00 PM ET,High Point,Wagner,Qubein Center,False,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,7116,High Point,NC,2272,2681,ESPN public scoreboard cross-check
 6651362,12/04/2026,7:00 PM ET,Illinois,UConn,United Center,True,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,1847,Chicago,IL,356,41,ESPN public scoreboard cross-check

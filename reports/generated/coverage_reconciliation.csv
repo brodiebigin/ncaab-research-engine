@@ -1,9 +1,9 @@
 game_id,date,tip_time,home_team,away_team,projection_status,home_rating_found,away_rating_found,missing_team_names,opponent_classification,classification_sources,reason
 6660636,12/04/2026,4:00 PM ET,Prairie View,Jarvis Christian,NON_NCAA_DI_OPPONENT,True,False,Jarvis Christian,Jarvis Christian: NAIA,https://www.naia.org/wp-content/uploads/2026/11/2026-Fall-Scholar-Athletes_Institution.pdf,"Opponent classification verified; no NCAA-DI rating expected, so no rating was fabricated"
 6655976,12/04/2026,5:00 PM ET,Tennessee St.,Grambling,PROJECTION_ONLY_STARTED_GAME,True,True,,,,Game is live/final or scheduled tip has passed; excluded from pregame EV and backtest history
-6652594,12/04/2026,6:00 PM ET,Bryant,Brown,PROJECTED,True,True,,,,Both teams matched the ratings lookup
-6652937,12/04/2026,6:00 PM ET,New Haven,Columbia,PROJECTED,True,True,,,,Both teams matched the ratings lookup
-6653828,12/04/2026,6:30 PM ET,Niagara,Mount St. Mary's,PROJECTED,True,True,,,,Both teams matched the ratings lookup
+6652594,12/04/2026,6:00 PM ET,Bryant,Brown,PROJECTION_ONLY_STARTED_GAME,True,True,,,,Game is live/final or scheduled tip has passed; excluded from pregame EV and backtest history
+6652937,12/04/2026,6:00 PM ET,New Haven,Columbia,PROJECTION_ONLY_STARTED_GAME,True,True,,,,Game is live/final or scheduled tip has passed; excluded from pregame EV and backtest history
+6653828,12/04/2026,6:30 PM ET,Niagara,Mount St. Mary's,PROJECTION_ONLY_STARTED_GAME,True,True,,,,Game is live/final or scheduled tip has passed; excluded from pregame EV and backtest history
 6650507,12/04/2026,7:00 PM ET,Canisius,Rider,PROJECTED,True,True,,,,Both teams matched the ratings lookup
 6650825,12/04/2026,7:00 PM ET,High Point,Wagner,PROJECTED,True,True,,,,Both teams matched the ratings lookup
 6651362,12/04/2026,7:00 PM ET,Illinois,UConn,PROJECTED,True,True,,,,Both teams matched the ratings lookup
