@@ -193,17 +193,17 @@ def _latest_closing_snapshot(ticket, history, now_utc):
     for row in selected:
         odds_format = _snapshot_odds_format(row)
         price = _finite_float(row.get("odds"))
-        if price is not None and odds_format in ("american", "decimal"):
-            valid_prices.append((price, odds_format))
-    implied_prices = [
-        probability for price, odds_format in valid_prices
-        if (probability := _implied_probability(price, odds_format)) is not None
-    ]
-    formats = {odds_format for _, odds_format in valid_prices}
+        if price is None or odds_format not in ("american", "decimal"):
+            continue
+        probability = _implied_probability(price, odds_format)
+        if probability is not None:
+            valid_prices.append((price, odds_format, probability))
+    implied_prices = [probability for _, _, probability in valid_prices]
+    formats = {odds_format for _, odds_format, _ in valid_prices}
     # Raw prices are comparable only within one odds format. Cross-book CLV
     # uses the median implied probability, which is format-independent.
     homogeneous_price = (
-        float(pd.Series([price for price, _ in valid_prices]).median())
+        float(pd.Series([price for price, _, _ in valid_prices]).median())
         if valid_prices and len(formats) == 1 else None
     )
     return {
@@ -272,9 +272,87 @@ def update_clv_file(path: Path, history_path: Path, now_utc=None):
     return updates
 
 
+def update_ticket_leg_clv_file(path: Path, history_path: Path, now_utc=None):
+    """Track line CLV per user-ticket leg while preserving one ticket-level record."""
+    if not path.exists() or not history_path.exists():
+        return 0
+    tickets = pd.read_csv(path)
+    history = pd.read_csv(history_path)
+    if tickets.empty or history.empty:
+        return 0
+    now_utc = now_utc or datetime.now(timezone.utc)
+    columns = (
+        "closing_line", "closing_odds", "closing_odds_format",
+        "closing_implied_probability", "closing_snapshot_at", "closing_book",
+        "clv", "clv_type",
+    )
+    for leg_number in range(1, 5):
+        for column in columns:
+            name = f"leg{leg_number}_{column}"
+            if name not in tickets.columns:
+                tickets[name] = pd.NA
+
+    updates = 0
+    for idx, row in tickets.iterrows():
+        for leg_number in range(1, 5):
+            game_id = row.get(f"leg{leg_number}_game_id")
+            if pd.isna(game_id) or not str(game_id).strip():
+                continue
+            if pd.notna(row.get(f"leg{leg_number}_closing_snapshot_at")):
+                continue
+            leg = {
+                "date": row.get("date"),
+                "home_team": row.get(f"leg{leg_number}_home_team"),
+                "away_team": row.get(f"leg{leg_number}_away_team"),
+                "market": row.get(f"leg{leg_number}_market"),
+                "period": row.get(f"leg{leg_number}_period", "ft"),
+                "side": row.get(f"leg{leg_number}_side"),
+                "line": row.get(f"leg{leg_number}_line"),
+                "line_convention": row.get(f"leg{leg_number}_line_convention", "selected_side"),
+                "book": row.get(f"leg{leg_number}_book", ""),
+                "odds": row.get(f"leg{leg_number}_odds"),
+                "odds_format": row.get(f"leg{leg_number}_odds_format", "american"),
+            }
+            snapshot = _latest_closing_snapshot(leg, history, now_utc)
+            if snapshot is None:
+                continue
+            market = str(leg.get("market") or "").lower()
+            side = str(leg.get("side") or "").lower()
+            clv = None
+            clv_type = None
+            if market in ("spread", "handicap", "total", "over_under", "ou", "team_total_home", "team_total_away"):
+                bet_line = _ticket_selected_line(leg)
+                if snapshot["closing_line"] is not None and bet_line is not None:
+                    close_line = snapshot["closing_line"]
+                    if market in ("spread", "handicap"):
+                        clv, clv_type = bet_line - close_line, "points"
+                    elif side == "over":
+                        clv, clv_type = close_line - bet_line, "points"
+                    elif side == "under":
+                        clv, clv_type = bet_line - close_line, "points"
+            elif market in ("moneyline", "ml"):
+                if snapshot["closing_implied_probability"] is not None and pd.notna(leg.get("odds")):
+                    ticket_prob = _implied_probability(leg.get("odds"), leg.get("odds_format", "american"))
+                    if ticket_prob is not None:
+                        clv = snapshot["closing_implied_probability"] - ticket_prob
+                        clv_type = "raw_implied_probability"
+            for key, value in snapshot.items():
+                column = f"leg{leg_number}_{key}"
+                if column in tickets.columns:
+                    tickets.at[idx, column] = value
+            if clv is not None:
+                tickets.at[idx, f"leg{leg_number}_clv"] = round(float(clv), 6)
+                tickets.at[idx, f"leg{leg_number}_clv_type"] = clv_type
+            updates += 1
+    if updates:
+        tickets.to_csv(path, index=False)
+    return updates
+
+
 def update_clv_all(now_utc=None):
     history_path = DATA / "odds_history.csv"
     total = 0
     for name in ("official_picks.csv", "b_tier_picks.csv", "user_placed_bets.csv"):
         total += update_clv_file(TRACKER / name, history_path, now_utc)
+    total += update_ticket_leg_clv_file(TRACKER / "user_placed_tickets.csv", history_path, now_utc)
     return total

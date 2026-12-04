@@ -119,6 +119,24 @@ class CLVTests(unittest.TestCase):
         self.assertEqual(updates, 1)
         self.assertAlmostEqual(float(row["closing_implied_probability"]), 0.5)
 
+    def test_finite_but_invalid_prices_are_excluded_from_closing_summary(self):
+        ticket = {
+            "date": "2026-12-03", "home_team": "Home U", "away_team": "Away U",
+            "market": "moneyline", "period": "ft", "side": "home",
+            "book": "UnavailableBook", "odds": -110, "odds_format": "american",
+        }
+        invalid_decimal = self._history("moneyline", "home", None, 1.0)
+        invalid_decimal.update({"book": "InvalidDecimal", "source": "HoopsAPI"})
+        invalid_american = self._history("moneyline", "home", None, -99)
+        invalid_american.update({"book": "InvalidAmerican", "odds_format": "american"})
+        valid = self._history("moneyline", "home", None, 2.0)
+        valid.update({"book": "Valid", "source": "HoopsAPI"})
+        updates, row = self._run(ticket, [invalid_decimal, invalid_american, valid])
+        self.assertEqual(updates, 1)
+        self.assertEqual(row["closing_odds_format"], "decimal")
+        self.assertAlmostEqual(float(row["closing_odds"]), 2.0)
+        self.assertAlmostEqual(float(row["closing_implied_probability"]), 0.5)
+
     def test_malformed_market_lines_are_ignored_without_crashing(self):
         ticket = {
             "date": "2026-12-03", "home_team": "Home U", "away_team": "Away U",
@@ -143,6 +161,66 @@ class CLVTests(unittest.TestCase):
         updates, _ = self._run(ticket, [self._history("total", "over", 146.5, 1.9)])
         self.assertEqual(updates, 0)
 
+
+    def test_user_parlay_legs_receive_independent_line_clv(self):
+        from app.clv import update_ticket_leg_clv_file
+        with tempfile.TemporaryDirectory() as directory:
+            ticket_path = Path(directory) / "user_placed_tickets.csv"
+            history_path = Path(directory) / "odds_history.csv"
+            ticket = {
+                "ticket_id": "T-CLV", "date": "2026-12-03",
+                "leg1_game_id": "game-total", "leg1_home_team": "Home U",
+                "leg1_away_team": "Away U", "leg1_market": "total",
+                "leg1_side": "over", "leg1_line": 144.5,
+                "leg1_line_convention": "selected_side",
+                "leg2_game_id": "game-spread", "leg2_home_team": "Home B",
+                "leg2_away_team": "Away B", "leg2_market": "spread",
+                "leg2_side": "away", "leg2_line": 6.5,
+                "leg2_line_convention": "selected_side",
+                "result": "pending",
+            }
+            total_quote = self._history("total", "over", 146.5, 1.91)
+            total_quote.update({"home_team": "Home U", "away_team": "Away U", "source": "HoopsAPI"})
+            spread_quote = self._history("spread", "away", -4.5, 1.91, home="Home B", away="Away B")
+            spread_quote.update({"source": "HoopsAPI", "line_convention": "home_handicap"})
+            pd.DataFrame([ticket]).to_csv(ticket_path, index=False)
+            pd.DataFrame([total_quote, spread_quote]).to_csv(history_path, index=False)
+            updates = update_ticket_leg_clv_file(
+                ticket_path, history_path,
+                datetime(2026, 12, 4, 4, 0, tzinfo=timezone.utc),
+            )
+            self.assertEqual(updates, 2)
+            row = pd.read_csv(ticket_path).iloc[0]
+            self.assertAlmostEqual(float(row["leg1_clv"]), 2.0)
+            self.assertAlmostEqual(float(row["leg2_clv"]), 2.0)
+            self.assertEqual(row["leg1_clv_type"], "points")
+            self.assertEqual(row["leg2_clv_type"], "points")
+            self.assertTrue(pd.notna(row["leg1_closing_snapshot_at"]))
+            self.assertTrue(pd.notna(row["leg2_closing_snapshot_at"]))
+
+    def test_user_moneyline_leg_without_entry_price_keeps_close_context_but_no_clv(self):
+        from app.clv import update_ticket_leg_clv_file
+        with tempfile.TemporaryDirectory() as directory:
+            ticket_path = Path(directory) / "user_placed_tickets.csv"
+            history_path = Path(directory) / "odds_history.csv"
+            ticket = {
+                "ticket_id": "T-ML", "date": "2026-12-03",
+                "leg1_game_id": "game-ml", "leg1_home_team": "Home U",
+                "leg1_away_team": "Away U", "leg1_market": "moneyline",
+                "leg1_side": "away", "leg1_odds": None, "result": "pending",
+            }
+            quote = self._history("moneyline", "away", None, 2.0)
+            quote["source"] = "HoopsAPI"
+            pd.DataFrame([ticket]).to_csv(ticket_path, index=False)
+            pd.DataFrame([quote]).to_csv(history_path, index=False)
+            updates = update_ticket_leg_clv_file(
+                ticket_path, history_path,
+                datetime(2026, 12, 4, 4, 0, tzinfo=timezone.utc),
+            )
+            self.assertEqual(updates, 1)
+            row = pd.read_csv(ticket_path).iloc[0]
+            self.assertTrue(pd.notna(row["leg1_closing_implied_probability"]))
+            self.assertTrue(pd.isna(row["leg1_clv"]))
 
 if __name__ == "__main__":
     unittest.main()
