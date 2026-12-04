@@ -297,13 +297,15 @@ class ModelTests(unittest.TestCase):
         })
         self.assertEqual(partial["v2_four_factor_status"], "MISSING_TEAM_FACTORS")
         espn_factors = {
-            key: {**value, "source": "ESPN_TEAM_BOX_SPORTSDAVERSE"}
+            key: {**value, "source": "ESPN_TEAM_BOX_SPORTSDAVERSE", "games_played": 5}
             for key, value in factors.items()
         }
         espn_projection = project_game_v2(
             "Home U", "Away U", lookup, factor_lookup=espn_factors
         )
         self.assertEqual(espn_projection["v2_four_factor_source"], "ESPN")
+        self.assertEqual(espn_projection["v2_home_factor_games"], 5.0)
+        self.assertEqual(espn_projection["v2_away_factor_games"], 5.0)
         self.assertTrue(espn_projection["v2_model"].endswith("_espn"))
 
 
