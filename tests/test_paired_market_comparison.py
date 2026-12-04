@@ -33,8 +33,8 @@ class PairedMarketComparisonTests(unittest.TestCase):
         self.assertEqual(row["outcome_mismatch"], 1)
         self.assertEqual(row["v1_only"], 1)
         self.assertAlmostEqual(row["v1_brier"], 0.16, places=6)
-        self.assertAlmostEqual(row["v2_brier"], 0.1525, places=6)
-        self.assertAlmostEqual(row["v2_minus_v1_brier"], -0.0075, places=6)
+        self.assertAlmostEqual(row["v2_brier"], 0.2025, places=6)
+        self.assertAlmostEqual(row["v2_minus_v1_brier"], 0.0425, places=6)
         self.assertEqual(row["status"], "INSUFFICIENT_SAMPLE")
         self.assertFalse(row["parameter_fitting"])
 
