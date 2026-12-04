@@ -8,13 +8,14 @@ The market-quality layer evaluates the quality of the odds sample before treatin
 - Best available decimal price in the observed provider sample.
 - Raw implied-probability dispersion (not de-vigged and not a true fair probability).
 - Quote age and explicit missing/future/stale timestamp flags.
+- Timestamp provenance: provider-supplied capture time versus engine-observation time. Engine-observation time may establish when the engine last saw a quote, but must never be presented as a sportsbook/provider capture timestamp.
 - Outlier line flags (1.0 point spread; 1.5 points full-game total; 1.0 point team total).
 - Low book coverage and interpretation caveats.
 
 ## Guardrails
 - A single-provider sample is never described as market-wide consensus.
 - Best price is only best among captured rows, not all sportsbooks.
-- Missing timestamps are unknown, not fresh.
+- Missing timestamps are unknown, not fresh. When a provider timestamp is absent but the engine has a recorded observation time, freshness is labeled as engine-observation-based; it does not establish when the sportsbook generated the quote.
 - Large price differences are not labeled sharp action, steam, reverse line movement, or whale money.
 - No line movement is inferred from cross-sectional quotes; movement requires sequential timestamped observations for the same book and market.
 - Spread/total line conventions must be normalized by the upstream collector before comparing prices. This layer does not infer a side-specific line from an undocumented convention.
