@@ -38,6 +38,19 @@ class ScheduleMergeTests(unittest.TestCase):
         self.assertIs(enriched[0]["neutral_site"], True)
         self.assertEqual(enriched[0]["venue"], "United Center")
 
+    def test_live_schedule_enrichment_preserves_explicit_false_neutral_status(self):
+        ncaa = [{
+            "game_id": "ncaa-home", "home_team": "Home",
+            "away_team": "Away", "neutral_site": False,
+        }]
+        espn = [{
+            "espn_event_id": "espn-home", "home_team": "Home",
+            "away_team": "Away", "neutral_site": False,
+            "venue": "Home Arena", "venue_city": "Home City",
+        }]
+        enriched = enrich_schedule_context(ncaa, espn)
+        self.assertIs(enriched[0]["neutral_site"], False)
+
     def test_refuses_to_supplement_when_pair_match_ratio_is_low(self):
         ncaa = [
             {"game_id": f"n{i}", "home_team": f"Home {i}", "away_team": f"Away {i}"}
