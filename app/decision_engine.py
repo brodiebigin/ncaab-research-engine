@@ -32,7 +32,7 @@ def _game_key(row):
 
 
 def _pair_key(row):
-    """Provider game IDs differ; canonical team pair is the safe cross-feed join."""
+    """Provider game IDs differ; canonical team pair is joined via shared team aliases."""
     names = []
     for field in ("home_team", "away_team"):
         value = _norm_team(row.get(field) or "")
