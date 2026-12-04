@@ -432,5 +432,28 @@ class BacktestTests(unittest.TestCase):
             self.assertEqual(summary["v2_version_v2_four_factor_matchup_prior_v1_games"], 2)
             self.assertEqual(summary["v2_version_v2_four_factor_matchup_prior_v1_winner_accuracy_pct"], 50.0)
 
+
+    def test_diagnostics_use_each_v2_version_own_projection_bands(self):
+        from app.backtest import build_backtest_diagnostics
+        rows = pd.DataFrame([
+            {
+                "tip_time_pred": "8:00 PM ET",
+                "projected_margin_home": 2.0, "projected_total": 145.0,
+                "margin_error_home": 1.0, "total_error": 2.0,
+                "v2model_v2_four_factor_matchup_prior_v1_projected_margin_home": 14.0,
+                "v2model_v2_four_factor_matchup_prior_v1_projected_total": 170.0,
+                "v2model_v2_four_factor_matchup_prior_v1_margin_error_home": 3.0,
+                "v2model_v2_four_factor_matchup_prior_v1_total_error": 4.0,
+                "v2model_v2_four_factor_matchup_prior_v1_model": "v2_four_factor_matchup_prior_v1",
+            },
+        ])
+        diagnostics = build_backtest_diagnostics(rows)
+        v2 = diagnostics[diagnostics["model_version"] == "v2_four_factor_matchup_prior_v1"]
+        margin_band = v2[v2["segment_type"] == "absolute_projected_margin"]
+        total_band = v2[v2["segment_type"] == "projected_total_band"]
+        self.assertEqual(margin_band.iloc[0]["segment"], "12_PLUS")
+        self.assertEqual(total_band.iloc[0]["segment"], "165_PLUS")
+        self.assertEqual(int(margin_band.iloc[0]["games"]), 1)
+
 if __name__ == "__main__":
     unittest.main()
