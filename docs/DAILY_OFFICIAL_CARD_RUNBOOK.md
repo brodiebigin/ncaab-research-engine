@@ -17,7 +17,8 @@ A main-branch code push whose commit message contains `[daily-run]` also execute
 
 - `reports/generated/daily_report.md`: full schedule, data health, market coverage/freshness, research and decision summary.
 - `reports/generated/decision_ledger.csv`: market-level research queue including V1/V2 market evaluations, quoted book/line/odds, provider capture time, quote age, model screen, independent-research status, quality checks, blockers, and authorization flag.
-- `reports/generated/daily_report.md` → Alternate spread and total market evaluations: exact alternate lines retrieved for a bounded shortlist when enabled.
+- `reports/generated/daily_report.md` → Alternate spread and total market evaluations: exact alternate lines retrieved for a bounded shortlist when enabled; separate alternate probability diagnostics and V1/V2 paired comparisons are published alongside the featured-market scorecard.
+- `reports/generated/alternate_market_probability_results.csv`, `alternate_market_probability_summary.csv`, and `alternate_paired_market_comparison.csv`: alternate-line backtests kept separate from main-line calibration and V1/V2 comparison.
 - `reports/experimental/*_v1_v2_shadow_predictions.csv`: separate V2 shadow predictions; never merge these into the V1 official card.
 - `tracker/official_picks.csv`: persistent official-pick tracking. Only record a wager as official after it is explicitly approved and its exact book, line, odds, timestamp, and stake are captured.
 
