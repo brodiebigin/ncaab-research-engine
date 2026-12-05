@@ -146,7 +146,7 @@ class DecisionEngineTests(unittest.TestCase):
         )
         self.assertIsNone(rows[0]["schedule_game_id"])
         self.assertIsNone(rows[0]["v1_margin"])
-        self.assertIn("No game-specific investigative dossier matched", rows[0]["decision_blockers"])
+        self.assertIn("No game-specific investigative dossier matched", rows[0]["research_gaps"])
         self.assertIn("No eligible pregame projection", rows[0]["decision_blockers"])
 
     def test_alert_without_exact_player_profile_adds_role_impact_blocker(self):
@@ -170,7 +170,7 @@ class DecisionEngineTests(unittest.TestCase):
               "pregame_eligible": True}],
             "2026-12-03T18:10:00+00:00",
         )
-        self.assertIn("no exact player-season profile match", rows[0]["decision_blockers"])
+        self.assertIn("no exact player-season profile match", rows[0]["research_gaps"])
         self.assertEqual(rows[0]["availability_alert_player_profile_matches"], 0)
 
     def test_stale_matched_player_profile_adds_refresh_blocker(self):
@@ -194,7 +194,7 @@ class DecisionEngineTests(unittest.TestCase):
               "pregame_eligible": True}],
             "2026-12-03T18:10:00+00:00",
         )
-        self.assertIn("stale cache", rows[0]["decision_blockers"])
+        self.assertIn("stale cache", rows[0]["research_gaps"])
         self.assertEqual(rows[0]["player_profile_source_status"], "STALE_CACHE")
 
     def test_market_quality_joins_away_spread_after_selected_side_line_conversion(self):
@@ -224,7 +224,7 @@ class DecisionEngineTests(unittest.TestCase):
         self.assertEqual(row["market_quality_status"], "MATCHED")
         self.assertEqual(row["market_quality_flags"], "LOW_BOOK_COVERAGE|STALE_OR_FUTURE_TIMESTAMP")
         self.assertIn("stale or future-dated", row["decision_blockers"])
-        self.assertIn("Fewer than two fresh books", row["decision_blockers"])
+        self.assertIn("Fewer than two fresh books", row["research_gaps"])
         self.assertEqual(row["market_quality_comparable_book_count"], 1)
 
     def test_market_quality_missing_exact_line_is_a_decision_blocker(self):
@@ -244,7 +244,7 @@ class DecisionEngineTests(unittest.TestCase):
             "2026-12-04T18:05:00+00:00", quality,
         )
         self.assertEqual(rows[0]["market_quality_status"], "NO_MATCH")
-        self.assertIn("did not match this exact book, market, side, and line", rows[0]["decision_blockers"])
+        self.assertIn("did not match this exact book, market, side, and line", rows[0]["research_gaps"])
 
     def test_unknown_market_quality_timestamp_blocks_freshness_confidence(self):
         market = {
@@ -335,7 +335,7 @@ class DecisionEngineTests(unittest.TestCase):
         row = rows[0]
         self.assertEqual(row["candidate_tier"], "B_TIER_RESEARCH")
         self.assertIn("availability", row["research_gaps"].lower())
-        self.assertIn("calibration", row["decision_blockers"].lower())
+        self.assertIn("calibration", row["research_gaps"].lower())
         self.assertFalse(row["official_bet_authorized"])
 
     def test_pregame_projection_survives_missing_odds_as_unpriced_watchlist(self):
