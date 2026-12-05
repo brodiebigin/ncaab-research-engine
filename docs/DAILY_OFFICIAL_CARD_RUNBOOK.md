@@ -16,6 +16,7 @@ A main-branch code push whose commit message contains `[daily-run]` also execute
 ## Required outputs to inspect
 
 - `reports/generated/daily_report.md`: full schedule, data health, market coverage/freshness, research and decision summary.
+- `reports/generated/analyst_review_queue.csv`: one row for every scheduled game; explicitly blank fields for the human matchup thesis, strongest countercase, availability/rotation impact, tactical matchup, invalidation conditions, exact executable price, playable limit, confidence, final decision, and source URLs/timestamps. Blank means not reviewed, never neutral.
 - `reports/generated/decision_ledger.csv`: market-level research queue including V1/V2 market evaluations, quoted book/line/odds, provider capture time, quote age, model screen, independent-research status, quality checks, blockers, and authorization flag.
 - `reports/generated/daily_report.md` → Alternate spread and total market evaluations: exact alternate lines retrieved for a bounded shortlist when enabled; separate alternate probability diagnostics and V1/V2 paired comparisons are published alongside the featured-market scorecard.
 - `reports/generated/alternate_market_probability_results.csv`, `alternate_market_probability_summary.csv`, and `alternate_paired_market_comparison.csv`: alternate-line backtests kept separate from main-line calibration and V1/V2 comparison.
@@ -46,3 +47,8 @@ Grade official recommendations separately from B-tier research and user-placed w
 
 
 Manual Actions dispatch runs unit tests only by default. Set the `run_daily` input to true to run the full data-collection pipeline and publish reports; this consumes provider quota.
+
+
+## Human handicap completion (required)
+
+The generated `analyst_review_queue.csv` is the explicit per-game checklist. Complete it using `research/qualitative_research_protocol.md` before deciding the official card. The automated pipeline cannot perform or certify live tactical/beat-reporter research on its own. For each official candidate, retain primary-source URLs and timestamps, the strongest opposing case, the exact currently offered book/line/odds, a maximum playable price, and invalidation conditions. An empty review field means not reviewed. No pick count target exists; PASS is valid.
