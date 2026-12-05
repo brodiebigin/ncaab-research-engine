@@ -1922,8 +1922,20 @@ def main():
     backtest_diagnostics = build_backtest_diagnostics(backtest_rows)
     backtest_outliers = build_backtest_outliers(backtest_rows, limit_per_group=5)
     probability_results, probability_summary = evaluate_market_probability_history(
-        DATA / "model_market_history.csv", backtest_rows
+        DATA / "model_market_history.csv", backtest_rows, market_variant="main"
     )
+    alternate_probability_results, alternate_probability_summary = evaluate_market_probability_history(
+        DATA / "model_market_history.csv", backtest_rows, market_variant="alternate"
+    )
+    probability_summary["market_variant"] = "main"
+    alternate_probability_summary["market_variant"] = "alternate"
+    market_probability_summary = pd.concat(
+        [probability_summary, alternate_probability_summary], ignore_index=True
+    )
+    save_csv(REPORTS / "alternate_market_probability_results.csv",
+             alternate_probability_results.to_dict("records"))
+    save_csv(REPORTS / "alternate_market_probability_summary.csv",
+             alternate_probability_summary.to_dict("records"))
     first_half_probability_results, first_half_probability_summary = (
         evaluate_first_half_market_probability_history(
             DATA / "model_market_history.csv", DATA / "first_half_history_v2.csv"
@@ -2268,7 +2280,7 @@ def main():
     legacy_summary = pd.read_csv(legacy_path).to_dict("records") if legacy_path.exists() else []
     save_csv(REPORTS / "performance.csv", performance)
     status.append({"feed":"Tracker settlement","status":"OK","rows":len(settled),"detail":"Only settled picks with verified final scores; B-tier remains 0u unless marked placed_by_user"})
-    render_report(REPORTS / "daily_report.md", games, odds_rows, projections, evaluations, split_rows, divergence, movement, status, performance, availability_rows, backtest_summary, legacy_summary, investigative_rows, decision_ledger, market_quality_rows, backtest_diagnostics.to_dict("records"), user_ticket_rows, backtest_outliers.to_dict("records"), probability_summary.to_dict("records"), ratings_replay_summary)
+    render_report(REPORTS / "daily_report.md", games, odds_rows, projections, evaluations, split_rows, divergence, movement, status, performance, availability_rows, backtest_summary, legacy_summary, investigative_rows, decision_ledger, market_quality_rows, backtest_diagnostics.to_dict("records"), user_ticket_rows, backtest_outliers.to_dict("records"), market_probability_summary.to_dict("records"), ratings_replay_summary)
     print(f"Settled picks this run: {len(settled)}")
     print(f"Generated report: {REPORTS / 'daily_report.md'}")
 
