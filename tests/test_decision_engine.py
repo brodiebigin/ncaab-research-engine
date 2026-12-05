@@ -29,7 +29,7 @@ class DecisionEngineTests(unittest.TestCase):
         self.assertEqual(len(rows), 1)
         self.assertEqual(rows[0]["screen_status"], "RESEARCH_PRIORITY")
         self.assertFalse(rows[0]["official_bet_authorized"])
-        self.assertEqual(rows[0]["decision_tier"], "NOT_ELIGIBLE_FOR_OFFICIAL_CARD")
+        self.assertEqual(rows[0]["decision_tier"], "NOT_ELIGIBLE_FOR_AUTOMATED_MODEL_CARD")
         self.assertIn("not proof of full player availability", rows[0]["decision_blockers"])
         self.assertIn("calibration", rows[0]["decision_blockers"])
         self.assertIn("Four Factors profile unavailable", rows[0]["decision_blockers"])
