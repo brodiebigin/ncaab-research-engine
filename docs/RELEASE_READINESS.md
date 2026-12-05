@@ -17,6 +17,15 @@ The latest full production research run after the player-data reliability, histo
 The SportsDataverse player-box release-sidecar change (PR #138) is merged and was verified end-to-end in full production run #1568: timestamp sidecars and direct player/team Parquet asset downloads succeeded, completed player-game logs were verified, and the collector emitted fresh provenance metadata. The 8.7-hour source age was within the collector's freshness window at run time.
 
 
+## Research-first decision and alternate-market update — December 5, 2026
+
+- The decision ledger now treats V1/V2 as supporting screens. A negative model screen leaves the matchup open for independent analyst review; missing odds leave the matchup in an unpriced research state.
+- Hard execution/integrity gates are separated from soft research gaps. Missing travel coordinates, incomplete tactical notes, sparse injury-feed coverage, uncalibrated probabilities, and model disagreement lower confidence or trigger review; they are not automatic final-game passes.
+- Automated model-only wager authorization remains disabled. The human analyst route is available after the matchup thesis, strongest opposing case, material player availability, exact market mapping, and current executable price are independently reviewed.
+- Added optional The Odds API event-level alternate-spread and alternate-total retrieval for a bounded shortlist. It is disabled by default to protect quota; enable with Actions variable `THE_ODDS_API_ALTERNATES_ENABLED=1` and optionally set `THE_ODDS_API_ALTERNATES_MAX_EVENTS` (default 8, capped at 20). Alternate quotes are included in exact-line market quality, movement history, V1/V2 market grading, and a separate report section.
+- Regression tests cover alternate-line normalization/retrieval, negative model-screen handling, soft research gaps, and unpriced matchups remaining open for research while blocked from execution.
+- **Validation caveat:** the latest retrieved CI run failed on an earlier revision because of a collector syntax error and an outdated test expectation. Those defects have been corrected in subsequent commits, but a fresh successful full test run has not yet been verified. Do not mark this code path production-validated until Actions completes successfully.
+
 ## Operational status
 
 The automated research pipeline is operational on the repository's main branch.
