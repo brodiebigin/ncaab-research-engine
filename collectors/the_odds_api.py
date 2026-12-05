@@ -83,7 +83,7 @@ def fetch_alternate_odds(api_key, target_date, candidate_matchups, max_events=8,
     if not api_key:
         return [], {"status": "MISSING_KEY", "source": "The Odds API alternates"}
     candidates = {
-        frozenset((_norm_team(row.get("home_team", "")), _norm_team(row.get("away_team", ""))))
+        frozenset([_norm_team(row.get("home_team", "")), _norm_team(row.get("away_team", ""))])
         for row in candidate_matchups or []
         if row.get("home_team") and row.get("away_team")
     }
