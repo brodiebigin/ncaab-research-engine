@@ -25,7 +25,7 @@ A main-branch code push whose commit message contains `[daily-run]` also execute
 - V1 is the production projection baseline. V2 and diagnostic overlays remain shadow/evaluation-only until prospective evidence supports promotion.
 - Treat a price as actionable only when its sportsbook/provider capture timestamp is present, its quote is no more than 45 minutes old at decision time, and the exact market/side/line is corroborated by market-quality checks.
 - Missing or empty injury feeds mean availability is unknown, not that all players are healthy.
-- A raw model EV screen is not a calibrated betting edge. Do not authorize a wager while probability calibration, availability/rotation review, or required source-backed game research remains unresolved.
+- A raw model EV screen is not a calibrated betting edge and cannot authorize an automated model wager. It also cannot veto an independent human handicap. For a human official recommendation, verify the matchup and exact executable price, research material player/rotation uncertainty, document the tactical/matchup thesis and strongest opposing case, and adjust confidence/price limits for unresolved non-critical context. Missing or stale prices require repricing, not deletion of the matchup from research.
 - Missing schedule, venue, market, or projection coverage must be called out; never silently drop a game.
 - If any required evidence gate fails, publish **PASS / NO OFFICIAL BET** for that candidate or slate. Keep research leans separate as B-tier/watchlist and track them at 0 official units unless the user confirms a placed wager.
 
