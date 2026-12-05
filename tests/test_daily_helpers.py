@@ -1,10 +1,24 @@
 import unittest
+import ast
 import json
 import tempfile
 from pathlib import Path
 import pandas as pd
 from datetime import datetime, timezone
-from app.daily import merge_schedule_sources, merge_schedule_history, is_pregame_game, align_odds_rows_to_game, filter_split_rows_to_date, non_ncaa_d1_classification, enrich_schedule_context, load_player_stats_cache, add_odds_observation_timestamps, filter_cached_odds_to_slate, has_fresh_provider_quotes, build_odds_matchup_summary, canonicalize_odds_rows_to_schedule
+from app.daily import save_csv, merge_schedule_sources, merge_schedule_history, is_pregame_game, align_odds_rows_to_game, filter_split_rows_to_date, non_ncaa_d1_classification, enrich_schedule_context, load_player_stats_cache, add_odds_observation_timestamps, filter_cached_odds_to_slate, has_fresh_provider_quotes, build_odds_matchup_summary, canonicalize_odds_rows_to_schedule
+
+
+
+class DailySaveCsvCallsiteTests(unittest.TestCase):
+    def test_save_csv_calls_match_two_argument_helper_contract(self):
+        source_path = Path(__file__).resolve().parents[1] / "app" / "daily.py"
+        tree = ast.parse(source_path.read_text(encoding="utf-8"))
+        invalid = []
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "save_csv":
+                if len(node.args) != 2:
+                    invalid.append((node.lineno, len(node.args)))
+        self.assertEqual(invalid, [], f"save_csv calls must pass exactly (path, rows): {invalid}")
 
 
 class DailyScheduleTests(unittest.TestCase):
