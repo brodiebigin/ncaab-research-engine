@@ -81,7 +81,7 @@ def rank_alternate_candidates(evaluations, projections, investigative_rows=None,
             ranked[pair] = {"score": score, "home_team": projection.get("home_team"),
                             "away_team": projection.get("away_team")}
         else:
-            ranked[pair]["score"] += coverage_bonus
+            ranked[pair]["score"] += base_score + coverage_bonus
 
     ordered = sorted(ranked.values(), key=lambda item: item["score"], reverse=True)
     try:
