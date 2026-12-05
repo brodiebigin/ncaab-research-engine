@@ -165,8 +165,9 @@ def build_decision_ledger(evaluations, research_rows, projections, as_of_utc=Non
         # price freshness, projection eligibility, negative EV, and major disagreement
         # still determine whether it is a B-tier research candidate or a watchlist item.
         if ev is None or ev <= 0:
-            candidate_tier = "PASS"
-            candidate_reason = "No positive model-screen EV."
+            # A model-only result cannot close the independent matchup review.
+            candidate_tier = "MODEL_SCREEN_PASS_RESEARCH_REMAINS_OPEN"
+            candidate_reason = "V1 did not identify positive raw EV; this closes only the V1 screen, not independent matchup research."
         elif market.get("market_gap_review") or (gap is not None and gap >= 12):
             candidate_tier = "DISAGREEMENT_REVIEW"
             candidate_reason = "Large model/market disagreement needs independent explanation."
@@ -230,9 +231,12 @@ def build_decision_ledger(evaluations, research_rows, projections, as_of_utc=Non
             "candidate_tier": candidate_tier,
             "candidate_tier_reason": candidate_reason,
             "research_gaps": " | ".join(research_gaps),
-            "decision_tier": "NOT_ELIGIBLE_FOR_OFFICIAL_CARD",
-            "decision_confidence": "NOT_RATED_UNCALIBRATED",
+            "decision_tier": "NOT_ELIGIBLE_FOR_AUTOMATED_MODEL_CARD",
+            "decision_confidence": "MODEL_UNCALIBRATED_ANALYST_REVIEW_REQUIRED",
             "official_bet_authorized": False,
+            "independent_research_status": "OPEN_FOR_ANALYST_REVIEW",
+            "model_screen_result": "POSITIVE_RAW_EV" if ev is not None and ev > 0 else "NO_POSITIVE_RAW_EV",
+            "market_actionability": "FRESHNESS_AND_EXACT_PRICE_CHECK_REQUIRED" if age_minutes is None or age_minutes < -5 or age_minutes > 45 else "PRICE_FRESHNESS_PASSED_RECHECK_BOOK_AND_LINE",
             "blocker_count": len(blockers),
             "decision_blockers": " | ".join(blockers),
             "research_status": dossier.get("qualitative_research_status", "NO_DOSSIER"),
@@ -281,12 +285,15 @@ def build_decision_ledger(evaluations, research_rows, projections, as_of_utc=Non
             "raw_model_edge_probability": None, "raw_model_ev_per_unit": None,
             "model_market_gap_points": None,
             "screen_status": "NO_MARKET_PRICE",
-            "candidate_tier": "WATCHLIST_NO_MARKET_QUOTE",
-            "candidate_tier_reason": "Pregame projection preserved; no usable current sportsbook line is available, so edge and EV cannot be calculated.",
+            "candidate_tier": "RESEARCH_ONLY_NO_MARKET_PRICE",
+            "candidate_tier_reason": "Pregame matchup retained for independent research; no usable current sportsbook line is available, so price, edge, and EV cannot be assessed.",
             "research_gaps": "Current executable sportsbook price unavailable",
-            "decision_tier": "NOT_ELIGIBLE_FOR_OFFICIAL_CARD",
-            "decision_confidence": "NOT_RATED_NO_MARKET_PRICE",
+            "decision_tier": "NOT_ELIGIBLE_FOR_AUTOMATED_MODEL_CARD",
+            "decision_confidence": "PRICE_UNAVAILABLE_ANALYST_REVIEW_REQUIRED",
             "official_bet_authorized": False,
+            "independent_research_status": "OPEN_FOR_ANALYST_REVIEW",
+            "model_screen_result": "NOT_EVALUABLE_NO_MARKET",
+            "market_actionability": "NO_EXECUTABLE_PRICE_OBSERVED",
             "blocker_count": 1,
             "decision_blockers": "No current provider-captured sportsbook quote; obtain a fresh executable price before evaluating EV.",
             "research_status": "NOT_REVIEWED",
@@ -307,8 +314,9 @@ def build_decision_ledger(evaluations, research_rows, projections, as_of_utc=Non
     # separately fail-closed pending calibration and required evidence.
     tier_priority = {
         "DISAGREEMENT_REVIEW": 0, "B_TIER_RESEARCH": 1,
-        "WATCHLIST_REPRICE_REQUIRED": 2, "WATCHLIST_NO_MARKET_QUOTE": 3,
-        "WATCHLIST_LOW_EDGE": 4, "PASS": 5,
+        "WATCHLIST_REPRICE_REQUIRED": 2, "RESEARCH_ONLY_NO_MARKET_PRICE": 3,
+        "WATCHLIST_NO_MARKET_QUOTE": 3, "WATCHLIST_LOW_EDGE": 4,
+        "MODEL_SCREEN_PASS_RESEARCH_REMAINS_OPEN": 5, "PASS": 6,
     }
     priority = {"DISAGREEMENT_REVIEW": 0, "RESEARCH_PRIORITY": 1,
                 "LOW_EDGE_WATCH": 2, "PASS_MODEL_SCREEN": 3, "NO_MARKET_PRICE": 4}
