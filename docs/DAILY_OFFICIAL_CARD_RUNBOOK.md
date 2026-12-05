@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Use this procedure to generate the current full-slate research package and evaluate whether any V1 recommendation clears the existing evidence gates. This is a decision-support workflow, not an automatic betting authorization.
+Use this procedure to generate the current full-slate research package and evaluate the strongest independently researched matchup theses and compare them with V1/V2 and available market prices. This is a decision-support workflow, not an automatic betting authorization.
 
 ## Run the pipeline
 
@@ -16,7 +16,8 @@ A main-branch code push whose commit message contains `[daily-run]` also execute
 ## Required outputs to inspect
 
 - `reports/generated/daily_report.md`: full schedule, data health, market coverage/freshness, research and decision summary.
-- `reports/generated/decision_ledger.csv`: one row per V1 market evaluation, including quoted book/line/odds, provider capture time, quote age, raw model EV, quality checks, blockers, and authorization flag.
+- `reports/generated/decision_ledger.csv`: market-level research queue including V1/V2 market evaluations, quoted book/line/odds, provider capture time, quote age, model screen, independent-research status, quality checks, blockers, and authorization flag.
+- `reports/generated/daily_report.md` → Alternate spread and total market evaluations: exact alternate lines retrieved for a bounded shortlist when enabled.
 - `reports/experimental/*_v1_v2_shadow_predictions.csv`: separate V2 shadow predictions; never merge these into the V1 official card.
 - `tracker/official_picks.csv`: persistent official-pick tracking. Only record a wager as official after it is explicitly approved and its exact book, line, odds, timestamp, and stake are captured.
 
@@ -27,7 +28,7 @@ A main-branch code push whose commit message contains `[daily-run]` also execute
 - Missing or empty injury feeds mean availability is unknown, not that all players are healthy.
 - A raw model EV screen is not a calibrated betting edge and cannot authorize an automated model wager. It also cannot veto an independent human handicap. For a human official recommendation, verify the matchup and exact executable price, research material player/rotation uncertainty, document the tactical/matchup thesis and strongest opposing case, and adjust confidence/price limits for unresolved non-critical context. Missing or stale prices require repricing, not deletion of the matchup from research.
 - Missing schedule, venue, market, or projection coverage must be called out; never silently drop a game.
-- If any required evidence gate fails, publish **PASS / NO OFFICIAL BET** for that candidate or slate. Keep research leans separate as B-tier/watchlist and track them at 0 official units unless the user confirms a placed wager.
+- A model-screen failure alone is not a final game pass. A human official recommendation may proceed only after an independently supported matchup thesis, strongest opposing case, material availability review, exact market mapping, and current executable price are documented. Keep B-tier/watchlist separate and track them at 0 official units unless the user confirms a placed wager.
 
 ## Current release status — December 4, 2026
 
