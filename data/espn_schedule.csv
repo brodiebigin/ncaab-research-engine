@@ -1,22 +1,22 @@
 espn_event_id,date,tip_time,home_team,away_team,home_team_espn_id,away_team_espn_id,home_score,away_score,status,neutral_site,venue,venue_id,venue_city,venue_state,venue_country,source
-401924706,2026-12-04,6:00 PM ET,New Haven,Columbia,2441,171,35,24,STATUS_HALFTIME,False,Jeffery P. Hazell Athletics Center,11540,West Haven,CT,,ESPN public scoreboard
-401911708,2026-12-04,6:00 PM ET,Tennessee St,Grambling,2634,2755,26,27,STATUS_HALFTIME,True,CareFirst Arena,5946,Washington,DC,,ESPN public scoreboard
-401911314,2026-12-04,6:00 PM ET,Bryant,Brown,2803,225,31,41,STATUS_HALFTIME,False,Chace Athletic Center,2182,Smithfield,RI,,ESPN public scoreboard
-401920925,2026-12-04,6:30 PM ET,Niagara,Mount St Marys,315,116,25,13,STATUS_IN_PROGRESS,False,Gallagher Center,2177,Niagara Falls,NY,,ESPN public scoreboard
+401913532,2026-12-04,7:00 PM ET,Illinois,UConn,356,41,49,35,STATUS_HALFTIME,True,United Center,1847,Chicago,IL,,ESPN public scoreboard
+401909569,2026-12-04,7:00 PM ET,Duke,Harvard,150,108,42,30,STATUS_IN_PROGRESS,False,Cameron Indoor Stadium,1914,Durham,NC,,ESPN public scoreboard
+401911708,2026-12-04,6:00 PM ET,Tennessee St,Grambling,2634,2755,64,56,STATUS_FINAL,True,CareFirst Arena,5946,Washington,DC,,ESPN public scoreboard
+401920925,2026-12-04,6:30 PM ET,Niagara,Mount St Marys,315,116,62,55,STATUS_IN_PROGRESS,False,Gallagher Center,2177,Niagara Falls,NY,,ESPN public scoreboard
+401924812,2026-12-04,7:00 PM ET,Siena,Merrimack,2561,2771,50,34,STATUS_IN_PROGRESS,False,MVP Arena,20,Albany,NY,,ESPN public scoreboard
+401924797,2026-12-04,7:00 PM ET,Marist,Sacred Heart,2368,2529,30,45,STATUS_IN_PROGRESS,False,McCann Arena,1934,Poughkeepsie,NY,,ESPN public scoreboard
+401924765,2026-12-04,7:00 PM ET,Fairfield,Manhattan,2217,2363,41,37,STATUS_IN_PROGRESS,False,Leo D. Mahoney Arena,7413,Fairfield,CT,,ESPN public scoreboard
+401921193,2026-12-04,7:00 PM ET,Iona,Quinnipiac,314,2514,44,35,STATUS_IN_PROGRESS,False,Hynes Athletics Center,2001,New Rochelle,NY,,ESPN public scoreboard
+401920416,2026-12-04,7:00 PM ET,High Point,Wagner,2272,2681,51,26,STATUS_IN_PROGRESS,False,Qubein Center,7116,High Point,NC,,ESPN public scoreboard
+401920281,2026-12-04,7:00 PM ET,Canisius,Rider,2099,2520,31,43,STATUS_IN_PROGRESS,False,Koessler Athletic Center,2037,Buffalo,NY,,ESPN public scoreboard
+401919763,2026-12-04,7:00 PM ET,FDU,Lafayette,161,322,45,42,STATUS_IN_PROGRESS,False,Bogota Savings Bank Center,2076,Hackensack,NJ,,ESPN public scoreboard
+401909801,2026-12-04,7:00 PM ET,Seton Hall,Kansas St,2550,2306,37,38,STATUS_IN_PROGRESS,False,Prudential Center,1826,Newark,NJ,,ESPN public scoreboard
 401926079,2026-12-04,4:00 PM ET,Prairie View,Jarvis Chrstn,2504,2299,87,38,STATUS_FINAL,False,William J. Nicks Building,2027,Prairie View,TX,,ESPN public scoreboard
-401913532,2026-12-04,7:00 PM ET,Illinois,UConn,356,41,0,0,STATUS_SCHEDULED,True,United Center,1847,Chicago,IL,,ESPN public scoreboard
-401909569,2026-12-04,7:00 PM ET,Duke,Harvard,150,108,0,0,STATUS_SCHEDULED,False,Cameron Indoor Stadium,1914,Durham,NC,,ESPN public scoreboard
-401924812,2026-12-04,7:00 PM ET,Siena,Merrimack,2561,2771,0,0,STATUS_SCHEDULED,False,MVP Arena,20,Albany,NY,,ESPN public scoreboard
-401924797,2026-12-04,7:00 PM ET,Marist,Sacred Heart,2368,2529,0,0,STATUS_SCHEDULED,False,McCann Arena,1934,Poughkeepsie,NY,,ESPN public scoreboard
-401924765,2026-12-04,7:00 PM ET,Fairfield,Manhattan,2217,2363,0,0,STATUS_SCHEDULED,False,Leo D. Mahoney Arena,7413,Fairfield,CT,,ESPN public scoreboard
-401921193,2026-12-04,7:00 PM ET,Iona,Quinnipiac,314,2514,0,0,STATUS_SCHEDULED,False,Hynes Athletics Center,2001,New Rochelle,NY,,ESPN public scoreboard
-401920416,2026-12-04,7:00 PM ET,High Point,Wagner,2272,2681,0,0,STATUS_SCHEDULED,False,Qubein Center,7116,High Point,NC,,ESPN public scoreboard
-401920281,2026-12-04,7:00 PM ET,Canisius,Rider,2099,2520,0,0,STATUS_SCHEDULED,False,Koessler Athletic Center,2037,Buffalo,NY,,ESPN public scoreboard
-401919763,2026-12-04,7:00 PM ET,FDU,Lafayette,161,322,0,0,STATUS_SCHEDULED,False,Bogota Savings Bank Center,2076,Hackensack,NJ,,ESPN public scoreboard
-401909801,2026-12-04,7:00 PM ET,Seton Hall,Kansas St,2550,2306,0,0,STATUS_SCHEDULED,False,Prudential Center,1826,Newark,NJ,,ESPN public scoreboard
-401927393,2026-12-04,8:00 PM ET,Loyola Chicago,Augustana (IL),2350,2042,0,0,STATUS_SCHEDULED,False,Gentile Arena,1933,Chicago,IL,,ESPN public scoreboard
-401927390,2026-12-04,8:00 PM ET,Northern Iowa,Wartburg,2460,2685,0,0,STATUS_SCHEDULED,False,McLeod Center,1948,Cedar Falls,IA,,ESPN public scoreboard
-401925832,2026-12-04,8:00 PM ET,North Texas,Bradley,249,71,0,0,STATUS_SCHEDULED,False,The Super Pit,1938,Denton,TX,,ESPN public scoreboard
-401921099,2026-12-04,8:00 PM ET,Rice,Sam Houston,242,2534,0,0,STATUS_SCHEDULED,False,Tudor Fieldhouse,1902,Houston,TX,,ESPN public scoreboard
+401924706,2026-12-04,6:00 PM ET,New Haven,Columbia,2441,171,64,79,STATUS_FINAL,False,Jeffery P. Hazell Athletics Center,11540,West Haven,CT,,ESPN public scoreboard
+401911314,2026-12-04,6:00 PM ET,Bryant,Brown,2803,225,64,67,STATUS_FINAL,False,Chace Athletic Center,2182,Smithfield,RI,,ESPN public scoreboard
+401927393,2026-12-04,8:00 PM ET,Loyola Chicago,Augustana (IL),2350,2042,15,8,STATUS_IN_PROGRESS,False,Gentile Arena,1933,Chicago,IL,,ESPN public scoreboard
+401927390,2026-12-04,8:00 PM ET,Northern Iowa,Wartburg,2460,2685,16,10,STATUS_IN_PROGRESS,False,McLeod Center,1948,Cedar Falls,IA,,ESPN public scoreboard
+401925832,2026-12-04,8:00 PM ET,North Texas,Bradley,249,71,10,5,STATUS_IN_PROGRESS,False,The Super Pit,1938,Denton,TX,,ESPN public scoreboard
+401921099,2026-12-04,8:00 PM ET,Rice,Sam Houston,242,2534,7,21,STATUS_IN_PROGRESS,False,Tudor Fieldhouse,1902,Houston,TX,,ESPN public scoreboard
 401925899,2026-12-04,8:30 PM ET,Norfolk St,Florida A&M,2450,50,0,0,STATUS_SCHEDULED,True,CareFirst Arena,5946,Washington,DC,,ESPN public scoreboard
 401917557,2026-12-04,10:00 PM ET,LMU,Hawai'i,2351,62,0,0,STATUS_SCHEDULED,False,Gersten Pavilion,2173,Los Angeles,CA,,ESPN public scoreboard

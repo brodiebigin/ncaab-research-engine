@@ -1,22 +1,22 @@
 schedule_game_id,home_team,away_team,odds_game_found,odds_game_id,odds_game_ids,provider_event_id_count,status
-6660636,Prairie View,Jarvis Christian,False,,,0,ODDS_FEED_UNAVAILABLE
-6655976,Tennessee St.,Grambling,False,,,0,ODDS_FEED_UNAVAILABLE
-6652594,Bryant,Brown,False,,,0,ODDS_FEED_UNAVAILABLE
-6652937,New Haven,Columbia,False,,,0,ODDS_FEED_UNAVAILABLE
-6653828,Niagara,Mount St. Mary's,False,,,0,ODDS_FEED_UNAVAILABLE
-6650507,Canisius,Rider,False,,,0,ODDS_FEED_UNAVAILABLE
-6650825,High Point,Wagner,False,,,0,ODDS_FEED_UNAVAILABLE
-6651362,Illinois,UConn,False,,,0,ODDS_FEED_UNAVAILABLE
-6653131,Fairfield,Manhattan,False,,,0,ODDS_FEED_UNAVAILABLE
-6653621,Seton Hall,Kansas St.,False,,,0,ODDS_FEED_UNAVAILABLE
-6654793,Iona,Quinnipiac,False,,,0,ODDS_FEED_UNAVAILABLE
-6654855,Siena,Merrimack,False,,,0,ODDS_FEED_UNAVAILABLE
-6654874,Marist,Sacred Heart,False,,,0,ODDS_FEED_UNAVAILABLE
-6654944,Duke,Harvard,False,,,0,ODDS_FEED_UNAVAILABLE
-6655400,FDU,Lafayette,False,,,0,ODDS_FEED_UNAVAILABLE
-6652303,UNI,Wartburg,False,,,0,ODDS_FEED_UNAVAILABLE
-6652804,North Texas,Bradley,False,,,0,ODDS_FEED_UNAVAILABLE
-6655637,Rice,Sam Houston,False,,,0,ODDS_FEED_UNAVAILABLE
-6655641,Loyola Chicago,Augustana (IL),False,,,0,ODDS_FEED_UNAVAILABLE
-6652708,Norfolk St.,Florida A&M,False,,,0,ODDS_FEED_UNAVAILABLE
-6654924,LMU (CA),Hawaii,False,,,0,ODDS_FEED_UNAVAILABLE
+6660636,Prairie View,Jarvis Christian,False,,,0,NO_ODDS_GAME_MATCH
+6655976,Tennessee St.,Grambling,False,,,0,NO_ODDS_GAME_MATCH
+6652594,Bryant,Brown,False,,,0,NO_ODDS_GAME_MATCH
+6652937,New Haven,Columbia,False,,,0,NO_ODDS_GAME_MATCH
+6653828,Niagara,Mount St. Mary's,False,,,0,NO_ODDS_GAME_MATCH
+6650507,Canisius,Rider,False,,,0,NO_ODDS_GAME_MATCH
+6650825,High Point,Wagner,False,,,0,NO_ODDS_GAME_MATCH
+6651362,Illinois,UConn,False,,,0,NO_ODDS_GAME_MATCH
+6653131,Fairfield,Manhattan,False,,,0,NO_ODDS_GAME_MATCH
+6653621,Seton Hall,Kansas St.,False,,,0,NO_ODDS_GAME_MATCH
+6654793,Iona,Quinnipiac,False,,,0,NO_ODDS_GAME_MATCH
+6654855,Siena,Merrimack,False,,,0,NO_ODDS_GAME_MATCH
+6654874,Marist,Sacred Heart,False,,,0,NO_ODDS_GAME_MATCH
+6654944,Duke,Harvard,False,,,0,NO_ODDS_GAME_MATCH
+6655400,FDU,Lafayette,False,,,0,NO_ODDS_GAME_MATCH
+6652303,UNI,Wartburg,False,,,0,NO_ODDS_GAME_MATCH
+6652804,North Texas,Bradley,False,,,0,NO_ODDS_GAME_MATCH
+6655637,Rice,Sam Houston,False,,,0,NO_ODDS_GAME_MATCH
+6655641,Loyola Chicago,Augustana (IL),False,,,0,NO_ODDS_GAME_MATCH
+6652708,Norfolk St.,Florida A&M,True,1641448430,1641448430,1,MATCHED
+6654924,LMU (CA),Hawaii,True,1641448431,1641448431,1,MATCHED
