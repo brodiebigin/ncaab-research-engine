@@ -91,7 +91,7 @@ def render_report(path: Path, games, odds, projections, evaluations, splits, div
         "## Candidate discovery and official decision gates",
         "Candidate discovery is intentionally separate from official approval. `B_TIER_RESEARCH` preserves a positive raw-EV candidate when the quote is fresh and a pregame projection exists, even if secondary research remains incomplete. `WATCHLIST_REPRICE_REQUIRED` preserves a candidate whose quote is stale or unverified. `WATCHLIST_NO_MARKET_QUOTE` preserves a pregame projection when no usable sportsbook line exists; no edge or EV is claimed. `research_gaps` are follow-up work, not automatic candidate deletion. Official authorization remains fail-closed while calibration and essential evidence gates are unmet.",
         "### Candidate discovery funnel", _table(candidate_funnel), "",
-        "V1 remains the protected baseline. This queue prioritizes markets for deeper work; raw EV is not a verified edge. Every row remains blocked from official-card eligibility until calibration, current pricing, availability, and source-backed matchup review are satisfied. V2 is diagnostic only.",
+        "V1 remains the protected baseline. This queue prioritizes markets for deeper work; raw EV is not a verified edge. The model-market queue is not the final handicap. A model PASS does not close independent matchup review; stale/missing prices require repricing but do not erase the matchup thesis. Uncalibrated raw EV is not verified edge. Human recommendations require a separately documented matchup thesis, opposing case, material-availability review, and exact executable price.",
         _table((decision_ledger or [])[:40]),
         "Full decision ledger: reports/generated/decision_ledger.csv. Review blockers before considering any market; a PASS is not upgraded by narrative.", "",
         "## Performance tracker (separate buckets)", _table(performance), "",
@@ -156,7 +156,7 @@ def render_report(path: Path, games, odds, projections, evaluations, splits, div
          else (_table(availability) if availability else
                "No injuries were listed by the connected ESPN feed. ESPN men's college basketball injury coverage is sparse; an empty feed does not confirm players are available. Verify key rotation players before staking.")), "",
         "## Official betting card",
-        "**No official recommendations are issued by this uncalibrated starter model.** Candidates require backtesting, price/freshness checks, and availability review first.", "",
+        "The automated model does not issue official recommendations or claim calibrated edge. The human analyst may publish a separate official card after independent matchup review, opposing-case review, material-availability assessment, and exact current-price verification.", "",
         "## Signal interpretation",
         "- Divergence watch flags either money share at least 15 percentage points above ticket share OR ticket share at least 15 points above money share; these are aggregate public splits, not verified whale tickets.",
         "- No paid large-wager or individual whale-ticket endpoint is used by this project.",
