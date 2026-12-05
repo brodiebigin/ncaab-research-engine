@@ -22,6 +22,7 @@ from collectors.investigative_research import build_investigative_research
 from collectors.travel_context import fetch_travel_context
 from .decision_engine import build_decision_ledger
 from .alternate_candidates import rank_alternate_candidates
+from .analyst_review import build_analyst_review_queue
 from collectors.hoopsapi import fetch_games, normalize_odds, filter_odds_rows_to_date
 from collectors.the_odds_api import fetch_odds as fetch_secondary_odds, fetch_alternate_odds
 from collectors.odds_cache import load_same_day_odds, load_odds_attempt, save_odds_attempt
@@ -1746,6 +1747,18 @@ def main():
         availability_rows, lookup, factors_lookup, player_lookup, travel_lookup,
     )
     save_csv(REPORTS / "investigative_research.csv", investigative_rows)
+    analyst_review_queue = build_analyst_review_queue(investigative_rows)
+    save_csv(REPORTS / "analyst_review_queue.csv", analyst_review_queue)
+    status.append({
+        "feed": "Human analyst review queue",
+        "status": "PENDING_HUMAN_REVIEW" if analyst_review_queue else "NO_SCHEDULED_GAMES",
+        "rows": len(analyst_review_queue),
+        "detail": (
+            "One explicit review-intake row per scheduled game. Blank fields mean NOT REVIEWED, "
+            "not neutral. Populate thesis, countercase, availability, exact executable price, "
+            "playable limit, decision, source URLs and UTC timestamps before official approval."
+        ),
+    })
     local_tip_rows = sum(
         bool(row.get("home_team_local_tip_time") and row.get("away_team_local_tip_time"))
         for row in investigative_rows
@@ -1909,7 +1922,7 @@ def main():
         alternate_probability_results, period="full_game_alternate"
     )
     save_csv(REPORTS / "alternate_paired_market_comparison.csv",
-             alternate_paired_market_comparison.to_dict("records"))
+             alternate_paired_market_comparison.to_dict("records"), analyst_review_queue)
     first_half_probability_results, first_half_probability_summary = (
         evaluate_first_half_market_probability_history(
             DATA / "model_market_history.csv", DATA / "first_half_history_v2.csv"
