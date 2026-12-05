@@ -1779,6 +1779,7 @@ def main():
                 max_alt_events = max(1, min(20, int(os.getenv("THE_ODDS_API_ALTERNATES_MAX_EVENTS", "8"))))
             except ValueError:
                 max_alt_events = 8
+            shortlist = ranked[:max_alt_events]
             alternate_cache_path = DATA / "alternate_odds.csv"
             cached_alternates = load_same_day_odds(alternate_cache_path, now, max_age_hours=0.75)
             cached_alt_rows = (
