@@ -394,5 +394,20 @@ class DecisionEngineTests(unittest.TestCase):
         self.assertEqual(row["market_actionability"], "NO_EXECUTABLE_PRICE_OBSERVED")
         self.assertFalse(row["official_bet_authorized"])
 
+    def test_unpriced_matchup_remains_open_for_research_but_not_execution(self):
+        rows = build_decision_ledger(
+            [], [],
+            [{"game_id": "g-unpriced", "home_team": "Home U", "away_team": "Away U",
+              "pregame_eligible": True, "projected_margin_home": 3.0, "projected_total": 147.0}],
+            "2026-12-05T18:00:00+00:00",
+        )
+        row = rows[0]
+        self.assertEqual(row["independent_research_status"], "OPEN_FOR_ANALYST_REVIEW")
+        self.assertEqual(row["market_actionability"], "NO_EXECUTABLE_PRICE_OBSERVED")
+        self.assertEqual(row["hard_gate_status"], "BLOCKED_NO_EXECUTABLE_PRICE")
+        self.assertTrue(row["human_analyst_review_required"])
+        self.assertFalse(row["human_analyst_decision_allowed_after_hard_gates"])
+        self.assertFalse(row["official_bet_authorized"])
+
 if __name__ == "__main__":
     unittest.main()
