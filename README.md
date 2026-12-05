@@ -10,6 +10,7 @@ Automated NCAA Division I men's basketball research pipeline.
 - ESPN men's college basketball player and team box scores mirrored by [SportsDataverse hoopR-mbb-data](https://github.com/sportsdataverse/hoopR-mbb-data): public GitHub release asset, no API key, CC BY 4.0. The engine checks both player-box and team-box GitHub updated_at timestamps and rejects the fallback if either is older than 48 hours; source ages over 24 hours are explicitly marked stale and block confidence in an availability/profile match. Attribution: hoopR-mbb-data / SportsDataverse; upstream source ESPN. [CC BY 4.0 license](https://creativecommons.org/licenses/by/4.0/).
 - HoopsAPI NCAA odds: primary provider; free tier advertises 10 requests/day; API key required.
 - The Odds API NCAA odds: optional independent fallback for full-game moneyline, spread and total markets when the primary has no usable quotes; requires `THE_ODDS_API_KEY`. Provider market-update timestamps are retained and independently freshness-checked. It is not called when primary quotes are available.
+- Optional alternate spreads/totals: event-scoped The Odds API additional-market requests, bounded to the strongest model-market candidates. Enable with `THE_ODDS_API_ALTERNATES_ENABLED=1`; `THE_ODDS_API_ALTERNATES_MAX_EVENTS` defaults to 8 and is capped at 20. Each event request consumes additional quota; leave disabled unless the key's quota supports it.
 - Playbook API aggregate betting splits: free tier advertises 500 requests/month; API key required.
 - No paid individual large-wager feed is used. Aggregate money-share divergence is not a verified whale ticket.
 
@@ -32,7 +33,7 @@ Automated NCAA Division I men's basketball research pipeline.
 - Game-by-game investigative research dossier: NCAA season-to-date game logs, archived rest-day and tip-time results, current-season comparable-opponent style summaries, matched availability alerts, matchup efficiency context, and explicit unknowns for travel and tactical research.
 - Free Bart Torvik Four Factors and shooting-profile context (offensive/defensive eFG%, turnover rate, rebounding, free-throw rate, and three-point attempt rate), kept descriptive and separate from V1 projections.
 - Player-season profiles: Bart Torvik is primary when available; otherwise a fresh CC BY 4.0 ESPN/SportsDataverse player-box fallback supplies minutes share, a box-score-derived usage estimate using matched team-box totals, starts, recent minutes, and shooting/box-score context. Usage percentages with low sample or out-of-range values are withheld; per-40 possessions-used volume is retained separately. ESPN injury alerts are joined by exact athlete and team IDs; other alerts require exact normalized player and team identity. The ESPN fallback does not invent BPM/offensive rating, expected minutes, injury impact, or point adjustments.
-- Integrated V1-first decision ledger: market-level research queue, price freshness checks, model/market disagreement flags, evidence blockers, and explicit prohibition on promoting uncalibrated raw EV into official picks.
+- Integrated research-first decision ledger: market-level research queue, independent-research status, price freshness checks, model/market disagreement flags, evidence blockers, and explicit separation between model-only authorization and human analyst decisions.
 - Separate official, B-tier, user-placed, whale-signal and performance ledgers.
 - Automatic grading when final scores are supplied by the NCAA scoreboard.
 
@@ -65,6 +66,9 @@ Add these API keys as repository Actions secrets:
 
 Never paste API keys into source files, commit history or chat. Add them at:
 https://github.com/brodiebigin/ncaab-research-engine/settings/secrets/actions
+
+## Optional alternate-line collection
+Set `THE_ODDS_API_ALTERNATES_ENABLED=1` as a repository Actions variable (not a secret) to enable bounded event-level alternate spread/total discovery. Set `THE_ODDS_API_ALTERNATES_MAX_EVENTS` to a value from 1 to 20 if a smaller/larger shortlist is appropriate. The default is disabled to avoid unexpected API quota usage. The daily report shows the number of alternate quote rows and preserves each exact book/line/price/timestamp.
 
 ## Automated schedule
 The GitHub Actions workflow runs at 12:00 UTC and hourly from 16:00 through 23:00 UTC, plus 00:00 UTC. The odds cache avoids unnecessary repeat requests between runs. The optional secondary odds provider is queried only when the primary has no usable slate quotes and no fresh secondary cache is available. Workflow runs and artifacts are available in the repository's Actions tab.
