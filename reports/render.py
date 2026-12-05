@@ -93,7 +93,7 @@ def render_report(path: Path, games, odds, projections, evaluations, splits, div
         "### Candidate discovery funnel", _table(candidate_funnel), "",
         "V1 remains the protected baseline. This queue prioritizes markets for deeper work; raw EV is not a verified edge. The model-market queue is not the final handicap. A model PASS does not close independent matchup review; stale/missing prices require repricing but do not erase the matchup thesis. Uncalibrated raw EV is not verified edge. Human recommendations require a separately documented matchup thesis, opposing case, material-availability review, and exact executable price.",
         _table((decision_ledger or [])[:40]),
-        "Full decision ledger: reports/generated/decision_ledger.csv. Review blockers before considering any market; a PASS is not upgraded by narrative.", "",
+        "Full decision ledger: reports/generated/decision_ledger.csv. Review blockers before any wager; a model PASS is only that model's result, while independent matchup research remains a separate decision route.", "",
         "## Performance tracker (separate buckets)", _table(performance), "",
         "## User-placed ticket outcomes — ticket-level",
         (
