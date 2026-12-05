@@ -67,7 +67,7 @@ def rank_alternate_candidates(evaluations, projections, investigative_rows=None,
         )
         travel_available = any(
             research.get(key) is not None
-            for key in ("home_to_venue_distance_miles", "away_to_venue_distance_miles")
+            for key in ("home_travel_distance_km", "away_travel_distance_km")
         )
         coverage_bonus = (
             min(alert_profiles, 2) * 1.5
