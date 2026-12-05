@@ -20,6 +20,7 @@ def render_report(path: Path, games, odds, projections, evaluations, splits, div
     now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     pregame_count = sum(1 for p in projections if str(p.get("pregame_eligible", True)).lower() in ("true", "1", "yes"))
     started_count = len(projections) - pregame_count
+    alternate_evaluations = [x for x in evaluations if x.get("is_alternate_line")]
     candidates = [x for x in evaluations if x.get("classification") == "research candidate"]
     candidates.sort(key=lambda x: _number(x.get("expected_value_per_unit")), reverse=True)
     review_rows = [x for x in evaluations if x.get("classification") == "REVIEW_MODEL_MARKET_GAP"]
@@ -142,6 +143,10 @@ def render_report(path: Path, games, odds, projections, evaluations, splits, div
         "## Positive-EV research candidates (NOT official picks)",
         f"Showing the top {min(report_limit, len(candidates))} of {len(candidates)} rows; complete evaluations are in reports/generated/evaluations.csv.",
         _table(candidates[:report_limit]), "",
+        "## Alternate spread and total market evaluations",
+        "Alternate lines are sourced only when the optional event-scoped The Odds API retrieval is enabled. Each row retains the book, exact selected-side line, price, provider timestamp, and model version. These are candidate prices for independent review, not automatic bets.",
+        _table(sorted(alternate_evaluations, key=lambda x: _number(x.get("expected_value_per_unit")), reverse=True)[:report_limit]),
+        f"Alternate quote rows captured: {len(alternate_evaluations)}. Set THE_ODDS_API_ALTERNATES_ENABLED=1 and optionally THE_ODDS_API_ALTERNATES_MAX_EVENTS (default 8, maximum 20) to enable bounded retrieval. Each event request consumes additional provider quota.", "",
         "## Large model-market disagreements — manual review required",
         f"Showing the top {min(report_limit, len(review_rows))} of {len(review_rows)} rows; these are review flags, not automatic bets.",
         _table(review_rows[:report_limit]), "",
