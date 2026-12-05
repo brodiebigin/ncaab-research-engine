@@ -6,18 +6,18 @@ schedule_game_id,home_team,away_team,odds_game_found,odds_game_id,odds_game_ids,
 6653036,Arizona St.,Oklahoma,False,,,0,NO_ODDS_GAME_MATCH
 6654039,Michigan,Louisville,False,,,0,NO_ODDS_GAME_MATCH
 6652894,St. Bonaventure,Fla. Atlantic,False,,,0,NO_ODDS_GAME_MATCH
-6649548,Western Caro.,The Citadel,True,1641491578,1641491578,1,MATCHED
-6650051,Creighton,Nebraska,True,1641491575,1641491575,1,MATCHED
-6650079,Ball St.,Eastern Mich.,True,1641497555,1641497555,1,MATCHED
+6649548,Western Caro.,The Citadel,False,,,0,NO_ODDS_GAME_MATCH
+6650051,Creighton,Nebraska,False,,,0,NO_ODDS_GAME_MATCH
+6650079,Ball St.,Eastern Mich.,False,,,0,NO_ODDS_GAME_MATCH
 6650587,Liberty,Christendom,False,,,0,NO_ODDS_GAME_MATCH
-6650647,Kentucky,App State,True,1641502011,1641502011,1,MATCHED
-6652016,Maine,Stony Brook,True,1641502012,1641502012,1,MATCHED
-6652379,Stonehill,Holy Cross,True,1641502010,1641502010,1,MATCHED
+6650647,Kentucky,App State,False,,,0,NO_ODDS_GAME_MATCH
+6652016,Maine,Stony Brook,False,,,0,NO_ODDS_GAME_MATCH
+6652379,Stonehill,Holy Cross,False,,,0,NO_ODDS_GAME_MATCH
 6652893,Ga. Southern,Johnson C. Smith,False,,,0,NO_ODDS_GAME_MATCH
 6653191,Detroit Mercy,Northern Ky.,False,,,0,NO_ODDS_GAME_MATCH
-6653205,Gardner-Webb,Queens (NC),True,1641497554,1641497554,1,MATCHED
+6653205,Gardner-Webb,Queens (NC),False,,,0,NO_ODDS_GAME_MATCH
 6654096,VMI,ETSU,False,,,0,NO_ODDS_GAME_MATCH
-6655715,Robert Morris,Youngstown St.,True,1641502014,1641502014,1,MATCHED
+6655715,Robert Morris,Youngstown St.,False,,,0,NO_ODDS_GAME_MATCH
 6648870,Lindenwood,Omaha,True,1641502045,1641502045,1,MATCHED
 6649336,West Florida,Pensacola Christian,False,,,0,NO_ODDS_GAME_MATCH
 6649392,East Carolina,Radford,True,1641502039,1641502039,1,MATCHED

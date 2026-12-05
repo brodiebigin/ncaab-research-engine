@@ -1,23 +1,23 @@
 espn_event_id,date,tip_time,home_team,away_team,home_team_espn_id,away_team_espn_id,home_score,away_score,status,neutral_site,venue,venue_id,venue_city,venue_state,venue_country,source
-401909745,2026-12-05,12:00 PM ET,St John's,Arizona,2599,12,19,27,STATUS_IN_PROGRESS,False,Madison Square Garden,1830,New York,NY,,ESPN public scoreboard
-401918951,2026-12-05,12:00 PM ET,Michigan,Louisville,130,97,35,23,STATUS_IN_PROGRESS,True,Little Caesars Arena,5404,Detroit,MI,,ESPN public scoreboard
-401909754,2026-12-05,12:00 PM ET,Baylor,Memphis,239,235,25,26,STATUS_IN_PROGRESS,False,Foster Pavilion,7509,Waco,TX,,ESPN public scoreboard
-401909700,2026-12-05,12:00 PM ET,Florida St,Dayton,52,2168,38,37,STATUS_IN_PROGRESS,False,Donald L. Tucker Center,1952,Tallahassee,FL,,ESPN public scoreboard
-401909538,2026-12-05,12:00 PM ET,Rhode Island,Providence,227,2507,21,29,STATUS_IN_PROGRESS,False,Thomas M. Ryan Center,2179,Kingston,RI,,ESPN public scoreboard
-401906809,2026-12-05,12:00 PM ET,Oklahoma,Arizona St,201,9,10,20,STATUS_IN_PROGRESS,True,BOK Center,1911,Tulsa,OK,,ESPN public scoreboard
-401911265,2026-12-05,12:30 PM ET,St Bonaventure,FAU,179,2226,11,2,STATUS_IN_PROGRESS,False,Reilly Center,2042,Saint Bonaventure,NY,,ESPN public scoreboard
-401909497,2026-12-05,1:00 PM ET,Creighton,Nebraska,156,158,0,0,STATUS_SCHEDULED,False,CHI Health Center Omaha,353,Omaha,NE,,ESPN public scoreboard
-401926797,2026-12-05,1:00 PM ET,Liberty,Christendom,2335,111180,0,0,STATUS_SCHEDULED,False,Liberty Arena (VA),7117,Lynchburg,VA,,ESPN public scoreboard
-401923308,2026-12-05,1:00 PM ET,Maine,Stony Brook,311,2619,0,0,STATUS_SCHEDULED,False,Skip Chappelle Court in Memorial Gymnasium,4606,Orono,ME,,ESPN public scoreboard
-401921805,2026-12-05,1:00 PM ET,Kentucky,App State,96,2026,0,0,STATUS_SCHEDULED,False,Rupp Arena,251,Lexington,KY,,ESPN public scoreboard
-401921033,2026-12-05,1:00 PM ET,GA Southern,Johnson C Smth,290,2304,0,0,STATUS_SCHEDULED,False,Jack and Ruth Ann Hill Convocation Center,10675,Statesboro,GA,,ESPN public scoreboard
-401919852,2026-12-05,1:00 PM ET,Stonehill,Holy Cross,284,107,0,0,STATUS_SCHEDULED,False,Merkert Gymnasium,7341,South Easton,MA,,ESPN public scoreboard
-401919213,2026-12-05,1:00 PM ET,Robert Morris,Youngstown St,2523,2754,0,0,STATUS_SCHEDULED,False,UPMC Events Center,5470,Moon Township,PA,,ESPN public scoreboard
-401919210,2026-12-05,1:00 PM ET,Detroit Mercy,N Kentucky,2174,94,0,0,STATUS_SCHEDULED,False,Calihan Hall,2005,Detroit,MI,,ESPN public scoreboard
-401911821,2026-12-05,1:00 PM ET,VMI,ETSU,2678,2193,0,0,STATUS_SCHEDULED,False,Cameron Hall,1970,Lexington,VA,,ESPN public scoreboard
-401911820,2026-12-05,1:00 PM ET,W Carolina,The Citadel,2717,2643,0,0,STATUS_SCHEDULED,False,Ramsey Center,245,Cullowhee,NC,,ESPN public scoreboard
-401911397,2026-12-05,1:00 PM ET,Gardner-Webb,Queens,2241,2511,0,0,STATUS_SCHEDULED,False,Paul Porter Arena,2016,Boiling Springs,NC,,ESPN public scoreboard
-401911041,2026-12-05,1:00 PM ET,Ball State,E Michigan,2050,2199,0,0,STATUS_SCHEDULED,False,Worthen Arena,299,Muncie,IN,,ESPN public scoreboard
+401909745,2026-12-05,12:00 PM ET,St John's,Arizona,2599,12,51,54,STATUS_IN_PROGRESS,False,Madison Square Garden,1830,New York,NY,,ESPN public scoreboard
+401918951,2026-12-05,12:00 PM ET,Michigan,Louisville,130,97,70,52,STATUS_IN_PROGRESS,True,Little Caesars Arena,5404,Detroit,MI,,ESPN public scoreboard
+401909497,2026-12-05,1:00 PM ET,Creighton,Nebraska,156,158,29,34,STATUS_IN_PROGRESS,False,CHI Health Center Omaha,353,Omaha,NE,,ESPN public scoreboard
+401909754,2026-12-05,12:00 PM ET,Baylor,Memphis,239,235,59,51,STATUS_IN_PROGRESS,False,Foster Pavilion,7509,Waco,TX,,ESPN public scoreboard
+401909700,2026-12-05,12:00 PM ET,Florida St,Dayton,52,2168,73,58,STATUS_IN_PROGRESS,False,Donald L. Tucker Center,1952,Tallahassee,FL,,ESPN public scoreboard
+401909538,2026-12-05,12:00 PM ET,Rhode Island,Providence,227,2507,52,53,STATUS_IN_PROGRESS,False,Thomas M. Ryan Center,2179,Kingston,RI,,ESPN public scoreboard
+401906809,2026-12-05,12:00 PM ET,Oklahoma,Arizona St,201,9,41,47,STATUS_IN_PROGRESS,True,BOK Center,1911,Tulsa,OK,,ESPN public scoreboard
+401911265,2026-12-05,12:30 PM ET,St Bonaventure,FAU,179,2226,48,33,STATUS_IN_PROGRESS,False,Reilly Center,2042,Saint Bonaventure,NY,,ESPN public scoreboard
+401926797,2026-12-05,1:00 PM ET,Liberty,Christendom,2335,111180,48,20,STATUS_HALFTIME,False,Liberty Arena (VA),7117,Lynchburg,VA,,ESPN public scoreboard
+401923308,2026-12-05,1:00 PM ET,Maine,Stony Brook,311,2619,24,34,STATUS_IN_PROGRESS,False,Skip Chappelle Court in Memorial Gymnasium,4606,Orono,ME,,ESPN public scoreboard
+401921805,2026-12-05,1:00 PM ET,Kentucky,App State,96,2026,36,30,STATUS_IN_PROGRESS,False,Rupp Arena,251,Lexington,KY,,ESPN public scoreboard
+401921033,2026-12-05,1:00 PM ET,GA Southern,Johnson C Smth,290,2304,51,21,STATUS_IN_PROGRESS,False,Jack and Ruth Ann Hill Convocation Center,10675,Statesboro,GA,,ESPN public scoreboard
+401919852,2026-12-05,1:00 PM ET,Stonehill,Holy Cross,284,107,23,25,STATUS_IN_PROGRESS,False,Merkert Gymnasium,7341,South Easton,MA,,ESPN public scoreboard
+401919213,2026-12-05,1:00 PM ET,Robert Morris,Youngstown St,2523,2754,18,29,STATUS_IN_PROGRESS,False,UPMC Events Center,5470,Moon Township,PA,,ESPN public scoreboard
+401919210,2026-12-05,1:00 PM ET,Detroit Mercy,N Kentucky,2174,94,30,22,STATUS_IN_PROGRESS,False,Calihan Hall,2005,Detroit,MI,,ESPN public scoreboard
+401911821,2026-12-05,1:00 PM ET,VMI,ETSU,2678,2193,31,33,STATUS_IN_PROGRESS,False,Cameron Hall,1970,Lexington,VA,,ESPN public scoreboard
+401911820,2026-12-05,1:00 PM ET,W Carolina,The Citadel,2717,2643,38,22,STATUS_IN_PROGRESS,False,Ramsey Center,245,Cullowhee,NC,,ESPN public scoreboard
+401911397,2026-12-05,1:00 PM ET,Gardner-Webb,Queens,2241,2511,29,31,STATUS_IN_PROGRESS,False,Paul Porter Arena,2016,Boiling Springs,NC,,ESPN public scoreboard
+401911041,2026-12-05,1:00 PM ET,Ball State,E Michigan,2050,2199,25,21,STATUS_IN_PROGRESS,False,Worthen Arena,299,Muncie,IN,,ESPN public scoreboard
 401921812,2026-12-05,2:00 PM ET,LSU,Hofstra,99,2275,0,0,STATUS_SCHEDULED,False,Pete Maravich Assembly Center,557,Baton Rouge,LA,,ESPN public scoreboard
 401929278,2026-12-05,2:00 PM ET,Drexel,La Salle,2182,2325,0,0,STATUS_SCHEDULED,False,Xfinity Mobile Arena,1845,Philadelphia,PA,,ESPN public scoreboard
 401929041,2026-12-05,2:00 PM ET,Lindenwood,Omaha,2815,2437,0,0,STATUS_SCHEDULED,False,Hyland Arena,6839,Saint Charles,MO,,ESPN public scoreboard
