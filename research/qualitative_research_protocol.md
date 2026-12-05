@@ -74,3 +74,12 @@ For each game, the analyst should be able to answer:
 - What price is playable, what would invalidate the wager, and what is the final A-tier / B-tier / pass decision?
 
 A game is not considered fully researched merely because it has a projection, a positive EV estimate, or a row in the research CSV.
+
+
+## Operational analyst intake (required for every daily slate)
+
+The pipeline emits `reports/generated/analyst_review_queue.csv` with one row per scheduled matchup. This is a work queue, not a generated handicap. The row begins `NOT_REVIEWED`; the pipeline must never infer a completed review from model output or populated situational fields.
+
+Before a game can be labeled official, complete all relevant intake columns: availability and role impact; offensive and defensive matchup thesis; pace/possessions; shot profile; rebounding/turnovers; comparable-game transfer; tactical interaction; schedule/venue context; strongest countercase; invalidation conditions; preferred market/side/line; verified book and current odds; maximum playable price; confidence; final decision; source URLs and UTC publication/update timestamps. If an item cannot be verified, write UNKNOWN or CONFLICTED and explain how it changes confidence or the price. Do not leave a blank and imply it was checked.
+
+Only mark `review_status=COMPLETE` when the evidence and countercase are documented. Use `PASS`, `B_TIER`, `OFFICIAL_CANDIDATE`, or `REPRICE_REQUIRED` in `final_decision`; an OFFICIAL_CANDIDATE still requires explicit user approval before it becomes a tracked official wager. Preserve the original pregame queue and completed review as a timestamped artifact; do not overwrite history after tip.
