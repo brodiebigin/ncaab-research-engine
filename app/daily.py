@@ -1634,9 +1634,42 @@ def main():
                 max_alt_events = max(1, min(20, int(os.getenv("THE_ODDS_API_ALTERNATES_MAX_EVENTS", "8"))))
             except ValueError:
                 max_alt_events = 8
-            alternate_rows, alternate_meta = fetch_alternate_odds(
-                alternate_key, slate_date, shortlist, max_events=max_alt_events
+            alternate_cache_path = DATA / "alternate_odds.csv"
+            cached_alternates = load_same_day_odds(alternate_cache_path, now, max_age_hours=0.75)
+            cached_alt_rows = (
+                filter_odds_rows_to_date(cached_alternates.get("rows", []), slate_date)
+                if cached_alternates else []
             )
+            cached_pairs = {
+                frozenset((_norm_team(row.get("home_team", "")), _norm_team(row.get("away_team", ""))))
+                for row in cached_alt_rows
+            }
+            missing_alt_shortlist = [
+                item for item in shortlist
+                if frozenset((_norm_team(item.get("home_team", "")),
+                              _norm_team(item.get("away_team", "")))) not in cached_pairs
+            ]
+            new_alternate_rows, alternate_meta = fetch_alternate_odds(
+                alternate_key, slate_date, missing_alt_shortlist, max_events=max_alt_events
+            ) if missing_alt_shortlist else ([], {
+                "status": "CACHED", "source": "The Odds API alternates",
+                "candidate_matchups": len(shortlist), "events_requested": 0,
+                "quote_rows": len(cached_alt_rows),
+            })
+            alternate_rows = cached_alt_rows + new_alternate_rows
+            if new_alternate_rows:
+                cache_frame = pd.DataFrame(alternate_rows)
+                cache_frame["_capture_sort"] = pd.to_datetime(
+                    cache_frame.get("captured_at"), utc=True, errors="coerce"
+                )
+                cache_keys = ["game_id", "book", "period", "market", "side", "line"]
+                cache_frame = cache_frame.sort_values("_capture_sort").drop_duplicates(
+                    [key for key in cache_keys if key in cache_frame.columns], keep="last"
+                ).drop(columns=["_capture_sort"])
+                cache_frame.to_csv(alternate_cache_path, index=False)
+                alternate_rows = cache_frame.to_dict("records")
+            alternate_meta["cached_quote_rows"] = len(cached_alt_rows)
+            alternate_meta["new_quote_rows"] = len(new_alternate_rows)
             if alternate_rows:
                 alt_rows = add_odds_observation_timestamps(alternate_rows, now.isoformat())
                 _, alt_pair_ids, _ = build_odds_matchup_summary(alt_rows)
@@ -1652,10 +1685,13 @@ def main():
                         feed["status"] = market_quality_status
                         feed["rows"] = len(market_quality_rows)
                         feed["detail"] += " Alternate-line quotes included in the refreshed quality snapshot."
-                alt_movement, _ = append_and_compare(alt_rows, DATA / "odds_history.csv", now.isoformat())
-                if alt_movement:
-                    movement.extend(alt_movement)
-                    save_csv(DATA / "market_movement.csv", movement)
+                if new_alternate_rows:
+                    alt_movement, _ = append_and_compare(
+                        new_alternate_rows, DATA / "odds_history.csv", now.isoformat()
+                    )
+                    if alt_movement:
+                        movement.extend(alt_movement)
+                        save_csv(DATA / "market_movement.csv", movement)
                 for projection in projections:
                     if not projection.get("pregame_eligible"):
                         continue
