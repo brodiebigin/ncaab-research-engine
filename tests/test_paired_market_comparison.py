@@ -53,5 +53,19 @@ class PairedMarketComparisonTests(unittest.TestCase):
         self.assertFalse(row["parameter_fitting"])
 
 
+    def test_pairs_new_v2_model_version_names_without_collapsing_them(self):
+        frame = pd.DataFrame([
+            {"model_version": "original_baseline_v1", "game_id": "v2x", "date": "2026-12-03",
+             "market": "spread", "line": -2.5, "model_probability": 0.62, "outcome": 1},
+            {"model_version": "v2_four_factor_matchup_prior_v1_espn", "game_id": "v2x",
+             "date": "2026-12-03", "market": "spread", "line": -2.5,
+             "model_probability": 0.58, "outcome": 1},
+        ])
+        result = build_paired_market_probability_comparison(frame)
+        self.assertEqual(len(result), 1)
+        self.assertEqual(result.iloc[0]["paired_games"], 1)
+        self.assertEqual(result.iloc[0]["v2_model_version"], "v2_four_factor_matchup_prior_v1_espn")
+        self.assertEqual(result.iloc[0]["status"], "INSUFFICIENT_SAMPLE")
+
 if __name__ == "__main__":
     unittest.main()
