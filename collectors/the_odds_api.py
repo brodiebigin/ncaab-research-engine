@@ -127,7 +127,7 @@ def fetch_alternate_odds(api_key, target_date, candidate_matchups, max_events=8,
         except Exception:
             errors += 1
     return rows, {
-        "status": "OK" if rows else ("PARTIAL" if errors else "EMPTY"),
+        "status": "PARTIAL" if errors else ("OK" if rows else "EMPTY"),
         "source": "The Odds API alternates", "candidate_matchups": len(candidates),
         "events_on_slate": len(events), "matched_events": len(selected),
         "events_requested": len(selected), "request_errors": errors, "quote_rows": len(rows),
