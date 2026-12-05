@@ -359,5 +359,42 @@ class PlayerStatsCacheTests(unittest.TestCase):
 
 
 
+
+
+class AlternateCandidateRankingTests(unittest.TestCase):
+    def test_alternate_shortlist_includes_research_coverage_without_calling_it_edge(self):
+        from app.alternate_candidates import rank_alternate_candidates
+        projections = [
+            {"home_team": "A", "away_team": "B", "pregame_eligible": True,
+             "projected_margin_home": 4.0, "v2_projected_margin_home": 4.0,
+             "projected_total": 145.0, "v2_projected_total": 145.0},
+            {"home_team": "C", "away_team": "D", "pregame_eligible": True,
+             "projected_margin_home": 4.0, "v2_projected_margin_home": 4.0,
+             "projected_total": 145.0, "v2_projected_total": 145.0},
+        ]
+        research = [
+            {"home_team": "C", "away_team": "D",
+             "availability_alert_count": 1,
+             "availability_alert_player_profile_matches": 1,
+             "home_vs_opponents_similar_to_away_style_count": 2,
+             "away_vs_opponents_similar_to_home_style_count": 1,
+             "four_factors_source": "Bart Torvik public season Four Factors CSV"},
+        ]
+        ranked = rank_alternate_candidates([], projections, research, max_candidates=2)
+        self.assertEqual(ranked[0]["home_team"], "C")
+        self.assertGreater(ranked[0]["score"], ranked[1]["score"])
+        self.assertEqual(len(ranked), 2)
+
+    def test_alternate_shortlist_respects_pregame_and_candidate_limit(self):
+        from app.alternate_candidates import rank_alternate_candidates
+        projections = [
+            {"home_team": "A", "away_team": "B", "pregame_eligible": True},
+            {"home_team": "C", "away_team": "D", "pregame_eligible": False},
+            {"home_team": "E", "away_team": "F", "pregame_eligible": True},
+        ]
+        ranked = rank_alternate_candidates([], projections, [], max_candidates=1)
+        self.assertEqual(len(ranked), 1)
+        self.assertNotEqual((ranked[0]["home_team"], ranked[0]["away_team"]), ("C", "D"))
+
 if __name__ == "__main__":
     unittest.main()
