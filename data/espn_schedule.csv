@@ -1,11 +1,11 @@
 espn_event_id,date,tip_time,home_team,away_team,home_team_espn_id,away_team_espn_id,home_score,away_score,status,neutral_site,venue,venue_id,venue_city,venue_state,venue_country,source
-401909745,2026-12-05,12:00 PM ET,St John's,Arizona,2599,12,0,0,STATUS_SCHEDULED,False,Madison Square Garden,1830,New York,NY,,ESPN public scoreboard
-401918951,2026-12-05,12:00 PM ET,Michigan,Louisville,130,97,0,0,STATUS_SCHEDULED,True,Little Caesars Arena,5404,Detroit,MI,,ESPN public scoreboard
-401909754,2026-12-05,12:00 PM ET,Baylor,Memphis,239,235,0,0,STATUS_SCHEDULED,False,Foster Pavilion,7509,Waco,TX,,ESPN public scoreboard
-401909700,2026-12-05,12:00 PM ET,Florida St,Dayton,52,2168,0,0,STATUS_SCHEDULED,False,Donald L. Tucker Center,1952,Tallahassee,FL,,ESPN public scoreboard
-401909538,2026-12-05,12:00 PM ET,Rhode Island,Providence,227,2507,0,0,STATUS_SCHEDULED,False,Thomas M. Ryan Center,2179,Kingston,RI,,ESPN public scoreboard
-401906809,2026-12-05,12:00 PM ET,Oklahoma,Arizona St,201,9,0,0,STATUS_SCHEDULED,True,BOK Center,1911,Tulsa,OK,,ESPN public scoreboard
-401911265,2026-12-05,12:30 PM ET,St Bonaventure,FAU,179,2226,0,0,STATUS_SCHEDULED,False,Reilly Center,2042,Saint Bonaventure,NY,,ESPN public scoreboard
+401909745,2026-12-05,12:00 PM ET,St John's,Arizona,2599,12,19,27,STATUS_IN_PROGRESS,False,Madison Square Garden,1830,New York,NY,,ESPN public scoreboard
+401918951,2026-12-05,12:00 PM ET,Michigan,Louisville,130,97,35,23,STATUS_IN_PROGRESS,True,Little Caesars Arena,5404,Detroit,MI,,ESPN public scoreboard
+401909754,2026-12-05,12:00 PM ET,Baylor,Memphis,239,235,25,26,STATUS_IN_PROGRESS,False,Foster Pavilion,7509,Waco,TX,,ESPN public scoreboard
+401909700,2026-12-05,12:00 PM ET,Florida St,Dayton,52,2168,38,37,STATUS_IN_PROGRESS,False,Donald L. Tucker Center,1952,Tallahassee,FL,,ESPN public scoreboard
+401909538,2026-12-05,12:00 PM ET,Rhode Island,Providence,227,2507,21,29,STATUS_IN_PROGRESS,False,Thomas M. Ryan Center,2179,Kingston,RI,,ESPN public scoreboard
+401906809,2026-12-05,12:00 PM ET,Oklahoma,Arizona St,201,9,10,20,STATUS_IN_PROGRESS,True,BOK Center,1911,Tulsa,OK,,ESPN public scoreboard
+401911265,2026-12-05,12:30 PM ET,St Bonaventure,FAU,179,2226,11,2,STATUS_IN_PROGRESS,False,Reilly Center,2042,Saint Bonaventure,NY,,ESPN public scoreboard
 401909497,2026-12-05,1:00 PM ET,Creighton,Nebraska,156,158,0,0,STATUS_SCHEDULED,False,CHI Health Center Omaha,353,Omaha,NE,,ESPN public scoreboard
 401926797,2026-12-05,1:00 PM ET,Liberty,Christendom,2335,111180,0,0,STATUS_SCHEDULED,False,Liberty Arena (VA),7117,Lynchburg,VA,,ESPN public scoreboard
 401923308,2026-12-05,1:00 PM ET,Maine,Stony Brook,311,2619,0,0,STATUS_SCHEDULED,False,Skip Chappelle Court in Memorial Gymnasium,4606,Orono,ME,,ESPN public scoreboard

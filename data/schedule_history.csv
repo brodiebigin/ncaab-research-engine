@@ -1831,13 +1831,13 @@ game_id,date,tip_time,home_team,away_team,venue,neutral_site,status,home_score,a
 6655641,12/04/2026,8:00 PM ET,Loyola Chicago,Augustana (IL),Gentile Arena,False,final,86,46,NCAA.com scoreboard via ncaa-api.henrygd.me,,0.0,ESPN historical scoreboard,1933,Chicago,IL,ESPN historical scoreboard,,
 6652708,12/04/2026,8:30 PM ET,Norfolk St.,Florida A&M,CareFirst Arena,True,final,70,59,NCAA.com scoreboard via ncaa-api.henrygd.me,,0.0,ESPN historical scoreboard,5946,Washington,DC,ESPN historical scoreboard,,
 6654924,12/04/2026,10:00 PM ET,LMU (CA),Hawaii,Gersten Pavilion,False,final,56,61,NCAA.com scoreboard via ncaa-api.henrygd.me,,0.0,ESPN historical scoreboard,2173,Los Angeles,CA,ESPN historical scoreboard,,
-6650913,12/05/2026,12:00 PM ET,Rhode Island,Providence,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,,,,,,,UNAVAILABLE,,
-6651512,12/05/2026,12:00 PM ET,St. John's (NY),Arizona,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,,,,,,,UNAVAILABLE,,
-6652259,12/05/2026,12:00 PM ET,Florida St.,Dayton,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,,,,,,,UNAVAILABLE,,
-6652751,12/05/2026,12:00 PM ET,Baylor,Memphis,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,,,,,,,UNAVAILABLE,,
-6653036,12/05/2026,12:00 PM ET,Arizona St.,Oklahoma,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,,,,,,,UNAVAILABLE,,
-6654039,12/05/2026,12:00 PM ET,Michigan,Louisville,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,,,,,,,UNAVAILABLE,,
-6652894,12/05/2026,12:30 PM ET,St. Bonaventure,Fla. Atlantic,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,,,,,,,UNAVAILABLE,,
+6650913,12/05/2026,12:00 PM ET,Rhode Island,Providence,,,live,21,29,NCAA.com scoreboard via ncaa-api.henrygd.me,,,,,,,UNAVAILABLE,,
+6651512,12/05/2026,12:00 PM ET,St. John's (NY),Arizona,,,live,19,27,NCAA.com scoreboard via ncaa-api.henrygd.me,,,,,,,UNAVAILABLE,,
+6652259,12/05/2026,12:00 PM ET,Florida St.,Dayton,,,live,38,37,NCAA.com scoreboard via ncaa-api.henrygd.me,,,,,,,UNAVAILABLE,,
+6652751,12/05/2026,12:00 PM ET,Baylor,Memphis,,,live,25,26,NCAA.com scoreboard via ncaa-api.henrygd.me,,,,,,,UNAVAILABLE,,
+6653036,12/05/2026,12:00 PM ET,Arizona St.,Oklahoma,,,live,20,8,NCAA.com scoreboard via ncaa-api.henrygd.me,,,,,,,UNAVAILABLE,,
+6654039,12/05/2026,12:00 PM ET,Michigan,Louisville,,,live,35,23,NCAA.com scoreboard via ncaa-api.henrygd.me,,,,,,,UNAVAILABLE,,
+6652894,12/05/2026,12:30 PM ET,St. Bonaventure,Fla. Atlantic,,,live,8,2,NCAA.com scoreboard via ncaa-api.henrygd.me,,,,,,,UNAVAILABLE,,
 6649548,12/05/2026,1:00 PM ET,Western Caro.,The Citadel,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,,,,,,,UNAVAILABLE,,
 6650051,12/05/2026,1:00 PM ET,Creighton,Nebraska,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,,,,,,,UNAVAILABLE,,
 6650079,12/05/2026,1:00 PM ET,Ball St.,Eastern Mich.,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,,,,,,,UNAVAILABLE,,
@@ -1952,7 +1952,7 @@ game_id,date,tip_time,home_team,away_team,venue,neutral_site,status,home_score,a
 6654724,12/05/2026,10:00 PM ET,Colorado,Colorado St.,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,,,,,,,UNAVAILABLE,,
 6655345,12/05/2026,10:00 PM ET,UC Irvine,UC San Diego,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,,,,,,,UNAVAILABLE,,
 6650218,12/05/2026,11:30 PM ET,UCLA,Gonzaga,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,,,,,,,UNAVAILABLE,,
-espn:401909745,2026-12-05,12:00 PM ET,St John's,Arizona,Madison Square Garden,False,STATUS_SCHEDULED,0,0,ESPN public scoreboard; absent from NCAA daily feed,,,,1830,New York,NY,ESPN public scoreboard cross-check,2599,12
+espn:401909745,2026-12-05,12:00 PM ET,St John's,Arizona,Madison Square Garden,False,STATUS_IN_PROGRESS,19,27,ESPN public scoreboard; absent from NCAA daily feed,,,,1830,New York,NY,ESPN public scoreboard cross-check,2599,12
 espn:401921033,2026-12-05,1:00 PM ET,GA Southern,Johnson C Smth,Jack and Ruth Ann Hill Convocation Center,False,STATUS_SCHEDULED,0,0,ESPN public scoreboard; absent from NCAA daily feed,,,,10675,Statesboro,GA,ESPN public scoreboard cross-check,290,2304
 espn:401922255,2026-12-05,2:00 PM ET,West Florida,Pensacola Chrs,UWF Field House,False,STATUS_SCHEDULED,0,0,ESPN public scoreboard; absent from NCAA daily feed,,,,11945,Pensacola,FL,ESPN public scoreboard cross-check,2697,3173
 espn:401922226,2026-12-05,2:00 PM ET,North Florida,Florida Polyte,UNF Arena,False,STATUS_SCHEDULED,0,0,ESPN public scoreboard; absent from NCAA daily feed,,,,2123,Jacksonville,FL,ESPN public scoreboard cross-check,2454,134752

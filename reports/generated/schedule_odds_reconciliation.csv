@@ -1,11 +1,11 @@
 schedule_game_id,home_team,away_team,odds_game_found,odds_game_id,odds_game_ids,provider_event_id_count,status
-6650913,Rhode Island,Providence,True,1641494392,1641494392,1,MATCHED
+6650913,Rhode Island,Providence,False,,,0,NO_ODDS_GAME_MATCH
 6651512,St. John's (NY),Arizona,False,,,0,NO_ODDS_GAME_MATCH
-6652259,Florida St.,Dayton,True,1641497521,1641497521,1,MATCHED
-6652751,Baylor,Memphis,True,1641491532,1641491532,1,MATCHED
-6653036,Arizona St.,Oklahoma,True,1641497520,1641497520,1,MATCHED
-6654039,Michigan,Louisville,True,1641491533,1641491533,1,MATCHED
-6652894,St. Bonaventure,Fla. Atlantic,True,1641502013,1641502013,1,MATCHED
+6652259,Florida St.,Dayton,False,,,0,NO_ODDS_GAME_MATCH
+6652751,Baylor,Memphis,False,,,0,NO_ODDS_GAME_MATCH
+6653036,Arizona St.,Oklahoma,False,,,0,NO_ODDS_GAME_MATCH
+6654039,Michigan,Louisville,False,,,0,NO_ODDS_GAME_MATCH
+6652894,St. Bonaventure,Fla. Atlantic,False,,,0,NO_ODDS_GAME_MATCH
 6649548,Western Caro.,The Citadel,True,1641491578,1641491578,1,MATCHED
 6650051,Creighton,Nebraska,True,1641491575,1641491575,1,MATCHED
 6650079,Ball St.,Eastern Mich.,True,1641497555,1641497555,1,MATCHED
@@ -120,7 +120,7 @@ schedule_game_id,home_team,away_team,odds_game_found,odds_game_id,odds_game_ids,
 6654724,Colorado,Colorado St.,True,1641579902,1641579902,1,MATCHED
 6655345,UC Irvine,UC San Diego,True,1641577215,1641577215,1,MATCHED
 6650218,UCLA,Gonzaga,True,1641579903,1641579903,1,MATCHED
-espn:401909745,St John's,Arizona,True,1641494391,1641494391,1,MATCHED
+espn:401909745,St John's,Arizona,False,,,0,NO_ODDS_GAME_MATCH
 espn:401921033,GA Southern,Johnson C Smth,False,,,0,NO_ODDS_GAME_MATCH
 espn:401922255,West Florida,Pensacola Chrs,False,,,0,NO_ODDS_GAME_MATCH
 espn:401922226,North Florida,Florida Polyte,False,,,0,NO_ODDS_GAME_MATCH
