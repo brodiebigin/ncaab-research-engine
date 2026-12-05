@@ -369,5 +369,27 @@ class DecisionEngineTests(unittest.TestCase):
         self.assertEqual(rows[0]["candidate_tier"], "WATCHLIST_REPRICE_REQUIRED")
         self.assertFalse(rows[0]["official_bet_authorized"])
 
+    def test_negative_v1_ev_does_not_close_independent_matchup_research(self):
+        rows = build_decision_ledger(
+            [{"game_id": "g-independent", "model_version": "original_baseline_v1", "home_team": "Home U", "away_team": "Away U", "expected_value_per_unit": -0.04, "captured_at": "2026-12-04T18:00:00+00:00"}],
+            [{"game_id": "g-independent", "home_team": "Home U", "away_team": "Away U", "qualitative_research_status": "PARTIAL_EVIDENCE_ONLY"}],
+            [{"game_id": "g-independent", "home_team": "Home U", "away_team": "Away U", "pregame_eligible": True, "projected_margin_home": 5.0, "projected_total": 148.0}],
+            "2026-12-04T18:05:00+00:00",
+        )
+        row = rows[0]
+        self.assertEqual(row["screen_status"], "PASS_MODEL_SCREEN")
+        self.assertEqual(row["candidate_tier"], "MODEL_SCREEN_PASS_RESEARCH_REMAINS_OPEN")
+        self.assertEqual(row["independent_research_status"], "OPEN_FOR_ANALYST_REVIEW")
+        self.assertEqual(row["model_screen_result"], "NO_POSITIVE_RAW_EV")
+        self.assertFalse(row["official_bet_authorized"])
+
+    def test_missing_market_price_keeps_independent_research_open(self):
+        rows = build_decision_ledger([], [], [{"game_id": "g-no-price-research", "home_team": "Home U", "away_team": "Away U", "pregame_eligible": True, "projected_margin_home": 4.0, "projected_total": 151.0}], "2026-12-04T18:05:00+00:00")
+        row = rows[0]
+        self.assertEqual(row["candidate_tier"], "RESEARCH_ONLY_NO_MARKET_PRICE")
+        self.assertEqual(row["independent_research_status"], "OPEN_FOR_ANALYST_REVIEW")
+        self.assertEqual(row["market_actionability"], "NO_EXECUTABLE_PRICE_OBSERVED")
+        self.assertFalse(row["official_bet_authorized"])
+
 if __name__ == "__main__":
     unittest.main()
