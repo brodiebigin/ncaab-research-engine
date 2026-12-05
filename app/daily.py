@@ -1611,6 +1611,24 @@ def main():
                 if pair_key not in ranked or score > ranked[pair_key]["score"]:
                     ranked[pair_key] = {"score": score, "home_team": item.get("home_team"),
                                         "away_team": item.get("away_team")}
+            # If the featured/main-market feed is empty, still allow alternate-line
+            # price discovery from the full pregame slate instead of silently skipping it.
+            for projection in projections:
+                if not projection.get("pregame_eligible"):
+                    continue
+                pair_key = frozenset((_norm_team(projection.get("home_team", "")),
+                                      _norm_team(projection.get("away_team", ""))))
+                if not all(pair_key) or pair_key in ranked:
+                    continue
+                margin_gap = abs((projection.get("v2_projected_margin_home") or 0) -
+                                 (projection.get("projected_margin_home") or 0))
+                total_gap = abs((projection.get("v2_projected_total") or 0) -
+                                (projection.get("projected_total") or 0))
+                ranked[pair_key] = {
+                    "score": float(margin_gap) + 0.5 * float(total_gap),
+                    "home_team": projection.get("home_team"),
+                    "away_team": projection.get("away_team"),
+                }
             shortlist = sorted(ranked.values(), key=lambda item: item["score"], reverse=True)
             try:
                 max_alt_events = max(1, min(20, int(os.getenv("THE_ODDS_API_ALTERNATES_MAX_EVENTS", "8"))))
