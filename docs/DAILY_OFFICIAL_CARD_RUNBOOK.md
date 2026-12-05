@@ -43,3 +43,6 @@ A main-branch code push whose commit message contains `[daily-run]` also execute
 ## Postgame
 
 Grade official recommendations separately from B-tier research and user-placed wagers. Preserve the pregame price and timestamp, final result, closing price where available, CLV, units, and reason for any override. Never backfill a pregame quote or claim CLV without a timestamped source record.
+
+
+Manual Actions dispatch runs unit tests only by default. Set the `run_daily` input to true to run the full data-collection pipeline and publish reports; this consumes provider quota.
