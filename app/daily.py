@@ -1922,7 +1922,7 @@ def main():
         alternate_probability_results, period="full_game_alternate"
     )
     save_csv(REPORTS / "alternate_paired_market_comparison.csv",
-             alternate_paired_market_comparison.to_dict("records"), analyst_review_queue)
+             alternate_paired_market_comparison.to_dict("records"))
     first_half_probability_results, first_half_probability_summary = (
         evaluate_first_half_market_probability_history(
             DATA / "model_market_history.csv", DATA / "first_half_history_v2.csv"
