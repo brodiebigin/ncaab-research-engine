@@ -60,12 +60,17 @@ class PairedMarketComparisonTests(unittest.TestCase):
             {"model_version": "v2_four_factor_matchup_prior_v1_espn", "game_id": "v2x",
              "date": "2026-12-03", "market": "spread", "line": -2.5,
              "model_probability": 0.58, "outcome": 1},
+            {"model_version": "v2_interaction_baseline_v1", "game_id": "v2x",
+             "date": "2026-12-03", "market": "spread", "line": -2.5,
+             "model_probability": 0.60, "outcome": 1},
         ])
         result = build_paired_market_probability_comparison(frame)
-        self.assertEqual(len(result), 1)
-        self.assertEqual(result.iloc[0]["paired_games"], 1)
-        self.assertEqual(result.iloc[0]["v2_model_version"], "v2_four_factor_matchup_prior_v1_espn")
-        self.assertEqual(result.iloc[0]["status"], "INSUFFICIENT_SAMPLE")
+        self.assertEqual(len(result), 2)
+        self.assertEqual(set(result["v2_model_version"]), {
+            "v2_four_factor_matchup_prior_v1_espn", "v2_interaction_baseline_v1"
+        })
+        self.assertTrue((result["paired_games"] == 1).all())
+        self.assertTrue((result["status"] == "INSUFFICIENT_SAMPLE").all())
 
 if __name__ == "__main__":
     unittest.main()
