@@ -22,7 +22,7 @@ from collectors.investigative_research import build_investigative_research
 from collectors.travel_context import fetch_travel_context
 from .decision_engine import build_decision_ledger
 from collectors.hoopsapi import fetch_games, normalize_odds, filter_odds_rows_to_date
-from collectors.the_odds_api import fetch_odds as fetch_secondary_odds
+from collectors.the_odds_api import fetch_odds as fetch_secondary_odds, fetch_alternate_odds
 from collectors.odds_cache import load_same_day_odds, load_odds_attempt, save_odds_attempt
 from collectors.playbook import (
     fetch_splits, load_splits_cache, save_splits_cache,
@@ -1584,6 +1584,78 @@ def main():
             for ev in grade_market_rows(v2_for_markets, game_odds):
                 ev["model_version"] = v2["v2_model"]
                 evaluations.append(ev)
+
+    # Optional alternate-line discovery. The provider requires one event-scoped request
+    # per game and charges quota for additional markets, so this is explicit opt-in.
+    alternate_rows = []
+    alternate_meta = {"status": "DISABLED", "source": "The Odds API alternates",
+                      "detail": "Set THE_ODDS_API_ALTERNATES_ENABLED=1 to enable bounded alternate-line retrieval."}
+    if os.getenv("THE_ODDS_API_ALTERNATES_ENABLED", "").strip().lower() in ("1", "true", "yes", "on"):
+        alternate_key = os.getenv("THE_ODDS_API_KEY", "")
+        if alternate_key:
+            ranked = {}
+            for item in evaluations:
+                pair_key = frozenset((_norm_team(item.get("home_team", "")),
+                                      _norm_team(item.get("away_team", ""))))
+                if not all(pair_key):
+                    continue
+                try:
+                    ev = float(item.get("expected_value_per_unit"))
+                except (TypeError, ValueError):
+                    ev = -1.0
+                try:
+                    gap = abs(float(item.get("model_market_gap_points")))
+                except (TypeError, ValueError):
+                    gap = 0.0
+                score = max(ev, 0.0) * 100.0 + gap
+                if pair_key not in ranked or score > ranked[pair_key]["score"]:
+                    ranked[pair_key] = {"score": score, "home_team": item.get("home_team"),
+                                        "away_team": item.get("away_team")}
+            shortlist = sorted(ranked.values(), key=lambda item: item["score"], reverse=True)
+            try:
+                max_alt_events = max(1, min(20, int(os.getenv("THE_ODDS_API_ALTERNATES_MAX_EVENTS", "8"))))
+            except ValueError:
+                max_alt_events = 8
+            alternate_rows, alternate_meta = fetch_alternate_odds(
+                alternate_key, slate_date, shortlist, max_events=max_alt_events
+            )
+            if alternate_rows:
+                alt_rows = add_odds_observation_timestamps(alternate_rows, now.isoformat())
+                _, alt_pair_ids, _ = build_odds_matchup_summary(alt_rows)
+                alt_rows = canonicalize_odds_rows_to_schedule(alt_rows, schedule_rows, alt_pair_ids)
+                odds_rows.extend(alt_rows)
+                for projection in projections:
+                    if not projection.get("pregame_eligible"):
+                        continue
+                    projection_pair = frozenset((_norm_team(projection.get("home_team", "")),
+                                                 _norm_team(projection.get("away_team", ""))))
+                    game = next((g for g in schedule_rows if frozenset((
+                        _norm_team(g.get("home_team", "")), _norm_team(g.get("away_team", "")))) == projection_pair), None)
+                    if game is None:
+                        continue
+                    game_alt_odds = align_odds_rows_to_game(game, alt_rows)
+                    if not game_alt_odds:
+                        continue
+                    for ev in grade_market_rows(projection, game_alt_odds):
+                        ev["model_version"] = "original_baseline_v1"
+                        evaluations.append(ev)
+                    if projection.get("v2_projected_margin_home") is not None:
+                        v2_projection = {**projection,
+                            "projected_margin_home": projection["v2_projected_margin_home"],
+                            "projected_total": projection.get("v2_projected_total"),
+                            "projected_home": projection.get("v2_projected_home"),
+                            "projected_away": projection.get("v2_projected_away")}
+                        for ev in grade_market_rows(v2_projection, game_alt_odds):
+                            ev["model_version"] = projection.get("v2_model", "experimental_v2")
+                            evaluations.append(ev)
+        else:
+            alternate_meta = {"status": "MISSING_KEY", "source": "The Odds API alternates",
+                              "detail": "Alternates enabled but THE_ODDS_API_KEY is not configured."}
+    status.append({
+        "feed": "The Odds API alternate spreads/totals",
+        "status": alternate_meta.get("status", "UNKNOWN"),
+        "rows": len(alternate_rows), "detail": str(alternate_meta),
+    })
 
     # Reconcile by Eastern date and normalized unordered team pair. Provider IDs can
     # duplicate one matchup or reverse home/away; preserve all IDs and count matchups once.
