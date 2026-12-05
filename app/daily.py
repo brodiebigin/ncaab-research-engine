@@ -1624,6 +1624,20 @@ def main():
                 _, alt_pair_ids, _ = build_odds_matchup_summary(alt_rows)
                 alt_rows = canonicalize_odds_rows_to_schedule(alt_rows, schedule_rows, alt_pair_ids)
                 odds_rows.extend(alt_rows)
+                # Rebuild quality after alternates are appended so each exact alternate
+                # book/market/side/line can be corroborated in the decision ledger.
+                market_quality_rows = build_market_quality(odds_rows, now=now)
+                save_csv(REPORTS / "market_quality.csv", market_quality_rows)
+                market_quality_status = market_quality_feed_status(market_quality_rows)
+                for feed in status:
+                    if feed.get("feed") == "Cross-book market quality diagnostics":
+                        feed["status"] = market_quality_status
+                        feed["rows"] = len(market_quality_rows)
+                        feed["detail"] += " Alternate-line quotes included in the refreshed quality snapshot."
+                alt_movement, _ = append_and_compare(alt_rows, DATA / "odds_history.csv", now.isoformat())
+                if alt_movement:
+                    movement.extend(alt_movement)
+                    save_csv(DATA / "market_movement.csv", movement)
                 for projection in projections:
                     if not projection.get("pregame_eligible"):
                         continue
