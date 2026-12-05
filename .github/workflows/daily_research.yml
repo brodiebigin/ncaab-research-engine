@@ -37,6 +37,11 @@ on:
         type: boolean
         required: false
         default: false
+      run_alternates:
+        description: "Also retrieve alternate spreads/totals for the ranked shortlist (uses extra The Odds API quota)"
+        type: boolean
+        required: false
+        default: false
   schedule:
     # One early baseline snapshot, then hourly pre-tip captures. The 45-minute
     # odds cache means these ten UTC runs consume at most ten HoopsAPI requests/day.
@@ -78,7 +83,7 @@ jobs:
           HOOPSAPI_API_KEY: ${{ secrets.HOOPSAPI_API_KEY }}
           THE_ODDS_API_KEY: ${{ secrets.THE_ODDS_API_KEY }}
           PLAYBOOK_API_KEY: ${{ secrets.PLAYBOOK_API_KEY }}
-          THE_ODDS_API_ALTERNATES_ENABLED: ${{ vars.THE_ODDS_API_ALTERNATES_ENABLED }}
+          THE_ODDS_API_ALTERNATES_ENABLED: ${{ inputs.run_alternates == true || vars.THE_ODDS_API_ALTERNATES_ENABLED == '1' || vars.THE_ODDS_API_ALTERNATES_ENABLED == 'true' }}
           THE_ODDS_API_ALTERNATES_MAX_EVENTS: ${{ vars.THE_ODDS_API_ALTERNATES_MAX_EVENTS }}
         run: python -m app.daily
       - name: Publish report artifact
