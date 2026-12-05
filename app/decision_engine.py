@@ -1,7 +1,8 @@
-"""Transparent decision layer: preserves raw model outputs and blocks false certainty.
+"""Transparent model-screen ledger; independent matchup review remains a separate route.
 
-This layer ranks research workload and explains gates. It does not alter V1/V2,
-fit weights, or authorize official bets while calibration and evidence gates fail.
+This layer preserves raw model outputs, ranks research workload, and explains
+price/evidence blockers. It does not alter V1/V2, fit weights, or authorize
+automated model-only wagers. A model PASS is not a final human handicap decision.
 """
 from datetime import datetime, timezone
 from models.projection import _norm_team
