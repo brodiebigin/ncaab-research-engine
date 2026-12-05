@@ -317,7 +317,7 @@ Tagged production workflow #1651 (`5e754fe6`) completed successfully. All steps 
 
 ### Release decision
 
-**Engineering pipeline: operational and integrated-run verified. Model release: NO-GO for V2 promotion or official betting authorization.** V1 remains the production projection baseline; V2 remains shadow/diagnostic. This is not a code-build failure: it is the correct fail-closed outcome given stale market prices, missing secondary API credentials, inadequate probability-calibration samples, zero settled outcomes for the current V2 Four-Factor version, no qualifying CLV observations, and incomplete authoritative availability coverage.
+**Engineering pipeline: operational and integrated-run verified. Model release: NO-GO for V2 promotion or automated model-only wager authorization.** V1 remains the production projection baseline; V2 remains shadow/diagnostic. This is not a prohibition on an independently researched human recommendation. Stale market prices prevent execution until repriced; uncalibrated probabilities prevent validated model-EV claims; missing availability evidence lowers confidence and may block a decision when material. The human handicap must remain a separately documented decision.
 
 ### Remaining external evidence dependencies
 
