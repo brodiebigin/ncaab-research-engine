@@ -82,7 +82,7 @@ jobs:
           THE_ODDS_API_ALTERNATES_MAX_EVENTS: ${{ vars.THE_ODDS_API_ALTERNATES_MAX_EVENTS }}
         run: python -m app.daily
       - name: Publish report artifact
-        if: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[daily-run]'))) }}
+        if: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.run_daily == true) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[daily-run]'))) }}
         uses: actions/upload-artifact@v4
         with:
           name: ncaab-daily-research-report
@@ -90,7 +90,7 @@ jobs:
           if-no-files-found: error
           retention-days: 14
       - name: Commit data snapshots, trackers and report
-        if: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[daily-run]'))) }}
+        if: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.run_daily == true) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[daily-run]'))) }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
