@@ -318,6 +318,43 @@ class BacktestTests(unittest.TestCase):
         self.assertEqual(total["status"], "INSUFFICIENT_SAMPLE")
         self.assertFalse(bool(total["parameter_fitting"]))
 
+    def test_alternate_market_probability_scoring_is_separate_from_featured_lines(self):
+        from app.backtest import evaluate_market_probability_history
+        with tempfile.TemporaryDirectory() as tmp:
+            history_path = Path(tmp) / "market_history.csv"
+            rows = [
+                {"game_id": "provider-1", "date": "2026-12-05T00:00:00Z",
+                 "home_team": "Home U", "away_team": "Away U", "book": "Main Book",
+                 "period": "ft", "market": "spread", "side": "home", "line": -5.5,
+                 "home_handicap_line": -5.5, "model_probability": 0.70,
+                 "model_version": "original_baseline_v1",
+                 "captured_at": "2026-12-04T22:00:00Z", "is_alternate_line": False},
+                {"game_id": "provider-1", "date": "2026-12-05T00:00:00Z",
+                 "home_team": "Home U", "away_team": "Away U", "book": "Alt Book",
+                 "period": "ft", "market": "spread", "side": "home", "line": -4.5,
+                 "home_handicap_line": -4.5, "model_probability": 0.90,
+                 "model_version": "original_baseline_v1",
+                 "captured_at": "2026-12-04T22:05:00Z", "is_alternate_line": True},
+            ]
+            pd.DataFrame(rows).to_csv(history_path, index=False)
+            results = pd.DataFrame([{
+                "game_id": "6651", "date_result": "12/04/2026",
+                "home_team_result": "Home U", "away_team_result": "Away U",
+                "home_score": 80, "away_score": 70,
+            }])
+            main_detail, _ = evaluate_market_probability_history(history_path, results)
+            alt_detail, alt_summary = evaluate_market_probability_history(
+                history_path, results, market_variant="alternate"
+            )
+        self.assertEqual(len(main_detail), 1)
+        self.assertEqual(float(main_detail.iloc[0]["line"]), -5.5)
+        self.assertEqual(float(main_detail.iloc[0]["model_probability"]), 0.70)
+        self.assertEqual(len(alt_detail), 1)
+        self.assertEqual(float(alt_detail.iloc[0]["line"]), -4.5)
+        self.assertEqual(float(alt_detail.iloc[0]["model_probability"]), 0.90)
+        self.assertEqual(alt_detail.iloc[0]["market_variant"], "alternate")
+        self.assertEqual(alt_summary.iloc[0]["market_variant"], "alternate")
+
     def test_market_probability_scoring_empty_history_is_schema_stable(self):
         from app.backtest import evaluate_market_probability_history
         with tempfile.TemporaryDirectory() as tmp:
