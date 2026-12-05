@@ -563,6 +563,8 @@ def evaluate_market_probability_history(market_history_path: Path, settled_resul
     variant = str(market_variant or "main").strip().lower()
     if variant not in ("main", "alternate", "all"):
         raise ValueError("market_variant must be 'main', 'alternate', or 'all'")
+    if variant == "alternate" and "is_alternate_line" not in market.columns:
+        return empty_detail, empty_summary
     if "is_alternate_line" in market.columns and variant != "all":
         is_alternate = market["is_alternate_line"].astype(str).str.strip().str.lower().isin(
             ("true", "1", "yes", "y")
