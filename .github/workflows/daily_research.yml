@@ -31,6 +31,12 @@ on:
       - 'README.md'
       - 'requirements.txt'
   workflow_dispatch:
+    inputs:
+      run_daily:
+        description: "Run full data collection and report generation after tests (uses provider quota)"
+        type: boolean
+        required: false
+        default: false
   schedule:
     # One early baseline snapshot, then hourly pre-tip captures. The 45-minute
     # odds cache means these ten UTC runs consume at most ten HoopsAPI requests/day.
@@ -67,7 +73,7 @@ jobs:
       - name: Unit tests
         run: python -m unittest discover -s tests
       - name: Generate daily research
-        if: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[daily-run]'))) }}
+        if: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.run_daily == true) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[daily-run]'))) }}
         env:
           HOOPSAPI_API_KEY: ${{ secrets.HOOPSAPI_API_KEY }}
           THE_ODDS_API_KEY: ${{ secrets.THE_ODDS_API_KEY }}
