@@ -37,7 +37,7 @@ A main-branch code push whose commit message contains `[daily-run]` also execute
 - The current strict timestamped archive has 24 settled V1 observations and 22 paired V2 observations. This is insufficient for robust probability calibration or model selection.
 - No qualifying same-book near-close pre-tip CLV sample is established.
 - Player-minute forecasts and player-box ingestion are descriptive/exploratory; they do not establish timestamped availability or validated player-impact adjustments.
-- Therefore the pipeline is ready to generate the research package, but the current evidence does **not** support automatic official-bet authorization. A PASS is a valid and expected outcome until those gates are met.
+- Therefore the pipeline is ready to generate the research package, but the current evidence does **not** support automatic model-generated wager authorization. A `PASS_MODEL_SCREEN` is only a model result, not a final matchup pass; independent human research remains open. A human official recommendation still requires a supported thesis, opposing-case review, material availability assessment, and an exact current executable price.
 
 ## Postgame
 
