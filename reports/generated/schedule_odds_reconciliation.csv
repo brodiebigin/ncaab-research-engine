@@ -18,40 +18,40 @@ schedule_game_id,home_team,away_team,odds_game_found,odds_game_id,odds_game_ids,
 6653205,Gardner-Webb,Queens (NC),False,,,0,NO_ODDS_GAME_MATCH
 6654096,VMI,ETSU,False,,,0,NO_ODDS_GAME_MATCH
 6655715,Robert Morris,Youngstown St.,False,,,0,NO_ODDS_GAME_MATCH
-6648870,Lindenwood,Omaha,True,1641502045,1641502045,1,MATCHED
+6648870,Lindenwood,Omaha,False,,,0,NO_ODDS_GAME_MATCH
 6649336,West Florida,Pensacola Christian,False,,,0,NO_ODDS_GAME_MATCH
-6649392,East Carolina,Radford,True,1641502039,1641502039,1,MATCHED
+6649392,East Carolina,Radford,False,,,0,NO_ODDS_GAME_MATCH
 6649428,IU Indy,Oakland,False,,,0,NO_ODDS_GAME_MATCH
-6649690,Delaware,Yale,True,1641497585,1641497585,1,MATCHED
-6649884,Bowling Green,Western Mich.,True,1641497584,1641497584,1,MATCHED
+6649690,Delaware,Yale,False,,,0,NO_ODDS_GAME_MATCH
+6649884,Bowling Green,Western Mich.,False,,,0,NO_ODDS_GAME_MATCH
 6650402,Southeastern La.,UIW,False,,,0,NO_ODDS_GAME_MATCH
-6650681,Notre Dame,TCU,True,1641497581,1641497581,1,MATCHED
-6651296,Lehigh,Monmouth,True,1641497589,1641497589,1,MATCHED
-6652331,Bellarmine,Eastern Ill.,True,1641497591,1641497591,1,MATCHED
-6652516,Chicago St.,Illinois St.,True,1641502147,1641502147,1,MATCHED
-6652710,Campbell,Norfolk St.,True,1641717630,1641717630,1,MATCHED
+6650681,Notre Dame,TCU,False,,,0,NO_ODDS_GAME_MATCH
+6651296,Lehigh,Monmouth,False,,,0,NO_ODDS_GAME_MATCH
+6652331,Bellarmine,Eastern Ill.,False,,,0,NO_ODDS_GAME_MATCH
+6652516,Chicago St.,Illinois St.,False,,,0,NO_ODDS_GAME_MATCH
+6652710,Campbell,Norfolk St.,False,,,0,NO_ODDS_GAME_MATCH
 6652796,Chattanooga,Brescia,False,,,0,NO_ODDS_GAME_MATCH
-6653282,Colgate,Cornell,True,1641497587,1641497587,1,MATCHED
-6653369,ULM,Georgia St.,True,1641497583,1641497583,1,MATCHED
-6653597,George Washington,LIU,True,1641502149,1641502149,1,MATCHED
-6653823,Marquette,Wisconsin,True,1641502044,1641502044,1,MATCHED
+6653282,Colgate,Cornell,False,,,0,NO_ODDS_GAME_MATCH
+6653369,ULM,Georgia St.,False,,,0,NO_ODDS_GAME_MATCH
+6653597,George Washington,LIU,False,,,0,NO_ODDS_GAME_MATCH
+6653823,Marquette,Wisconsin,False,,,0,NO_ODDS_GAME_MATCH
 6653870,Purdue Fort Wayne,Cleveland St.,False,,,0,NO_ODDS_GAME_MATCH
-6653919,Bucknell,St. Thomas (MN),True,1641497582,1641497582,1,MATCHED
+6653919,Bucknell,St. Thomas (MN),False,,,0,NO_ODDS_GAME_MATCH
 6654225,UNC Greensboro,Furman,False,,,0,NO_ODDS_GAME_MATCH
-6654773,Drexel,La Salle,True,1641579984,1641579984,1,MATCHED
+6654773,Drexel,La Salle,False,,,0,NO_ODDS_GAME_MATCH
 6654832,Delaware St.,UMBC,False,,,0,NO_ODDS_GAME_MATCH
-6654970,Old Dominion,Richmond,True,1641497580,1641497580,1,MATCHED
+6654970,Old Dominion,Richmond,False,,,0,NO_ODDS_GAME_MATCH
 6655082,Evansville,Western Ky.,False,,,0,NO_ODDS_GAME_MATCH
 6655195,N.C. Central,USC Upstate,False,,,0,NO_ODDS_GAME_MATCH
-6655362,LSU,Hofstra,True,1641502038,1641502038,1,MATCHED
-6655556,Morehead St.,Presbyterian,True,1641502046,1641502046,1,MATCHED
+6655362,LSU,Hofstra,False,,,0,NO_ODDS_GAME_MATCH
+6655556,Morehead St.,Presbyterian,False,,,0,NO_ODDS_GAME_MATCH
 6655686,Central Ark.,Kansas Christian,False,,,0,NO_ODDS_GAME_MATCH
 6655761,UMES,N.C. A&T,False,,,0,NO_ODDS_GAME_MATCH
-6655873,Green Bay,Wright St.,True,1641507555,1641507555,1,MATCHED
-6656334,Morgan St.,Mercyhurst,True,1641502041,1641502041,1,MATCHED
+6655873,Green Bay,Wright St.,False,,,0,NO_ODDS_GAME_MATCH
+6656334,Morgan St.,Mercyhurst,False,,,0,NO_ODDS_GAME_MATCH
 6679668,North Florida,Florida Poly,False,,,0,NO_ODDS_GAME_MATCH
-6655212,New Mexico,New Mexico St.,True,1641518273,1641518273,1,MATCHED
-6653009,Michigan St.,Drake,True,1641508941,1641508941,1,MATCHED
+6655212,New Mexico,New Mexico St.,False,,,0,NO_ODDS_GAME_MATCH
+6653009,Michigan St.,Drake,False,,,0,NO_ODDS_GAME_MATCH
 6654749,Fresno St.,Southern U.,False,,,0,NO_ODDS_GAME_MATCH
 6649942,Central Mich.,Ohio,True,1641518370,1641518370,1,MATCHED
 6650340,Utah,Washington,True,1641518326,1641518326,1,MATCHED
@@ -120,14 +120,14 @@ schedule_game_id,home_team,away_team,odds_game_found,odds_game_id,odds_game_ids,
 6654724,Colorado,Colorado St.,True,1641579902,1641579902,1,MATCHED
 6655345,UC Irvine,UC San Diego,True,1641577215,1641577215,1,MATCHED
 6650218,UCLA,Gonzaga,True,1641579903,1641579903,1,MATCHED
-espn:401909745,St John's,Arizona,False,,,0,NO_ODDS_GAME_MATCH
 espn:401921033,GA Southern,Johnson C Smth,False,,,0,NO_ODDS_GAME_MATCH
 espn:401922255,West Florida,Pensacola Chrs,False,,,0,NO_ODDS_GAME_MATCH
 espn:401922226,North Florida,Florida Polyte,False,,,0,NO_ODDS_GAME_MATCH
-espn:401920820,SE Louisiana,Incarnate Word,True,1641497586,1641497586,1,MATCHED
+espn:401920820,SE Louisiana,Incarnate Word,False,,,0,NO_ODDS_GAME_MATCH
 espn:401919811,G Washington,Long Island,False,,,0,NO_ODDS_GAME_MATCH
 espn:401917922,C Arkansas,Kansas Chrstn,False,,,0,NO_ODDS_GAME_MATCH
-espn:401928362,Fresno St,Southern,True,1641518281,1641518281,1,MATCHED
+espn:401928362,Fresno St,Southern,False,,,0,NO_ODDS_GAME_MATCH
+espn:401909745,St John's,Arizona,False,,,0,NO_ODDS_GAME_MATCH
 espn:401909711,Pitt,Tarleton St,False,,,0,NO_ODDS_GAME_MATCH
 espn:401917558,Oklahoma St,Saint Mary's,False,,,0,NO_ODDS_GAME_MATCH
 espn:401925069,Nicholls,Texas A&M-CC,False,,,0,NO_ODDS_GAME_MATCH

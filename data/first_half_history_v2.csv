@@ -78,3 +78,10 @@ event_id,date,home_team_id,away_team_id,home_team,away_team,home_first_half_scor
 401921099,2026-12-05T01:00Z,242,2534,Rice,Sam Houston,40,36,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-05T12:44:31.249335+00:00
 401925899,2026-12-05T01:30Z,2450,50,Norfolk St,Florida A&M,37,25,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-05T12:44:31.249335+00:00
 401917557,2026-12-05T03:00Z,2351,62,LMU,Hawai'i,26,35,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-05T12:44:31.249335+00:00
+401909745,2026-12-05T17:00Z,2599,12,St John's,Arizona,28,30,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-05T19:44:31.798323+00:00
+401918951,2026-12-05T17:00Z,130,97,Michigan,Louisville,40,29,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-05T19:44:31.798323+00:00
+401909754,2026-12-05T17:00Z,239,235,Baylor,Memphis,41,34,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-05T19:44:31.798323+00:00
+401909700,2026-12-05T17:00Z,52,2168,Florida St,Dayton,51,48,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-05T19:44:31.798323+00:00
+401909538,2026-12-05T17:00Z,227,2507,Rhode Island,Providence,33,38,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-05T19:44:31.798323+00:00
+401906809,2026-12-05T17:00Z,201,9,Oklahoma,Arizona St,19,27,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-05T19:44:31.798323+00:00
+401926797,2026-12-05T18:00Z,2335,111180,Liberty,Christendom,48,20,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-05T19:44:31.798323+00:00
