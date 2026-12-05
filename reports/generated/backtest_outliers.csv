@@ -6,9 +6,9 @@ original_baseline_v1,margin,6654039,12/05/2026,12:00 PM ET,Louisville @ Michigan
 original_baseline_v1,margin,6650825,12/04/2026,7:00 PM ET,Wagner @ High Point,13.56,33.0,19.44,19.44,NCAA.com scoreboard via ncaa-api.henrygd.me
 original_baseline_v1,total,6655275,12/03/2026,8:00 PM ET,UC Davis @ North Dakota St.,147.38,193.0,45.62,45.62,NCAA.com scoreboard via ncaa-api.henrygd.me
 original_baseline_v1,total,espn:401909745,2026-12-05,12:00 PM ET,Arizona @ St John's,160.68,126.0,-34.68,34.68,ESPN public scoreboard; absent from NCAA daily feed
+original_baseline_v1,total,6649548,12/05/2026,1:00 PM ET,The Citadel @ Western Caro.,150.14,117.0,-33.14,33.14,NCAA.com scoreboard via ncaa-api.henrygd.me
 original_baseline_v1,total,6654924,12/04/2026,10:00 PM ET,Hawaii @ LMU (CA),150.13,117.0,-33.13,33.13,NCAA.com scoreboard via ncaa-api.henrygd.me
 original_baseline_v1,total,6654874,12/04/2026,7:00 PM ET,Sacred Heart @ Marist,149.37,117.0,-32.37,32.37,NCAA.com scoreboard via ncaa-api.henrygd.me
-original_baseline_v1,total,6653036,12/05/2026,12:00 PM ET,Arizona St. @ Oklahoma,145.23,113.0,-32.23,32.23,NCAA.com scoreboard via ncaa-api.henrygd.me
 Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware,margin,6649063,12/03/2026,7:00 PM ET,Coppin St. @ VCU,13.35,38.0,24.65,24.65,NCAA.com scoreboard via ncaa-api.henrygd.me
 Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware,margin,6652804,12/04/2026,8:00 PM ET,Bradley @ North Texas,5.76,27.0,21.24,21.24,NCAA.com scoreboard via ncaa-api.henrygd.me
 Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware,margin,6655332,12/03/2026,8:00 PM ET,Montana @ Northern Ariz.,2.61,-18.0,-20.61,20.61,NCAA.com scoreboard via ncaa-api.henrygd.me
@@ -17,8 +17,8 @@ Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware,marg
 Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware,total,6655275,12/03/2026,8:00 PM ET,UC Davis @ North Dakota St.,144.93,193.0,48.07,48.07,NCAA.com scoreboard via ncaa-api.henrygd.me
 Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware,total,espn:401909745,2026-12-05,12:00 PM ET,Arizona @ St John's,163.74,126.0,-37.74,37.74,ESPN public scoreboard; absent from NCAA daily feed
 Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware,total,6653036,12/05/2026,12:00 PM ET,Arizona St. @ Oklahoma,150.03,113.0,-37.03,37.03,NCAA.com scoreboard via ncaa-api.henrygd.me
+Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware,total,6649548,12/05/2026,1:00 PM ET,The Citadel @ Western Caro.,153.19,117.0,-36.19,36.19,NCAA.com scoreboard via ncaa-api.henrygd.me
 Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware,total,6654924,12/04/2026,10:00 PM ET,Hawaii @ LMU (CA),147.74,117.0,-30.74,30.74,NCAA.com scoreboard via ncaa-api.henrygd.me
-Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware,total,6654874,12/04/2026,7:00 PM ET,Sacred Heart @ Marist,146.89,117.0,-29.89,29.89,NCAA.com scoreboard via ncaa-api.henrygd.me
 Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware,margin,6649063,12/03/2026,7:00 PM ET,Coppin St. @ VCU,13.35,38.0,24.65,24.65,NCAA.com scoreboard via ncaa-api.henrygd.me
 Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware,margin,6652804,12/04/2026,8:00 PM ET,Bradley @ North Texas,5.76,27.0,21.24,21.24,NCAA.com scoreboard via ncaa-api.henrygd.me
 Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware,margin,6655332,12/03/2026,8:00 PM ET,Montana @ Northern Ariz.,2.61,-18.0,-20.61,20.61,NCAA.com scoreboard via ncaa-api.henrygd.me
@@ -43,9 +43,9 @@ v2_four_factor_matchup_prior_v1_espn,margin,6652804,12/04/2026,8:00 PM ET,Bradle
 v2_four_factor_matchup_prior_v1_espn,margin,6654039,12/05/2026,12:00 PM ET,Louisville @ Michigan,-2.6,17.0,19.6,19.6,NCAA.com scoreboard via ncaa-api.henrygd.me
 v2_four_factor_matchup_prior_v1_espn,margin,6651362,12/04/2026,7:00 PM ET,UConn @ Illinois,3.28,22.0,18.72,18.72,NCAA.com scoreboard via ncaa-api.henrygd.me
 v2_four_factor_matchup_prior_v1_espn,margin,6650507,12/04/2026,7:00 PM ET,Rider @ Canisius,6.48,-11.0,-17.48,17.48,NCAA.com scoreboard via ncaa-api.henrygd.me
-v2_four_factor_matchup_prior_v1_espn,margin,6650825,12/04/2026,7:00 PM ET,Wagner @ High Point,18.42,33.0,14.58,14.58,NCAA.com scoreboard via ncaa-api.henrygd.me
+v2_four_factor_matchup_prior_v1_espn,margin,6649548,12/05/2026,1:00 PM ET,The Citadel @ Western Caro.,5.15,21.0,15.85,15.85,NCAA.com scoreboard via ncaa-api.henrygd.me
 v2_four_factor_matchup_prior_v1_espn,total,espn:401909745,2026-12-05,12:00 PM ET,Arizona @ St John's,163.74,126.0,-37.74,37.74,ESPN public scoreboard; absent from NCAA daily feed
 v2_four_factor_matchup_prior_v1_espn,total,6653036,12/05/2026,12:00 PM ET,Arizona St. @ Oklahoma,150.03,113.0,-37.03,37.03,NCAA.com scoreboard via ncaa-api.henrygd.me
+v2_four_factor_matchup_prior_v1_espn,total,6649548,12/05/2026,1:00 PM ET,The Citadel @ Western Caro.,153.19,117.0,-36.19,36.19,NCAA.com scoreboard via ncaa-api.henrygd.me
 v2_four_factor_matchup_prior_v1_espn,total,6654924,12/04/2026,10:00 PM ET,Hawaii @ LMU (CA),151.81,117.0,-34.81,34.81,NCAA.com scoreboard via ncaa-api.henrygd.me
 v2_four_factor_matchup_prior_v1_espn,total,6655976,12/04/2026,6:00 PM ET,Grambling @ Tennessee St.,154.77,120.0,-34.77,34.77,NCAA.com scoreboard via ncaa-api.henrygd.me
-v2_four_factor_matchup_prior_v1_espn,total,6654874,12/04/2026,7:00 PM ET,Sacred Heart @ Marist,150.44,117.0,-33.44,33.44,NCAA.com scoreboard via ncaa-api.henrygd.me
