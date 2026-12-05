@@ -532,18 +532,20 @@ def _tip_time_bucket(value) -> str:
     return "OVERNIGHT"
 
 
-def evaluate_market_probability_history(market_history_path: Path, settled_results: pd.DataFrame):
+def evaluate_market_probability_history(market_history_path: Path, settled_results: pd.DataFrame, market_variant: str = "main"):
     """Score one latest pre-tip observation per book, then one median market row per game.
 
     Only full-game markets are eligible because the settled-results archive does not
-    retain first-half scores. This is a diagnostic scorecard, not calibration fitting.
+    retain first-half scores. Main and alternate lines are scored separately so
+    alternate prices cannot contaminate featured-market calibration diagnostics.
     """
     detail_columns = [
         "model_version", "game_id", "date", "matchup", "market", "line",
         "model_probability", "outcome", "books", "snapshot_at", "snapshot_basis",
+        "market_variant",
     ]
     summary_columns = [
-        "model_version", "market", "observations", "pushes_excluded",
+        "model_version", "market", "market_variant", "observations", "pushes_excluded",
         "brier_score", "log_loss", "mean_predicted_probability",
         "observed_win_rate", "probability_bias", "median_books",
         "status", "parameter_fitting",
@@ -558,6 +560,16 @@ def evaluate_market_probability_history(market_history_path: Path, settled_resul
         return empty_detail, empty_summary
     if market.empty:
         return empty_detail, empty_summary
+    variant = str(market_variant or "main").strip().lower()
+    if variant not in ("main", "alternate", "all"):
+        raise ValueError("market_variant must be 'main', 'alternate', or 'all'")
+    if "is_alternate_line" in market.columns and variant != "all":
+        is_alternate = market["is_alternate_line"].astype(str).str.strip().str.lower().isin(
+            ("true", "1", "yes", "y")
+        )
+        market = market[is_alternate if variant == "alternate" else ~is_alternate].copy()
+        if market.empty:
+            return empty_detail, empty_summary
 
     required_market = {
         "date", "captured_at", "home_team", "away_team", "book",
@@ -710,6 +722,7 @@ def evaluate_market_probability_history(market_history_path: Path, settled_resul
             "books": int(group["book"].nunique()),
             "snapshot_at": group["_captured_utc"].max().isoformat(),
             "snapshot_basis": "LATEST_PROVIDER_CAPTURED_PRETIP_PER_BOOK; MEDIAN_ACROSS_BOOKS",
+            "market_variant": variant,
         })
 
     detail = pd.DataFrame(detail_rows, columns=detail_columns)
@@ -732,6 +745,7 @@ def evaluate_market_probability_history(market_history_path: Path, settled_resul
         summary_rows.append({
             "model_version": str(model_version),
             "market": str(market_name),
+            "market_variant": variant,
             "observations": n,
             "pushes_excluded": int(group["outcome"].isna().sum()),
             "brier_score": round(brier, 6) if brier is not None else None,
