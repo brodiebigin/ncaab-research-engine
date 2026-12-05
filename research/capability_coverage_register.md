@@ -57,8 +57,10 @@ This register distinguishes a factor being named in the research protocol from i
 - `RESEARCH_PRIORITY` means investigate this market first; it does not mean bet it.
 - `DISAGREEMENT_REVIEW` means explain the model/market gap before any decision.
 - `LOW_EDGE_WATCH` means the raw model screen is weak.
-- `PASS_MODEL_SCREEN` means the raw model screen does not support further betting consideration.
-- Every current ledger row remains `NOT_ELIGIBLE_FOR_OFFICIAL_CARD` while the model is uncalibrated and required evidence is incomplete.
+- `PASS_MODEL_SCREEN` means only that the named model did not screen that market positively; independent matchup research remains open.
+- `decision_blockers` contains hard execution/integrity gates. Optional research gaps, uncalibrated model probabilities, incomplete travel/tactical context, and limited cross-book corroboration are recorded separately in `research_gaps`.
+- `NOT_ELIGIBLE_FOR_AUTOMATED_MODEL_CARD` prevents an uncalibrated automated model signal from authorizing a wager; it does not prohibit an independently researched human recommendation after hard gates are cleared.
+- `hard_gate_status` and `human_analyst_decision_allowed_after_hard_gates` make the distinction explicit.
 
 Do not describe the whole operation as fully automated or fully researched until each domain's required evidence is actually available. Unknown and unavailable are valid outputs.
 
