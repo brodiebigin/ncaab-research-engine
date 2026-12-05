@@ -121,16 +121,16 @@ schedule_game_id,home_team,away_team,odds_game_found,odds_game_id,odds_game_ids,
 6655345,UC Irvine,UC San Diego,True,1641577215,1641577215,1,MATCHED
 6650218,UCLA,Gonzaga,True,1641579903,1641579903,1,MATCHED
 espn:401909711,Pitt,Tarleton St,False,,,0,NO_ODDS_GAME_MATCH
+espn:401917558,Oklahoma St,Saint Mary's,False,,,0,NO_ODDS_GAME_MATCH
+espn:401925069,Nicholls,Texas A&M-CC,False,,,0,NO_ODDS_GAME_MATCH
+espn:401909745,St John's,Arizona,False,,,0,NO_ODDS_GAME_MATCH
+espn:401921033,GA Southern,Johnson C Smth,False,,,0,NO_ODDS_GAME_MATCH
 espn:401922255,West Florida,Pensacola Chrs,False,,,0,NO_ODDS_GAME_MATCH
 espn:401922226,North Florida,Florida Polyte,False,,,0,NO_ODDS_GAME_MATCH
 espn:401920820,SE Louisiana,Incarnate Word,False,,,0,NO_ODDS_GAME_MATCH
 espn:401919811,G Washington,Long Island,False,,,0,NO_ODDS_GAME_MATCH
 espn:401917922,C Arkansas,Kansas Chrstn,False,,,0,NO_ODDS_GAME_MATCH
 espn:401928362,Fresno St,Southern,False,,,0,NO_ODDS_GAME_MATCH
-espn:401917558,Oklahoma St,Saint Mary's,False,,,0,NO_ODDS_GAME_MATCH
-espn:401909745,St John's,Arizona,False,,,0,NO_ODDS_GAME_MATCH
-espn:401921033,GA Southern,Johnson C Smth,False,,,0,NO_ODDS_GAME_MATCH
-espn:401925069,Nicholls,Texas A&M-CC,False,,,0,NO_ODDS_GAME_MATCH
 espn:401925051,LSU N Orleans,UT Rio Grande,False,,,0,NO_ODDS_GAME_MATCH
 espn:401925015,Lamar,N'Western St,False,,,0,NO_ODDS_GAME_MATCH
 espn:401920861,Marshall,Bethune,False,,,0,NO_ODDS_GAME_MATCH
