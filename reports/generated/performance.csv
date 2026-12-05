@@ -1,3 +1,3 @@
 bucket,wins,losses,pushes,net_units,notes
-B-tier,0,0,0,0.0,
+B-tier,1,1,0,0.0,
 User-placed tickets,1,3,0,,Ticket outcomes are counted once per ticket; net units remain unknown when stake or combined ticket odds were not supplied.

@@ -1,43 +1,51 @@
 model_version,metric,game_id,date,tip_time,matchup,projected,actual,signed_error,absolute_error,score_source
 original_baseline_v1,margin,6649063,12/03/2026,7:00 PM ET,Coppin St. @ VCU,13.14,38.0,24.86,24.86,NCAA.com scoreboard via ncaa-api.henrygd.me
+original_baseline_v1,margin,6652804,12/04/2026,8:00 PM ET,Bradley @ North Texas,5.73,27.0,21.27,21.27,NCAA.com scoreboard via ncaa-api.henrygd.me
 original_baseline_v1,margin,6655332,12/03/2026,8:00 PM ET,Montana @ Northern Ariz.,2.55,-18.0,-20.55,20.55,NCAA.com scoreboard via ncaa-api.henrygd.me
+original_baseline_v1,margin,6650825,12/04/2026,7:00 PM ET,Wagner @ High Point,13.56,33.0,19.44,19.44,NCAA.com scoreboard via ncaa-api.henrygd.me
 original_baseline_v1,margin,6650162,12/03/2026,8:30 PM ET,Idaho St. @ Southern Utah,3.18,-16.0,-19.18,19.18,NCAA.com scoreboard via ncaa-api.henrygd.me
-original_baseline_v1,margin,6651782,12/03/2026,8:00 PM ET,Wright St. @ Milwaukee,-1.68,-19.0,-17.32,17.32,NCAA.com scoreboard via ncaa-api.henrygd.me
-original_baseline_v1,margin,6652737,12/03/2026,6:00 PM ET,Western Ill. @ Indiana,16.09,31.0,14.91,14.91,NCAA.com scoreboard via ncaa-api.henrygd.me
 original_baseline_v1,total,6655275,12/03/2026,8:00 PM ET,UC Davis @ North Dakota St.,147.38,193.0,45.62,45.62,NCAA.com scoreboard via ncaa-api.henrygd.me
-original_baseline_v1,total,6655976,12/04/2026,5:00 PM ET,Grambling @ Tennessee St.,151.81,120.0,-31.81,31.81,NCAA.com scoreboard via ncaa-api.henrygd.me
+original_baseline_v1,total,6654924,12/04/2026,10:00 PM ET,Hawaii @ LMU (CA),150.13,117.0,-33.13,33.13,NCAA.com scoreboard via ncaa-api.henrygd.me
+original_baseline_v1,total,6654874,12/04/2026,7:00 PM ET,Sacred Heart @ Marist,149.37,117.0,-32.37,32.37,NCAA.com scoreboard via ncaa-api.henrygd.me
+original_baseline_v1,total,6655976,12/04/2026,6:00 PM ET,Grambling @ Tennessee St.,151.81,120.0,-31.81,31.81,NCAA.com scoreboard via ncaa-api.henrygd.me
 original_baseline_v1,total,6653995,12/03/2026,7:00 PM ET,Binghamton @ Le Moyne,149.08,119.0,-30.08,30.08,NCAA.com scoreboard via ncaa-api.henrygd.me
-original_baseline_v1,total,6651754,12/03/2026,10:00 PM ET,Cal Poly @ CSUN,161.25,188.0,26.75,26.75,NCAA.com scoreboard via ncaa-api.henrygd.me
-original_baseline_v1,total,6649129,12/03/2026,10:00 PM ET,Sacramento St. @ Cal St. Fullerton,158.21,178.0,19.79,19.79,NCAA.com scoreboard via ncaa-api.henrygd.me
 Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware,margin,6649063,12/03/2026,7:00 PM ET,Coppin St. @ VCU,13.35,38.0,24.65,24.65,NCAA.com scoreboard via ncaa-api.henrygd.me
+Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware,margin,6652804,12/04/2026,8:00 PM ET,Bradley @ North Texas,5.76,27.0,21.24,21.24,NCAA.com scoreboard via ncaa-api.henrygd.me
 Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware,margin,6655332,12/03/2026,8:00 PM ET,Montana @ Northern Ariz.,2.61,-18.0,-20.61,20.61,NCAA.com scoreboard via ncaa-api.henrygd.me
+Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware,margin,6650825,12/04/2026,7:00 PM ET,Wagner @ High Point,13.74,33.0,19.26,19.26,NCAA.com scoreboard via ncaa-api.henrygd.me
 Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware,margin,6650162,12/03/2026,8:30 PM ET,Idaho St. @ Southern Utah,3.21,-16.0,-19.21,19.21,NCAA.com scoreboard via ncaa-api.henrygd.me
-Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware,margin,6651782,12/03/2026,8:00 PM ET,Wright St. @ Milwaukee,-1.79,-19.0,-17.21,17.21,NCAA.com scoreboard via ncaa-api.henrygd.me
-Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware,margin,6654638,12/03/2026,8:00 PM ET,Washington St. @ Southern Ill.,0.06,15.0,14.94,14.94,NCAA.com scoreboard via ncaa-api.henrygd.me
 Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware,total,6655275,12/03/2026,8:00 PM ET,UC Davis @ North Dakota St.,144.93,193.0,48.07,48.07,NCAA.com scoreboard via ncaa-api.henrygd.me
-Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware,total,6655976,12/04/2026,5:00 PM ET,Grambling @ Tennessee St.,149.36,120.0,-29.36,29.36,NCAA.com scoreboard via ncaa-api.henrygd.me
+Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware,total,6654924,12/04/2026,10:00 PM ET,Hawaii @ LMU (CA),147.74,117.0,-30.74,30.74,NCAA.com scoreboard via ncaa-api.henrygd.me
+Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware,total,6654874,12/04/2026,7:00 PM ET,Sacred Heart @ Marist,146.89,117.0,-29.89,29.89,NCAA.com scoreboard via ncaa-api.henrygd.me
+Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware,total,6655976,12/04/2026,6:00 PM ET,Grambling @ Tennessee St.,149.36,120.0,-29.36,29.36,NCAA.com scoreboard via ncaa-api.henrygd.me
 Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware,total,6651754,12/03/2026,10:00 PM ET,Cal Poly @ CSUN,158.92,188.0,29.08,29.08,NCAA.com scoreboard via ncaa-api.henrygd.me
-Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware,total,6653995,12/03/2026,7:00 PM ET,Binghamton @ Le Moyne,146.63,119.0,-27.63,27.63,NCAA.com scoreboard via ncaa-api.henrygd.me
-Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware,total,6649129,12/03/2026,10:00 PM ET,Sacramento St. @ Cal St. Fullerton,155.85,178.0,22.15,22.15,NCAA.com scoreboard via ncaa-api.henrygd.me
 Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware,margin,6649063,12/03/2026,7:00 PM ET,Coppin St. @ VCU,13.35,38.0,24.65,24.65,NCAA.com scoreboard via ncaa-api.henrygd.me
+Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware,margin,6652804,12/04/2026,8:00 PM ET,Bradley @ North Texas,5.76,27.0,21.24,21.24,NCAA.com scoreboard via ncaa-api.henrygd.me
 Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware,margin,6655332,12/03/2026,8:00 PM ET,Montana @ Northern Ariz.,2.61,-18.0,-20.61,20.61,NCAA.com scoreboard via ncaa-api.henrygd.me
+Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware,margin,6650825,12/04/2026,7:00 PM ET,Wagner @ High Point,13.74,33.0,19.26,19.26,NCAA.com scoreboard via ncaa-api.henrygd.me
 Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware,margin,6650162,12/03/2026,8:30 PM ET,Idaho St. @ Southern Utah,3.21,-16.0,-19.21,19.21,NCAA.com scoreboard via ncaa-api.henrygd.me
-Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware,margin,6651782,12/03/2026,8:00 PM ET,Wright St. @ Milwaukee,-1.79,-19.0,-17.21,17.21,NCAA.com scoreboard via ncaa-api.henrygd.me
-Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware,margin,6654638,12/03/2026,8:00 PM ET,Washington St. @ Southern Ill.,0.06,15.0,14.94,14.94,NCAA.com scoreboard via ncaa-api.henrygd.me
 Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware,total,6655275,12/03/2026,8:00 PM ET,UC Davis @ North Dakota St.,144.93,193.0,48.07,48.07,NCAA.com scoreboard via ncaa-api.henrygd.me
-Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware,total,6655976,12/04/2026,5:00 PM ET,Grambling @ Tennessee St.,149.36,120.0,-29.36,29.36,NCAA.com scoreboard via ncaa-api.henrygd.me
+Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware,total,6654924,12/04/2026,10:00 PM ET,Hawaii @ LMU (CA),147.74,117.0,-30.74,30.74,NCAA.com scoreboard via ncaa-api.henrygd.me
+Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware,total,6654874,12/04/2026,7:00 PM ET,Sacred Heart @ Marist,146.89,117.0,-29.89,29.89,NCAA.com scoreboard via ncaa-api.henrygd.me
+Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware,total,6655976,12/04/2026,6:00 PM ET,Grambling @ Tennessee St.,149.36,120.0,-29.36,29.36,NCAA.com scoreboard via ncaa-api.henrygd.me
 Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware,total,6651754,12/03/2026,10:00 PM ET,Cal Poly @ CSUN,158.92,188.0,29.08,29.08,NCAA.com scoreboard via ncaa-api.henrygd.me
-Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware,total,6653995,12/03/2026,7:00 PM ET,Binghamton @ Le Moyne,146.63,119.0,-27.63,27.63,NCAA.com scoreboard via ncaa-api.henrygd.me
-Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware,total,6649129,12/03/2026,10:00 PM ET,Sacramento St. @ Cal St. Fullerton,155.85,178.0,22.15,22.15,NCAA.com scoreboard via ncaa-api.henrygd.me
-v2_interaction_fallback_v1,margin,6652937,12/04/2026,6:00 PM ET,Columbia @ New Haven,-2.08,-15.0,-12.92,12.92,NCAA.com scoreboard via ncaa-api.henrygd.me
-v2_interaction_fallback_v1,margin,6652594,12/04/2026,6:00 PM ET,Brown @ Bryant,1.88,-3.0,-4.88,4.88,NCAA.com scoreboard via ncaa-api.henrygd.me
-v2_interaction_fallback_v1,margin,6655976,12/04/2026,5:00 PM ET,Grambling @ Tennessee St.,5.38,8.0,2.62,2.62,NCAA.com scoreboard via ncaa-api.henrygd.me
-v2_interaction_fallback_v1,total,6655976,12/04/2026,5:00 PM ET,Grambling @ Tennessee St.,149.43,120.0,-29.43,29.43,NCAA.com scoreboard via ncaa-api.henrygd.me
-v2_interaction_fallback_v1,total,6652594,12/04/2026,6:00 PM ET,Brown @ Bryant,139.03,131.0,-8.03,8.03,NCAA.com scoreboard via ncaa-api.henrygd.me
-v2_interaction_fallback_v1,total,6652937,12/04/2026,6:00 PM ET,Columbia @ New Haven,136.91,143.0,6.09,6.09,NCAA.com scoreboard via ncaa-api.henrygd.me
-v2_four_factor_matchup_prior_v1_espn,margin,6652937,12/04/2026,6:00 PM ET,Columbia @ New Haven,-4.42,-15.0,-10.58,10.58,NCAA.com scoreboard via ncaa-api.henrygd.me
-v2_four_factor_matchup_prior_v1_espn,margin,6652594,12/04/2026,6:00 PM ET,Brown @ Bryant,2.49,-3.0,-5.49,5.49,NCAA.com scoreboard via ncaa-api.henrygd.me
-v2_four_factor_matchup_prior_v1_espn,margin,6655976,12/04/2026,5:00 PM ET,Grambling @ Tennessee St.,3.19,8.0,4.81,4.81,NCAA.com scoreboard via ncaa-api.henrygd.me
-v2_four_factor_matchup_prior_v1_espn,total,6655976,12/04/2026,5:00 PM ET,Grambling @ Tennessee St.,154.77,120.0,-34.77,34.77,NCAA.com scoreboard via ncaa-api.henrygd.me
-v2_four_factor_matchup_prior_v1_espn,total,6652594,12/04/2026,6:00 PM ET,Brown @ Bryant,142.8,131.0,-11.8,11.8,NCAA.com scoreboard via ncaa-api.henrygd.me
-v2_four_factor_matchup_prior_v1_espn,total,6652937,12/04/2026,6:00 PM ET,Columbia @ New Haven,135.28,143.0,7.72,7.72,NCAA.com scoreboard via ncaa-api.henrygd.me
+v2_interaction_fallback_v1,margin,6652804,12/04/2026,8:00 PM ET,Bradley @ North Texas,5.77,27.0,21.23,21.23,NCAA.com scoreboard via ncaa-api.henrygd.me
+v2_interaction_fallback_v1,margin,6650825,12/04/2026,7:00 PM ET,Wagner @ High Point,13.76,33.0,19.24,19.24,NCAA.com scoreboard via ncaa-api.henrygd.me
+v2_interaction_fallback_v1,margin,6654944,12/04/2026,7:00 PM ET,Harvard @ Duke,13.57,32.0,18.43,18.43,NCAA.com scoreboard via ncaa-api.henrygd.me
+v2_interaction_fallback_v1,margin,6651362,12/04/2026,7:00 PM ET,UConn @ Illinois,5.02,22.0,16.98,16.98,NCAA.com scoreboard via ncaa-api.henrygd.me
+v2_interaction_fallback_v1,margin,6650507,12/04/2026,7:00 PM ET,Rider @ Canisius,4.44,-11.0,-15.44,15.44,NCAA.com scoreboard via ncaa-api.henrygd.me
+v2_interaction_fallback_v1,total,6654924,12/04/2026,10:00 PM ET,Hawaii @ LMU (CA),147.61,117.0,-30.61,30.61,NCAA.com scoreboard via ncaa-api.henrygd.me
+v2_interaction_fallback_v1,total,6654874,12/04/2026,7:00 PM ET,Sacred Heart @ Marist,146.97,117.0,-29.97,29.97,NCAA.com scoreboard via ncaa-api.henrygd.me
+v2_interaction_fallback_v1,total,6655976,12/04/2026,6:00 PM ET,Grambling @ Tennessee St.,149.43,120.0,-29.43,29.43,NCAA.com scoreboard via ncaa-api.henrygd.me
+v2_interaction_fallback_v1,total,6654793,12/04/2026,7:00 PM ET,Quinnipiac @ Iona,140.02,168.0,27.98,27.98,NCAA.com scoreboard via ncaa-api.henrygd.me
+v2_interaction_fallback_v1,total,6654944,12/04/2026,7:00 PM ET,Harvard @ Duke,143.93,124.0,-19.93,19.93,NCAA.com scoreboard via ncaa-api.henrygd.me
+v2_four_factor_matchup_prior_v1_espn,margin,6652804,12/04/2026,8:00 PM ET,Bradley @ North Texas,7.25,27.0,19.75,19.75,NCAA.com scoreboard via ncaa-api.henrygd.me
+v2_four_factor_matchup_prior_v1_espn,margin,6651362,12/04/2026,7:00 PM ET,UConn @ Illinois,3.28,22.0,18.72,18.72,NCAA.com scoreboard via ncaa-api.henrygd.me
+v2_four_factor_matchup_prior_v1_espn,margin,6650507,12/04/2026,7:00 PM ET,Rider @ Canisius,6.48,-11.0,-17.48,17.48,NCAA.com scoreboard via ncaa-api.henrygd.me
+v2_four_factor_matchup_prior_v1_espn,margin,6650825,12/04/2026,7:00 PM ET,Wagner @ High Point,18.42,33.0,14.58,14.58,NCAA.com scoreboard via ncaa-api.henrygd.me
+v2_four_factor_matchup_prior_v1_espn,margin,6654944,12/04/2026,7:00 PM ET,Harvard @ Duke,18.03,32.0,13.97,13.97,NCAA.com scoreboard via ncaa-api.henrygd.me
+v2_four_factor_matchup_prior_v1_espn,total,6654924,12/04/2026,10:00 PM ET,Hawaii @ LMU (CA),151.81,117.0,-34.81,34.81,NCAA.com scoreboard via ncaa-api.henrygd.me
+v2_four_factor_matchup_prior_v1_espn,total,6655976,12/04/2026,6:00 PM ET,Grambling @ Tennessee St.,154.77,120.0,-34.77,34.77,NCAA.com scoreboard via ncaa-api.henrygd.me
+v2_four_factor_matchup_prior_v1_espn,total,6654874,12/04/2026,7:00 PM ET,Sacred Heart @ Marist,150.44,117.0,-33.44,33.44,NCAA.com scoreboard via ncaa-api.henrygd.me
+v2_four_factor_matchup_prior_v1_espn,total,6654793,12/04/2026,7:00 PM ET,Quinnipiac @ Iona,142.04,168.0,25.96,25.96,NCAA.com scoreboard via ncaa-api.henrygd.me
+v2_four_factor_matchup_prior_v1_espn,total,6650507,12/04/2026,7:00 PM ET,Rider @ Canisius,150.34,129.0,-21.34,21.34,NCAA.com scoreboard via ncaa-api.henrygd.me

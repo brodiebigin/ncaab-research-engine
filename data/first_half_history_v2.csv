@@ -61,3 +61,20 @@ event_id,date,home_team_id,away_team_id,home_team,away_team,home_first_half_scor
 401911708,2026-12-04T23:00Z,2634,2755,Tennessee St,Grambling,26,27,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-05T01:14:36.656076+00:00
 401924706,2026-12-04T23:00Z,2441,171,New Haven,Columbia,34,24,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-05T01:14:36.656076+00:00
 401911314,2026-12-04T23:00Z,2803,225,Bryant,Brown,31,41,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-05T01:14:36.656076+00:00
+401913532,2026-12-05T00:00Z,356,41,Illinois,UConn,49,35,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-05T12:44:31.249335+00:00
+401909569,2026-12-05T00:00Z,150,108,Duke,Harvard,35,28,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-05T12:44:31.249335+00:00
+401920925,2026-12-04T23:30Z,315,116,Niagara,Mount St Marys,37,23,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-05T12:44:31.249335+00:00
+401924812,2026-12-05T00:00Z,2561,2771,Siena,Merrimack,38,31,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-05T12:44:31.249335+00:00
+401924797,2026-12-05T00:00Z,2368,2529,Marist,Sacred Heart,23,31,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-05T12:44:31.249335+00:00
+401924765,2026-12-05T00:00Z,2217,2363,Fairfield,Manhattan,37,31,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-05T12:44:31.249335+00:00
+401921193,2026-12-05T00:00Z,314,2514,Iona,Quinnipiac,35,31,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-05T12:44:31.249335+00:00
+401920416,2026-12-05T00:00Z,2272,2681,High Point,Wagner,37,20,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-05T12:44:31.249335+00:00
+401920281,2026-12-05T00:00Z,2099,2520,Canisius,Rider,26,35,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-05T12:44:31.249335+00:00
+401919763,2026-12-05T00:00Z,161,322,FDU,Lafayette,41,39,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-05T12:44:31.249335+00:00
+401909801,2026-12-05T00:00Z,2550,2306,Seton Hall,Kansas St,34,35,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-05T12:44:31.249335+00:00
+401927393,2026-12-05T01:00Z,2350,2042,Loyola Chicago,Augustana (IL),40,27,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-05T12:44:31.249335+00:00
+401927390,2026-12-05T01:00Z,2460,2685,Northern Iowa,Wartburg,47,28,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-05T12:44:31.249335+00:00
+401925832,2026-12-05T01:00Z,249,71,North Texas,Bradley,34,25,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-05T12:44:31.249335+00:00
+401921099,2026-12-05T01:00Z,242,2534,Rice,Sam Houston,40,36,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-05T12:44:31.249335+00:00
+401925899,2026-12-05T01:30Z,2450,50,Norfolk St,Florida A&M,37,25,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-05T12:44:31.249335+00:00
+401917557,2026-12-05T03:00Z,2351,62,LMU,Hawai'i,26,35,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-05T12:44:31.249335+00:00
