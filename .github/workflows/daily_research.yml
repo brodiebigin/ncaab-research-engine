@@ -3,7 +3,7 @@ name: Daily NCAAB Research
 # Free-tier schedule, ratings, odds and aggregate-splits research pipeline.
 # Research-first decisions: model screens prioritize candidates but never replace independent analyst review.
 # Daily output is saved as both a repository report and a downloadable Actions artifact.
-# Code pushes run tests only unless explicitly tagged [daily-run]; scheduled/manual main runs collect data to protect free-tier API quotas.
+# Code pushes run tests only unless explicitly tagged [daily-run]; manual dispatch is test-only unless run_daily is checked.
 
 on:
   push:
