@@ -16,7 +16,7 @@ Not automatic hard gates: uncalibrated V1/V2 probability; weak or negative raw m
 A stale/missing price means NO EXECUTABLE PRICE / REPRICE REQUIRED. It does not mean NO MATCHUP THESIS. Never claim a stale quote is current, and never publish a bet without verifying the offered line and price.
 
 ## Market universe
-For each promising matchup, compare offered full-game spread, moneyline, full-game total, first-half spread/total, and alternate spreads/totals. Consider win probability and payout/price tradeoff. An alternate line can be the best wager even when the standard line is not. Do not invent unavailable alternate prices; retrieve them or mark unavailable.
+For each promising matchup, compare offered full-game spread, moneyline, full-game total, first-half spread/total, and alternate spreads/totals. Consider win probability and payout/price tradeoff. An alternate line can be the best wager even when the standard line is not. Do not invent unavailable alternate prices; retrieve them or mark unavailable. The optional The Odds API event-odds route retrieves alternate spreads/totals for a bounded shortlist; it is disabled by default to protect API quota. Exact event/book/line/price/provider timestamp are preserved, and each alternate is graded independently under the same V1/V2 screens.
 
 ## Model and research separation
 - V1 remains benchmark; V2 remains experimental until paired chronological testing supports promotion.
