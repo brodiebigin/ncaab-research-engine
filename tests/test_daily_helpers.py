@@ -398,3 +398,30 @@ class AlternateCandidateRankingTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class AnalystReviewQueueTests(unittest.TestCase):
+    def test_creates_one_explicitly_unreviewed_row_per_game(self):
+        from app.analyst_review import build_analyst_review_queue
+        rows = [
+            {"game_id": "g1", "date": "2026-12-05", "home_team": "A",
+             "away_team": "B", "tip_time": "7:00 PM", "venue": "Arena"},
+            {"game_id": "g1", "date": "2026-12-05", "home_team": "A",
+             "away_team": "B"},
+            {"game_id": "g2", "date": "2026-12-05", "home_team": "C",
+             "away_team": "D"},
+        ]
+        queue = build_analyst_review_queue(rows)
+        self.assertEqual(len(queue), 2)
+        self.assertEqual(queue[0]["review_status"], "NOT_REVIEWED")
+        self.assertEqual(queue[0]["venue"], "Arena")
+        self.assertEqual(queue[0]["offensive_matchup_thesis"], "")
+        self.assertEqual(queue[1]["game_id"], "g2")
+
+    def test_missing_game_id_deduplicates_by_date_and_matchup(self):
+        from app.analyst_review import build_analyst_review_queue
+        rows = [
+            {"date": "2026-12-05", "home_team": "Home", "away_team": "Away"},
+            {"date": "2026-12-05", "home_team": "HOME", "away_team": "AWAY"},
+        ]
+        self.assertEqual(len(build_analyst_review_queue(rows)), 1)
