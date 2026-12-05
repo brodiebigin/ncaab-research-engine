@@ -1843,7 +1843,7 @@ def main():
         "feed": "Integrated decision engine",
         "status": "RESEARCH_ONLY_GATED",
         "rows": len(decision_ledger),
-        "detail": "Ranks V1 research workload, surfaces market disagreement and evidence blockers; never authorizes official bets while calibration and source-backed review gates remain unmet. V1/V2 projections are unchanged.",
+        "detail": "Ranks market research workload and surfaces disagreement/evidence blockers. Model-only signals do not authorize wagers or veto independent human handicaps; exact price and material availability still require verification. V1/V2 projections are unchanged.",
     })
     pregame_projections = [p for p in projections if p.get("pregame_eligible") is True]
     for projection in pregame_projections:
