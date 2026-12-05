@@ -59,7 +59,7 @@ Motivation, rivalry, revenge, fatigue, coach quotes, locker-room narratives, and
 7. **Portfolio:** price limit, stake cap, correlation with existing positions, exposure, and whether the wager is official analysis or user-placed.
 
 ## Promotion and validation rules
-- No official recommendation while the model probability calibration is unverified.
+- Do not present uncalibrated model probabilities/raw EV as validated edge or allow an automated model-only signal to authorize a wager. Human official recommendations remain possible when game identity, pregame status, exact market mapping, executable price, material availability uncertainty, and an independently supported matchup thesis are verified. Calibration governs model claims, not whether a human handicap can exist.
 - Do not tune model weights on the same games used to report performance.
 - Use chronological walk-forward evaluation and preserve the first genuinely pregame snapshot.
 - Compare V1 and V2 on paired games; report sample count, MAE/RMSE/bias, calibration, Brier/log loss, and uncertainty intervals when enough outcomes exist.
