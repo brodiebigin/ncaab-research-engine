@@ -346,7 +346,7 @@ class DecisionEngineTests(unittest.TestCase):
             "2026-12-04T18:10:00+00:00",
         )
         self.assertEqual(len(rows), 1)
-        self.assertEqual(rows[0]["candidate_tier"], "WATCHLIST_NO_MARKET_QUOTE")
+        self.assertEqual(rows[0]["candidate_tier"], "RESEARCH_ONLY_NO_MARKET_PRICE")
         self.assertIsNone(rows[0]["raw_model_ev_per_unit"])
         self.assertFalse(rows[0]["official_bet_authorized"])
         self.assertIn("no usable current sportsbook line", rows[0]["candidate_tier_reason"].lower())
