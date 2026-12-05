@@ -71,6 +71,8 @@ jobs:
           HOOPSAPI_API_KEY: ${{ secrets.HOOPSAPI_API_KEY }}
           THE_ODDS_API_KEY: ${{ secrets.THE_ODDS_API_KEY }}
           PLAYBOOK_API_KEY: ${{ secrets.PLAYBOOK_API_KEY }}
+          THE_ODDS_API_ALTERNATES_ENABLED: ${{ vars.THE_ODDS_API_ALTERNATES_ENABLED }}
+          THE_ODDS_API_ALTERNATES_MAX_EVENTS: ${{ vars.THE_ODDS_API_ALTERNATES_MAX_EVENTS }}
         run: python -m app.daily
       - name: Publish report artifact
         if: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[daily-run]'))) }}
