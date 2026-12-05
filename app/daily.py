@@ -21,6 +21,7 @@ from collectors.availability_changes import fetch_availability_changes
 from collectors.investigative_research import build_investigative_research
 from collectors.travel_context import fetch_travel_context
 from .decision_engine import build_decision_ledger
+from .alternate_candidates import rank_alternate_candidates
 from collectors.hoopsapi import fetch_games, normalize_odds, filter_odds_rows_to_date
 from collectors.the_odds_api import fetch_odds as fetch_secondary_odds, fetch_alternate_odds
 from collectors.odds_cache import load_same_day_odds, load_odds_attempt, save_odds_attempt
@@ -1585,146 +1586,6 @@ def main():
                 ev["model_version"] = v2["v2_model"]
                 evaluations.append(ev)
 
-    # Optional alternate-line discovery. The provider requires one event-scoped request
-    # per game and charges quota for additional markets, so this is explicit opt-in.
-    alternate_rows = []
-    alternate_meta = {"status": "DISABLED", "source": "The Odds API alternates",
-                      "detail": "Set THE_ODDS_API_ALTERNATES_ENABLED=1 to enable bounded alternate-line retrieval."}
-    if os.getenv("THE_ODDS_API_ALTERNATES_ENABLED", "").strip().lower() in ("1", "true", "yes", "on"):
-        alternate_key = os.getenv("THE_ODDS_API_KEY", "")
-        if alternate_key:
-            ranked = {}
-            for item in evaluations:
-                pair_key = frozenset((_norm_team(item.get("home_team", "")),
-                                      _norm_team(item.get("away_team", ""))))
-                if not all(pair_key):
-                    continue
-                try:
-                    ev = float(item.get("expected_value_per_unit"))
-                except (TypeError, ValueError):
-                    ev = -1.0
-                try:
-                    gap = abs(float(item.get("model_market_gap_points")))
-                except (TypeError, ValueError):
-                    gap = 0.0
-                score = max(ev, 0.0) * 100.0 + gap
-                if pair_key not in ranked or score > ranked[pair_key]["score"]:
-                    ranked[pair_key] = {"score": score, "home_team": item.get("home_team"),
-                                        "away_team": item.get("away_team")}
-            # If the featured/main-market feed is empty, still allow alternate-line
-            # price discovery from the full pregame slate instead of silently skipping it.
-            for projection in projections:
-                if not projection.get("pregame_eligible"):
-                    continue
-                pair_key = frozenset((_norm_team(projection.get("home_team", "")),
-                                      _norm_team(projection.get("away_team", ""))))
-                if not all(pair_key) or pair_key in ranked:
-                    continue
-                margin_gap = abs((projection.get("v2_projected_margin_home") or 0) -
-                                 (projection.get("projected_margin_home") or 0))
-                total_gap = abs((projection.get("v2_projected_total") or 0) -
-                                (projection.get("projected_total") or 0))
-                ranked[pair_key] = {
-                    "score": float(margin_gap) + 0.5 * float(total_gap),
-                    "home_team": projection.get("home_team"),
-                    "away_team": projection.get("away_team"),
-                }
-            shortlist = sorted(ranked.values(), key=lambda item: item["score"], reverse=True)
-            try:
-                max_alt_events = max(1, min(20, int(os.getenv("THE_ODDS_API_ALTERNATES_MAX_EVENTS", "8"))))
-            except ValueError:
-                max_alt_events = 8
-            alternate_cache_path = DATA / "alternate_odds.csv"
-            cached_alternates = load_same_day_odds(alternate_cache_path, now, max_age_hours=0.75)
-            cached_alt_rows = (
-                filter_odds_rows_to_date(cached_alternates.get("rows", []), slate_date)
-                if cached_alternates else []
-            )
-            cached_pairs = {
-                frozenset((_norm_team(row.get("home_team", "")), _norm_team(row.get("away_team", ""))))
-                for row in cached_alt_rows
-            }
-            missing_alt_shortlist = [
-                item for item in shortlist
-                if frozenset((_norm_team(item.get("home_team", "")),
-                              _norm_team(item.get("away_team", "")))) not in cached_pairs
-            ]
-            new_alternate_rows, alternate_meta = fetch_alternate_odds(
-                alternate_key, slate_date, missing_alt_shortlist, max_events=max_alt_events
-            ) if missing_alt_shortlist else ([], {
-                "status": "CACHED", "source": "The Odds API alternates",
-                "candidate_matchups": len(shortlist), "events_requested": 0,
-                "quote_rows": len(cached_alt_rows),
-            })
-            alternate_rows = cached_alt_rows + new_alternate_rows
-            if new_alternate_rows:
-                cache_frame = pd.DataFrame(alternate_rows)
-                cache_frame["_capture_sort"] = pd.to_datetime(
-                    cache_frame.get("captured_at"), utc=True, errors="coerce"
-                )
-                cache_keys = ["game_id", "book", "period", "market", "side", "line"]
-                cache_frame = cache_frame.sort_values("_capture_sort").drop_duplicates(
-                    [key for key in cache_keys if key in cache_frame.columns], keep="last"
-                ).drop(columns=["_capture_sort"])
-                cache_frame.to_csv(alternate_cache_path, index=False)
-                alternate_rows = cache_frame.to_dict("records")
-            alternate_meta["cached_quote_rows"] = len(cached_alt_rows)
-            alternate_meta["new_quote_rows"] = len(new_alternate_rows)
-            if alternate_rows:
-                alt_rows = add_odds_observation_timestamps(alternate_rows, now.isoformat())
-                _, alt_pair_ids, _ = build_odds_matchup_summary(alt_rows)
-                alt_rows = canonicalize_odds_rows_to_schedule(alt_rows, schedule_rows, alt_pair_ids)
-                odds_rows.extend(alt_rows)
-                # Rebuild quality after alternates are appended so each exact alternate
-                # book/market/side/line can be corroborated in the decision ledger.
-                market_quality_rows = build_market_quality(odds_rows, now=now)
-                save_csv(REPORTS / "market_quality.csv", market_quality_rows)
-                market_quality_status = market_quality_feed_status(market_quality_rows)
-                for feed in status:
-                    if feed.get("feed") == "Cross-book market quality diagnostics":
-                        feed["status"] = market_quality_status
-                        feed["rows"] = len(market_quality_rows)
-                        feed["detail"] += " Alternate-line quotes included in the refreshed quality snapshot."
-                if new_alternate_rows:
-                    alt_movement, _ = append_and_compare(
-                        new_alternate_rows, DATA / "odds_history.csv", now.isoformat()
-                    )
-                    if alt_movement:
-                        movement.extend(alt_movement)
-                        save_csv(DATA / "market_movement.csv", movement)
-                for projection in projections:
-                    if not projection.get("pregame_eligible"):
-                        continue
-                    projection_pair = frozenset((_norm_team(projection.get("home_team", "")),
-                                                 _norm_team(projection.get("away_team", ""))))
-                    game = next((g for g in schedule_rows if frozenset((
-                        _norm_team(g.get("home_team", "")), _norm_team(g.get("away_team", "")))) == projection_pair), None)
-                    if game is None:
-                        continue
-                    game_alt_odds = align_odds_rows_to_game(game, alt_rows)
-                    if not game_alt_odds:
-                        continue
-                    for ev in grade_market_rows(projection, game_alt_odds):
-                        ev["model_version"] = "original_baseline_v1"
-                        evaluations.append(ev)
-                    if projection.get("v2_projected_margin_home") is not None:
-                        v2_projection = {**projection,
-                            "projected_margin_home": projection["v2_projected_margin_home"],
-                            "projected_total": projection.get("v2_projected_total"),
-                            "projected_home": projection.get("v2_projected_home"),
-                            "projected_away": projection.get("v2_projected_away")}
-                        for ev in grade_market_rows(v2_projection, game_alt_odds):
-                            ev["model_version"] = projection.get("v2_model", "experimental_v2")
-                            evaluations.append(ev)
-        else:
-            alternate_meta = {"status": "MISSING_KEY", "source": "The Odds API alternates",
-                              "detail": "Alternates enabled but THE_ODDS_API_KEY is not configured."}
-    status.append({
-        "feed": "The Odds API alternate spreads/totals",
-        "status": alternate_meta.get("status", "UNKNOWN"),
-        "rows": len(alternate_rows), "detail": str(alternate_meta),
-    })
-
     # Reconcile by Eastern date and normalized unordered team pair. Provider IDs can
     # duplicate one matchup or reverse home/away; preserve all IDs and count matchups once.
     games = unique_odds_matchups
@@ -1903,6 +1764,113 @@ def main():
             "No projection or betting adjustment."
         ),
     })
+    # Optional alternate-line discovery. The provider requires one event-scoped request
+    # per game and charges quota for additional markets, so this is explicit opt-in.
+    alternate_rows = []
+    alternate_meta = {"status": "DISABLED", "source": "The Odds API alternates",
+                      "detail": "Set THE_ODDS_API_ALTERNATES_ENABLED=1 to enable bounded alternate-line retrieval."}
+    if os.getenv("THE_ODDS_API_ALTERNATES_ENABLED", "").strip().lower() in ("1", "true", "yes", "on"):
+        alternate_key = os.getenv("THE_ODDS_API_KEY", "")
+        if alternate_key:
+            ranked = rank_alternate_candidates(
+                evaluations, projections, investigative_rows, max_candidates=20
+            )
+            try:
+                max_alt_events = max(1, min(20, int(os.getenv("THE_ODDS_API_ALTERNATES_MAX_EVENTS", "8"))))
+            except ValueError:
+                max_alt_events = 8
+            alternate_cache_path = DATA / "alternate_odds.csv"
+            cached_alternates = load_same_day_odds(alternate_cache_path, now, max_age_hours=0.75)
+            cached_alt_rows = (
+                filter_odds_rows_to_date(cached_alternates.get("rows", []), slate_date)
+                if cached_alternates else []
+            )
+            cached_pairs = {
+                frozenset((_norm_team(row.get("home_team", "")), _norm_team(row.get("away_team", ""))))
+                for row in cached_alt_rows
+            }
+            missing_alt_shortlist = [
+                item for item in shortlist
+                if frozenset((_norm_team(item.get("home_team", "")),
+                              _norm_team(item.get("away_team", "")))) not in cached_pairs
+            ]
+            new_alternate_rows, alternate_meta = fetch_alternate_odds(
+                alternate_key, slate_date, missing_alt_shortlist, max_events=max_alt_events
+            ) if missing_alt_shortlist else ([], {
+                "status": "CACHED", "source": "The Odds API alternates",
+                "candidate_matchups": len(shortlist), "events_requested": 0,
+                "quote_rows": len(cached_alt_rows),
+            })
+            alternate_rows = cached_alt_rows + new_alternate_rows
+            if new_alternate_rows:
+                cache_frame = pd.DataFrame(alternate_rows)
+                cache_frame["_capture_sort"] = pd.to_datetime(
+                    cache_frame.get("captured_at"), utc=True, errors="coerce"
+                )
+                cache_keys = ["game_id", "book", "period", "market", "side", "line"]
+                cache_frame = cache_frame.sort_values("_capture_sort").drop_duplicates(
+                    [key for key in cache_keys if key in cache_frame.columns], keep="last"
+                ).drop(columns=["_capture_sort"])
+                cache_frame.to_csv(alternate_cache_path, index=False)
+                alternate_rows = cache_frame.to_dict("records")
+            alternate_meta["cached_quote_rows"] = len(cached_alt_rows)
+            alternate_meta["new_quote_rows"] = len(new_alternate_rows)
+            if alternate_rows:
+                alt_rows = add_odds_observation_timestamps(alternate_rows, now.isoformat())
+                _, alt_pair_ids, _ = build_odds_matchup_summary(alt_rows)
+                alt_rows = canonicalize_odds_rows_to_schedule(alt_rows, schedule_rows, alt_pair_ids)
+                odds_rows.extend(alt_rows)
+                # Rebuild quality after alternates are appended so each exact alternate
+                # book/market/side/line can be corroborated in the decision ledger.
+                market_quality_rows = build_market_quality(odds_rows, now=now)
+                save_csv(REPORTS / "market_quality.csv", market_quality_rows)
+                market_quality_status = market_quality_feed_status(market_quality_rows)
+                for feed in status:
+                    if feed.get("feed") == "Cross-book market quality diagnostics":
+                        feed["status"] = market_quality_status
+                        feed["rows"] = len(market_quality_rows)
+                        feed["detail"] += " Alternate-line quotes included in the refreshed quality snapshot."
+                if new_alternate_rows:
+                    alt_movement, _ = append_and_compare(
+                        new_alternate_rows, DATA / "odds_history.csv", now.isoformat()
+                    )
+                    if alt_movement:
+                        movement.extend(alt_movement)
+                        save_csv(DATA / "market_movement.csv", movement)
+                for projection in projections:
+                    if not projection.get("pregame_eligible"):
+                        continue
+                    projection_pair = frozenset((_norm_team(projection.get("home_team", "")),
+                                                 _norm_team(projection.get("away_team", ""))))
+                    game = next((g for g in schedule_rows if frozenset((
+                        _norm_team(g.get("home_team", "")), _norm_team(g.get("away_team", "")))) == projection_pair), None)
+                    if game is None:
+                        continue
+                    game_alt_odds = align_odds_rows_to_game(game, alt_rows)
+                    if not game_alt_odds:
+                        continue
+                    for ev in grade_market_rows(projection, game_alt_odds):
+                        ev["model_version"] = "original_baseline_v1"
+                        evaluations.append(ev)
+                    if projection.get("v2_projected_margin_home") is not None:
+                        v2_projection = {**projection,
+                            "projected_margin_home": projection["v2_projected_margin_home"],
+                            "projected_total": projection.get("v2_projected_total"),
+                            "projected_home": projection.get("v2_projected_home"),
+                            "projected_away": projection.get("v2_projected_away")}
+                        for ev in grade_market_rows(v2_projection, game_alt_odds):
+                            ev["model_version"] = projection.get("v2_model", "experimental_v2")
+                            evaluations.append(ev)
+        else:
+            alternate_meta = {"status": "MISSING_KEY", "source": "The Odds API alternates",
+                              "detail": "Alternates enabled but THE_ODDS_API_KEY is not configured."}
+    status.append({
+        "feed": "The Odds API alternate spreads/totals",
+        "status": alternate_meta.get("status", "UNKNOWN"),
+        "rows": len(alternate_rows), "detail": str(alternate_meta),
+    })
+
+
     decision_ledger = build_decision_ledger(
         evaluations, investigative_rows, projections, now.isoformat(), market_quality_rows
     )
