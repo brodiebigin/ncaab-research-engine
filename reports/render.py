@@ -16,7 +16,7 @@ def _number(value, default=0.0):
         return default
 
 
-def render_report(path: Path, games, odds, projections, evaluations, splits, divergence, movement, status, performance, availability=None, backtest_summary=None, legacy_summary=None, investigative_research=None, decision_ledger=None, market_quality=None, backtest_diagnostics=None, user_tickets=None, backtest_outliers=None, market_probability_summary=None, ratings_history_summary=None):
+def render_report(path: Path, games, odds, projections, evaluations, splits, divergence, movement, status, performance, availability=None, backtest_summary=None, legacy_summary=None, investigative_research=None, decision_ledger=None, market_quality=None, backtest_diagnostics=None, user_tickets=None, backtest_outliers=None, market_probability_summary=None, ratings_history_summary=None, alternate_paired_market_comparison=None):
     now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     pregame_count = sum(1 for p in projections if str(p.get("pregame_eligible", True)).lower() in ("true", "1", "yes"))
     started_count = len(projections) - pregame_count
@@ -134,6 +134,9 @@ def render_report(path: Path, games, odds, projections, evaluations, splits, div
         "## Market probability score diagnostics — featured markets",
         _table([row for row in (market_probability_summary or []) if row.get("market_variant", "main") == "main"][:60]),
         "Scores use the latest provider-captured pre-tip quote per book, collapsed to one median observation per game/model/featured market. Pushes are excluded. Lower Brier score and log loss are better; fewer than 100 observations per market is insufficient for interpretation. These diagnostics do not calibrate probabilities or authorize official bets.", "",
+        "## Alternate-market V1 vs V2 paired comparison",
+        _table((alternate_paired_market_comparison or [])[:60]),
+        "V1 and each named V2 version are compared only on identical alternate market lines and settled outcomes. Different V2 model versions remain separate; samples below 100 paired games are descriptive only.", "",
         "## Alternate-market probability diagnostics — separate sample",
         _table([row for row in (market_probability_summary or []) if row.get("market_variant") == "alternate"][:60]),
         "Alternate spreads/totals are scored separately from featured lines so they cannot inflate or distort the main-market calibration sample. Full detail: reports/generated/alternate_market_probability_results.csv. Alternate-line samples remain diagnostic and do not authorize wagers.", "",
