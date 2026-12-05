@@ -139,5 +139,49 @@ class TheOddsApiNormalizerTests(unittest.TestCase):
         self.assertEqual(normalize_events(events), [])
 
 
+    def test_normalizes_alternate_spreads_and_totals_as_distinct_lines(self):
+        events = [{"id": "event-alt", "commence_time": "2026-12-04T23:00:00Z",
+                   "home_team": "Home University", "away_team": "Away College",
+                   "bookmakers": [{"title": "DraftKings", "markets": [
+                       {"key": "alternate_spreads", "last_update": "2026-12-04T20:00:00Z",
+                        "outcomes": [{"name": "Home University", "price": -150, "point": -1.5},
+                                     {"name": "Away College", "price": 125, "point": 1.5},
+                                     {"name": "Home University", "price": 110, "point": -4.5},
+                                     {"name": "Away College", "price": -130, "point": 4.5}]},
+                       {"key": "alternate_totals", "last_update": "2026-12-04T20:01:00Z",
+                        "outcomes": [{"name": "Over", "price": -120, "point": 141.5},
+                                     {"name": "Under", "price": 100, "point": 141.5}]}]}]}]
+        rows = normalize_events(events)
+        self.assertEqual(len(rows), 6)
+        self.assertTrue(all(row["is_alternate_line"] for row in rows))
+        self.assertEqual({row["market"] for row in rows}, {"spread", "total"})
+        graded = grade_market_rows({"projected_margin_home": 3.0, "projected_total": 145.0,
+                                    "projected_home": 74.0, "projected_away": 71.0}, rows)
+        self.assertEqual(len(graded), 6)
+
+    @patch("collectors.the_odds_api.get_json")
+    def test_fetch_alternates_only_requests_candidate_events(self, mock_get):
+        mock_get.side_effect = [
+            [{"id": "candidate-event", "commence_time": "2026-12-05T01:00:00Z",
+              "home_team": "Home University", "away_team": "Away College"},
+             {"id": "other-event", "commence_time": "2026-12-05T02:00:00Z",
+              "home_team": "Other Home", "away_team": "Other Away"}],
+            {"id": "candidate-event", "commence_time": "2026-12-05T01:00:00Z",
+             "home_team": "Home University", "away_team": "Away College",
+             "bookmakers": [{"title": "Book", "markets": [{
+                 "key": "alternate_totals", "last_update": "2026-12-04T22:00:00Z",
+                 "outcomes": [{"name": "Over", "price": -110, "point": 140.5},
+                              {"name": "Under", "price": -110, "point": 140.5}]}]}]},
+        ]
+        from collectors.the_odds_api import fetch_alternate_odds
+        rows, meta = fetch_alternate_odds("test-key", date(2026, 12, 4),
+            [{"home_team": "Home University", "away_team": "Away College"}],
+            max_events=4, timezone_name="America/Chicago")
+        self.assertEqual(len(rows), 2)
+        self.assertEqual(meta["events_requested"], 1)
+        self.assertEqual(meta["status"], "OK")
+        self.assertEqual(mock_get.call_count, 2)
+        self.assertTrue(all(row["is_alternate_line"] for row in rows))
+
 if __name__ == "__main__":
     unittest.main()
