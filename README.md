@@ -70,7 +70,7 @@ Never paste API keys into source files, commit history or chat. Add them at:
 https://github.com/brodiebigin/ncaab-research-engine/settings/secrets/actions
 
 ## Optional alternate-line collection
-Set `THE_ODDS_API_ALTERNATES_ENABLED=1` as a repository Actions variable (not a secret) to enable bounded event-level alternate spread/total discovery. Set `THE_ODDS_API_ALTERNATES_MAX_EVENTS` to a value from 1 to 20 if a smaller/larger shortlist is appropriate. The default is disabled to avoid unexpected API quota usage. The daily report shows the number of alternate quote rows and preserves each exact book/line/price/timestamp.
+Enable alternate-line discovery either by setting `THE_ODDS_API_ALTERNATES_ENABLED=1` as a repository Actions variable (not a secret) for scheduled runs, or by selecting `run_alternates=true` when manually dispatching the workflow. Manual dispatch also requires `run_daily=true`. Set `THE_ODDS_API_ALTERNATES_MAX_EVENTS` to a value from 1 to 20; default is 8. The default is disabled to avoid unexpected API quota usage. The daily report shows the number of alternate quote rows and preserves each exact book/line/price/timestamp.
 
 ## Automated schedule
 The GitHub Actions workflow runs at 12:00 UTC and hourly from 16:00 through 23:00 UTC, plus 00:00 UTC. The odds cache avoids unnecessary repeat requests between runs. The optional secondary odds provider is queried only when the primary has no usable slate quotes and no fresh secondary cache is available. Workflow runs and artifacts are available in the repository's Actions tab.
