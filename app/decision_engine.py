@@ -62,9 +62,10 @@ def _market_quality_key(row):
 def build_decision_ledger(evaluations, research_rows, projections, as_of_utc=None, market_quality_rows=None):
     """Create one auditable decision row per V1 market evaluation.
 
-    EV is a model-screening statistic only. The ledger explicitly prevents it
-    from becoming an official recommendation absent calibration and completed
-    research. No subjective factor is converted to points or probability.
+    EV is a model-screening statistic only. This ledger cannot authorize an
+    automated model wager; it separates hard execution gates from research
+    warnings so an independent human handicap remains possible. No subjective
+    factor is converted to points or probability.
     """
     as_of = _parse_time(as_of_utc) or datetime.now(timezone.utc)
     market_quality_provided = market_quality_rows is not None
@@ -186,16 +187,19 @@ def build_decision_ledger(evaluations, research_rows, projections, as_of_utc=Non
             candidate_reason = "Positive but below the 3% raw-EV research-priority threshold."
 
         soft_gap_markers = (
-            "Player availability", "No matched alert", "not proof of full player availability",
-            "Venue and local tip-time", "Travel route/time-zone", "Investigative dossier",
+            "V1 probability calibration", "Player availability", "No matched alert",
+            "not proof of full player availability", "Venue and local tip-time",
+            "Travel route/time-zone", "Investigative dossier",
             "No game-specific investigative dossier", "Source-backed tactical/coaching review",
             "Four Factors profile unavailable", "exact player-season profile match",
             "stale cache; refresh before relying on role context",
             "Fewer than two fresh books", "Wide price dispersion",
             "outlier versus the fresh cross-book sample",
             "Cross-book quote-quality evidence did not match",
+            "Large model/market disagreement",
         )
         research_gaps = [item for item in blockers if any(marker.lower() in item.lower() for marker in soft_gap_markers)]
+        hard_blockers = [item for item in blockers if item not in research_gaps]
 
         output.append({
             "game_id": game_id,
@@ -238,8 +242,11 @@ def build_decision_ledger(evaluations, research_rows, projections, as_of_utc=Non
             "independent_research_status": "OPEN_FOR_ANALYST_REVIEW",
             "model_screen_result": "POSITIVE_RAW_EV" if ev is not None and ev > 0 else "NO_POSITIVE_RAW_EV",
             "market_actionability": "FRESHNESS_AND_EXACT_PRICE_CHECK_REQUIRED" if age_minutes is None or age_minutes < -5 or age_minutes > 45 else "PRICE_FRESHNESS_PASSED_RECHECK_BOOK_AND_LINE",
-            "blocker_count": len(blockers),
-            "decision_blockers": " | ".join(blockers),
+            "blocker_count": len(hard_blockers),
+            "decision_blockers": " | ".join(hard_blockers),
+            "hard_gate_status": "BLOCKED_HARD_GATE" if hard_blockers else "READY_FOR_HUMAN_ANALYST_DECISION",
+            "human_analyst_review_required": True,
+            "human_analyst_decision_allowed_after_hard_gates": not bool(hard_blockers),
             "research_status": dossier.get("qualitative_research_status", "NO_DOSSIER"),
             "four_factors_status": dossier.get("four_factors_interpretation", "UNKNOWN_NO_DOSSIER"),
             "availability_alert_player_profile_matches": dossier.get("availability_alert_player_profile_matches", 0),
@@ -295,6 +302,9 @@ def build_decision_ledger(evaluations, research_rows, projections, as_of_utc=Non
             "independent_research_status": "OPEN_FOR_ANALYST_REVIEW",
             "model_screen_result": "NOT_EVALUABLE_NO_MARKET",
             "market_actionability": "NO_EXECUTABLE_PRICE_OBSERVED",
+            "hard_gate_status": "BLOCKED_NO_EXECUTABLE_PRICE",
+            "human_analyst_review_required": True,
+            "human_analyst_decision_allowed_after_hard_gates": False,
             "blocker_count": 1,
             "decision_blockers": "No current provider-captured sportsbook quote; obtain a fresh executable price before evaluating EV.",
             "research_status": "NOT_REVIEWED",
