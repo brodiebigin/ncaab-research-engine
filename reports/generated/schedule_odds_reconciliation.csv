@@ -1,7 +1,7 @@
 schedule_game_id,home_team,away_team,odds_game_found,odds_game_id,odds_game_ids,provider_event_id_count,status
-6650458,Florida,Vermont,True,1641579906,1641579906,1,MATCHED
-6652132,Ohio St.,Maryland,True,1641577216,1641577216,1,MATCHED
-6653958,South Carolina,UT Martin,True,1641577219,1641577219,1,MATCHED
+6650458,Florida,Vermont,False,,,0,NO_ODDS_GAME_MATCH
+6652132,Ohio St.,Maryland,False,,,0,NO_ODDS_GAME_MATCH
+6653958,South Carolina,UT Martin,False,,,0,NO_ODDS_GAME_MATCH
 6650509,Canisius,Mount St. Mary's,True,1641579907,1641579907,1,MATCHED
 6651229,Northeastern,Princeton,True,1641797897,1641797897,1,MATCHED
 6651540,Massachusetts,Wake Forest,True,1641579909,1641579909,1,MATCHED

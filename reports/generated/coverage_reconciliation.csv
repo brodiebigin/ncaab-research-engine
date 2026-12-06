@@ -1,7 +1,7 @@
 game_id,date,tip_time,home_team,away_team,projection_status,home_rating_found,away_rating_found,missing_team_names,reason,opponent_classification,classification_sources
-6650458,12/06/2026,12:00 PM ET,Florida,Vermont,PROJECTED,True,True,,Both teams matched the ratings lookup,,
-6652132,12/06/2026,12:00 PM ET,Ohio St.,Maryland,PROJECTED,True,True,,Both teams matched the ratings lookup,,
-6653958,12/06/2026,12:00 PM ET,South Carolina,UT Martin,PROJECTED,True,True,,Both teams matched the ratings lookup,,
+6650458,12/06/2026,12:00 PM ET,Florida,Vermont,PROJECTION_ONLY_STARTED_GAME,True,True,,Game is live/final or scheduled tip has passed; excluded from pregame EV and backtest history,,
+6652132,12/06/2026,12:00 PM ET,Ohio St.,Maryland,PROJECTION_ONLY_STARTED_GAME,True,True,,Game is live/final or scheduled tip has passed; excluded from pregame EV and backtest history,,
+6653958,12/06/2026,12:00 PM ET,South Carolina,UT Martin,PROJECTION_ONLY_STARTED_GAME,True,True,,Game is live/final or scheduled tip has passed; excluded from pregame EV and backtest history,,
 6650509,12/06/2026,1:00 PM ET,Canisius,Mount St. Mary's,PROJECTED,True,True,,Both teams matched the ratings lookup,,
 6651229,12/06/2026,1:00 PM ET,Northeastern,Princeton,PROJECTED,True,True,,Both teams matched the ratings lookup,,
 6651540,12/06/2026,1:00 PM ET,Massachusetts,Wake Forest,PROJECTED,True,True,,Both teams matched the ratings lookup,,

@@ -1969,9 +1969,9 @@ espn:401920861,2026-12-05,7:00 PM ET,Marshall,Bethune,Cam Henderson Center,False
 espn:401917970,2026-12-05,7:00 PM ET,Abilene Chrstn,S Dakota St,Moody Coliseum (Abilene),False,STATUS_FINAL,58,75,ESPN public scoreboard; absent from NCAA daily feed,,0.0,ESPN historical scoreboard,4531,Abilene,TX,ESPN historical scoreboard
 espn:401920985,2026-12-05,8:00 PM ET,SF Austin,East Texas A&M,William R. Johnson Coliseum,False,STATUS_FINAL,73,66,ESPN public scoreboard; absent from NCAA daily feed,,0.0,ESPN historical scoreboard,2079,Nacogdoches,TX,ESPN historical scoreboard
 espn:401920763,2026-12-05,8:00 PM ET,Belmont,MTSU,Curb Event Center Arena,False,STATUS_FINAL,71,65,ESPN public scoreboard; absent from NCAA daily feed,,0.0,ESPN historical scoreboard,2098,Nashville,TN,ESPN historical scoreboard
-6650458,12/06/2026,12:00 PM ET,Florida,Vermont,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,,,,,,,UNAVAILABLE
-6652132,12/06/2026,12:00 PM ET,Ohio St.,Maryland,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,,,,,,,UNAVAILABLE
-6653958,12/06/2026,12:00 PM ET,South Carolina,UT Martin,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,,,,,,,UNAVAILABLE
+6650458,12/06/2026,12:00 PM ET,Florida,Vermont,,,live,41,16,NCAA.com scoreboard via ncaa-api.henrygd.me,,,,,,,UNAVAILABLE
+6652132,12/06/2026,12:00 PM ET,Ohio St.,Maryland,,,live,22,20,NCAA.com scoreboard via ncaa-api.henrygd.me,,,,,,,UNAVAILABLE
+6653958,12/06/2026,12:00 PM ET,South Carolina,UT Martin,,,live,27,25,NCAA.com scoreboard via ncaa-api.henrygd.me,,,,,,,UNAVAILABLE
 6650509,12/06/2026,1:00 PM ET,Canisius,Mount St. Mary's,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,,,,,,,UNAVAILABLE
 6651229,12/06/2026,1:00 PM ET,Northeastern,Princeton,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,,,,,,,UNAVAILABLE
 6651540,12/06/2026,1:00 PM ET,Massachusetts,Wake Forest,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,,,,,,,UNAVAILABLE

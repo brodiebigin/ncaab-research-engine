@@ -1,7 +1,7 @@
 espn_event_id,date,tip_time,home_team,away_team,home_team_espn_id,away_team_espn_id,home_score,away_score,status,neutral_site,venue,venue_id,venue_city,venue_state,venue_country,source
-401906776,2026-12-06,12:00 PM ET,Florida,Vermont,57,261,0,0,STATUS_SCHEDULED,False,Tower Hill Arena,360,Gainesville,FL,,ESPN public scoreboard
-401921881,2026-12-06,12:00 PM ET,Ohio State,Maryland,194,120,0,0,STATUS_SCHEDULED,False,Schottenstein Center,317,Columbus,OH,,ESPN public scoreboard
-401921822,2026-12-06,12:00 PM ET,South Carolina,UT Martin,2579,2630,0,0,STATUS_SCHEDULED,False,Colonial Life Arena,1962,Columbia,SC,,ESPN public scoreboard
+401906776,2026-12-06,12:00 PM ET,Florida,Vermont,57,261,41,16,STATUS_IN_PROGRESS,False,Tower Hill Arena,360,Gainesville,FL,,ESPN public scoreboard
+401921881,2026-12-06,12:00 PM ET,Ohio State,Maryland,194,120,22,20,STATUS_IN_PROGRESS,False,Schottenstein Center,317,Columbus,OH,,ESPN public scoreboard
+401921822,2026-12-06,12:00 PM ET,South Carolina,UT Martin,2579,2630,27,25,STATUS_IN_PROGRESS,False,Colonial Life Arena,1962,Columbia,SC,,ESPN public scoreboard
 401924766,2026-12-06,1:00 PM ET,Merrimack,Fairfield,2771,2217,0,0,STATUS_SCHEDULED,False,Lawler Arena,1218,North Andover,MA,,ESPN public scoreboard
 401923396,2026-12-06,1:00 PM ET,Indiana St,S Indiana,282,88,0,0,STATUS_SCHEDULED,False,Hulman Center,2170,Terre Haute,IN,,ESPN public scoreboard
 401921194,2026-12-06,1:00 PM ET,Iona,Marist,314,2368,0,0,STATUS_SCHEDULED,False,Hynes Athletics Center,2001,New Rochelle,NY,,ESPN public scoreboard

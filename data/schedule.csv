@@ -1,7 +1,7 @@
 game_id,date,tip_time,home_team,away_team,venue,neutral_site,status,home_score,away_score,source,venue_id,venue_city,venue_state,home_team_espn_id,away_team_espn_id,venue_metadata_source
-6650458,12/06/2026,12:00 PM ET,Florida,Vermont,Tower Hill Arena,False,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,360,Gainesville,FL,57,261,ESPN public scoreboard cross-check
-6652132,12/06/2026,12:00 PM ET,Ohio St.,Maryland,Schottenstein Center,False,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,317,Columbus,OH,194,120,ESPN public scoreboard cross-check
-6653958,12/06/2026,12:00 PM ET,South Carolina,UT Martin,Colonial Life Arena,False,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,1962,Columbia,SC,2579,2630,ESPN public scoreboard cross-check
+6650458,12/06/2026,12:00 PM ET,Florida,Vermont,Tower Hill Arena,False,live,41,16,NCAA.com scoreboard via ncaa-api.henrygd.me,360,Gainesville,FL,57,261,ESPN public scoreboard cross-check
+6652132,12/06/2026,12:00 PM ET,Ohio St.,Maryland,Schottenstein Center,False,live,22,20,NCAA.com scoreboard via ncaa-api.henrygd.me,317,Columbus,OH,194,120,ESPN public scoreboard cross-check
+6653958,12/06/2026,12:00 PM ET,South Carolina,UT Martin,Colonial Life Arena,False,live,27,25,NCAA.com scoreboard via ncaa-api.henrygd.me,1962,Columbia,SC,2579,2630,ESPN public scoreboard cross-check
 6650509,12/06/2026,1:00 PM ET,Canisius,Mount St. Mary's,Koessler Athletic Center,False,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,2037,Buffalo,NY,2099,116,ESPN public scoreboard cross-check
 6651229,12/06/2026,1:00 PM ET,Northeastern,Princeton,Cabot Center,False,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,6018,Boston,MA,111,163,ESPN public scoreboard cross-check
 6651540,12/06/2026,1:00 PM ET,Massachusetts,Wake Forest,MassMutual Center,True,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,1498,Springfield,MA,113,154,ESPN public scoreboard cross-check
