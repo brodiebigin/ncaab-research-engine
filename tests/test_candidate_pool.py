@@ -161,6 +161,33 @@ class CandidatePoolTests(unittest.TestCase):
         self.assertEqual(favorite["odds"], -450)
         self.assertEqual(len(pool["all_markets"]), 3)
 
+    def test_best_payout_discloses_when_selected_quote_is_older(self):
+        older_best = dict(
+            self.rows[0], book="Book A", odds=-400,
+            captured_at="2026-12-06T16:00:00Z",
+        )
+        newer_worse = dict(
+            self.rows[0], book="Book B", odds=-450,
+            captured_at="2026-12-06T16:05:00Z",
+        )
+        pool = build_candidate_pool([older_best, newer_worse])
+        favorite = pool["likely_winners"][0]
+        # Best payout is still retained, but it is explicitly not presented as
+        # the freshest available quote.
+        self.assertEqual(favorite["book"], "Book A")
+        self.assertEqual(favorite["quote_freshness"], "OLDER_THAN_LATEST_AVAILABLE")
+        self.assertEqual(
+            favorite["latest_available_quote_timestamp"],
+            "2026-12-06T16:05:00+00:00",
+        )
+        self.assertIn("not_current_market_validation", favorite["quote_freshness_scope"])
+
+    def test_quote_without_valid_timestamp_is_not_claimed_fresh(self):
+        row = dict(self.rows[0], captured_at="not-a-timestamp")
+        pool = build_candidate_pool([row])
+        favorite = pool["likely_winners"][0]
+        self.assertEqual(favorite["quote_freshness"], "TIMESTAMP_MISSING_OR_INVALID")
+
     def test_best_quote_comparison_handles_mixed_american_and_decimal_odds(self):
         american = dict(self.rows[0], book="Book A", odds=-450,
                         odds_format="american")
