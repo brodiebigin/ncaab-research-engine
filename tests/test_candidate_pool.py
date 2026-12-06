@@ -122,6 +122,29 @@ class CandidatePoolTests(unittest.TestCase):
         self.assertEqual(favorite["quote_timestamp"], "2026-12-06T19:56:00+00:00")
         self.assertEqual(favorite["probability_status"], "UNCALIBRATED")
 
+    def test_zero_ev_and_zero_probability_are_sorted_as_real_values(self):
+        rows = [
+            {"game_id": "zero", "market": "total", "period": "ft",
+             "side": "over", "line": 0, "book": "A", "odds": -110,
+             "model_probability": 0.0, "expected_value_per_unit": 0.0},
+            {"game_id": "positive", "market": "total", "period": "ft",
+             "side": "over", "line": 1, "book": "A", "odds": -110,
+             "model_probability": 0.6, "expected_value_per_unit": 0.02},
+            {"game_id": "missing", "market": "total", "period": "ft",
+             "side": "over", "line": 2, "book": "A", "odds": -110,
+             "model_probability": None, "expected_value_per_unit": None},
+            {"game_id": "dog-zero", "market": "moneyline", "period": "ft",
+             "side": "away", "book": "A", "odds": 500,
+             "model_probability": 0.0, "expected_value_per_unit": -1.0},
+            {"game_id": "dog-half", "market": "moneyline", "period": "ft",
+             "side": "away", "book": "A", "odds": 100,
+             "model_probability": 0.5, "expected_value_per_unit": 0.0},
+        ]
+        pool = build_candidate_pool(rows)
+        self.assertEqual(pool["straight_bets"][0]["game_id"], "positive")
+        self.assertEqual(pool["straight_bets"][1]["game_id"], "zero")
+        self.assertEqual(pool["underdogs"][0]["game_id"], "dog-zero")
+
 
 if __name__ == "__main__":
     unittest.main()
