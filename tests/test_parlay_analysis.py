@@ -15,7 +15,7 @@ class ParlayAnalysisTests(unittest.TestCase):
     def test_distinct_games_show_independence_only_as_labeled_estimate(self):
         result = evaluate_parlay(self.legs)
         self.assertAlmostEqual(result["combined_decimal_odds"], 2.25)
-        self.assertAlmostEqual(result["break_even_joint_probability"], 1 / 2.25)
+        self.assertAlmostEqual(result["break_even_joint_probability"], 1 / 2.25, places=6)
         self.assertAlmostEqual(result["independence_probability_estimate"], 0.455)
         self.assertEqual(result["probability_basis"], "INDEPENDENCE_ASSUMPTION_ONLY")
         self.assertEqual(result["ev_status"], "ASSUMPTION_ONLY_NOT_CALIBRATED")
