@@ -104,6 +104,21 @@ class RecommendationPerformanceTests(unittest.TestCase):
         self.assertIsNone(summary["roi_pct"])
         self.assertEqual(summary["units_status"], "INCOMPLETE_UNITS_NOT_ESTIMATED")
 
+    def test_placed_b_tier_can_record_actual_units(self):
+        rows = [
+            rec("b", purpose="straight_bet", bucket="b_tier", stake_units="0.5"),
+            {
+                "recommendation_id": "b", "event_type": "placement",
+                "recorded_at_utc": "2026-12-01T12:01:00Z", "placed_by_user": "True",
+                "stake_units": "0.5",
+            },
+            settlement("b", "WIN", profit_units="0.45", stake_units="0.5"),
+        ]
+        summaries, detail = build_recommendation_performance(rows)
+        summary = next(x for x in summaries if x["group_by"] == "bucket")
+        self.assertEqual(summary["profit_units"], 0.45)
+        self.assertEqual(summary["roi_pct"], 90.0)
+
     def test_user_placement_event_does_not_create_second_recommendation(self):
         rows = [
             rec("a", purpose="parlay_leg", bucket="research"),
