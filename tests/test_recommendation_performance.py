@@ -79,10 +79,10 @@ class RecommendationPerformanceTests(unittest.TestCase):
         ]
         summaries, detail = build_recommendation_performance(rows)
         self.assertEqual(detail[0]["result"], "LOSS")
-        self.assertEqual(detail[0]["profit_units"], 0.67)
+        self.assertEqual(detail[0]["profit_units"], -1.0)
         summary = next(x for x in summaries if x["group_by"] == "bucket")
         self.assertEqual(summary["losses"], 1)
-        self.assertEqual(summary["profit_units"], 0.67)
+        self.assertEqual(summary["profit_units"], -1.0)
 
     def test_missing_stake_or_profit_never_creates_roi(self):
         rows = [rec("a"), settlement("a", "WIN", profit_units="0.5")]
