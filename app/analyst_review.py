@@ -130,7 +130,11 @@ def build_review_recommendation_events(review_rows):
             continue
         purpose, bucket = decision_map[decision]
         purpose = str(row.get("recommendation_purpose") or purpose).strip().lower()
-        bucket = str(row.get("recommendation_bucket") or bucket).strip().lower()
+        supplied_bucket = str(row.get("recommendation_bucket") or "").strip().lower()
+        if supplied_bucket and supplied_bucket != bucket:
+            issues.append({"row": index, "game_id": row.get("game_id"),
+                           "issue": f"recommendation_bucket conflicts with final_decision; expected {bucket}"})
+            continue
         if decision in {"PASS", "NO_BET"}:
             purpose, bucket = "pass", "pass"
         recorded_at = str(row.get("decision_timestamp_utc") or "").strip()
