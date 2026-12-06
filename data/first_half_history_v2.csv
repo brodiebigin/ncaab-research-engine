@@ -202,11 +202,11 @@ event_id,date,home_team_id,away_team_id,home_team,away_team,home_first_half_scor
 401906776,2026-12-06T17:00Z,57,261,Florida,Vermont,47,20,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-06T19:42:18.835840+00:00
 401921881,2026-12-06T17:00Z,194,120,Ohio State,Maryland,38,33,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-06T19:42:18.835840+00:00
 401921822,2026-12-06T17:00Z,2579,2630,South Carolina,UT Martin,31,30,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-06T19:42:18.835840+00:00
-401924766,2026-12-06T18:00Z,2771,2217,Merrimack,Fairfield,36,22,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-06T20:27:36.379634+00:00
-401923396,2026-12-06T18:00Z,282,88,Indiana St,S Indiana,33,30,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-06T20:27:36.379634+00:00
-401921194,2026-12-06T18:00Z,314,2368,Iona,Marist,22,19,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-06T20:27:36.379634+00:00
-401920749,2026-12-06T18:00Z,111,163,Northeastern,Princeton,36,28,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-06T20:27:36.379634+00:00
-401920282,2026-12-06T18:00Z,2099,116,Canisius,Mount St Marys,25,31,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-06T20:27:36.379634+00:00
-401918078,2026-12-06T18:00Z,228,2330,Clemson,Le Moyne,26,23,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-06T20:27:36.379634+00:00
-401912217,2026-12-06T18:00Z,2116,44,UCF,American,43,35,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-06T20:27:36.379634+00:00
-401909732,2026-12-06T18:00Z,113,154,UMass,Wake Forest,28,53,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-06T20:27:36.379634+00:00
+401924766,2026-12-06T18:00Z,2771,2217,Merrimack,Fairfield,36,22,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-06T20:41:29.220131+00:00
+401923396,2026-12-06T18:00Z,282,88,Indiana St,S Indiana,33,30,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-06T20:41:29.220131+00:00
+401921194,2026-12-06T18:00Z,314,2368,Iona,Marist,22,19,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-06T20:41:29.220131+00:00
+401920749,2026-12-06T18:00Z,111,163,Northeastern,Princeton,36,28,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-06T20:41:29.220131+00:00
+401920282,2026-12-06T18:00Z,2099,116,Canisius,Mount St Marys,25,31,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-06T20:41:29.220131+00:00
+401918078,2026-12-06T18:00Z,228,2330,Clemson,Le Moyne,26,23,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-06T20:41:29.220131+00:00
+401912217,2026-12-06T18:00Z,2116,44,UCF,American,43,35,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-06T20:41:29.220131+00:00
+401909732,2026-12-06T18:00Z,113,154,UMass,Wake Forest,28,53,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-06T20:41:29.220131+00:00

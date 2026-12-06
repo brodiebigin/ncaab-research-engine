@@ -22,10 +22,10 @@ schedule_game_id,home_team,away_team,odds_game_found,odds_game_id,odds_game_ids,
 6655042,UNC Asheville,Alice Lloyd,False,,,0,NO_ODDS_GAME_MATCH
 6655808,Charlotte,North Ala.,False,,,0,NO_ODDS_GAME_MATCH
 6656146,Saint Louis,Southeast Mo. St.,False,,,0,NO_ODDS_GAME_MATCH
-6649290,North Carolina,Butler,True,1641579910,1641579910,1,MATCHED
+6649290,North Carolina,Butler,False,,,0,NO_ODDS_GAME_MATCH
 6654314,Arkansas St.,Little Rock,False,,,0,NO_ODDS_GAME_MATCH
 6655679,UIC,Calumet Col.,False,,,0,NO_ODDS_GAME_MATCH
-6652595,Central Conn. St.,Brown,True,1641577103,1641577103,1,MATCHED
+6652595,Central Conn. St.,Brown,False,,,0,NO_ODDS_GAME_MATCH
 6649607,Texas A&M,Ark.-Pine Bluff,True,1641577104,1641577104,1,MATCHED
 6649748,James Madison,Longwood,True,1641577106,1641577106,1,MATCHED
 6653802,Jacksonville St.,Louisiana Tech,True,1641579919,1641579919,1,MATCHED

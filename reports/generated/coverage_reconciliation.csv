@@ -25,7 +25,7 @@ game_id,date,tip_time,home_team,away_team,projection_status,home_rating_found,aw
 6649290,12/06/2026,3:00 PM ET,North Carolina,Butler,PROJECTION_ONLY_STARTED_GAME,True,True,,Game is live/final or scheduled tip has passed; excluded from pregame EV and backtest history,,
 6654314,12/06/2026,3:00 PM ET,Arkansas St.,Little Rock,PROJECTION_ONLY_STARTED_GAME,True,True,,Game is live/final or scheduled tip has passed; excluded from pregame EV and backtest history,,
 6655679,12/06/2026,3:00 PM ET,UIC,Calumet Col.,VENUE_STATUS_UNKNOWN,True,False,,Neutral-site status is unknown; excluded rather than assuming home-court advantage.,,
-6652595,12/06/2026,3:30 PM ET,Central Conn. St.,Brown,PROJECTED,True,True,,Both teams matched the ratings lookup,,
+6652595,12/06/2026,3:30 PM ET,Central Conn. St.,Brown,PROJECTION_ONLY_STARTED_GAME,True,True,,Game is live/final or scheduled tip has passed; excluded from pregame EV and backtest history,,
 6649607,12/06/2026,4:00 PM ET,Texas A&M,Ark.-Pine Bluff,PROJECTED,True,True,,Both teams matched the ratings lookup,,
 6649748,12/06/2026,4:00 PM ET,James Madison,Longwood,PROJECTED,True,True,,Both teams matched the ratings lookup,,
 6653802,12/06/2026,4:00 PM ET,Jacksonville St.,Louisiana Tech,VENUE_STATUS_UNKNOWN,True,True,,Neutral-site status is unknown; excluded rather than assuming home-court advantage.,,
