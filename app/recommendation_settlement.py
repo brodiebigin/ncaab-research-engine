@@ -14,7 +14,8 @@ def settle_recommendation_ledger(path: Path, scores: dict, scores_by_pair: dict 
     Repeated runs are idempotent for the same recommendation snapshot and
     final score. A changed score produces a new immutable settlement event.
     """
-    from .settle import _game_key, _norm_team_for_settlement, _settle, _valid_final_score, _profit
+    from .settle import _game_key, _settle, _valid_final_score, _profit
+    from models.projection import _norm_team
 
     path = Path(path)
     if not path.exists():
@@ -35,7 +36,7 @@ def settle_recommendation_ledger(path: Path, scores: dict, scores_by_pair: dict 
         game_id = _game_key(row.get("game_id", ""))
         score = scores.get(game_id) if game_id else None
         if not score and scores_by_pair:
-            home = _norm_team_for_settlement(row.get("home_team", ""))
+            home = _norm_team(row.get("home_team", ""))
             away = _norm_team_for_settlement(row.get("away_team", ""))
             if home and away:
                 score = scores_by_pair.get((home, away))
