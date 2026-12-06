@@ -23,6 +23,7 @@ from collectors.travel_context import fetch_travel_context
 from .decision_engine import build_decision_ledger
 from .alternate_candidates import rank_alternate_candidates
 from .analyst_review import build_analyst_review_queue
+from .recommendation_ledger import append_recommendation_events
 from collectors.hoopsapi import fetch_games, normalize_odds, filter_odds_rows_to_date
 from collectors.the_odds_api import fetch_odds as fetch_secondary_odds, fetch_alternate_odds
 from collectors.odds_cache import load_same_day_odds, load_odds_attempt, save_odds_attempt
@@ -560,6 +561,10 @@ def filter_cached_odds_to_slate(cached, target_slate_date):
 
 def main():
     DATA.mkdir(parents=True, exist_ok=True)
+    TRACKER.mkdir(parents=True, exist_ok=True)
+    # Create the append-only recommendation ledger schema on first run; daily
+    # model collection does not invent analyst picks or silently fill outcomes.
+    append_recommendation_events(TRACKER / "recommendation_events.csv", [])
     now = datetime.now(timezone.utc)
     slate_date = now.astimezone(ZoneInfo("America/New_York")).date()
     season = slate_date.year + (1 if slate_date.month >= 7 else 0)
