@@ -49,7 +49,7 @@ def build_recommendation_performance(events):
             current = grouped.get(recommendation_id)
             if current is None or _timestamp(row) >= _timestamp(current):
                 grouped[recommendation_id] = dict(row)
-        elif event_type in {"settlement", "correction", "withdrawal"}:
+        elif event_type in {"placement", "settlement", "correction", "withdrawal"}:
             lifecycle[recommendation_id].append(dict(row))
 
     detail = []
@@ -62,9 +62,13 @@ def build_recommendation_performance(events):
         )
         outcome = {}
         withdrawn = False
+        placed_by_user = _text(recommendation.get("placed_by_user")).lower() in {"true", "1", "yes"}
         for event in later_events:
             if _text(event.get("event_type")).lower() == "withdrawal":
                 withdrawn = True
+            if (_text(event.get("event_type")).lower() == "placement"
+                    and _text(event.get("placed_by_user")).lower() in {"true", "1", "yes"}):
+                placed_by_user = True
             for field in ("result", "profit_units", "stake_units"):
                 if _text(event.get(field)):
                     outcome[field] = event[field]
@@ -75,6 +79,10 @@ def build_recommendation_performance(events):
             result = "PENDING"
         profit = _number(outcome.get("profit_units") or recommendation.get("profit_units"))
         stake = _number(outcome.get("stake_units") or recommendation.get("stake_units"))
+        if _text(recommendation.get("bucket")).lower() == "b_tier" and not placed_by_user:
+            # B-tier is a zero-unit research bucket unless the user explicitly placed it.
+            stake = None
+            profit = None
         detail.append({
             "recommendation_id": recommendation_id,
             "game_date": recommendation.get("game_date", ""),
