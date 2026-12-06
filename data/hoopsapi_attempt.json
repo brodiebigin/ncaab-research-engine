@@ -1,5 +1,4 @@
 {
-  "attempted_at_utc": "2026-12-05T20:38:50.928938+00:00",
-  "status": "RATE_LIMITED",
-  "error": "429 Client Error: Too Many Requests for url: https://hoopsapi.com/api/v1/games?competition=NCAA"
+  "attempted_at_utc": "2026-12-06T12:41:29.090408+00:00",
+  "status": "OK"
 }
