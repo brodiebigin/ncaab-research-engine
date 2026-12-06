@@ -87,3 +87,7 @@ The GitHub Actions workflow runs at 12:00 UTC and hourly from 16:00 through 23:0
 
 Daily report: reports/generated/daily_report.md
 Decision queue: reports/generated/decision_ledger.csv
+
+
+### Unique winner and parlay outcome rankings
+The full candidate archive retains every distinct book/price/timestamp quote. The likely-winner, parlay-leg, and underdog rankings collapse multiple sportsbook quotes for the same game/model/market/period/side into one outcome, selecting the best valid decimal payout across American and decimal price formats. This prevents one team from appearing repeatedly because multiple books quoted the same outcome. The selected book, exact price, format, and timestamp remain attached to the ranked outcome; this selection is not a freshness guarantee or an authorization to bet.
