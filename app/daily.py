@@ -25,6 +25,7 @@ from .alternate_candidates import rank_alternate_candidates
 from .candidate_pool import build_candidate_pool
 from .analyst_review import build_analyst_review_queue, merge_analyst_review_queue, build_review_recommendation_events
 from .recommendation_ledger import append_recommendation_events
+from .recommendation_performance import build_recommendation_performance
 from collectors.hoopsapi import fetch_games, normalize_odds, filter_odds_rows_to_date
 from collectors.the_odds_api import fetch_odds as fetch_secondary_odds, fetch_alternate_odds
 from collectors.odds_cache import load_same_day_odds, load_odds_attempt, save_odds_attempt
@@ -2302,6 +2303,27 @@ def main():
                if review_event_issues else "No validation issues.")
         ),
     })
+    recommendation_ledger_path = TRACKER / "recommendation_events.csv"
+    recommendation_events = (
+        pd.read_csv(recommendation_ledger_path, dtype=str).fillna("").to_dict("records")
+        if recommendation_ledger_path.exists() else []
+    )
+    recommendation_performance, recommendation_detail = build_recommendation_performance(
+        recommendation_events
+    )
+    save_csv(REPORTS / "recommendation_performance.csv", recommendation_performance)
+    save_csv(REPORTS / "recommendation_performance_detail.csv", recommendation_detail)
+    status.append({
+        "feed": "Recommendation category performance",
+        "status": "OK" if recommendation_events else "NO_RECOMMENDATION_EVENTS",
+        "rows": len(recommendation_detail),
+        "detail": (
+            "One row per recommendation_id using the latest recorded recommendation snapshot; "
+            "later settlements/corrections/withdrawals are applied chronologically. "
+            "Win rate and recorded-unit ROI are separate; incomplete stake/profit data leaves ROI blank. "
+            "User-placed tickets remain in their separate ticket-level tracker."
+        ),
+    })
     candidate_pool_rows = [
         {"candidate_group": group, **candidate}
         for group, rows in candidate_pool.items()
@@ -2310,7 +2332,7 @@ def main():
     save_csv(REPORTS / "candidate_pool.csv", candidate_pool_rows)
     render_report(REPORTS / "daily_report.md", games, odds_rows, projections, evaluations, split_rows, divergence, movement, status, performance, availability_rows, backtest_summary, legacy_summary, investigative_rows, decision_ledger, market_quality_rows, backtest_diagnostics.to_dict("records"), user_ticket_rows, backtest_outliers.to_dict("records"), market_probability_summary.to_dict("records"), ratings_replay_summary,
                   alternate_paired_market_comparison.to_dict("records"),
-                  analyst_review_queue=analyst_review_queue, candidate_pool=candidate_pool)
+                  analyst_review_queue=analyst_review_queue, candidate_pool=candidate_pool, recommendation_performance=recommendation_performance, recommendation_detail=recommendation_detail)
     print(f"Settled picks this run: {len(settled)}")
     print(f"Generated report: {REPORTS / 'daily_report.md'}")
 
