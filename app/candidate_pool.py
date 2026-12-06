@@ -91,7 +91,7 @@ def build_candidate_pool(evaluations):
         reverse=True,
     )
     groups["parlay_legs"].sort(
-        key=lambda x: (x["model_probability"] is not None, x["model_probability"] or -1),
+        key=lambda x: (x["model_probability"] is not None, x["model_probability"] if x["model_probability"] is not None else -1),
         reverse=True,
     )
     groups["underdogs"].sort(key=lambda x: x["model_probability"] if x["model_probability"] is not None else 1)
@@ -101,7 +101,7 @@ def build_candidate_pool(evaluations):
             reverse=True,
         )
     groups["all_markets"].sort(
-        key=lambda x: (x["raw_ev_per_unit"] is not None, x["raw_ev_per_unit"] or -float("inf")),
+        key=lambda x: (x["raw_ev_per_unit"] is not None, x["raw_ev_per_unit"] if x["raw_ev_per_unit"] is not None else -float("inf")),
         reverse=True,
     )
     return groups
