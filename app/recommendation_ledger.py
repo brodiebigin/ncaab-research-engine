@@ -30,6 +30,22 @@ def _clean(value):
     return str(value).strip()
 
 
+def _aware_utc_timestamp(value, field):
+    """Parse a timezone-aware timestamp; naive local times are not auditable."""
+    from datetime import datetime, timezone
+
+    raw = _clean(value)
+    if not raw:
+        raise ValueError(f"{field} must be a timezone-aware ISO-8601 timestamp")
+    try:
+        parsed = datetime.fromisoformat(raw.replace("Z", "+00:00"))
+    except ValueError as exc:
+        raise ValueError(f"{field} must be a timezone-aware ISO-8601 timestamp") from exc
+    if parsed.tzinfo is None or parsed.utcoffset() is None:
+        raise ValueError(f"{field} must include a timezone offset")
+    return parsed.astimezone(timezone.utc)
+
+
 def validate_recommendation_event(event):
     """Validate provenance and classification without fabricating missing values."""
     missing = [key for key in ("event_id", "event_type", "recorded_at_utc", "game_date",
@@ -44,7 +60,16 @@ def validate_recommendation_event(event):
         raise ValueError("Unsupported bucket")
 
     event_type = _clean(event["event_type"]).lower()
+    recorded_at = _aware_utc_timestamp(event.get("recorded_at_utc"), "recorded_at_utc")
     if event_type == "recommendation" and _clean(event["purpose"]).lower() != "pass":
+        quote_at = _aware_utc_timestamp(event.get("quote_timestamp_utc"), "quote_timestamp_utc")
+        if quote_at > recorded_at:
+            raise ValueError("Recommendation cannot be recorded before its quoted price was observed")
+        tip_value = _clean(event.get("tip_time_utc"))
+        if tip_value:
+            tip_at = _aware_utc_timestamp(tip_value, "tip_time_utc")
+            if recorded_at >= tip_at:
+                raise ValueError("Recommendation must be recorded before scheduled tip time")
         required = ("market", "side", "book", "odds", "odds_format", "quote_timestamp_utc")
         absent = [key for key in required if not _clean(event.get(key))]
         if absent:
