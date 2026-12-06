@@ -6,6 +6,7 @@ import pandas as pd
 
 from app.recommendation_ledger import append_recommendation_events
 from app.recommendation_settlement import settle_recommendation_ledger
+from app.settle import _game_key, _settle, _valid_final_score
 
 
 def recommendation(**overrides):
@@ -42,7 +43,11 @@ class RecommendationSettlementTests(unittest.TestCase):
             stored = pd.read_csv(path, dtype=str).fillna("").iloc[0].to_dict()
             self.assertEqual(stored["game_id"], "game-1")
             self.assertEqual(stored["event_type"], "recommendation")
-            scores = {"game-1": {"home_score": 80, "away_score": 70}}
+            self.assertEqual(_game_key(stored["game_id"]), "game-1")
+            score = {"home_score": 80, "away_score": 70}
+            self.assertTrue(_valid_final_score(score))
+            self.assertEqual(_settle(stored, score), "win")
+            scores = {"game-1": score}
             first = settle_recommendation_ledger(path, scores)
             second = settle_recommendation_ledger(path, scores)
             saved = pd.read_csv(path, dtype=str).fillna("")
