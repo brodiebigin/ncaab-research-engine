@@ -144,6 +144,8 @@ class CandidatePoolTests(unittest.TestCase):
         self.assertEqual(pool["straight_bets"][0]["game_id"], "positive")
         self.assertEqual(pool["straight_bets"][1]["game_id"], "zero")
         self.assertEqual(pool["underdogs"][0]["game_id"], "dog-zero")
+        self.assertEqual(pool["likely_winners"][0]["game_id"], "dog-half")
+        self.assertEqual(pool["parlay_legs"][0]["game_id"], "dog-half")
 
 
 if __name__ == "__main__":
