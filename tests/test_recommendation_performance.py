@@ -92,6 +92,18 @@ class RecommendationPerformanceTests(unittest.TestCase):
         self.assertIsNone(summary["roi_pct"])
         self.assertEqual(summary["units_status"], "INCOMPLETE_UNITS_NOT_ESTIMATED")
 
+    def test_unplaced_b_tier_has_no_official_units_but_preserves_hit_rate(self):
+        rows = [
+            rec("b", purpose="straight_bet", bucket="b_tier", stake_units="0.5"),
+            settlement("b", "WIN", profit_units="0.45", stake_units="0.5"),
+        ]
+        summaries, detail = build_recommendation_performance(rows)
+        summary = next(x for x in summaries if x["group_by"] == "bucket")
+        self.assertEqual(summary["wins"], 1)
+        self.assertIsNone(detail[0]["profit_units"])
+        self.assertIsNone(summary["roi_pct"])
+        self.assertEqual(summary["units_status"], "INCOMPLETE_UNITS_NOT_ESTIMATED")
+
     def test_user_placement_event_does_not_create_second_recommendation(self):
         rows = [
             rec("a", purpose="parlay_leg", bucket="research"),
