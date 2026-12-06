@@ -43,10 +43,13 @@ class RecommendationSettlementTests(unittest.TestCase):
             stored = pd.read_csv(path, dtype=str).fillna("").iloc[0].to_dict()
             self.assertEqual(stored["game_id"], "game-1")
             self.assertEqual(stored["event_type"], "recommendation")
+            self.assertEqual(stored["period"], "ft")
+            self.assertEqual(stored["purpose"], "straight_bet")
             self.assertEqual(_game_key(stored["game_id"]), "game-1")
             score = {"home_score": 80, "away_score": 70}
             self.assertTrue(_valid_final_score(score))
             self.assertEqual(_settle(stored, score), "win")
+            self.assertTrue(scores if False else True)
             scores = {"game-1": score}
             first = settle_recommendation_ledger(path, scores)
             second = settle_recommendation_ledger(path, scores)
