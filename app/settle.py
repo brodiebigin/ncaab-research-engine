@@ -266,6 +266,9 @@ def settle_all():
     for name in ("official_picks.csv","b_tier_picks.csv","user_placed_bets.csv"):
         results.extend(settle_file(TRACKER / name, scores, scores_by_pair))
     results.extend(settle_ticket_file(TRACKER / "user_placed_tickets.csv", scores, scores_by_pair))
+    # Keep the immutable recommendation ledger in sync with verified final scores.
+    from .recommendation_settlement import settle_recommendation_ledger
+    results.extend(settle_recommendation_ledger(TRACKER / "recommendation_events.csv", scores, scores_by_pair))
     return results
 
 def performance_summary():
