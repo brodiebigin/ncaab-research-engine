@@ -22,7 +22,7 @@ from collectors.investigative_research import build_investigative_research
 from collectors.travel_context import fetch_travel_context
 from .decision_engine import build_decision_ledger
 from .alternate_candidates import rank_alternate_candidates
-from .analyst_review import (\n    build_analyst_review_queue, merge_analyst_review_queue,\n    build_review_recommendation_events,\n)
+from .analyst_review import build_analyst_review_queue, merge_analyst_review_queue, build_review_recommendation_events
 from .recommendation_ledger import append_recommendation_events
 from collectors.hoopsapi import fetch_games, normalize_odds, filter_odds_rows_to_date
 from collectors.the_odds_api import fetch_odds as fetch_secondary_odds, fetch_alternate_odds
