@@ -34,6 +34,27 @@ class RecommendationLedgerTests(unittest.TestCase):
         self.assertEqual(clean["purpose"], "parlay_leg")
         self.assertEqual(clean["odds"], "-250")
 
+    def test_rejects_naive_or_invalid_recorded_timestamp(self):
+        for value in ("2026-12-06T17:00:00", "not-a-time", ""):
+            with self.subTest(value=value):
+                with self.assertRaisesRegex(ValueError, "recorded_at_utc"):
+                    validate_recommendation_event(recommendation(recorded_at_utc=value))
+
+    def test_rejects_quote_timestamp_after_recommendation_timestamp(self):
+        with self.assertRaisesRegex(ValueError, "before its quoted price"):
+            validate_recommendation_event(recommendation(
+                recorded_at_utc="2026-12-06T17:00:00Z",
+                quote_timestamp_utc="2026-12-06T17:01:00Z",
+            ))
+
+    def test_rejects_recommendation_published_at_or_after_tip(self):
+        with self.assertRaisesRegex(ValueError, "before scheduled tip"):
+            validate_recommendation_event(recommendation(
+                recorded_at_utc="2026-12-06T17:00:00Z",
+                quote_timestamp_utc="2026-12-06T16:59:00Z",
+                tip_time_utc="2026-12-06T17:00:00Z",
+            ))
+
     def test_rejects_executable_pick_without_quote_timestamp(self):
         with self.assertRaisesRegex(ValueError, "quote_timestamp_utc"):
             validate_recommendation_event(recommendation(quote_timestamp_utc=""))
