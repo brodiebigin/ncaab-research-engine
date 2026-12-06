@@ -22,7 +22,7 @@ from collectors.investigative_research import build_investigative_research
 from collectors.travel_context import fetch_travel_context
 from .decision_engine import build_decision_ledger
 from .alternate_candidates import rank_alternate_candidates
-from .analyst_review import build_analyst_review_queue
+from .analyst_review import (\n    build_analyst_review_queue, merge_analyst_review_queue,\n    build_review_recommendation_events,\n)
 from .recommendation_ledger import append_recommendation_events
 from collectors.hoopsapi import fetch_games, normalize_odds, filter_odds_rows_to_date
 from collectors.the_odds_api import fetch_odds as fetch_secondary_odds, fetch_alternate_odds
@@ -1752,16 +1752,42 @@ def main():
         availability_rows, lookup, factors_lookup, player_lookup, travel_lookup,
     )
     save_csv(REPORTS / "investigative_research.csv", investigative_rows)
-    analyst_review_queue = build_analyst_review_queue(investigative_rows)
-    save_csv(REPORTS / "analyst_review_queue.csv", analyst_review_queue)
+    analyst_review_path = REPORTS / "analyst_review_queue.csv"
+    prior_analyst_reviews = (
+        pd.read_csv(analyst_review_path, dtype=str).fillna("").to_dict("records")
+        if analyst_review_path.exists() else []
+    )
+    analyst_review_queue = merge_analyst_review_queue(
+        build_analyst_review_queue(investigative_rows), prior_analyst_reviews
+    )
+    save_csv(analyst_review_path, analyst_review_queue)
+
+    # Only explicit, structured analyst decisions are published to the immutable
+    # ledger. Model candidate rows and blank review intake never become picks.
+    review_events, review_event_issues = build_review_recommendation_events(analyst_review_queue)
+    ledger_result = append_recommendation_events(
+        TRACKER / "recommendation_events.csv", review_events
+    )
     status.append({
         "feed": "Human analyst review queue",
         "status": "PENDING_HUMAN_REVIEW" if analyst_review_queue else "NO_SCHEDULED_GAMES",
         "rows": len(analyst_review_queue),
         "detail": (
-            "One explicit review-intake row per scheduled game. Blank fields mean NOT REVIEWED, "
-            "not neutral. Populate thesis, countercase, availability, exact executable price, "
-            "playable limit, decision, source URLs and UTC timestamps before official approval."
+            "One review-intake row per scheduled game. Existing analyst-entered fields are preserved "
+            "across daily refreshes. Blank fields mean NOT REVIEWED. Use structured publication fields "
+            "and exact sportsbook quote provenance before selecting OFFICIAL, B_TIER, RESEARCH, or PASS."
+        ),
+    })
+    status.append({
+        "feed": "Explicit analyst recommendation ledger publication",
+        "status": "OK" if not review_event_issues else "REVIEW_ROWS_NEED_CORRECTION",
+        "rows": ledger_result["appended"],
+        "detail": (
+            f"Appended {ledger_result['appended']} immutable analyst recommendation event(s); "
+            f"{ledger_result['duplicates']} exact replay(s) ignored; "
+            f"{len(review_event_issues)} explicit decision row(s) need correction. "
+            + ("Issues: " + " | ".join(item["issue"] for item in review_event_issues[:5])
+               if review_event_issues else "No validation issues.")
         ),
     })
     local_tip_rows = sum(
