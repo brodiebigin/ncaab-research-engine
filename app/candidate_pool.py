@@ -22,6 +22,39 @@ def _stable_key(row):
     ))
 
 
+
+
+def _decimal_price(odds, odds_format):
+    try:
+        price = float(odds)
+        if odds_format == 'decimal':
+            return price if price > 1 else None
+        if odds_format == 'american':
+            if price > 0:
+                return 1.0 + price / 100.0
+            if price < 0:
+                return 1.0 + 100.0 / abs(price)
+    except (TypeError, ValueError, ZeroDivisionError):
+        return None
+    return None
+
+
+def _outcome_key(row):
+    return '|'.join(str(row.get(key)) if row.get(key) is not None else '' for key in ('game_id', 'model_version', 'market', 'period', 'side', 'line'))
+
+
+def _best_quote_per_outcome(rows):
+    best = {}
+    for row in rows:
+        key = _outcome_key(row)
+        current = best.get(key)
+        price = _decimal_price(row.get('odds'), row.get('odds_format'))
+        current_price = _decimal_price(current.get('odds'), current.get('odds_format')) if current else None
+        if current is None or (price is not None and (current_price is None or price > current_price)):
+            best[key] = row
+    return list(best.values())
+
+
 def build_candidate_pool(evaluations):
     """Return independent ranked lists; no EV, odds, or price threshold deletes candidates."""
     groups = {
@@ -85,6 +118,10 @@ def build_candidate_pool(evaluations):
                 candidate, candidate_purpose="first_half",
                 ranking_basis="raw_ev_per_unit_descending; matchup review still required",
             ))
+
+    groups["likely_winners"] = _best_quote_per_outcome(groups["likely_winners"])
+    groups["parlay_legs"] = _best_quote_per_outcome(groups["parlay_legs"])
+    groups["underdogs"] = _best_quote_per_outcome(groups["underdogs"])
 
     groups["likely_winners"].sort(
         key=lambda x: (x["model_probability"] is not None, x["model_probability"] if x["model_probability"] is not None else -1),
