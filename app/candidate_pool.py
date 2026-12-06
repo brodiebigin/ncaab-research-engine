@@ -5,6 +5,7 @@ high-probability outcomes and parlay-leg research separate from straight-bet EV.
 Every probability from the current projection engine is explicitly uncalibrated.
 """
 import math
+from datetime import datetime
 
 
 def _number(value):
@@ -43,16 +44,48 @@ def _outcome_key(row):
     return '|'.join(str(row.get(key)) if row.get(key) is not None else '' for key in ('game_id', 'model_version', 'market', 'period', 'side', 'line'))
 
 
+def _quote_timestamp(value):
+    text = str(value or "").strip()
+    if not text:
+        return None
+    try:
+        parsed = datetime.fromisoformat(text.replace("Z", "+00:00"))
+        if parsed.tzinfo is None:
+            return None
+        return parsed
+    except (TypeError, ValueError):
+        return None
+
+
 def _best_quote_per_outcome(rows):
-    best = {}
+    """Choose best payout but disclose whether that quote is older than available peers."""
+    grouped = {}
     for row in rows:
-        key = _outcome_key(row)
-        current = best.get(key)
-        price = _decimal_price(row.get('odds'), row.get('odds_format'))
-        current_price = _decimal_price(current.get('odds'), current.get('odds_format')) if current else None
-        if current is None or (price is not None and (current_price is None or price > current_price)):
-            best[key] = row
-    return list(best.values())
+        grouped.setdefault(_outcome_key(row), []).append(row)
+    selected = []
+    for quotes in grouped.values():
+        best = None
+        best_price = None
+        for row in quotes:
+            price = _decimal_price(row.get("odds"), row.get("odds_format"))
+            if best is None or (price is not None and (best_price is None or price > best_price)):
+                best, best_price = row, price
+        timestamps = [(row, _quote_timestamp(row.get("quote_timestamp"))) for row in quotes]
+        valid_times = [stamp for _, stamp in timestamps if stamp is not None]
+        latest = max(valid_times) if valid_times else None
+        chosen_time = _quote_timestamp(best.get("quote_timestamp"))
+        best["latest_available_quote_timestamp"] = (
+            latest.isoformat() if latest is not None else ""
+        )
+        if chosen_time is None:
+            best["quote_freshness"] = "TIMESTAMP_MISSING_OR_INVALID"
+        elif latest is not None and chosen_time < latest:
+            best["quote_freshness"] = "OLDER_THAN_LATEST_AVAILABLE"
+        else:
+            best["quote_freshness"] = "LATEST_TIMESTAMP_AVAILABLE"
+        best["quote_freshness_scope"] = "relative_to_quotes_in_this_candidate_pool_not_current_market_validation"
+        selected.append(best)
+    return selected
 
 
 def build_candidate_pool(evaluations):
