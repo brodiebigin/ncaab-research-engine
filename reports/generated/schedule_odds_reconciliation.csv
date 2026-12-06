@@ -12,13 +12,13 @@ schedule_game_id,home_team,away_team,odds_game_found,odds_game_id,odds_game_ids,
 6656309,Merrimack,Fairfield,False,,,0,NO_ODDS_GAME_MATCH
 6649201,Tulane,Louisiana,False,,,0,NO_ODDS_GAME_MATCH
 6650286,Dartmouth,Maine Maritime,False,,,0,NO_ODDS_GAME_MATCH
-6650571,Air Force,Navy,True,1641583584,1641583584,1,MATCHED
+6650571,Air Force,Navy,False,,,0,NO_ODDS_GAME_MATCH
 6650827,High Point,William Peace,False,,,0,NO_ODDS_GAME_MATCH
 6650995,Saint Peter's,Sacred Heart,False,,,0,NO_ODDS_GAME_MATCH
 6653556,Elon,N.C. Wesleyan,False,,,0,NO_ODDS_GAME_MATCH
-6653975,Niagara,Rider,True,1641577097,1641577097,1,MATCHED
-6654140,Col. of Charleston,Davidson,True,1641577098,1641577098,1,MATCHED
-6654856,Quinnipiac,Siena,True,1641577101,1641577101,1,MATCHED
+6653975,Niagara,Rider,False,,,0,NO_ODDS_GAME_MATCH
+6654140,Col. of Charleston,Davidson,False,,,0,NO_ODDS_GAME_MATCH
+6654856,Quinnipiac,Siena,False,,,0,NO_ODDS_GAME_MATCH
 6655042,UNC Asheville,Alice Lloyd,False,,,0,NO_ODDS_GAME_MATCH
 6655808,Charlotte,North Ala.,False,,,0,NO_ODDS_GAME_MATCH
 6656146,Saint Louis,Southeast Mo. St.,False,,,0,NO_ODDS_GAME_MATCH

@@ -199,3 +199,6 @@ event_id,date,home_team_id,away_team_id,home_team,away_team,home_first_half_scor
 401911474,2026-12-06T02:00Z,23,2547,San José St,Seattle U,31,31,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-06T12:41:29.090408+00:00
 401917384,2026-12-06T03:00Z,300,28,UC Irvine,UC San Diego,41,26,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-06T12:41:29.090408+00:00
 401909765,2026-12-06T03:00Z,38,36,Colorado,Colorado St,35,25,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-06T12:41:29.090408+00:00
+401906776,2026-12-06T17:00Z,57,261,Florida,Vermont,47,20,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-06T19:42:18.835840+00:00
+401921881,2026-12-06T17:00Z,194,120,Ohio State,Maryland,38,33,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-06T19:42:18.835840+00:00
+401921822,2026-12-06T17:00Z,2579,2630,South Carolina,UT Martin,31,30,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-06T19:42:18.835840+00:00
