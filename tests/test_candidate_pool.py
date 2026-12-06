@@ -50,6 +50,78 @@ class CandidatePoolTests(unittest.TestCase):
         pool = build_candidate_pool(self.rows + [dict(self.rows[0])])
         self.assertEqual(len(pool["all_markets"]), 3)
 
+    def test_real_hoopsapi_moneyline_schema_flows_into_winner_pool(self):
+        from collectors.hoopsapi import normalize_odds
+        from models.projection import grade_market_rows
+
+        game = {
+            "game_id": "provider-game-1",
+            "start_time": "2026-12-06T20:00:00Z",
+            "home": "Favorite",
+            "away": "Dog",
+            "providers": {"Book A": {"captured_at": "2026-12-06T19:55:00Z"}},
+            "periods": {
+                "ft": {
+                    "Book A": {
+                        "moneyline": {"home": 1.25, "away": 4.0}
+                    }
+                }
+            },
+        }
+        quote_rows = normalize_odds([game])
+        evaluations = grade_market_rows(
+            {"projected_margin_home": 12.0}, quote_rows
+        )
+        for row in evaluations:
+            row["model_version"] = "original_baseline_v1"
+
+        pool = build_candidate_pool(evaluations)
+        self.assertEqual(len(pool["likely_winners"]), 2)
+        favorite = next(row for row in pool["likely_winners"] if row["side"] == "home")
+        self.assertEqual(favorite["game_id"], "provider-game-1")
+        self.assertEqual(favorite["book"], "Book A")
+        self.assertEqual(favorite["odds_format"], "decimal")
+        self.assertEqual(favorite["quote_timestamp"], "2026-12-06T19:55:00Z")
+        self.assertIsNotNone(favorite["model_probability"])
+        self.assertEqual(len(pool["parlay_legs"]), 2)
+
+    def test_real_odds_api_h2h_schema_flows_into_winner_pool(self):
+        from collectors.the_odds_api import normalize_events
+        from models.projection import grade_market_rows
+
+        event = {
+            "id": "odds-api-game-1",
+            "commence_time": "2026-12-06T20:00:00Z",
+            "home_team": "Favorite",
+            "away_team": "Dog",
+            "bookmakers": [{
+                "key": "book_a",
+                "title": "Book A",
+                "markets": [{
+                    "key": "h2h",
+                    "last_update": "2026-12-06T19:56:00Z",
+                    "outcomes": [
+                        {"name": "Favorite", "price": -400},
+                        {"name": "Dog", "price": 300},
+                    ],
+                }],
+            }],
+        }
+        quote_rows = normalize_events([event])
+        evaluations = grade_market_rows(
+            {"projected_margin_home": 12.0}, quote_rows
+        )
+        for row in evaluations:
+            row["model_version"] = "original_baseline_v1"
+
+        pool = build_candidate_pool(evaluations)
+        self.assertEqual(len(pool["likely_winners"]), 2)
+        favorite = next(row for row in pool["likely_winners"] if row["side"] == "home")
+        self.assertEqual(favorite["game_id"], "odds-api-game-1")
+        self.assertEqual(favorite["odds"], -400)
+        self.assertEqual(favorite["quote_timestamp"], "2026-12-06T19:56:00+00:00")
+        self.assertEqual(favorite["probability_status"], "UNCALIBRATED")
+
 
 if __name__ == "__main__":
     unittest.main()
