@@ -56,6 +56,9 @@ REVIEW_FIELDS = [
 
 
 def _review_key(row):
+    candidate_id = str(row.get("candidate_id") or "").strip()
+    if candidate_id:
+        return ("candidate_id", candidate_id)
     game_id = str(row.get("game_id") or "").strip()
     if game_id:
         return ("game_id", game_id)
@@ -67,8 +70,8 @@ def _review_key(row):
     )
 
 
-def build_analyst_review_queue(investigative_rows):
-    """Return one unreviewed analyst intake row per scheduled game."""
+def build_analyst_review_queue(investigative_rows, candidate_pool=None):
+    """Return game-level intake plus one editable row per quoted market candidate."""
     output = []
     seen = set()
     for game in investigative_rows or []:
@@ -87,6 +90,41 @@ def build_analyst_review_queue(investigative_rows):
             continue
         seen.add(key)
         row.update({field: "" for field in REVIEW_FIELDS})
+        row["candidate_id"] = ""
+        output.append(row)
+
+    # Seed quote-level review rows from the model candidate pool. These are
+    # intake records only: no final_decision is set and no ledger event is
+    # created until a human explicitly classifies the row.
+    for candidate in (candidate_pool or {}).get("all_markets", []):
+        identity = "|".join(str(candidate.get(key) or "") for key in (
+            "game_id", "model_version", "market", "period", "side", "line",
+            "book", "odds", "odds_format", "quote_timestamp",
+        ))
+        candidate_id = "candidate-" + sha256(identity.encode()).hexdigest()[:24]
+        row = {
+            "candidate_id": candidate_id,
+            "game_id": candidate.get("game_id", ""),
+            "date": candidate.get("date", ""),
+            "tip_time": "",
+            "home_team": candidate.get("home_team", ""),
+            "away_team": candidate.get("away_team", ""),
+            "venue": "",
+            "neutral_site": "",
+            "review_status": "NOT_REVIEWED",
+            "market": candidate.get("market", ""),
+            "period": candidate.get("period", ""),
+            "side": candidate.get("side", ""),
+            "line": candidate.get("line", ""),
+            "book": candidate.get("book", ""),
+            "odds": candidate.get("odds", ""),
+            "odds_format": candidate.get("odds_format", ""),
+            "quote_timestamp_utc": candidate.get("quote_timestamp", ""),
+            "model_version": candidate.get("model_version", ""),
+            "model_probability": candidate.get("model_probability", ""),
+            "probability_status": candidate.get("probability_status", "UNCALIBRATED"),
+        }
+        row.update({field: "" for field in REVIEW_FIELDS if field not in row})
         output.append(row)
     return output
 
@@ -98,7 +136,7 @@ def merge_analyst_review_queue(generated_rows, existing_rows):
     for generated in generated_rows or []:
         row = dict(generated)
         old = previous.get(_review_key(row), {})
-        for field in REVIEW_FIELDS + ["review_status"]:
+        for field in REVIEW_FIELDS + ["review_status", "candidate_id"]:
             if old.get(field) not in (None, ""):
                 row[field] = old[field]
         merged.append(row)
