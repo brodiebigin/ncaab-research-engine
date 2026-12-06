@@ -102,3 +102,7 @@ The daily run also builds `reports/generated/recommendation_performance.csv` and
 
 
 Recommendation-ledger settlements are appended automatically from verified final scores during the normal settlement pass. Only full-game recommendation records are settled; first-half research rows and parlay-leg candidate records are not treated as separate placed wagers. Repeated runs are idempotent for the same recommendation snapshot and score. A changed final score creates a new immutable settlement event rather than rewriting history. Net profit is recorded only when stake and exact odds are present and valid.
+
+## Dual-track daily betting prompt
+
+Use [docs/DUAL_TRACK_INDEPENDENT_VS_GITHUB_BETTING_PROMPT.md](docs/DUAL_TRACK_INDEPENDENT_VS_GITHUB_BETTING_PROMPT.md) with the latest completed daily artifact package. It requires two separate cards before comparison: (1) picks exactly as surfaced by the GitHub model, preserving V1/V2 and category distinctions, and (2) a blind independent handicap using the original professional betting-analysis standard. It then audits every GitHub pick for independent agreement/disagreement and every independent pick for GitHub coverage. Agreement is corroboration, not proof; disagreements are research triggers. Short-priced likely winners/parlay legs remain visible even when they are not straight bets.
