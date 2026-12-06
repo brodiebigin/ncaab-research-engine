@@ -91,3 +91,6 @@ Decision queue: reports/generated/decision_ledger.csv
 
 ### Unique winner and parlay outcome rankings
 The full candidate archive retains every distinct book/price/timestamp quote. The likely-winner, parlay-leg, and underdog rankings collapse multiple sportsbook quotes for the same game/model/market/period/side into one outcome, selecting the best valid decimal payout across American and decimal price formats. This prevents one team from appearing repeatedly because multiple books quoted the same outcome. The selected book, exact price, format, and timestamp remain attached to the ranked outcome; this selection is not a freshness guarantee or an authorization to bet.
+
+### Parlay evaluation
+`app/parlay_analysis.py` calculates combined decimal/American payout, one-unit return, break-even joint probability, and estimated ticket EV when a joint probability basis is available. For distinct games it may show the product of leg probabilities, but labels this strictly as an independence-assumption estimate—not calibrated joint probability or a betting edge. Same-game or unknown-game combinations do not receive a multiplied probability or EV unless an explicit joint probability is supplied. The supplied value is retained as an input, not independently validated. This module does not generate or authorize parlays.
