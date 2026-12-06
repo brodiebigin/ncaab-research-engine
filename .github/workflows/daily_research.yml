@@ -1,9 +1,8 @@
 name: Daily NCAAB Research
 
-# Free-tier schedule, ratings, odds and aggregate-splits research pipeline.
-# Research-first decisions: model screens prioritize candidates but never replace independent analyst review.
-# Daily output is saved as both a repository report and a downloadable Actions artifact.
-# Code pushes run tests only unless explicitly tagged [daily-run]; manual dispatch is test-only unless run_daily is checked.
+# CI validates the code on every relevant change. Production data collection runs
+# only on main, on the schedule, or by an explicitly requested main-branch dispatch.
+# A successful CI run means software/tests passed; it is not evidence of betting edge.
 
 on:
   push:
@@ -33,7 +32,7 @@ on:
   workflow_dispatch:
     inputs:
       run_daily:
-        description: "Run full data collection and report generation after tests (uses provider quota)"
+        description: "Run full data collection and report generation after CI (main branch only; uses provider quota)"
         type: boolean
         required: false
         default: false
@@ -43,8 +42,8 @@ on:
         required: false
         default: false
   schedule:
-    # One early baseline snapshot, then hourly pre-tip captures. The 45-minute
-    # odds cache means these ten UTC runs consume at most ten HoopsAPI requests/day.
+    # UTC snapshots: morning baseline plus pre-tip refreshes. Provider caches
+    # enforce request budgets; schedule cadence does not imply fresh odds exist.
     - cron: "0 12 * * *"
     - cron: "0 16 * * *"
     - cron: "0 17 * * *"
@@ -57,16 +56,44 @@ on:
     - cron: "0 0 * * *"
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: ncaab-research-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
+  quality:
+    name: Quality gate (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+      - name: Compile all Python modules
+        run: python -m compileall -q app collectors models reports tests
+      - name: Run complete unit test suite
+        run: python -m unittest discover -s tests -v
+
   research:
+    name: Production data collection and report
+    needs: quality
+    if: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.run_daily == true) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[daily-run]'))) }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -74,11 +101,10 @@ jobs:
           python-version: "3.12"
           cache: pip
       - name: Install dependencies
-        run: pip install -r requirements.txt
-      - name: Unit tests
-        run: python -m unittest discover -s tests
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
       - name: Generate daily research
-        if: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.run_daily == true) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[daily-run]'))) }}
         env:
           HOOPSAPI_API_KEY: ${{ secrets.HOOPSAPI_API_KEY }}
           THE_ODDS_API_KEY: ${{ secrets.THE_ODDS_API_KEY }}
@@ -87,7 +113,6 @@ jobs:
           THE_ODDS_API_ALTERNATES_MAX_EVENTS: ${{ vars.THE_ODDS_API_ALTERNATES_MAX_EVENTS }}
         run: python -m app.daily
       - name: Publish report artifact
-        if: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.run_daily == true) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[daily-run]'))) }}
         uses: actions/upload-artifact@v4
         with:
           name: ncaab-daily-research-report
@@ -95,7 +120,6 @@ jobs:
           if-no-files-found: error
           retention-days: 14
       - name: Commit data snapshots, trackers and report
-        if: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.run_daily == true) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[daily-run]'))) }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

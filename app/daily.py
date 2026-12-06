@@ -22,7 +22,10 @@ from collectors.investigative_research import build_investigative_research
 from collectors.travel_context import fetch_travel_context
 from .decision_engine import build_decision_ledger
 from .alternate_candidates import rank_alternate_candidates
-from .analyst_review import build_analyst_review_queue
+from .candidate_pool import build_candidate_pool
+from .analyst_review import build_analyst_review_queue, merge_analyst_review_queue, build_review_recommendation_events
+from .recommendation_ledger import append_recommendation_events
+from .recommendation_performance import build_recommendation_performance
 from collectors.hoopsapi import fetch_games, normalize_odds, filter_odds_rows_to_date
 from collectors.the_odds_api import fetch_odds as fetch_secondary_odds, fetch_alternate_odds
 from collectors.odds_cache import load_same_day_odds, load_odds_attempt, save_odds_attempt
@@ -560,6 +563,10 @@ def filter_cached_odds_to_slate(cached, target_slate_date):
 
 def main():
     DATA.mkdir(parents=True, exist_ok=True)
+    TRACKER.mkdir(parents=True, exist_ok=True)
+    # Create the append-only recommendation ledger schema on first run; daily
+    # model collection does not invent analyst picks or silently fill outcomes.
+    append_recommendation_events(TRACKER / "recommendation_events.csv", [])
     now = datetime.now(timezone.utc)
     slate_date = now.astimezone(ZoneInfo("America/New_York")).date()
     season = slate_date.year + (1 if slate_date.month >= 7 else 0)
@@ -1747,18 +1754,6 @@ def main():
         availability_rows, lookup, factors_lookup, player_lookup, travel_lookup,
     )
     save_csv(REPORTS / "investigative_research.csv", investigative_rows)
-    analyst_review_queue = build_analyst_review_queue(investigative_rows)
-    save_csv(REPORTS / "analyst_review_queue.csv", analyst_review_queue)
-    status.append({
-        "feed": "Human analyst review queue",
-        "status": "PENDING_HUMAN_REVIEW" if analyst_review_queue else "NO_SCHEDULED_GAMES",
-        "rows": len(analyst_review_queue),
-        "detail": (
-            "One explicit review-intake row per scheduled game. Blank fields mean NOT REVIEWED, "
-            "not neutral. Populate thesis, countercase, availability, exact executable price, "
-            "playable limit, decision, source URLs and UTC timestamps before official approval."
-        ),
-    })
     local_tip_rows = sum(
         bool(row.get("home_team_local_tip_time") and row.get("away_team_local_tip_time"))
         for row in investigative_rows
@@ -2267,8 +2262,77 @@ def main():
     legacy_summary = pd.read_csv(legacy_path).to_dict("records") if legacy_path.exists() else []
     save_csv(REPORTS / "performance.csv", performance)
     status.append({"feed":"Tracker settlement","status":"OK","rows":len(settled),"detail":"Only settled picks with verified final scores; B-tier remains 0u unless marked placed_by_user"})
+    candidate_pool = build_candidate_pool(evaluations)
+
+    # Seed the persistent human queue with exact market candidates after
+    # evaluations exist. Rows remain unreviewed until a human explicitly acts.
+    analyst_review_path = REPORTS / "analyst_review_queue.csv"
+    prior_analyst_reviews = (
+        pd.read_csv(analyst_review_path, dtype=str).fillna("").to_dict("records")
+        if analyst_review_path.exists() else []
+    )
+    analyst_review_queue = merge_analyst_review_queue(
+        build_analyst_review_queue(investigative_rows, candidate_pool), prior_analyst_reviews
+    )
+    save_csv(analyst_review_path, analyst_review_queue)
+
+    # Only explicit structured analyst decisions become immutable ledger events.
+    review_events, review_event_issues = build_review_recommendation_events(analyst_review_queue)
+    ledger_result = append_recommendation_events(
+        TRACKER / "recommendation_events.csv", review_events
+    )
+    status.append({
+        "feed": "Human analyst review queue",
+        "status": "PENDING_HUMAN_REVIEW" if analyst_review_queue else "NO_SCHEDULED_GAMES",
+        "rows": len(analyst_review_queue),
+        "detail": (
+            "Game-level review plus one row per collected market quote. Candidate rows remain "
+            "NOT_REVIEWED until a human classifies them; prior analyst-entered fields persist. "
+            "Exact quote provenance is prefilled from collected source rows, never inferred."
+        ),
+    })
+    status.append({
+        "feed": "Explicit analyst recommendation ledger publication",
+        "status": "OK" if not review_event_issues else "REVIEW_ROWS_NEED_CORRECTION",
+        "rows": ledger_result["appended"],
+        "detail": (
+            f"Appended {ledger_result['appended']} immutable analyst recommendation event(s); "
+            f"{ledger_result['duplicates']} exact replay(s) ignored; "
+            f"{len(review_event_issues)} explicit decision row(s) need correction. "
+            + ("Issues: " + " | ".join(item["issue"] for item in review_event_issues[:5])
+               if review_event_issues else "No validation issues.")
+        ),
+    })
+    recommendation_ledger_path = TRACKER / "recommendation_events.csv"
+    recommendation_events = (
+        pd.read_csv(recommendation_ledger_path, dtype=str).fillna("").to_dict("records")
+        if recommendation_ledger_path.exists() else []
+    )
+    recommendation_performance, recommendation_detail = build_recommendation_performance(
+        recommendation_events
+    )
+    save_csv(REPORTS / "recommendation_performance.csv", recommendation_performance)
+    save_csv(REPORTS / "recommendation_performance_detail.csv", recommendation_detail)
+    status.append({
+        "feed": "Recommendation category performance",
+        "status": "OK" if recommendation_events else "NO_RECOMMENDATION_EVENTS",
+        "rows": len(recommendation_detail),
+        "detail": (
+            "One row per recommendation_id using the latest recorded recommendation snapshot; "
+            "later settlements/corrections/withdrawals are applied chronologically. "
+            "Win rate and recorded-unit ROI are separate; incomplete stake/profit data leaves ROI blank. "
+            "User-placed tickets remain in their separate ticket-level tracker."
+        ),
+    })
+    candidate_pool_rows = [
+        {"candidate_group": group, **candidate}
+        for group, rows in candidate_pool.items()
+        for candidate in rows
+    ]
+    save_csv(REPORTS / "candidate_pool.csv", candidate_pool_rows)
     render_report(REPORTS / "daily_report.md", games, odds_rows, projections, evaluations, split_rows, divergence, movement, status, performance, availability_rows, backtest_summary, legacy_summary, investigative_rows, decision_ledger, market_quality_rows, backtest_diagnostics.to_dict("records"), user_ticket_rows, backtest_outliers.to_dict("records"), market_probability_summary.to_dict("records"), ratings_replay_summary,
-                  alternate_paired_market_comparison.to_dict("records"))
+                  alternate_paired_market_comparison.to_dict("records"),
+                  analyst_review_queue=analyst_review_queue, candidate_pool=candidate_pool, recommendation_performance=recommendation_performance, recommendation_detail=recommendation_detail)
     print(f"Settled picks this run: {len(settled)}")
     print(f"Generated report: {REPORTS / 'daily_report.md'}")
 
