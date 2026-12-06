@@ -1,4 +1,4 @@
 game_id,date,tip_time,home_team,away_team,captured_at_utc,v1_projected_home,v1_projected_away,v1_projected_margin_home,v1_projected_total,v2_projected_home,v2_projected_away,v2_projected_margin_home,v2_projected_total,v2_minus_v1_margin,v2_minus_v1_total,comparison_status
-6651458,12/06/2026,7:00 PM ET,Tennessee,NC State,2026-12-06T22:33:56.832816+00:00,73.99,72.93,1.06,146.92,76.75,75.13,1.61,151.88,0.55,4.96,PAIRED
-6653564,12/06/2026,7:00 PM ET,Missouri St.,Tulsa,2026-12-06T22:33:56.832816+00:00,70.53,74.37,-3.83,144.9,70.47,75.92,-5.45,146.39,-1.62,1.49,PAIRED
-6651724,12/06/2026,8:00 PM ET,California,Vanderbilt,2026-12-06T22:33:56.832816+00:00,73.57,76.16,-2.59,149.73,73.14,77.69,-4.55,150.84,-1.96,1.11,PAIRED
+6651458,12/06/2026,7:00 PM ET,Tennessee,NC State,2026-12-06T23:43:45.855427+00:00,73.81,72.58,1.22,146.39,76.56,74.78,1.78,151.34,0.56,4.95,PAIRED
+6653564,12/06/2026,7:00 PM ET,Missouri St.,Tulsa,2026-12-06T23:43:45.855427+00:00,70.09,73.97,-3.88,144.06,70.02,75.51,-5.49,145.54,-1.61,1.48,PAIRED
+6651724,12/06/2026,8:00 PM ET,California,Vanderbilt,2026-12-06T23:43:45.855427+00:00,73.22,75.85,-2.63,149.08,72.79,77.38,-4.58,150.17,-1.95,1.09,PAIRED
