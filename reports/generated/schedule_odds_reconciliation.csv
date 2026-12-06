@@ -26,13 +26,13 @@ schedule_game_id,home_team,away_team,odds_game_found,odds_game_id,odds_game_ids,
 6654314,Arkansas St.,Little Rock,False,,,0,NO_ODDS_GAME_MATCH
 6655679,UIC,Calumet Col.,False,,,0,NO_ODDS_GAME_MATCH
 6652595,Central Conn. St.,Brown,False,,,0,NO_ODDS_GAME_MATCH
-6649607,Texas A&M,Ark.-Pine Bluff,True,1641577104,1641577104,1,MATCHED
-6649748,James Madison,Longwood,True,1641577106,1641577106,1,MATCHED
-6653802,Jacksonville St.,Louisiana Tech,True,1641579919,1641579919,1,MATCHED
-6654616,Auburn,Eastern Ky.,True,1641577105,1641577105,1,MATCHED
-6654639,Washington St.,North Dakota St.,True,1641579923,1641579923,1,MATCHED
-6655307,Stanford,Pacific,True,1641579922,1641579922,1,MATCHED
-6655382,Georgia Tech,Murray St.,True,1641577111,1641577111,1,MATCHED
+6649607,Texas A&M,Ark.-Pine Bluff,False,,,0,NO_ODDS_GAME_MATCH
+6649748,James Madison,Longwood,False,,,0,NO_ODDS_GAME_MATCH
+6653802,Jacksonville St.,Louisiana Tech,False,,,0,NO_ODDS_GAME_MATCH
+6654616,Auburn,Eastern Ky.,False,,,0,NO_ODDS_GAME_MATCH
+6654639,Washington St.,North Dakota St.,False,,,0,NO_ODDS_GAME_MATCH
+6655307,Stanford,Pacific,False,,,0,NO_ODDS_GAME_MATCH
+6655382,Georgia Tech,Murray St.,False,,,0,NO_ODDS_GAME_MATCH
 6656015,North Texas,Mississippi Val.,False,,,0,NO_ODDS_GAME_MATCH
 6650703,Missouri,Kansas,True,1641583595,1641583595,1,MATCHED
 6655312,New Haven,Medgar Evers,False,,,0,NO_ODDS_GAME_MATCH
