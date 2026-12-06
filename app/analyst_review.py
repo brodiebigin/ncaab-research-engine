@@ -130,16 +130,44 @@ def build_analyst_review_queue(investigative_rows, candidate_pool=None):
 
 
 def merge_analyst_review_queue(generated_rows, existing_rows):
-    """Carry analyst-entered decisions forward when the daily queue is rebuilt."""
+    """Preserve human work and retain reviewed quotes that leave the live pool.
+
+    A changed book price or provider timestamp intentionally creates a new
+    candidate ID. The old reviewed quote remains visible as historical context
+    instead of disappearing when the current candidate pool is refreshed.
+    Unreviewed stale rows are discarded to prevent unbounded queue growth.
+    """
     previous = {_review_key(row): row for row in (existing_rows or [])}
     merged = []
+    current_keys = set()
     for generated in generated_rows or []:
         row = dict(generated)
-        old = previous.get(_review_key(row), {})
+        key = _review_key(row)
+        current_keys.add(key)
+        old = previous.get(key, {})
         for field in REVIEW_FIELDS + ["review_status", "candidate_id"]:
             if old.get(field) not in (None, ""):
                 row[field] = old[field]
+        row["candidate_refresh_status"] = "CURRENT"
         merged.append(row)
+
+    for key, old in previous.items():
+        if key in current_keys or not old.get("candidate_id"):
+            continue
+        reviewed = (
+            str(old.get("final_decision") or "").strip()
+            or str(old.get("review_status") or "").upper() not in ("", "NOT_REVIEWED")
+            or any(str(old.get(field) or "").strip() for field in (
+                "offensive_matchup_thesis", "defensive_matchup_thesis",
+                "strongest_countercase", "invalidation_conditions",
+                "confidence_and_reason", "source_urls",
+            ))
+        )
+        if not reviewed:
+            continue
+        archived = dict(old)
+        archived["candidate_refresh_status"] = "NOT_IN_LATEST_CANDIDATE_POOL"
+        merged.append(archived)
     return merged
 
 
