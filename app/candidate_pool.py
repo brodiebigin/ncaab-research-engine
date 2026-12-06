@@ -1,0 +1,107 @@
+"""Winner-first candidate discovery without price-based suppression.
+
+This is a ranking/reporting layer, not a betting authorization model. It keeps
+high-probability outcomes and parlay-leg research separate from straight-bet EV.
+Every probability from the current projection engine is explicitly uncalibrated.
+"""
+import math
+
+
+def _number(value):
+    try:
+        number = float(value)
+        return number if math.isfinite(number) else None
+    except (TypeError, ValueError):
+        return None
+
+
+def _stable_key(row):
+    return "|".join(str(row.get(key) or "") for key in (
+        "game_id", "model_version", "market", "period", "side", "line",
+        "book", "odds", "odds_format", "captured_at",
+    ))
+
+
+def build_candidate_pool(evaluations):
+    """Return independent ranked lists; no EV, odds, or price threshold deletes candidates."""
+    groups = {
+        "likely_winners": [], "parlay_legs": [], "straight_bets": [],
+        "underdogs": [], "totals": [], "first_half": [], "all_markets": [],
+    }
+    seen = set()
+    for source in evaluations or []:
+        row = dict(source)
+        key = _stable_key(row)
+        if key in seen:
+            continue
+        seen.add(key)
+        probability = _number(row.get("model_probability"))
+        ev = _number(row.get("expected_value_per_unit"))
+        market = str(row.get("market") or "").lower()
+        period = str(row.get("period") or "").lower()
+        candidate = {
+            "game_id": row.get("game_id"), "date": row.get("date"),
+            "matchup": f"{row.get('away_team', '')} at {row.get('home_team', '')}",
+            "home_team": row.get("home_team"), "away_team": row.get("away_team"),
+            "model_version": row.get("model_version"), "market": market,
+            "period": period, "side": row.get("side"),
+            "line": row.get("selection_line", row.get("line")),
+            "book": row.get("book"), "odds": row.get("odds"),
+            "odds_format": row.get("odds_format", "american"),
+            "quote_timestamp": row.get("captured_at") or row.get("timestamp"),
+            "model_probability": probability,
+            "probability_status": "UNCALIBRATED" if probability is not None else "NOT_AVAILABLE",
+            "break_even_probability": _number(row.get("break_even_probability")),
+            "raw_ev_per_unit": ev, "classification": row.get("classification"),
+            "price_freshness": row.get("price_freshness") or "NOT_ESTABLISHED_HERE",
+            "is_alternate_line": bool(row.get("is_alternate_line")),
+            "not_a_bet_instruction": True,
+        }
+        groups["all_markets"].append(candidate)
+        if market == "moneyline" and probability is not None:
+            winner = dict(candidate, candidate_purpose="likely_winner",
+                          ranking_basis="raw_model_win_probability_descending")
+            groups["likely_winners"].append(winner)
+            groups["parlay_legs"].append(dict(
+                winner, candidate_purpose="parlay_leg",
+                ranking_basis="raw_model_win_probability_descending; payout and correlation not evaluated",
+            ))
+            if probability < 0.5:
+                groups["underdogs"].append(dict(
+                    winner, candidate_purpose="underdog",
+                    ranking_basis="raw_model_win_probability_ascending",
+                ))
+        groups["straight_bets"].append(dict(
+            candidate, candidate_purpose="straight_bet",
+            ranking_basis="raw_ev_per_unit_descending; unverified screening statistic",
+        ))
+        if market in {"total", "team_total_home", "team_total_away"}:
+            groups["totals"].append(dict(
+                candidate, candidate_purpose="total",
+                ranking_basis="raw_ev_per_unit_descending; matchup review still required",
+            ))
+        if period in {"h1", "1h", "first_half"}:
+            groups["first_half"].append(dict(
+                candidate, candidate_purpose="first_half",
+                ranking_basis="raw_ev_per_unit_descending; matchup review still required",
+            ))
+
+    groups["likely_winners"].sort(
+        key=lambda x: (x["model_probability"] is not None, x["model_probability"] or -1),
+        reverse=True,
+    )
+    groups["parlay_legs"].sort(
+        key=lambda x: (x["model_probability"] is not None, x["model_probability"] or -1),
+        reverse=True,
+    )
+    groups["underdogs"].sort(key=lambda x: x["model_probability"] or 1)
+    for name in ("straight_bets", "totals", "first_half"):
+        groups[name].sort(
+            key=lambda x: (x["raw_ev_per_unit"] is not None, x["raw_ev_per_unit"] or -float("inf")),
+            reverse=True,
+        )
+    groups["all_markets"].sort(
+        key=lambda x: (x["raw_ev_per_unit"] is not None, x["raw_ev_per_unit"] or -float("inf")),
+        reverse=True,
+    )
+    return groups
