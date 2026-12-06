@@ -1753,44 +1753,6 @@ def main():
         availability_rows, lookup, factors_lookup, player_lookup, travel_lookup,
     )
     save_csv(REPORTS / "investigative_research.csv", investigative_rows)
-    analyst_review_path = REPORTS / "analyst_review_queue.csv"
-    prior_analyst_reviews = (
-        pd.read_csv(analyst_review_path, dtype=str).fillna("").to_dict("records")
-        if analyst_review_path.exists() else []
-    )
-    analyst_review_queue = merge_analyst_review_queue(
-        build_analyst_review_queue(investigative_rows), prior_analyst_reviews
-    )
-    save_csv(analyst_review_path, analyst_review_queue)
-
-    # Only explicit, structured analyst decisions are published to the immutable
-    # ledger. Model candidate rows and blank review intake never become picks.
-    review_events, review_event_issues = build_review_recommendation_events(analyst_review_queue)
-    ledger_result = append_recommendation_events(
-        TRACKER / "recommendation_events.csv", review_events
-    )
-    status.append({
-        "feed": "Human analyst review queue",
-        "status": "PENDING_HUMAN_REVIEW" if analyst_review_queue else "NO_SCHEDULED_GAMES",
-        "rows": len(analyst_review_queue),
-        "detail": (
-            "One review-intake row per scheduled game. Existing analyst-entered fields are preserved "
-            "across daily refreshes. Blank fields mean NOT REVIEWED. Use structured publication fields "
-            "and exact sportsbook quote provenance before selecting OFFICIAL, B_TIER, RESEARCH, or PASS."
-        ),
-    })
-    status.append({
-        "feed": "Explicit analyst recommendation ledger publication",
-        "status": "OK" if not review_event_issues else "REVIEW_ROWS_NEED_CORRECTION",
-        "rows": ledger_result["appended"],
-        "detail": (
-            f"Appended {ledger_result['appended']} immutable analyst recommendation event(s); "
-            f"{ledger_result['duplicates']} exact replay(s) ignored; "
-            f"{len(review_event_issues)} explicit decision row(s) need correction. "
-            + ("Issues: " + " | ".join(item["issue"] for item in review_event_issues[:5])
-               if review_event_issues else "No validation issues.")
-        ),
-    })
     local_tip_rows = sum(
         bool(row.get("home_team_local_tip_time") and row.get("away_team_local_tip_time"))
         for row in investigative_rows
@@ -2300,6 +2262,46 @@ def main():
     save_csv(REPORTS / "performance.csv", performance)
     status.append({"feed":"Tracker settlement","status":"OK","rows":len(settled),"detail":"Only settled picks with verified final scores; B-tier remains 0u unless marked placed_by_user"})
     candidate_pool = build_candidate_pool(evaluations)
+
+    # Seed the persistent human queue with exact market candidates after
+    # evaluations exist. Rows remain unreviewed until a human explicitly acts.
+    analyst_review_path = REPORTS / "analyst_review_queue.csv"
+    prior_analyst_reviews = (
+        pd.read_csv(analyst_review_path, dtype=str).fillna("").to_dict("records")
+        if analyst_review_path.exists() else []
+    )
+    analyst_review_queue = merge_analyst_review_queue(
+        build_analyst_review_queue(investigative_rows, candidate_pool), prior_analyst_reviews
+    )
+    save_csv(analyst_review_path, analyst_review_queue)
+
+    # Only explicit structured analyst decisions become immutable ledger events.
+    review_events, review_event_issues = build_review_recommendation_events(analyst_review_queue)
+    ledger_result = append_recommendation_events(
+        TRACKER / "recommendation_events.csv", review_events
+    )
+    status.append({
+        "feed": "Human analyst review queue",
+        "status": "PENDING_HUMAN_REVIEW" if analyst_review_queue else "NO_SCHEDULED_GAMES",
+        "rows": len(analyst_review_queue),
+        "detail": (
+            "Game-level review plus one row per collected market quote. Candidate rows remain "
+            "NOT_REVIEWED until a human classifies them; prior analyst-entered fields persist. "
+            "Exact quote provenance is prefilled from collected source rows, never inferred."
+        ),
+    })
+    status.append({
+        "feed": "Explicit analyst recommendation ledger publication",
+        "status": "OK" if not review_event_issues else "REVIEW_ROWS_NEED_CORRECTION",
+        "rows": ledger_result["appended"],
+        "detail": (
+            f"Appended {ledger_result['appended']} immutable analyst recommendation event(s); "
+            f"{ledger_result['duplicates']} exact replay(s) ignored; "
+            f"{len(review_event_issues)} explicit decision row(s) need correction. "
+            + ("Issues: " + " | ".join(item["issue"] for item in review_event_issues[:5])
+               if review_event_issues else "No validation issues.")
+        ),
+    })
     candidate_pool_rows = [
         {"candidate_group": group, **candidate}
         for group, rows in candidate_pool.items()
