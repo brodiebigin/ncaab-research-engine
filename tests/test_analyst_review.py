@@ -70,6 +70,58 @@ class AnalystReviewPublicationTests(unittest.TestCase):
         self.assertEqual(len(issues), 1)
         self.assertIn("market", issues[0]["issue"])
 
+    def test_likely_winner_and_parlay_leg_are_distinct_research_purposes(self):
+        base = {
+            "date": "2026-12-06",
+            "decision_timestamp_utc": "2026-12-06T17:00:00Z",
+            "market": "moneyline", "period": "full_game", "side": "home",
+            "book": "Book A", "odds": "-250", "odds_format": "american",
+            "quote_timestamp_utc": "2026-12-06T16:59:00Z",
+        }
+        rows = [
+            {**base, "game_id": "winner-game", "final_decision": "LIKELY_WINNER"},
+            {**base, "game_id": "parlay-game", "final_decision": "PARLAY_LEG"},
+        ]
+        events, issues = build_review_recommendation_events(rows)
+        self.assertEqual(issues, [])
+        self.assertEqual(len(events), 2)
+        by_game = {event["game_id"]: event for event in events}
+        self.assertEqual(by_game["winner-game"]["purpose"], "likely_winner")
+        self.assertEqual(by_game["parlay-game"]["purpose"], "parlay_leg")
+        self.assertEqual(by_game["winner-game"]["bucket"], "research")
+        self.assertEqual(by_game["parlay-game"]["bucket"], "research")
+
+    def test_official_decision_can_be_classified_as_likely_winner(self):
+        row = {
+            "game_id": "g-official", "date": "2026-12-06",
+            "final_decision": "OFFICIAL",
+            "recommendation_purpose": "likely_winner",
+            "decision_timestamp_utc": "2026-12-06T17:00:00Z",
+            "market": "moneyline", "period": "full_game", "side": "home",
+            "book": "Book A", "odds": "-180", "odds_format": "american",
+            "quote_timestamp_utc": "2026-12-06T16:59:00Z",
+        }
+        events, issues = build_review_recommendation_events([row])
+        self.assertEqual(issues, [])
+        self.assertEqual(len(events), 1)
+        self.assertEqual(events[0]["bucket"], "official")
+        self.assertEqual(events[0]["purpose"], "likely_winner")
+
+    def test_unsupported_explicit_purpose_is_rejected(self):
+        row = {
+            "game_id": "g-bad", "date": "2026-12-06",
+            "final_decision": "OFFICIAL",
+            "recommendation_purpose": "guaranteed_lock",
+            "decision_timestamp_utc": "2026-12-06T17:00:00Z",
+            "market": "moneyline", "period": "full_game", "side": "home",
+            "book": "Book A", "odds": "-180", "odds_format": "american",
+            "quote_timestamp_utc": "2026-12-06T16:59:00Z",
+        }
+        events, issues = build_review_recommendation_events([row])
+        self.assertEqual(events, [])
+        self.assertEqual(len(issues), 1)
+        self.assertIn("Unsupported recommendation_purpose", issues[0]["issue"])
+
     def test_pass_is_recorded_without_fabricated_price(self):
         row = {
             "game_id": "g1", "date": "2026-12-06",
