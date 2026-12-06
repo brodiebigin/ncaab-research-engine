@@ -88,6 +88,55 @@ class AnalystReviewPublicationTests(unittest.TestCase):
         self.assertEqual(events[0]["bucket"], "research")
         self.assertEqual(events[0]["book"], "Book A")
 
+    def test_reviewed_quote_is_retained_when_price_or_timestamp_changes(self):
+        game = [{"game_id": "g1", "date": "2026-12-06",
+                 "home_team": "Home", "away_team": "Away"}]
+        def pool(price, timestamp):
+            return {"all_markets": [{
+                "game_id": "g1", "date": "2026-12-06",
+                "home_team": "Home", "away_team": "Away",
+                "model_version": "v2", "market": "moneyline",
+                "period": "full_game", "side": "home",
+                "book": "Book A", "odds": price, "odds_format": "american",
+                "quote_timestamp": timestamp,
+                "model_probability": 0.72, "probability_status": "UNCALIBRATED",
+            }]}
+        first = build_analyst_review_queue(game, pool("-180", "2026-12-06T16:59:00Z"))
+        reviewed = next(row for row in first if row.get("candidate_id"))
+        reviewed.update({
+            "final_decision": "LIKELY_WINNER",
+            "decision_timestamp_utc": "2026-12-06T17:00:00Z",
+            "review_status": "REVIEWED",
+            "offensive_matchup_thesis": "Home creates a clear matchup edge",
+        })
+        refreshed = build_analyst_review_queue(game, pool("-200", "2026-12-06T17:10:00Z"))
+        merged = merge_analyst_review_queue(refreshed, first)
+        self.assertEqual(len([r for r in merged if r.get("candidate_id")]), 2)
+        old_quote = next(r for r in merged if r.get("odds") == "-180")
+        new_quote = next(r for r in merged if r.get("odds") == "-200")
+        self.assertEqual(old_quote["candidate_refresh_status"], "NOT_IN_LATEST_CANDIDATE_POOL")
+        self.assertEqual(old_quote["final_decision"], "LIKELY_WINNER")
+        self.assertEqual(old_quote["quote_timestamp_utc"], "2026-12-06T16:59:00Z")
+        self.assertEqual(new_quote["candidate_refresh_status"], "CURRENT")
+        self.assertEqual(new_quote["final_decision"], "")
+
+    def test_unreviewed_stale_candidate_is_not_retained(self):
+        game = [{"game_id": "g1", "date": "2026-12-06",
+                 "home_team": "Home", "away_team": "Away"}]
+        pool = {"all_markets": [{
+            "game_id": "g1", "date": "2026-12-06",
+            "home_team": "Home", "away_team": "Away",
+            "model_version": "v2", "market": "moneyline",
+            "period": "full_game", "side": "home",
+            "book": "Book A", "odds": "-180", "odds_format": "american",
+            "quote_timestamp": "2026-12-06T16:59:00Z",
+            "model_probability": 0.72, "probability_status": "UNCALIBRATED",
+        }]}
+        first = build_analyst_review_queue(game, pool)
+        refreshed = build_analyst_review_queue(game, {"all_markets": []})
+        merged = merge_analyst_review_queue(refreshed, first)
+        self.assertFalse(any(row.get("candidate_id") for row in merged))
+
     def test_unreviewed_and_free_text_rows_do_not_create_events(self):
         rows = [
             {"game_id": "g1", "date": "2026-12-06", "final_decision": ""},
