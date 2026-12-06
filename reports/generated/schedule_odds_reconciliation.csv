@@ -2,14 +2,14 @@ schedule_game_id,home_team,away_team,odds_game_found,odds_game_id,odds_game_ids,
 6650458,Florida,Vermont,False,,,0,NO_ODDS_GAME_MATCH
 6652132,Ohio St.,Maryland,False,,,0,NO_ODDS_GAME_MATCH
 6653958,South Carolina,UT Martin,False,,,0,NO_ODDS_GAME_MATCH
-6650509,Canisius,Mount St. Mary's,True,1641579907,1641579907,1,MATCHED
-6651229,Northeastern,Princeton,True,1641797897,1641797897,1,MATCHED
-6651540,Massachusetts,Wake Forest,True,1641579909,1641579909,1,MATCHED
+6650509,Canisius,Mount St. Mary's,False,,,0,NO_ODDS_GAME_MATCH
+6651229,Northeastern,Princeton,False,,,0,NO_ODDS_GAME_MATCH
+6651540,Massachusetts,Wake Forest,False,,,0,NO_ODDS_GAME_MATCH
 6651905,UCF,American,False,,,0,NO_ODDS_GAME_MATCH
-6653022,Clemson,Le Moyne,True,1641583582,1641583582,1,MATCHED
+6653022,Clemson,Le Moyne,False,,,0,NO_ODDS_GAME_MATCH
 6653261,Indiana St.,Southern Ind.,False,,,0,NO_ODDS_GAME_MATCH
-6654797,Iona,Marist,True,1641577096,1641577096,1,MATCHED
-6656309,Merrimack,Fairfield,True,1641577094,1641577094,1,MATCHED
+6654797,Iona,Marist,False,,,0,NO_ODDS_GAME_MATCH
+6656309,Merrimack,Fairfield,False,,,0,NO_ODDS_GAME_MATCH
 6649201,Tulane,Louisiana,False,,,0,NO_ODDS_GAME_MATCH
 6650286,Dartmouth,Maine Maritime,False,,,0,NO_ODDS_GAME_MATCH
 6650571,Air Force,Navy,True,1641583584,1641583584,1,MATCHED
