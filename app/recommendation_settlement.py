@@ -24,6 +24,13 @@ def settle_recommendation_ledger(path: Path, scores: dict, scores_by_pair: dict 
     if frame.empty:
         return []
     existing_ids = set(frame.get("event_id", pd.Series(dtype=str)).astype(str))
+    placed_ids = set(
+        frame.loc[
+            frame.get("event_type", pd.Series(dtype=str)).astype(str).str.lower().eq("placement")
+            & frame.get("placed_by_user", pd.Series(dtype=str)).astype(str).str.lower().isin({"true", "1", "yes"}),
+            "recommendation_id",
+        ].astype(str)
+    ) if {"event_type", "placed_by_user", "recommendation_id"}.issubset(frame.columns) else set()
     additions, updates = [], []
     now = datetime.now(timezone.utc).isoformat()
     for row in frame.to_dict("records"):
@@ -57,7 +64,12 @@ def settle_recommendation_ledger(path: Path, scores: dict, scores_by_pair: dict 
         if event_id in existing_ids:
             continue
         profit = ""
-        stake = str(row.get("stake_units", "")).strip()
+        is_unplaced_b_tier = (
+            str(row.get("bucket", "")).lower() == "b_tier"
+            and str(row.get("placed_by_user", "")).lower() not in {"true", "1", "yes"}
+            and str(row.get("recommendation_id", "")) not in placed_ids
+        )
+        stake = "" if is_unplaced_b_tier else str(row.get("stake_units", "")).strip()
         odds = str(row.get("odds", "")).strip()
         odds_format = str(row.get("odds_format", "")).strip() or "american"
         if stake and odds:
