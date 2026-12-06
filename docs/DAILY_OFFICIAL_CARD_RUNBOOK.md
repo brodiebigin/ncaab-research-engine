@@ -52,3 +52,15 @@ Manual Actions dispatch runs unit tests only by default. Set the `run_daily` inp
 ## Human handicap completion (required)
 
 The generated `analyst_review_queue.csv` is the explicit per-game checklist. Complete it using `research/qualitative_research_protocol.md` before deciding the official card. The automated pipeline cannot perform or certify live tactical/beat-reporter research on its own. For each official candidate, retain primary-source URLs and timestamps, the strongest opposing case, the exact currently offered book/line/odds, a maximum playable price, and invalidation conditions. An empty review field means not reviewed. No pick count target exists; PASS is valid.
+
+## Dual-track model-versus-independent handicap (required for pick review)
+
+After the latest completed run, download the full `ncaab-daily-research-report` artifact. Use the reusable prompt in [DUAL_TRACK_INDEPENDENT_VS_GITHUB_BETTING_PROMPT.md](DUAL_TRACK_INDEPENDENT_VS_GITHUB_BETTING_PROMPT.md) together with `daily_report.md`, `candidate_pool.csv`, `decision_ledger.csv`, `investigative_research.csv`, and model/market diagnostics where available.
+
+The review must produce two cards **separately** before comparison:
+1. GitHub model picks copied faithfully from its candidate rankings and decision outputs. Keep V1 production baseline distinct from V2/shadow outputs. Preserve raw probabilities/EV and their uncalibrated caveats.
+2. Independent original-prompt picks, handicapped blind to the GitHub selections using full-slate research, current matchup evidence, injuries/rotations, tactical context, market prices and counterarguments.
+
+Then compare every pick from both sources. For each GitHub model pick, explicitly say whether independent analysis agrees, partially agrees, disagrees, or has no opinion. Also identify independent-only picks the GitHub model missed. Match exact market/period/side/line; same-team picks at different lines are directional, not exact agreement. Explain each disagreement and identify whether it is driven by model assumptions, market price, matchup facts, availability, data gaps or line mapping.
+
+Do not present the model's raw probability as calibrated, model raw EV as proven edge, or a short-priced winner as a straight-bet value selection. Keep likely winners/parlay legs separate from straight bets; do not remove them solely for poor straight-bet EV. A model/analyst agreement does not create statistical independence or justify increasing stake. Final card can be empty; B-tier candidates remain separate and 0u unless user confirms placement.
