@@ -118,6 +118,14 @@ def build_review_recommendation_events(review_rows):
         "OFFICIAL_PICK": ("straight_bet", "official"),
         "B_TIER": ("straight_bet", "b_tier"),
         "B_TIER_RESEARCH": ("straight_bet", "b_tier"),
+        # Candidate-purpose decisions are research classifications by default.
+        # They must not silently become official wagers or model-only picks.
+        "LIKELY_WINNER": ("likely_winner", "research"),
+        "PARLAY_LEG": ("parlay_leg", "research"),
+        "UNDERDOG": ("underdog", "research"),
+        "TOTAL": ("total", "research"),
+        "FIRST_HALF": ("first_half", "research"),
+        "STRAIGHT_BET_RESEARCH": ("straight_bet", "research"),
         "RESEARCH": ("other", "research"),
         "RESEARCH_ONLY": ("other", "research"),
         "PASS": ("pass", "pass"),
@@ -130,6 +138,12 @@ def build_review_recommendation_events(review_rows):
             continue
         purpose, bucket = decision_map[decision]
         purpose = str(row.get("recommendation_purpose") or purpose).strip().lower()
+        allowed_purposes = {"likely_winner", "straight_bet", "parlay_leg", "underdog",
+                            "total", "first_half", "pass", "other"}
+        if purpose not in allowed_purposes:
+            issues.append({"row": index, "game_id": row.get("game_id"),
+                           "issue": f"Unsupported recommendation_purpose: {purpose}"})
+            continue
         supplied_bucket = str(row.get("recommendation_bucket") or "").strip().lower()
         if supplied_bucket and supplied_bucket != bucket:
             issues.append({"row": index, "game_id": row.get("game_id"),
