@@ -22,6 +22,7 @@ from collectors.investigative_research import build_investigative_research
 from collectors.travel_context import fetch_travel_context
 from .decision_engine import build_decision_ledger
 from .alternate_candidates import rank_alternate_candidates
+from .candidate_pool import build_candidate_pool
 from .analyst_review import build_analyst_review_queue, merge_analyst_review_queue, build_review_recommendation_events
 from .recommendation_ledger import append_recommendation_events
 from collectors.hoopsapi import fetch_games, normalize_odds, filter_odds_rows_to_date
@@ -2298,9 +2299,10 @@ def main():
     legacy_summary = pd.read_csv(legacy_path).to_dict("records") if legacy_path.exists() else []
     save_csv(REPORTS / "performance.csv", performance)
     status.append({"feed":"Tracker settlement","status":"OK","rows":len(settled),"detail":"Only settled picks with verified final scores; B-tier remains 0u unless marked placed_by_user"})
+    candidate_pool = build_candidate_pool(evaluations)
     render_report(REPORTS / "daily_report.md", games, odds_rows, projections, evaluations, split_rows, divergence, movement, status, performance, availability_rows, backtest_summary, legacy_summary, investigative_rows, decision_ledger, market_quality_rows, backtest_diagnostics.to_dict("records"), user_ticket_rows, backtest_outliers.to_dict("records"), market_probability_summary.to_dict("records"), ratings_replay_summary,
                   alternate_paired_market_comparison.to_dict("records"),
-                  analyst_review_queue=analyst_review_queue)
+                  analyst_review_queue=analyst_review_queue, candidate_pool=candidate_pool)
     print(f"Settled picks this run: {len(settled)}")
     print(f"Generated report: {REPORTS / 'daily_report.md'}")
 
