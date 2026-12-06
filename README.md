@@ -38,6 +38,7 @@ Automated NCAA Division I men's basketball research pipeline.
 - Decision ledger separates hard execution/integrity gates (`decision_blockers`, `hard_gate_status`) from uncertainty/research warnings (`research_gaps`); a model-only PASS never closes the independent human handicap route.
 - Featured and alternate-line probability scoring are archived and backtested separately; V1 is paired against each distinct V2 model version on identical game/market/line outcomes. Alternate outputs: `alternate_market_probability_results.csv`, `alternate_market_probability_summary.csv`, and `alternate_paired_market_comparison.csv`.
 - Separate official, B-tier, user-placed, whale-signal and performance ledgers.
+- `tracker/recommendation_events.csv` is an append-only event ledger for official picks, B-tier candidates, likely-winner selections, parlay legs, user placements, settlements and corrections. Each executable recommendation requires its exact book, odds, quote timestamp, market and side; conflicting event IDs are rejected. Parlay legs are candidate records, not separate placed tickets.
 - Automatic grading when final scores are supplied by the NCAA scoreboard.
 
 ## Integrated research and decision operation
