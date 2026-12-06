@@ -49,7 +49,6 @@ class RecommendationSettlementTests(unittest.TestCase):
             score = {"home_score": 80, "away_score": 70}
             self.assertTrue(_valid_final_score(score))
             self.assertEqual(_settle(stored, score), "win")
-            self.assertTrue(scores if False else True)
             scores = {"game-1": score}
             first = settle_recommendation_ledger(path, scores)
             second = settle_recommendation_ledger(path, scores)
