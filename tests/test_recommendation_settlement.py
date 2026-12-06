@@ -37,7 +37,11 @@ class RecommendationSettlementTests(unittest.TestCase):
     def test_settles_verified_full_game_recommendation_and_is_idempotent(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "recommendation_events.csv"
-            append_recommendation_events(path, [recommendation()])
+            appended = append_recommendation_events(path, [recommendation()])
+            self.assertEqual(appended["appended"], 1)
+            stored = pd.read_csv(path, dtype=str).fillna("").iloc[0].to_dict()
+            self.assertEqual(stored["game_id"], "game-1")
+            self.assertEqual(stored["event_type"], "recommendation")
             scores = {"game-1": {"home_score": 80, "away_score": 70}}
             first = settle_recommendation_ledger(path, scores)
             second = settle_recommendation_ledger(path, scores)
