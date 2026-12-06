@@ -34,7 +34,7 @@ schedule_game_id,home_team,away_team,odds_game_found,odds_game_id,odds_game_ids,
 6655307,Stanford,Pacific,False,,,0,NO_ODDS_GAME_MATCH
 6655382,Georgia Tech,Murray St.,False,,,0,NO_ODDS_GAME_MATCH
 6656015,North Texas,Mississippi Val.,False,,,0,NO_ODDS_GAME_MATCH
-6650703,Missouri,Kansas,True,1641583595,1641583595,1,MATCHED
+6650703,Missouri,Kansas,False,,,0,NO_ODDS_GAME_MATCH
 6655312,New Haven,Medgar Evers,False,,,0,NO_ODDS_GAME_MATCH
 6654511,West Ga.,Life (GA),False,,,0,NO_ODDS_GAME_MATCH
 6651458,Tennessee,NC State,True,1641583598,1641583598,1,MATCHED

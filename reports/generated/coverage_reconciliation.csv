@@ -34,7 +34,7 @@ game_id,date,tip_time,home_team,away_team,projection_status,home_rating_found,aw
 6655307,12/06/2026,4:00 PM ET,Stanford,Pacific,PROJECTION_ONLY_STARTED_GAME,True,True,,Game is live/final or scheduled tip has passed; excluded from pregame EV and backtest history,,
 6655382,12/06/2026,4:00 PM ET,Georgia Tech,Murray St.,PROJECTION_ONLY_STARTED_GAME,True,True,,Game is live/final or scheduled tip has passed; excluded from pregame EV and backtest history,,
 6656015,12/06/2026,4:00 PM ET,North Texas,Mississippi Val.,VENUE_STATUS_UNKNOWN,True,False,,Neutral-site status is unknown; excluded rather than assuming home-court advantage.,,
-6650703,12/06/2026,5:00 PM ET,Missouri,Kansas,PROJECTED,True,True,,Both teams matched the ratings lookup,,
+6650703,12/06/2026,5:00 PM ET,Missouri,Kansas,PROJECTION_ONLY_STARTED_GAME,True,True,,Game is live/final or scheduled tip has passed; excluded from pregame EV and backtest history,,
 6655312,12/06/2026,5:00 PM ET,New Haven,Medgar Evers,MISSING_TEAM_RATING,True,False,Medgar Evers,"Unresolved team rating; verify alias, classification, and ratings-source coverage",,
 6654511,12/06/2026,6:00 PM ET,West Ga.,Life (GA),VENUE_STATUS_UNKNOWN,False,False,,Neutral-site status is unknown; excluded rather than assuming home-court advantage.,,
 6651458,12/06/2026,7:00 PM ET,Tennessee,NC State,PROJECTED,True,True,,Both teams matched the ratings lookup,,

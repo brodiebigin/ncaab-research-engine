@@ -223,3 +223,5 @@ event_id,date,home_team_id,away_team_id,home_team,away_team,home_first_half_scor
 401911340,2026-12-06T19:00Z,2005,2426,Air Force,Navy,46,33,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-06T21:45:35.407913+00:00
 401911257,2026-12-06T19:00Z,139,2546,Saint Louis,SE Missouri,48,41,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-06T21:45:35.407913+00:00
 401928860,2026-12-06T20:00Z,82,502,UIC,Calumet,60,22,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-06T21:45:35.407913+00:00
+401929382,2026-12-06T20:00Z,2032,2031,Arkansas St,Little Rock,44,44,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-06T22:33:56.832816+00:00
+401902284,2026-12-06T20:00Z,153,2086,North Carolina,Butler,39,26,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-06T22:33:56.832816+00:00
