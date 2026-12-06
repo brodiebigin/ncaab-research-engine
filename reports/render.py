@@ -16,7 +16,7 @@ def _number(value, default=0.0):
         return default
 
 
-def render_report(path: Path, games, odds, projections, evaluations, splits, divergence, movement, status, performance, availability=None, backtest_summary=None, legacy_summary=None, investigative_research=None, decision_ledger=None, market_quality=None, backtest_diagnostics=None, user_tickets=None, backtest_outliers=None, market_probability_summary=None, ratings_history_summary=None, alternate_paired_market_comparison=None, analyst_review_queue=None):
+def render_report(path: Path, games, odds, projections, evaluations, splits, divergence, movement, status, performance, availability=None, backtest_summary=None, legacy_summary=None, investigative_research=None, decision_ledger=None, market_quality=None, backtest_diagnostics=None, user_tickets=None, backtest_outliers=None, market_probability_summary=None, ratings_history_summary=None, alternate_paired_market_comparison=None, analyst_review_queue=None, candidate_pool=None):
     now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     pregame_count = sum(1 for p in projections if str(p.get("pregame_eligible", True)).lower() in ("true", "1", "yes"))
     started_count = len(projections) - pregame_count
@@ -94,6 +94,22 @@ def render_report(path: Path, games, odds, projections, evaluations, splits, div
         "- Before official approval, complete the matchup thesis, availability/rotation assessment, tactical interaction, strongest countercase, invalidation conditions, exact executable market/price, playable limit, confidence, decision, and source URLs/timestamps.",
         _table((analyst_review_queue or [])[:30]),
         "## Required qualitative handicapping protocol", "Complete the source-backed injury, travel, tip-time, comparable-matchup, coaching/tactical, schedule, and market review for every game using research/qualitative_research_protocol.md. A projection or positive EV row alone does not mean a game is fully handicapped.", "",
+        "## Winner-first candidate rankings (not approved bets)",
+        "These lists intentionally retain short-priced likely winners and parlay-leg candidates even when straight-bet raw EV is negative. Current model probabilities are uncalibrated. Parlay payout, leg correlation, and combined ticket EV are not evaluated here. Every candidate remains subject to independent matchup review and exact-price verification.",
+        "### Likely winners — raw model win-probability ranking",
+        _table((candidate_pool or {}).get("likely_winners", [])[:60]),
+        "### Parlay-leg candidates — high win-probability outcomes",
+        _table((candidate_pool or {}).get("parlay_legs", [])[:60]),
+        "### Best straight-bet research candidates — raw EV ranking (all signs retained)",
+        _table((candidate_pool or {}).get("straight_bets", [])[:60]),
+        "### Underdogs",
+        _table((candidate_pool or {}).get("underdogs", [])[:60]),
+        "### Full-game and team totals",
+        _table((candidate_pool or {}).get("totals", [])[:60]),
+        "### First-half markets",
+        _table((candidate_pool or {}).get("first_half", [])[:60]),
+        "Full unfiltered candidate pool: reports/generated/candidate_pool.csv. These rankings are candidate discovery, not official picks, and do not remove any matchup from independent research.",
+        "",
         "## Candidate discovery and official decision gates",
         "Candidate discovery is intentionally separate from official approval. `B_TIER_RESEARCH` preserves a positive raw-EV candidate when the quote is fresh and a pregame projection exists, even if secondary research remains incomplete. `WATCHLIST_REPRICE_REQUIRED` preserves a candidate whose quote is stale or unverified. `WATCHLIST_NO_MARKET_QUOTE` preserves a pregame projection when no usable sportsbook line exists; no edge or EV is claimed. `research_gaps` are follow-up work, not automatic candidate deletion. Official authorization remains fail-closed while calibration and essential evidence gates are unmet.",
         "### Candidate discovery funnel", _table(candidate_funnel), "",
