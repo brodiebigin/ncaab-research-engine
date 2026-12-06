@@ -16,7 +16,7 @@ def _number(value):
 
 
 def _stable_key(row):
-    return "|".join(str(row.get(key) or "") for key in (
+    return "|".join(str(row.get(key)) if row.get(key) is not None else "" for key in (
         "game_id", "model_version", "market", "period", "side", "line",
         "book", "odds", "odds_format", "captured_at",
     ))
@@ -87,17 +87,17 @@ def build_candidate_pool(evaluations):
             ))
 
     groups["likely_winners"].sort(
-        key=lambda x: (x["model_probability"] is not None, x["model_probability"] or -1),
+        key=lambda x: (x["model_probability"] is not None, x["model_probability"] if x["model_probability"] is not None else -1),
         reverse=True,
     )
     groups["parlay_legs"].sort(
         key=lambda x: (x["model_probability"] is not None, x["model_probability"] or -1),
         reverse=True,
     )
-    groups["underdogs"].sort(key=lambda x: x["model_probability"] or 1)
+    groups["underdogs"].sort(key=lambda x: x["model_probability"] if x["model_probability"] is not None else 1)
     for name in ("straight_bets", "totals", "first_half"):
         groups[name].sort(
-            key=lambda x: (x["raw_ev_per_unit"] is not None, x["raw_ev_per_unit"] or -float("inf")),
+            key=lambda x: (x["raw_ev_per_unit"] is not None, x["raw_ev_per_unit"] if x["raw_ev_per_unit"] is not None else -float("inf")),
             reverse=True,
         )
     groups["all_markets"].sort(
