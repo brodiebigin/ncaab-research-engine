@@ -44,7 +44,7 @@ def settle_recommendation_ledger(path: Path, scores: dict, scores_by_pair: dict 
         score = scores.get(game_id) if game_id else None
         if not score and scores_by_pair:
             home = _norm_team(row.get("home_team", ""))
-            away = _norm_team_for_settlement(row.get("away_team", ""))
+            away = _norm_team(row.get("away_team", ""))
             if home and away:
                 score = scores_by_pair.get((home, away))
                 if score is None:
@@ -53,7 +53,12 @@ def settle_recommendation_ledger(path: Path, scores: dict, scores_by_pair: dict 
                         score = {"home_score": reverse["away_score"], "away_score": reverse["home_score"]}
         if not score or not _valid_final_score(score):
             continue
-        result = _settle(row, score)
+        settlement_row = dict(row)
+        if not str(settlement_row.get("line", "")).strip():
+            # Empty CSV cells are strings after fillna; the legacy grader treats
+            # an empty line as invalid rather than a genuinely absent ML line.
+            settlement_row["line"] = None
+        result = _settle(settlement_row, score)
         if result not in {"win", "loss", "push"}:
             continue
         fingerprint = "|".join(str(value) for value in (
