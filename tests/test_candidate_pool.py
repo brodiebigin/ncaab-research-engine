@@ -147,6 +147,31 @@ class CandidatePoolTests(unittest.TestCase):
         self.assertEqual(pool["likely_winners"][0]["game_id"], "dog-half")
         self.assertEqual(pool["parlay_legs"][0]["game_id"], "dog-half")
 
+    def test_winner_rankings_count_unique_outcomes_and_keep_best_book_price(self):
+        first = dict(self.rows[0], book="Book A", odds=-500,
+                     captured_at="2026-12-06T16:00:00Z")
+        second = dict(self.rows[0], book="Book B", odds=-450,
+                      captured_at="2026-12-06T16:01:00Z")
+        away = dict(self.rows[1], book="Book A")
+        pool = build_candidate_pool([first, second, away])
+        self.assertEqual(len(pool["likely_winners"]), 2)
+        self.assertEqual(len(pool["parlay_legs"]), 2)
+        favorite = next(row for row in pool["likely_winners"] if row["side"] == "home")
+        self.assertEqual(favorite["book"], "Book B")
+        self.assertEqual(favorite["odds"], -450)
+        self.assertEqual(len(pool["all_markets"]), 3)
+
+    def test_best_quote_comparison_handles_mixed_american_and_decimal_odds(self):
+        american = dict(self.rows[0], book="Book A", odds=-450,
+                        odds_format="american")
+        decimal = dict(self.rows[0], book="Book B", odds=1.24,
+                       odds_format="decimal")
+        pool = build_candidate_pool([american, decimal])
+        favorite = pool["likely_winners"][0]
+        self.assertEqual(favorite["book"], "Book B")
+        self.assertEqual(favorite["odds_format"], "decimal")
+        self.assertEqual(len(pool["all_markets"]), 2)
+
 
 if __name__ == "__main__":
     unittest.main()
