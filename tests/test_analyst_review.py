@@ -26,6 +26,68 @@ class AnalystReviewPublicationTests(unittest.TestCase):
         self.assertEqual(refreshed[0]["offensive_matchup_thesis"], "Home has a clear rim-pressure edge")
         self.assertEqual(refreshed[0]["odds"], "-110")
 
+    def test_candidate_pool_seeds_distinct_unreviewed_quote_rows(self):
+        games = [{
+            "game_id": "g1", "date": "2026-12-06",
+            "home_team": "Home", "away_team": "Away",
+        }]
+        pool = {"all_markets": [
+            {
+                "game_id": "g1", "date": "2026-12-06",
+                "home_team": "Home", "away_team": "Away",
+                "model_version": "v2", "market": "moneyline",
+                "period": "full_game", "side": "home", "line": "",
+                "book": "Book A", "odds": "-180", "odds_format": "american",
+                "quote_timestamp": "2026-12-06T16:59:00Z",
+                "model_probability": 0.72, "probability_status": "UNCALIBRATED",
+            },
+            {
+                "game_id": "g1", "date": "2026-12-06",
+                "home_team": "Home", "away_team": "Away",
+                "model_version": "v2", "market": "spread",
+                "period": "full_game", "side": "home", "line": "-4.5",
+                "book": "Book B", "odds": "-110", "odds_format": "american",
+                "quote_timestamp": "2026-12-06T16:58:00Z",
+                "model_probability": 0.54, "probability_status": "UNCALIBRATED",
+            },
+        ]}
+        queue = build_analyst_review_queue(games, pool)
+        self.assertEqual(len(queue), 3)  # one game intake plus two quote rows
+        candidates = [row for row in queue if row.get("candidate_id")]
+        self.assertEqual(len({row["candidate_id"] for row in candidates}), 2)
+        self.assertTrue(all(row["final_decision"] == "" for row in candidates))
+        self.assertTrue(all(row["review_status"] == "NOT_REVIEWED" for row in candidates))
+        self.assertEqual(candidates[0]["probability_status"], "UNCALIBRATED")
+
+    def test_candidate_review_fields_survive_refresh_and_publish_only_after_human_decision(self):
+        game = [{"game_id": "g1", "date": "2026-12-06",
+                 "home_team": "Home", "away_team": "Away"}]
+        pool = {"all_markets": [{
+            "game_id": "g1", "date": "2026-12-06",
+            "home_team": "Home", "away_team": "Away",
+            "model_version": "v2", "market": "moneyline",
+            "period": "full_game", "side": "home",
+            "book": "Book A", "odds": "-180", "odds_format": "american",
+            "quote_timestamp": "2026-12-06T16:59:00Z",
+            "model_probability": 0.72, "probability_status": "UNCALIBRATED",
+        }]}
+        first = build_analyst_review_queue(game, pool)
+        candidate = next(row for row in first if row.get("candidate_id"))
+        candidate.update({
+            "final_decision": "LIKELY_WINNER",
+            "decision_timestamp_utc": "2026-12-06T17:00:00Z",
+            "review_status": "REVIEWED",
+        })
+        refreshed = merge_analyst_review_queue(build_analyst_review_queue(game, pool), first)
+        retained = next(row for row in refreshed if row.get("candidate_id"))
+        self.assertEqual(retained["final_decision"], "LIKELY_WINNER")
+        events, issues = build_review_recommendation_events(refreshed)
+        self.assertEqual(issues, [])
+        self.assertEqual(len(events), 1)
+        self.assertEqual(events[0]["purpose"], "likely_winner")
+        self.assertEqual(events[0]["bucket"], "research")
+        self.assertEqual(events[0]["book"], "Book A")
+
     def test_unreviewed_and_free_text_rows_do_not_create_events(self):
         rows = [
             {"game_id": "g1", "date": "2026-12-06", "final_decision": ""},
