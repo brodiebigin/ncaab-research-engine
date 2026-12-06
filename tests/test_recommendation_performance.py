@@ -74,7 +74,7 @@ class RecommendationPerformanceTests(unittest.TestCase):
             settlement("a", "WIN", profit_units="0.67", stake_units="1"),
             {
                 "recommendation_id": "a", "event_type": "correction",
-                "recorded_at_utc": "2026-12-01T16:00:00Z", "result": "LOSS",
+                "recorded_at_utc": "2026-12-01T16:00:00Z", "result": "LOSS", "profit_units": "-1",
             },
         ]
         summaries, detail = build_recommendation_performance(rows)
