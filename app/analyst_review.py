@@ -1,8 +1,13 @@
-"""Human analyst review intake; creates an explicit, blank review row per scheduled game.
+"""Human analyst review intake and explicit recommendation publication.
 
-The queue never infers a handicap or changes model outputs. Empty fields mean
-not reviewed, not neutral. Analysts must enter source URLs and timestamps.
+The queue never infers a handicap. Blank fields mean NOT REVIEWED. Explicitly
+approved rows are converted to immutable recommendation events only when their
+exact executable price provenance is complete.
 """
+from hashlib import sha256
+import json
+
+from .recommendation_ledger import validate_recommendation_event
 
 
 REVIEW_FIELDS = [
@@ -26,7 +31,40 @@ REVIEW_FIELDS = [
     "source_urls",
     "source_timestamps_utc",
     "analyst",
+    # Structured publication fields. Free-text narrative fields above remain
+    # useful context but are never parsed to manufacture an executable price.
+    "decision_timestamp_utc",
+    "recommendation_purpose",
+    "recommendation_bucket",
+    "market",
+    "period",
+    "side",
+    "line",
+    "line_convention",
+    "book",
+    "odds",
+    "odds_format",
+    "quote_timestamp_utc",
+    "model_version",
+    "model_probability",
+    "probability_status",
+    "break_even_probability",
+    "estimated_ev_per_unit",
+    "rank",
+    "stake_units",
 ]
+
+
+def _review_key(row):
+    game_id = str(row.get("game_id") or "").strip()
+    if game_id:
+        return ("game_id", game_id)
+    return (
+        "matchup",
+        str(row.get("date") or ""),
+        str(row.get("home_team") or "").strip().casefold(),
+        str(row.get("away_team") or "").strip().casefold(),
+    )
 
 
 def build_analyst_review_queue(investigative_rows):
@@ -34,18 +72,8 @@ def build_analyst_review_queue(investigative_rows):
     output = []
     seen = set()
     for game in investigative_rows or []:
-        game_id = str(game.get("game_id") or "").strip()
-        matchup = (
-            str(game.get("date") or ""),
-            str(game.get("home_team") or "").strip().casefold(),
-            str(game.get("away_team") or "").strip().casefold(),
-        )
-        key = game_id or matchup
-        if key in seen:
-            continue
-        seen.add(key)
         row = {
-            "game_id": game_id,
+            "game_id": game.get("game_id", ""),
             "date": game.get("date", ""),
             "tip_time": game.get("tip_time", ""),
             "home_team": game.get("home_team", ""),
@@ -54,6 +82,118 @@ def build_analyst_review_queue(investigative_rows):
             "neutral_site": game.get("neutral_site", ""),
             "review_status": "NOT_REVIEWED",
         }
+        key = _review_key(row)
+        if key in seen:
+            continue
+        seen.add(key)
         row.update({field: "" for field in REVIEW_FIELDS})
         output.append(row)
     return output
+
+
+def merge_analyst_review_queue(generated_rows, existing_rows):
+    """Carry analyst-entered decisions forward when the daily queue is rebuilt."""
+    previous = {_review_key(row): row for row in (existing_rows or [])}
+    merged = []
+    for generated in generated_rows or []:
+        row = dict(generated)
+        old = previous.get(_review_key(row), {})
+        for field in REVIEW_FIELDS + ["review_status"]:
+            if old.get(field) not in (None, ""):
+                row[field] = old[field]
+        merged.append(row)
+    return merged
+
+
+def build_review_recommendation_events(review_rows):
+    """Convert only explicit, structured analyst decisions into ledger events.
+
+    Returns (events, issues). Unreviewed rows and ambiguous free-text decisions
+    are ignored. Incomplete executable approvals are reported, never guessed.
+    """
+    from datetime import datetime, timezone
+
+    decision_map = {
+        "OFFICIAL": ("straight_bet", "official"),
+        "OFFICIAL_PICK": ("straight_bet", "official"),
+        "B_TIER": ("straight_bet", "b_tier"),
+        "B_TIER_RESEARCH": ("straight_bet", "b_tier"),
+        "RESEARCH": ("other", "research"),
+        "RESEARCH_ONLY": ("other", "research"),
+        "PASS": ("pass", "pass"),
+        "NO_BET": ("pass", "pass"),
+    }
+    events, issues = [], []
+    for index, row in enumerate(review_rows or [], start=1):
+        decision = str(row.get("final_decision") or "").strip().upper().replace(" ", "_").replace("-", "_")
+        if decision not in decision_map:
+            continue
+        purpose, bucket = decision_map[decision]
+        purpose = str(row.get("recommendation_purpose") or purpose).strip().lower()
+        bucket = str(row.get("recommendation_bucket") or bucket).strip().lower()
+        if decision in {"PASS", "NO_BET"}:
+            purpose, bucket = "pass", "pass"
+        recorded_at = str(row.get("decision_timestamp_utc") or "").strip()
+        if not recorded_at:
+            issues.append({"row": index, "game_id": row.get("game_id"), "issue": "Explicit decision requires decision_timestamp_utc"})
+            continue
+        game_date = str(row.get("date") or "").strip()
+        game_id = str(row.get("game_id") or "").strip()
+        if not game_date or not game_id:
+            issues.append({"row": index, "game_id": game_id, "issue": "Explicit decision requires game date and stable game_id"})
+            continue
+        event = {
+            "event_type": "recommendation",
+            "recorded_at_utc": recorded_at,
+            "game_date": game_date,
+            "game_id": game_id,
+            "away_team": row.get("away_team", ""),
+            "home_team": row.get("home_team", ""),
+            "purpose": purpose,
+            "bucket": bucket,
+            "market": row.get("market", ""),
+            "period": row.get("period", ""),
+            "side": row.get("side", ""),
+            "line": row.get("line", ""),
+            "line_convention": row.get("line_convention", ""),
+            "book": row.get("book", ""),
+            "odds": row.get("odds", ""),
+            "odds_format": row.get("odds_format", ""),
+            "quote_timestamp_utc": row.get("quote_timestamp_utc", ""),
+            "model_version": row.get("model_version", ""),
+            "model_probability": row.get("model_probability", ""),
+            "probability_status": row.get("probability_status") or "UNCALIBRATED",
+            "break_even_probability": row.get("break_even_probability", ""),
+            "estimated_ev_per_unit": row.get("estimated_ev_per_unit", ""),
+            "confidence": row.get("confidence_and_reason", ""),
+            "rank": row.get("rank", ""),
+            "stake_units": row.get("stake_units", ""),
+            "placed_by_user": False,
+            "thesis": row.get("offensive_matchup_thesis", ""),
+            "countercase": row.get("strongest_countercase", ""),
+            "invalidation_conditions": row.get("invalidation_conditions", ""),
+            "source_urls": row.get("source_urls", ""),
+            "notes": "Published from explicit human analyst review queue; no model-only authorization.",
+        }
+        # Stable identity for the recommendation and immutable content-addressed
+        # event identity. A changed price/decision timestamp becomes a new event.
+        rec_key = "|".join(str(event.get(k) or "") for k in (
+            "game_id", "purpose", "market", "period", "side"
+        ))
+        event["recommendation_id"] = "review-" + sha256(rec_key.encode()).hexdigest()[:20]
+        canonical = json.dumps(event, sort_keys=True, default=str)
+        event["event_id"] = "review-event-" + sha256(canonical.encode()).hexdigest()[:24]
+        if purpose != "pass":
+            missing = [key for key in ("period", "side", "market", "book", "odds", "odds_format", "quote_timestamp_utc")
+                       if not str(event.get(key) or "").strip()]
+            if event.get("market") in {"spread", "total", "team_total_home", "team_total_away"} and not str(event.get("line") or "").strip():
+                missing.append("line")
+            if missing:
+                issues.append({"row": index, "game_id": game_id,
+                               "issue": "Approved executable recommendation missing: " + ", ".join(missing)})
+                continue
+        try:
+            events.append(validate_recommendation_event(event))
+        except ValueError as exc:
+            issues.append({"row": index, "game_id": game_id, "issue": str(exc)})
+    return events, issues
