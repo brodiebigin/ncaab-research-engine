@@ -59,7 +59,10 @@ from .calibration import (
     build_moneyline_market_calibration_comparison,
     build_walk_forward_moneyline_market_comparison,
 )
-from .market_history_coverage import build_market_history_coverage
+from .market_history_coverage import (
+    build_market_history_coverage,
+    build_missing_market_schedule_events,
+)
 from .clv import update_clv_all
 from .model_market_clv import build_model_market_clv
 from .feature_history import append_team_factor_snapshot
@@ -1941,6 +1944,68 @@ def main():
     save_csv(REPORTS / "chronological_winner_confidence_bands.csv", chronological_winner_confidence.to_dict("records"))
     market_history_coverage = build_market_history_coverage(DATA / "odds_history.csv", DATA / "schedule_history.csv")
     save_csv(REPORTS / "market_history_coverage.csv", market_history_coverage.to_dict("records"))
+    missing_full_game_moneyline = build_missing_market_schedule_events(
+        DATA / "odds_history.csv",
+        DATA / "schedule_history.csv",
+        period="ft",
+        market="moneyline",
+    )
+    if not missing_full_game_moneyline.empty:
+        def classify_missing_event(row):
+            known = []
+            for field in ("home_team", "away_team"):
+                team = str(row.get(field, "") or "").strip()
+                classification = non_ncaa_d1_classification(team)
+                if classification:
+                    known.append((team, classification))
+            return pd.Series({
+                "division_classification_status": (
+                    "VERIFIED_NON_NCAA_D1_OPPONENT" if known else "UNRESOLVED"
+                ),
+                "verified_non_d1_teams": "; ".join(team for team, _ in known),
+                "verified_non_d1_classifications": "; ".join(
+                    item["classification"] for _, item in known
+                ),
+                "classification_sources": "; ".join(
+                    item["source"] for _, item in known
+                ),
+            })
+        classification_columns = missing_full_game_moneyline.apply(
+            classify_missing_event, axis=1
+        )
+        missing_full_game_moneyline = pd.concat(
+            [missing_full_game_moneyline, classification_columns], axis=1
+        )
+    else:
+        missing_full_game_moneyline["division_classification_status"] = pd.Series(dtype="string")
+        missing_full_game_moneyline["verified_non_d1_teams"] = pd.Series(dtype="string")
+        missing_full_game_moneyline["verified_non_d1_classifications"] = pd.Series(dtype="string")
+        missing_full_game_moneyline["classification_sources"] = pd.Series(dtype="string")
+    save_csv(
+        REPORTS / "missing_full_game_moneyline_schedule_events.csv",
+        missing_full_game_moneyline.to_dict("records"),
+    )
+    known_non_d1_missing = int(
+        missing_full_game_moneyline["division_classification_status"]
+        .eq("VERIFIED_NON_NCAA_D1_OPPONENT").sum()
+    )
+    unresolved_missing = int(
+        missing_full_game_moneyline["division_classification_status"].eq("UNRESOLVED").sum()
+    )
+    status.append({
+        "feed": "Missing full-game moneyline schedule-event classification",
+        "status": (
+            "NO_MISSING_SCHEDULE_EVENTS" if missing_full_game_moneyline.empty
+            else "FULLY_CLASSIFIED" if unresolved_missing == 0
+            else "PARTIALLY_CLASSIFIED"
+        ),
+        "rows": int(len(missing_full_game_moneyline)),
+        "detail": (
+            f"{known_non_d1_missing} events have a verified non-NCAA-DI opponent; "
+            f"{unresolved_missing} remain unresolved. Unresolved events are not presumed to be D-I "
+            "market-feed failures. See missing_full_game_moneyline_schedule_events.csv for event-level evidence."
+        ),
+    })
     market_favorite_results, market_favorite_summary = evaluate_market_favorite_accuracy(
         DATA / "odds_history.csv", backtest_rows
     )
