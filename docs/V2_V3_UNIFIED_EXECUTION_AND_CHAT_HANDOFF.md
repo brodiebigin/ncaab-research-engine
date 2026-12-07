@@ -11,12 +11,12 @@ Improve the quality of actual NCAA Division I men's basketball betting selection
 
 ## Current verified state
 
-- Production workflow #2276 (run ID 47915472556) completed successfully on Dec. 7, including Python 3.11 and 3.12 full quality gates, production data collection/report generation, artifact publication and commit of snapshots/reports.
+- Latest full production workflow #2440 (run ID 47929060489) completed successfully on Dec. 7, including Python 3.11 and 3.12 full quality gates, production data collection/report generation, artifact publication and commit of snapshots/reports. Later workflow #2444 passed both quality gates but skipped production collection, so #2440 remains the latest complete production artifact in this handoff.
 - V1 remains the protected production baseline.
 - V2 remains experimental/shadow-only. The latest identical-game V1/V2/market comparison: 135 games over 3 dates; V1 91/135 (67.41%), Four-Factor V2 91/135 (67.41%), market favorite 98/135 (72.59%). V2 has not beaten V1 on winner accuracy or the market in this paired cohort.
 - The paired V1/V2 margin/total error intervals previously observed cross zero. V2 has shown some margin-error improvement in the strict ratings replay, but total error has not consistently improved. Test the components independently.
 - V3's neutral-site total adjustment currently has zero confirmed neutral-site observations in its dedicated summary; it has no validated result yet. Do not call it a proven model.
-- Latest selection backtest covers only 3 evaluation dates and is explicitly insufficient: overall V1 top-5 7/11 (63.64%, +2.565u), top-10 9/21 (42.86%, -3.655u), top-20 19/41 (46.34%, -5.218u). These figures are exploratory only, not reliable estimates. Some market-specific slices look stronger or weaker, but all fail the minimum 100 bets / 10 dates gate.
+- Latest strict-60-minute selection backtest covers only 3 evaluation dates and is explicitly insufficient: V1 top-5 7/11 (63.64%, +2.565u), top-10 9/21 (42.86%, -3.655u), top-20 19/41 (46.34%, -5.218u); V2 top-5 5/11 (45.45%, -1.445u), top-10 10/21 (47.62%, -1.880u), top-20 21/41 (51.22%, -2.054u). All fail the minimum 100 bets / 10 dates gate, and chronological holdout has zero eligible bets. These are exploratory in-sample results, not reliable estimates or evidence of an 80% system.
 - Full-game market archive coverage in the latest coverage audit: 203/255 schedule events (79.61%) for moneyline/spread/game total; H1 moneyline 201/255 (78.82%), H1 spread/total 203/255 (79.61%); H2 moneyline 198/255 (77.65%), H2 spread/team totals 90/255 (35.29%), H2 totals 168/255 (65.88%). These are all-schedule denominators, not D-I-only coverage. Every reported archive quote passed the strict pre-tip timestamp check; preserve provider-vs-engine timestamp provenance.
 - Current probability estimates include fixed heuristic distribution scales and are not adequately calibrated. The first walk-forward moneyline overlay worsened scores on its single target date; do not deploy it.
 - The official recommendation ledger is not yet a complete record of the analyst workflow. User-reported 4-14 results cannot be reconstructed from the committed official-pick CSV because that ledger is empty. Do not silently merge user tickets, model candidates, official recommendations, or B-tier leans.
@@ -77,3 +77,15 @@ Until then: V1 remains benchmark, V2/V3 remain shadow research, and no experimen
 ## New-chat continuation prompt
 
 Continue the NCAA men's basketball model research in GitHub repository `brodiebigin/ncaab-research-engine`. Read this handoff and the latest `docs/MODEL_VALIDATION_STATUS.md`, inspect current main/PRs/Actions and generated reports before making changes. Continue implementing the integrated V2 component/hybrid experiments, V3 venue validation, chronological market-specific selection backtests, calibration, data coverage audits and append-only recommendation ledger. Preserve V1 unchanged. Use only free resources ($0 incremental spend); do not ask for paid API keys or enable paid historical odds. Do not claim an 80% win rate without adequate chronological evidence. Make actual code/test/PR progress, run Python 3.11/3.12 tests, and report exact commits, PRs, run IDs, sample sizes and blockers. Do not merely repeat a roadmap.
+
+
+## Latest production run #2440 — operational facts
+
+- Current NCAA canonical slate: 20 games; ESPN cross-check: 20 games; source union: 23 rows (17 matched, 3 NCAA-only, 3 ESPN-only). Keep the NCAA schedule canonical and audit one-source-only events.
+- Of the 23 union rows, 13 had projections, 7 lacked a team rating, and 3 had unknown venue status. The odds provider matched 14 games; the current slate had 1,300 normalized market/price rows.
+- The engine surfaced 507 positive-raw-EV research candidates, not official bets. All probabilities remain uncalibrated; raw EV is unverified; no automated official bet was authorized.
+- The 3,341-row analyst intake remained entirely NOT_REVIEWED, and all 1,106 decision-ledger rows had official_bet_authorized=False. The automated pipeline has not completed Track A.
+- On the 135-game, three-date identical settled-game cohort, V1 and V2 were both 91/135 (67.41%); the no-vig market favorite was 98/135 (72.59%). V2 has not demonstrated an advantage over V1 or the market.
+- The strict ratings replay had 163 paired games: V1 margin/total MAE 10.404/13.681; V2 10.159/13.840. Margin improved by 0.245 points, total worsened by 0.159; this remains diagnostic, not a betting result.
+- V3 had zero confirmed neutral-site observations. PR #224 has merged the paired margin/total hybrid diagnostic, but run #2440 predates that code; the next full production run must populate the hybrid report.
+- PR #229 is the canonical independent-first dual-track workflow. It requires the original prompt to be run verbatim in a separate context and locked before any model output is opened. See [INDEPENDENT_FIRST_DUAL_TRACK_WORKFLOW.md](INDEPENDENT_FIRST_DUAL_TRACK_WORKFLOW.md). The earlier PR #147 sequencing draft was closed as superseded.
