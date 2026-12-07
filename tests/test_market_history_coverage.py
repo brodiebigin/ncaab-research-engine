@@ -15,15 +15,17 @@ class MarketHistoryCoverageTests(unittest.TestCase):
                 {"game_id": "g1", "date": "2026-12-08T20:00:00Z", "captured_at": "2026-12-08T19:00:00Z", "period": "ft", "market": "moneyline", "book": "A", "side": "home"},
                 {"game_id": "g1", "date": "2026-12-08T20:00:00Z", "captured_at": "2026-12-08T19:05:00Z", "period": "ft", "market": "moneyline", "book": "A", "side": "away"},
                 {"game_id": "g1", "date": "2026-12-08T20:00:00Z", "captured_at": "2026-12-08T20:01:00Z", "period": "ft", "market": "moneyline", "book": "A", "side": "home"},
-                {"game_id": "g2", "date": "2026-12-08T20:00:00Z", "captured_at": "", "period": "ft", "market": "moneyline", "book": "A", "side": "home"},
+                {"game_id": "g1", "date": "2026-12-08T20:00:00Z", "captured_at": "", "period": "ft", "market": "moneyline", "book": "A", "side": "home"},
+                {"game_id": "g1", "date": "2026-12-08T20:00:00Z", "captured_at": "2026-12-08T19:10:00Z", "period": "ft", "market": "moneyline", "book": "", "side": "home"},
+                {"game_id": "g1", "date": "2026-12-08T20:00:00Z", "captured_at": "2026-12-08T19:12:00Z", "period": "ft", "market": "moneyline", "book": "", "side": "away"},
                 {"game_id": "g1", "date": "2026-12-08T20:00:00Z", "captured_at": "2026-12-08T19:00:00Z", "period": "ft", "market": "spread", "book": "A", "side": "home"},
             ]).to_csv(path, index=False)
             result = build_market_history_coverage(path)
 
         ml = result[result["market"] == "moneyline"].iloc[0]
         spread = result[result["market"] == "spread"].iloc[0]
-        self.assertEqual(int(ml["unique_games"]), 2)
-        self.assertEqual(int(ml["pregame_rows"]), 2)
+        self.assertEqual(int(ml["unique_games"]), 1)
+        self.assertEqual(int(ml["pregame_rows"]), 4)
         self.assertEqual(int(ml["post_tip_rows"]), 1)
         self.assertEqual(int(ml["missing_timestamp_rows"]), 1)
         self.assertEqual(int(ml["games_with_pregame_snapshot"]), 1)
