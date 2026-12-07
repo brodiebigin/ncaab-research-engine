@@ -1148,7 +1148,7 @@ def evaluate_market_favorite_accuracy(
         return empty_detail, empty_summary
     required_market = {
         "game_id", "book", "period", "market", "side", "odds",
-        "odds_format", "date", "captured_at", "home_team", "away_team",
+        "odds_format", "date", "captured_at",
     }
     if market.empty or not required_market.issubset(market.columns):
         return empty_detail, empty_summary
@@ -1188,6 +1188,9 @@ def evaluate_market_favorite_accuracy(
     ] = ""
     results = results.drop_duplicates("game_id", keep="last")
 
+    for team_column in ("home_team", "away_team"):
+        if team_column not in market.columns:
+            market[team_column] = ""
     market["game_id"] = market["game_id"].map(_game_key)
     market["period"] = market["period"].astype(str).str.lower().str.strip()
     market["market"] = market["market"].astype(str).str.lower().str.strip()
@@ -1239,25 +1242,28 @@ def evaluate_market_favorite_accuracy(
         "game_id" if gid in shared_ids else "date_home_away" if event else "unmatched"
         for gid, event in zip(market["game_id"], market["_event_key"])
     ]
-    market = market[market["_match_key"].isin(set(results["_match_key"]))].copy()
+    all_result_keys = set(results["_match_key"])
+    all_market_keys = set(market["_match_key"])
+    unmatched_model_games = len(all_result_keys - all_market_keys)
+    unmatched_market_games = len(all_market_keys - all_result_keys)
 
-    # Exclude ambiguous composite keys rather than silently assigning one
-    # provider event to multiple settled games.
-    ambiguous = set(
+    # Exclude ambiguous composite keys on either side rather than silently
+    # assigning one provider event to multiple settled games.
+    ambiguous_market = set(
         market.loc[market["_match_basis"] == "date_home_away"]
         .groupby("_match_key")["game_id"].nunique()
         .loc[lambda counts: counts > 1].index
     )
+    ambiguous_results = set(
+        results.loc[results["_match_basis"] == "date_home_away"]
+        .groupby("_match_key")["game_id"].nunique()
+        .loc[lambda counts: counts > 1].index
+    )
+    ambiguous = ambiguous_market | ambiguous_results
     if ambiguous:
         market = market[~market["_match_key"].isin(ambiguous)].copy()
-    results = results[~results["_match_key"].isin(ambiguous)].copy()
-
-    unmatched_model_games = int(
-        (~results["_match_key"].isin(set(market["_match_key"]))).sum()
-    )
-    unmatched_market_games = int(
-        (~market["_match_key"].isin(set(results["_match_key"]))).sum()
-    )
+        results = results[~results["_match_key"].isin(ambiguous)].copy()
+    market = market[market["_match_key"].isin(set(results["_match_key"]))].copy()
     if market.empty:
         summary = pd.DataFrame([{
             "games": 0, "favorites_won": 0, "favorites_lost": 0,
@@ -1273,7 +1279,9 @@ def evaluate_market_favorite_accuracy(
         return empty_detail, summary
 
     market["book"] = market["book"].astype("string").str.strip()
-    missing_book_rows = int(market["book"].isna().sum() | market["book"].eq("").sum())
+    missing_book_rows = int(
+        market["book"].isna().sum() + market["book"].fillna("").eq("").sum()
+    )
     market = market[market["book"].notna() & market["book"].ne("")].copy()
     market["odds"] = pd.to_numeric(market["odds"], errors="coerce")
     fmt = market["odds_format"].astype("string").str.strip().str.lower()
@@ -1339,8 +1347,12 @@ def evaluate_market_favorite_accuracy(
             "status": "NO_PAIRED_MONEYLINE_QUOTES",
             "method": "PAIRED_BOOK_NO_VIG_MEDIAN_HOME_PROBABILITY; ID_OR_ET_DATE_HOME_AWAY",
             "post_tip_quotes_excluded": post_tip_excluded,
-            "games_matched_by_game_id": int(market["_match_basis"].eq("game_id").nunique()),
-            "games_matched_by_date_home_away": int(market["_match_basis"].eq("date_home_away").nunique()),
+            "games_matched_by_game_id": int(
+                market.loc[market["_match_basis"] == "game_id", "_match_key"].nunique()
+            ),
+            "games_matched_by_date_home_away": int(
+                market.loc[market["_match_basis"] == "date_home_away", "_match_key"].nunique()
+            ),
             "unmatched_model_games": unmatched_model_games,
             "unmatched_market_games": unmatched_market_games,
             "missing_book_rows": missing_book_rows,
