@@ -219,5 +219,6 @@ class MarketSnapshotDepthAuditTests(unittest.TestCase):
         self.assertEqual(alias_pair["roster_match_classification"], "BOTH_TEAMS_IN_TORVIK_ROSTER")
         self.assertIn("not official", one["classification_basis"])
 
-\nif __name__ == "__main__":
+
+if __name__ == "__main__":
     unittest.main()
