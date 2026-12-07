@@ -31,10 +31,11 @@ def build_market_history_coverage(
     is used as a weaker engine-observation timestamp and explicitly counted.
     A row is pregame only when its effective timestamp is strictly before tip.
     This report does not infer opening/closing lines or betting value.
-    When schedule_path is supplied, schedule-level coverage is calculated over
-    the schedule-history events whose local dates overlap this market/period's
-    observed date range. This denominator is distinct from archive-internal
-    coverage and can include non-D-I opponents if the schedule archive does.
+    When schedule_path is supplied, the report retains market-specific
+    schedule coverage over each market/period's observed date range and adds a
+    full-archive-window denominator. The latter reveals dates with zero quotes
+    for one market while other markets were being captured. Both can include
+    non-D-I opponents if the schedule archive does.
     """
     empty = pd.DataFrame(columns=COVERAGE_COLUMNS)
     if not history_path.exists():
@@ -218,3 +219,136 @@ def build_market_history_coverage(
             ),
         })
     return pd.DataFrame(rows, columns=COVERAGE_COLUMNS)
+
+
+MISSING_MARKET_EVENT_COLUMNS = [
+    "schedule_game_id", "date", "home_team", "away_team", "event_key",
+    "period", "market", "coverage_status", "archive_start_date", "archive_end_date",
+]
+
+
+def build_missing_market_schedule_events(
+    history_path: Path,
+    schedule_path: Path,
+    period: str = "ft",
+    market: str = "moneyline",
+) -> pd.DataFrame:
+    """List scheduled events without a strictly pregame market snapshot.
+
+    Full-game moneyline coverage requires both home and away quotes from at
+    least one named sportsbook; a lone side or blank book does not count.
+
+    The schedule denominator spans the full date window observed anywhere in
+    the odds archive, so a market with zero rows on a date cannot hide that
+    date from its own missing-event audit.
+    """
+    empty = pd.DataFrame(columns=MISSING_MARKET_EVENT_COLUMNS)
+    if not history_path.exists() or not schedule_path.exists():
+        return empty
+    try:
+        history = pd.read_csv(history_path, dtype={"game_id": "string"})
+        schedule = pd.read_csv(schedule_path, dtype={"game_id": "string"})
+    except Exception:
+        return empty
+    if history.empty or schedule.empty:
+        return empty
+    if not {"game_id", "date", "period", "market"}.issubset(history.columns):
+        return empty
+    if not {"date", "home_team", "away_team"}.issubset(schedule.columns):
+        return empty
+
+    history = history.copy()
+    history["_start"] = pd.to_datetime(history["date"], format="mixed", utc=True, errors="coerce")
+    provider = history["captured_at"] if "captured_at" in history else pd.Series(pd.NA, index=history.index)
+    observed = history["observed_at"] if "observed_at" in history else pd.Series(pd.NA, index=history.index)
+    provider_time = pd.to_datetime(provider, format="mixed", utc=True, errors="coerce")
+    observed_time = pd.to_datetime(observed, format="mixed", utc=True, errors="coerce")
+    history["_capture"] = provider_time.where(provider_time.notna(), observed_time)
+    history["_local_date"] = (
+        history["_start"].dt.tz_convert("America/New_York").dt.strftime("%Y-%m-%d")
+    )
+    history_dates = history["_local_date"].dropna()
+    if history_dates.empty:
+        return empty
+    archive_start, archive_end = history_dates.min(), history_dates.max()
+
+    schedule = schedule.copy()
+    schedule["_local_date"] = pd.to_datetime(
+        schedule["date"], format="mixed", errors="coerce"
+    ).dt.strftime("%Y-%m-%d")
+    schedule["_home_key"] = schedule["home_team"].map(_norm_team)
+    schedule["_away_key"] = schedule["away_team"].map(_norm_team)
+    schedule["_event_key"] = schedule.apply(
+        lambda row: "|".join([
+            row["_local_date"], *sorted([row["_home_key"], row["_away_key"]])
+        ]) if pd.notna(row["_local_date"]) and row["_home_key"] and row["_away_key"] else "",
+        axis=1,
+    )
+    schedule = schedule[
+        schedule["_event_key"].ne("")
+        & schedule["_local_date"].between(archive_start, archive_end)
+    ].copy().drop_duplicates("_event_key", keep="last")
+    if schedule.empty:
+        return empty
+
+    history["period"] = history["period"].astype("string").str.lower().str.strip()
+    history["market"] = history["market"].astype("string").str.lower().str.strip()
+    history["_home_key"] = history["home_team"].map(_norm_team) if "home_team" in history else ""
+    history["_away_key"] = history["away_team"].map(_norm_team) if "away_team" in history else ""
+    history["_event_key"] = history.apply(
+        lambda row: "|".join([
+            row["_local_date"], *sorted([row["_home_key"], row["_away_key"]])
+        ]) if pd.notna(row["_local_date"]) and row["_home_key"] and row["_away_key"] else "",
+        axis=1,
+    )
+    pregame = history[
+        history["period"].eq(str(period).lower())
+        & history["market"].eq(str(market).lower())
+        & history["_start"].notna()
+        & history["_capture"].notna()
+        & history["_capture"].lt(history["_start"])
+        & history["_event_key"].ne("")
+    ]
+    if str(market).lower() == "moneyline":
+        if not {"book", "side"}.issubset(pregame.columns):
+            return empty
+        pregame["book"] = pregame["book"].astype("string").str.strip()
+        pregame["side"] = pregame["side"].astype("string").str.lower().str.strip()
+        pregame = pregame[
+            pregame["book"].notna() & pregame["book"].ne("")
+            & pregame["side"].isin(["home", "away"])
+        ].sort_values("_capture", kind="stable").drop_duplicates(
+            ["_event_key", "book", "side"], keep="last"
+        )
+        captured_events = {
+            event_key
+            for (event_key, _book), quotes in pregame.groupby(["_event_key", "book"], sort=False)
+            if {"home", "away"}.issubset(set(quotes["side"]))
+        }
+    else:
+        captured_events = set(pregame["_event_key"])
+    missing = schedule[~schedule["_event_key"].isin(captured_events)].copy()
+    if missing.empty:
+        return empty
+
+    output = []
+    for _, row in missing.sort_values(["_local_date", "_home_key", "_away_key"]).iterrows():
+        output.append({
+            "schedule_game_id": str(row.get("game_id", "")),
+            "date": row["_local_date"],
+            "home_team": str(row["home_team"]),
+            "away_team": str(row["away_team"]),
+            "event_key": row["_event_key"],
+            "period": str(period).lower(),
+            "market": str(market).lower(),
+            "coverage_status": (
+                "MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE"
+                if str(market).lower() == "moneyline"
+                else "MISSING_STRICT_PREGAME_SNAPSHOT"
+            ),
+            "archive_start_date": archive_start,
+            "archive_end_date": archive_end,
+        })
+    return pd.DataFrame(output, columns=MISSING_MARKET_EVENT_COLUMNS)
+
+
