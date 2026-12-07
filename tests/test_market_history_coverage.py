@@ -210,7 +210,7 @@ class MarketSnapshotDepthAuditTests(unittest.TestCase):
         self.assertEqual(int(row["post_tip_quote_rows"]), 1)
         self.assertEqual(int(row["provider_timestamp_rows"]), 3)
         self.assertEqual(int(row["engine_observation_timestamp_rows"]), 1)
-        self.assertEqual(int(row["distinct_pregame_capture_runs"]), 3)
+        self.assertEqual(int(row["distinct_pregame_capture_timestamps"]), 3)
         self.assertEqual(int(row["distinct_pregame_books"]), 2)
         self.assertEqual(int(row["paired_moneyline_books"]), 1)
         self.assertEqual(row["pregame_sides_seen"], "away|home")
