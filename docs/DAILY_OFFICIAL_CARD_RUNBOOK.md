@@ -52,3 +52,10 @@ Manual Actions dispatch runs unit tests only by default. Set the `run_daily` inp
 ## Human handicap completion (required)
 
 The generated `analyst_review_queue.csv` is the explicit per-game checklist. Complete it using `research/qualitative_research_protocol.md` before deciding the official card. The automated pipeline cannot perform or certify live tactical/beat-reporter research on its own. For each official candidate, retain primary-source URLs and timestamps, the strongest opposing case, the exact currently offered book/line/odds, a maximum playable price, and invalidation conditions. An empty review field means not reviewed. No pick count target exists; PASS is valid.
+
+
+## Independent-first dual-track comparison (required)
+
+Follow [INDEPENDENT_FIRST_DUAL_TRACK_WORKFLOW.md](INDEPENDENT_FIRST_DUAL_TRACK_WORKFLOW.md). Run the original user-supplied professional handicap prompt unchanged in a separate context using only the slate and independently sourced evidence. Do not open candidate_pool.csv, decision_ledger.csv, model projections, or model recommendation summaries until Track A has been completed, timestamped, and locked. Then retrieve the newest completed production data-collection artifact for the same slate (not a later quality-only push run), extract V1/V2/V3 outputs faithfully, and complete Track C reconciliation.
+
+If the independent context has already seen the model picks or summaries, do not call the result blind. Record the contamination and restart Track A in a clean context. The automated analyst_review_queue.csv is a NOT_REVIEWED intake queue, not proof that an independent handicap has been completed. Preserve the original Track A and Track B snapshots; corrections or late information are new timestamped events, not edits to the original cards.

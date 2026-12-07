@@ -103,3 +103,8 @@ The daily run also builds `reports/generated/recommendation_performance.csv` and
 
 
 Recommendation-ledger settlements are appended automatically from verified final scores during the normal settlement pass. Only full-game recommendation records are settled; first-half research rows and parlay-leg candidate records are not treated as separate placed wagers. Repeated runs are idempotent for the same recommendation snapshot and score. A changed final score creates a new immutable settlement event rather than rewriting history. Net profit is recorded only when stake and exact odds are present and valid.
+
+
+## Independent-first dual-track betting workflow
+
+Use [docs/INDEPENDENT_FIRST_DUAL_TRACK_WORKFLOW.md](docs/INDEPENDENT_FIRST_DUAL_TRACK_WORKFLOW.md) for daily comparisons between the original independent handicap and V1/V2/V3 production outputs. The order is mandatory: complete and timestamp-lock the original prompt's full-slate independent handicap in a separate context **before** opening model rankings, candidate pools, projections, or recommendation reports. Only then retrieve the newest completed production artifact and perform the reconciliation. The original user prompt remains unchanged; this document defines only the isolation and comparison procedure. If model outputs have already been viewed in the independent context, disclose that the blind requirement was compromised and rerun Track A cleanly. The pipeline's analyst review queue is intake, not an independently completed handicap; blank/NOT_REVIEWED rows must never be presented as Track A results.
