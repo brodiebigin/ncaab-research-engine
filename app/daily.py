@@ -1942,11 +1942,6 @@ def main():
     market_favorite_results, market_favorite_summary = evaluate_market_favorite_accuracy(
         DATA / "odds_history.csv", backtest_rows
     )
-    moneyline_market_calibration = build_moneyline_market_calibration_comparison(
-        probability_results, market_favorite_results, minimum_sample=100
-    )
-    save_csv(REPORTS / "moneyline_market_calibration_comparison.csv",
-             moneyline_market_calibration.to_dict("records"))
     paired_market_winner_comparison = build_paired_market_winner_comparison(
         backtest_rows, market_favorite_results
     )
@@ -1954,6 +1949,11 @@ def main():
     probability_results, probability_summary = evaluate_market_probability_history(
         DATA / "model_market_history.csv", backtest_rows, market_variant="main"
     )
+    moneyline_market_calibration = build_moneyline_market_calibration_comparison(
+        probability_results, market_favorite_results, minimum_sample=100
+    )
+    save_csv(REPORTS / "moneyline_market_calibration_comparison.csv",
+             moneyline_market_calibration.to_dict("records"))
     alternate_probability_results, alternate_probability_summary = evaluate_market_probability_history(
         DATA / "model_market_history.csv", backtest_rows, market_variant="alternate"
     )
