@@ -2048,6 +2048,8 @@ def main():
             f"market-favorite games: {int(identical_game_cohort['market_favorite_games'])}; "
             f"model-to-market match: {identical_game_cohort['model_to_market_match_pct']}%; "
             f"market-to-model match: {identical_game_cohort['market_to_model_match_pct']}%; "
+            f"date-block CI: {identical_game_cohort['date_block_ci_status']} across "
+            f"{int(identical_game_cohort['evaluation_dates'])} evaluation dates; "
             f"model games without market: {int(identical_game_cohort['model_games_without_market'])}; "
             f"market games without model: {int(identical_game_cohort['market_games_without_models'])}. "
         )

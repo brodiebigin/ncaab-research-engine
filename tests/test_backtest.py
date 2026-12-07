@@ -1174,5 +1174,54 @@ class BacktestTests(unittest.TestCase):
         self.assertEqual(int(result.iloc[0]["evaluation_dates"]), 1)
 
 
+
+    def test_identical_game_comparison_reports_date_block_intervals(self):
+        from app.backtest import build_identical_game_v1_v2_market_comparison
+        rows = []
+        market = []
+        for day_index, day in enumerate(["2026-12-01", "2026-12-02", "2026-12-03"]):
+            for game_index in range(4):
+                game_id = f"{day_index}-{game_index}"
+                rows.append({
+                    "game_id": game_id,
+                    "date_result": None if game_index == 0 else day,
+                    "date_pred": (
+                        "12/02/2026" if day == "2026-12-02" and game_index == 0 else day
+                    ),
+                    "actual_margin_home": 5 if game_index % 2 == 0 else -4,
+                    "projected_margin_home": 2,
+                    "v2model_v2_four_factor_matchup_prior_v1_espn_projected_margin_home": (
+                        3 if game_index % 2 == 0 else -3
+                    ),
+                })
+                market.append({"game_id": game_id, "favorite_won": int(game_index % 2 == 0)})
+        result = build_identical_game_v1_v2_market_comparison(
+            pd.DataFrame(rows), pd.DataFrame(market),
+            minimum_sample=1, bootstrap_iterations=200, seed=17,
+        )
+        row = result.iloc[0]
+        self.assertEqual(int(row["paired_games"]), 12)
+        self.assertEqual(int(row["evaluation_dates"]), 3)
+        self.assertEqual(row["date_block_ci_status"], "AVAILABLE")
+        self.assertIsNotNone(row["v2_minus_v1_date_block_ci95_low_pp"])
+        self.assertIsNotNone(row["v2_minus_market_date_block_ci95_high_pp"])
+        self.assertEqual(row["uncertainty_method"],
+                         "PAIRED_GAME_BOOTSTRAP_AND_PAIRED_TIP_DATE_BLOCK_BOOTSTRAP")
+
+    def test_identical_game_comparison_flags_missing_date_metadata_for_cluster_ci(self):
+        from app.backtest import build_identical_game_v1_v2_market_comparison
+        rows = pd.DataFrame([{
+            "game_id": f"g{i}", "actual_margin_home": 5 if i % 2 else -3,
+            "projected_margin_home": 2,
+            "v2model_v2_four_factor_matchup_prior_v1_espn_projected_margin_home": 3,
+        } for i in range(1, 4)])
+        market = pd.DataFrame([{"game_id": f"g{i}", "favorite_won": 1} for i in range(1, 4)])
+        result = build_identical_game_v1_v2_market_comparison(
+            rows, market, minimum_sample=1, bootstrap_iterations=100
+        )
+        self.assertEqual(result.iloc[0]["date_block_ci_status"], "MISSING_GAME_DATES")
+        self.assertIsNone(result.iloc[0]["v2_minus_v1_date_block_ci95_low_pp"])
+
+
 if __name__ == "__main__":
     unittest.main()
