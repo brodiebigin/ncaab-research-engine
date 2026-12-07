@@ -1165,6 +1165,7 @@ def evaluate_market_favorite_accuracy(
         "market_orientation_reversed", "date", "matchup", "book_count",
         "median_home_no_vig_probability", "market_favorite", "actual_winner",
         "actual_home_win", "favorite_won", "latest_pregame_capture_utc",
+        "latest_provider_quote_update_utc",
     ]
     summary_columns = [
         "games", "favorites_won", "favorites_lost", "favorite_accuracy_pct",
@@ -1239,11 +1240,29 @@ def evaluate_market_favorite_accuracy(
         return empty_detail, empty_summary
 
     market["_start"] = pd.to_datetime(market["date"], format="mixed", utc=True, errors="coerce")
-    market["_captured"] = pd.to_datetime(
+    market["_provider_captured"] = pd.to_datetime(
         market["captured_at"], format="mixed", utc=True, errors="coerce"
+    )
+    historical_raw = (
+        market["historical_snapshot_at"] if "historical_snapshot_at" in market
+        else pd.Series(pd.NA, index=market.index)
+    )
+    market["_historical_snapshot"] = pd.to_datetime(
+        historical_raw, format="mixed", utc=True, errors="coerce"
+    )
+    market["_captured"] = market["_historical_snapshot"].where(
+        market["_historical_snapshot"].notna(), market["_provider_captured"]
     )
     before_time_filter = len(market)
     market = market.dropna(subset=["_start", "_captured"]).copy()
+    # A historical quote cannot have been updated after the archived snapshot
+    # that supposedly contained it. Reject inconsistent source rows.
+    future_provider_update = (
+        market["_historical_snapshot"].notna()
+        & market["_provider_captured"].notna()
+        & market["_provider_captured"].gt(market["_historical_snapshot"])
+    )
+    market = market[~future_provider_update].copy()
     market = market[market["_captured"] < market["_start"]].copy()
     post_tip_excluded = before_time_filter - len(market)
     market["_local_date"] = (
@@ -1372,7 +1391,7 @@ def evaluate_market_favorite_accuracy(
             except (ValueError, ZeroDivisionError, OverflowError):
                 continue
             if math.isfinite(implied) and 0.0 < implied < 1.0:
-                quotes[side] = (implied, row["_captured"])
+                quotes[side] = (implied, row["_captured"], row["_provider_captured"])
         if set(quotes) == {"home", "away"}:
             total = quotes["home"][0] + quotes["away"][0]
             if total > 0:
@@ -1388,6 +1407,9 @@ def evaluate_market_favorite_accuracy(
                     "home_probability": result_home_probability,
                     "orientation_reversed": reversed_orientation,
                     "captured": max(quotes["home"][1], quotes["away"][1]),
+                    "provider_captured": max(
+                        [quote[2] for quote in quotes.values() if pd.notna(quote[2])]
+                    ) if any(pd.notna(quote[2]) for quote in quotes.values()) else pd.NaT,
                 })
 
     if not paired:
@@ -1435,6 +1457,10 @@ def evaluate_market_favorite_accuracy(
             "actual_home_win": int(actual == "home"),
             "favorite_won": int(favorite == actual),
             "latest_pregame_capture_utc": group["captured"].max().isoformat(),
+            "latest_provider_quote_update_utc": (
+                group["provider_captured"].max().isoformat()
+                if group["provider_captured"].notna().any() else None
+            ),
         })
 
     detail = pd.DataFrame(details, columns=detail_columns)

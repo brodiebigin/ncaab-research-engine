@@ -8,7 +8,8 @@ from models.projection import _norm_team
 COVERAGE_COLUMNS = [
     "period", "market", "rows", "unique_games", "pregame_rows",
     "post_tip_rows", "missing_timestamp_rows", "provider_timestamp_rows",
-    "engine_observation_timestamp_rows", "games_with_pregame_snapshot",
+    "historical_snapshot_timestamp_rows", "engine_observation_timestamp_rows",
+    "games_with_pregame_snapshot",
     "pregame_game_coverage_pct", "distinct_capture_runs",
     "median_minutes_before_tip", "p90_minutes_before_tip",
     "paired_moneyline_games", "paired_moneyline_books",
@@ -78,15 +79,31 @@ def build_market_history_coverage(
     frame["_start"] = pd.to_datetime(frame["date"], format="mixed", utc=True, errors="coerce")
 
     provider_raw = frame["captured_at"] if "captured_at" in frame else pd.Series(pd.NA, index=frame.index)
+    historical_raw = (
+        frame["historical_snapshot_at"] if "historical_snapshot_at" in frame
+        else pd.Series(pd.NA, index=frame.index)
+    )
     observed_raw = frame["observed_at"] if "observed_at" in frame else pd.Series(pd.NA, index=frame.index)
     provider_time = pd.to_datetime(provider_raw, format="mixed", utc=True, errors="coerce")
+    historical_time = pd.to_datetime(historical_raw, format="mixed", utc=True, errors="coerce")
     observed_time = pd.to_datetime(observed_raw, format="mixed", utc=True, errors="coerce")
     has_provider = provider_time.notna()
+    has_historical = historical_time.notna()
     has_observation = observed_time.notna()
-    frame["_capture"] = provider_time.where(has_provider, observed_time)
+    # historical_snapshot_at is when the archived price was actually observed;
+    # captured_at remains the bookmaker's last-update timestamp.
+    frame["_capture"] = historical_time.where(
+        has_historical, provider_time.where(has_provider, observed_time)
+    )
+    frame["_has_provider_timestamp"] = has_provider
+    frame["_has_historical_snapshot_timestamp"] = has_historical
+    frame["_has_engine_observation_timestamp"] = (
+        ~has_historical & ~has_provider & has_observation
+    )
     frame["_timestamp_basis"] = "MISSING"
     frame.loc[has_provider, "_timestamp_basis"] = "PROVIDER_CAPTURED_AT"
     frame.loc[~has_provider & has_observation, "_timestamp_basis"] = "ENGINE_OBSERVED_AT"
+    frame.loc[has_historical, "_timestamp_basis"] = "HISTORICAL_SNAPSHOT_AT"
 
     valid_ids = frame["game_id"].notna() & frame["game_id"].ne("")
     frame = frame[valid_ids & frame["period"].notna() & frame["market"].notna()].copy()
@@ -177,8 +194,9 @@ def build_market_history_coverage(
             archive_schedule_with_snapshot = len(archive_schedule_keys & market_keys)
             archive_scheduled_missing = len(archive_schedule_keys - market_keys)
             market_not_scheduled = len(market_keys - archive_schedule_keys)
-        provider_rows = int(group["_timestamp_basis"].eq("PROVIDER_CAPTURED_AT").sum())
-        observation_rows = int(group["_timestamp_basis"].eq("ENGINE_OBSERVED_AT").sum())
+        provider_rows = int(group["_has_provider_timestamp"].sum())
+        historical_rows = int(group["_has_historical_snapshot_timestamp"].sum())
+        observation_rows = int(group["_has_engine_observation_timestamp"].sum())
         rows.append({
             "period": period,
             "market": market,
@@ -188,6 +206,7 @@ def build_market_history_coverage(
             "post_tip_rows": int(group["_post_tip"].sum()),
             "missing_timestamp_rows": int(group["_missing_time"].sum()),
             "provider_timestamp_rows": provider_rows,
+            "historical_snapshot_timestamp_rows": historical_rows,
             "engine_observation_timestamp_rows": observation_rows,
             "games_with_pregame_snapshot": pregame_games,
             "pregame_game_coverage_pct": round(100.0 * pregame_games / games, 2) if games else None,
@@ -213,7 +232,8 @@ def build_market_history_coverage(
             "archive_window_scheduled_games_without_pregame_snapshot": archive_scheduled_missing,
             "market_games_not_in_schedule": market_not_scheduled,
             "status": (
-                "PROVIDER_TIMESTAMP_COVERAGE" if provider_rows and pregame_games
+                "HISTORICAL_SNAPSHOT_TIMESTAMP_COVERAGE" if historical_rows and pregame_games
+                else "PROVIDER_TIMESTAMP_COVERAGE" if provider_rows and pregame_games
                 else "ENGINE_OBSERVATION_ONLY" if observation_rows and pregame_games
                 else "NO_VALID_PREGAME_SNAPSHOTS"
             ),
@@ -260,10 +280,17 @@ def build_missing_market_schedule_events(
     history = history.copy()
     history["_start"] = pd.to_datetime(history["date"], format="mixed", utc=True, errors="coerce")
     provider = history["captured_at"] if "captured_at" in history else pd.Series(pd.NA, index=history.index)
+    historical = (
+        history["historical_snapshot_at"] if "historical_snapshot_at" in history
+        else pd.Series(pd.NA, index=history.index)
+    )
     observed = history["observed_at"] if "observed_at" in history else pd.Series(pd.NA, index=history.index)
     provider_time = pd.to_datetime(provider, format="mixed", utc=True, errors="coerce")
+    historical_time = pd.to_datetime(historical, format="mixed", utc=True, errors="coerce")
     observed_time = pd.to_datetime(observed, format="mixed", utc=True, errors="coerce")
-    history["_capture"] = provider_time.where(provider_time.notna(), observed_time)
+    history["_capture"] = historical_time.where(
+        historical_time.notna(), provider_time.where(provider_time.notna(), observed_time)
+    )
     history["_local_date"] = (
         history["_start"].dt.tz_convert("America/New_York").dt.strftime("%Y-%m-%d")
     )
@@ -358,7 +385,8 @@ SNAPSHOT_DEPTH_COLUMNS = [
     "game_id", "event_date_eastern", "home_team", "away_team", "period", "market",
     "tip_utc", "quote_rows", "pregame_quote_rows", "post_tip_quote_rows",
     "missing_timestamp_rows", "provider_timestamp_rows",
-    "engine_observation_timestamp_rows", "distinct_pregame_capture_timestamps",
+    "historical_snapshot_timestamp_rows", "engine_observation_timestamp_rows",
+    "distinct_pregame_capture_timestamps",
     "distinct_pregame_books", "pregame_sides_seen", "paired_moneyline_books",
     "median_home_away_capture_skew_minutes", "first_pregame_capture_utc",
     "last_pregame_capture_utc", "first_capture_minutes_before_tip",
@@ -393,16 +421,29 @@ def build_pregame_market_snapshot_depth(history_path: Path) -> pd.DataFrame:
         frame["captured_at"] if "captured_at" in frame
         else pd.Series(pd.NA, index=frame.index)
     )
+    historical_raw = (
+        frame["historical_snapshot_at"] if "historical_snapshot_at" in frame
+        else pd.Series(pd.NA, index=frame.index)
+    )
     observed_raw = (
         frame["observed_at"] if "observed_at" in frame
         else pd.Series(pd.NA, index=frame.index)
     )
     provider_time = pd.to_datetime(provider_raw, format="mixed", utc=True, errors="coerce")
+    historical_time = pd.to_datetime(historical_raw, format="mixed", utc=True, errors="coerce")
     observed_time = pd.to_datetime(observed_raw, format="mixed", utc=True, errors="coerce")
-    frame["_capture"] = provider_time.where(provider_time.notna(), observed_time)
+    frame["_capture"] = historical_time.where(
+        historical_time.notna(), provider_time.where(provider_time.notna(), observed_time)
+    )
+    frame["_has_provider_timestamp"] = provider_time.notna()
+    frame["_has_historical_snapshot_timestamp"] = historical_time.notna()
+    frame["_has_engine_observation_timestamp"] = (
+        historical_time.isna() & provider_time.isna() & observed_time.notna()
+    )
     frame["_basis"] = "MISSING"
     frame.loc[provider_time.notna(), "_basis"] = "PROVIDER_CAPTURED_AT"
     frame.loc[provider_time.isna() & observed_time.notna(), "_basis"] = "ENGINE_OBSERVED_AT"
+    frame.loc[historical_time.notna(), "_basis"] = "HISTORICAL_SNAPSHOT_AT"
     valid = (
         frame["game_id"].notna() & frame["game_id"].ne("")
         & frame["period"].notna() & frame["market"].notna()
@@ -481,8 +522,9 @@ def build_pregame_market_snapshot_depth(history_path: Path) -> pd.DataFrame:
             "pregame_quote_rows": int(group["_pregame"].sum()),
             "post_tip_quote_rows": int(group["_post_tip"].sum()),
             "missing_timestamp_rows": int(group["_missing"].sum()),
-            "provider_timestamp_rows": int(group["_basis"].eq("PROVIDER_CAPTURED_AT").sum()),
-            "engine_observation_timestamp_rows": int(group["_basis"].eq("ENGINE_OBSERVED_AT").sum()),
+            "provider_timestamp_rows": int(group["_has_provider_timestamp"].sum()),
+            "historical_snapshot_timestamp_rows": int(group["_has_historical_snapshot_timestamp"].sum()),
+            "engine_observation_timestamp_rows": int(group["_has_engine_observation_timestamp"].sum()),
             "distinct_pregame_capture_timestamps": int(captures.nunique()),
             "distinct_pregame_books": len(distinct_books),
             "pregame_sides_seen": "|".join(sides_seen),

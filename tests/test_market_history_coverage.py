@@ -219,5 +219,77 @@ class MarketSnapshotDepthAuditTests(unittest.TestCase):
         self.assertEqual(row["pregame_sides_seen"], "away|home")
 
 
+    def test_historical_snapshot_time_is_used_for_pregame_coverage_and_capture_depth(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "odds_history.csv"
+            pd.DataFrame([
+                {
+                    "game_id": "g1", "date": "2026-12-08T20:00:00Z",
+                    "captured_at": "2026-12-08T18:00:00Z",
+                    "historical_snapshot_at": "2026-12-08T19:45:00Z",
+                    "period": "ft", "market": "moneyline", "book": "A", "side": "home",
+                    "home_team": "Duke", "away_team": "North Carolina",
+                },
+                {
+                    "game_id": "g1", "date": "2026-12-08T20:00:00Z",
+                    "captured_at": "2026-12-08T18:00:00Z",
+                    "historical_snapshot_at": "2026-12-08T19:50:00Z",
+                    "period": "ft", "market": "moneyline", "book": "A", "side": "away",
+                    "home_team": "Duke", "away_team": "North Carolina",
+                },
+            ]).to_csv(path, index=False)
+            coverage = build_market_history_coverage(path)
+            depth = build_pregame_market_snapshot_depth(path)
+
+        row = coverage.iloc[0]
+        self.assertEqual(int(row["provider_timestamp_rows"]), 2)
+        self.assertEqual(int(row["historical_snapshot_timestamp_rows"]), 2)
+        self.assertEqual(int(row["engine_observation_timestamp_rows"]), 0)
+        self.assertEqual(int(row["pregame_rows"]), 2)
+        self.assertEqual(int(row["distinct_capture_runs"]), 2)
+        self.assertEqual(float(row["median_minutes_before_tip"]), 12.5)
+        self.assertEqual(row["status"], "HISTORICAL_SNAPSHOT_TIMESTAMP_COVERAGE")
+        depth_row = depth.iloc[0]
+        self.assertEqual(int(depth_row["distinct_pregame_capture_timestamps"]), 2)
+        self.assertEqual(int(depth_row["historical_snapshot_timestamp_rows"]), 2)
+        self.assertEqual(float(depth_row["first_capture_minutes_before_tip"]), 15.0)
+        self.assertEqual(float(depth_row["last_capture_minutes_before_tip"]), 10.0)
+
+    def test_historical_snapshot_at_tip_is_not_rescued_by_older_provider_update(self):
+        from app.market_history_coverage import build_missing_market_schedule_events
+        with tempfile.TemporaryDirectory() as directory:
+            history_path = Path(directory) / "odds_history.csv"
+            schedule_path = Path(directory) / "schedule_history.csv"
+            pd.DataFrame([
+                {
+                    "game_id": "provider-g1", "date": "2026-12-08T20:00:00Z",
+                    "captured_at": "2026-12-08T19:00:00Z",
+                    "historical_snapshot_at": "2026-12-08T20:00:00Z",
+                    "period": "ft", "market": "moneyline", "book": "A", "side": "home",
+                    "home_team": "Duke", "away_team": "North Carolina",
+                },
+                {
+                    "game_id": "provider-g1", "date": "2026-12-08T20:00:00Z",
+                    "captured_at": "2026-12-08T19:00:00Z",
+                    "historical_snapshot_at": "2026-12-08T20:00:00Z",
+                    "period": "ft", "market": "moneyline", "book": "A", "side": "away",
+                    "home_team": "Duke", "away_team": "North Carolina",
+                },
+            ]).to_csv(history_path, index=False)
+            pd.DataFrame([{
+                "game_id": "ncaa-g1", "date": "12/08/2026",
+                "home_team": "Duke", "away_team": "North Carolina",
+            }]).to_csv(schedule_path, index=False)
+            result = build_missing_market_schedule_events(
+                history_path, schedule_path, period="ft", market="moneyline"
+            )
+        self.assertEqual(len(result), 1)
+        self.assertEqual(result.iloc[0]["schedule_game_id"], "ncaa-g1")
+        self.assertEqual(
+            result.iloc[0]["coverage_status"],
+            "MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE",
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
