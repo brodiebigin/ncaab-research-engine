@@ -1268,7 +1268,12 @@ class BacktestTests(unittest.TestCase):
                 path, results, top_n_values=(1, 5), probability_thresholds=(.80,),
                 minimum_bets=1, minimum_dates=1,
             )
-        top_one = summary[summary["selection_rule"] == "top_n"].set_index("rule_value").loc[1]
+        all_market_summary = summary[
+            summary["selection_scope"].eq("ALL_MARKETS")
+            & summary["market_scope"].eq("ALL")
+            & summary["price_scope"].eq("ALL")
+        ]
+        top_one = all_market_summary[all_market_summary["selection_rule"] == "top_n"].set_index("rule_value").loc[1]
         self.assertEqual(int(top_one["bets"]), 2)
         self.assertEqual(int(top_one["evaluation_dates"]), 2)
         self.assertEqual(int(top_one["wins"]), 2)
@@ -1286,7 +1291,12 @@ class BacktestTests(unittest.TestCase):
             float(top_one["date_block_95_high_pct"]),
             float(top_one["win_rate_pct"]),
         )
-        selected = detail[detail["selection_rule"] == "top_n"]
+        selected = detail[
+            detail["selection_rule"].eq("top_n")
+            & detail["selection_scope"].eq("ALL_MARKETS")
+            & detail["market_scope"].eq("ALL")
+            & detail["price_scope"].eq("ALL")
+        ]
         self.assertFalse(((selected["market"] == "moneyline") &
                           (selected["best_decimal_odds"] < 1.10)).any())
         self.assertEqual(len(selected[selected["rule_value"] == 5]), 3)
@@ -1313,11 +1323,16 @@ class BacktestTests(unittest.TestCase):
                 path, results, top_n_values=(1,), probability_thresholds=(),
                 minimum_bets=100, minimum_dates=10,
             )
-        self.assertEqual(int(summary.iloc[0]["pushes"]), 1)
-        self.assertEqual(int(summary.iloc[0]["bets"]), 1)
-        self.assertEqual(summary.iloc[0]["status"], "INSUFFICIENT_SAMPLE")
-        self.assertEqual(summary.iloc[0]["date_block_ci_status"], "SINGLE_DATE")
-        self.assertTrue(pd.isna(summary.iloc[0]["date_block_95_low_pct"]))
+        all_market = summary[
+            summary["selection_scope"].eq("ALL_MARKETS")
+            & summary["market_scope"].eq("ALL")
+            & summary["price_scope"].eq("ALL")
+        ].iloc[0]
+        self.assertEqual(int(all_market["pushes"]), 1)
+        self.assertEqual(int(all_market["bets"]), 1)
+        self.assertEqual(all_market["status"], "INSUFFICIENT_SAMPLE")
+        self.assertEqual(all_market["date_block_ci_status"], "SINGLE_DATE")
+        self.assertTrue(pd.isna(all_market["date_block_95_low_pct"]))
         self.assertEqual(float(detail.iloc[0]["net_units"]), 0.0)
 
     def test_bet_selection_backtest_rejects_blank_game_ids_before_event_fallback(self):
@@ -1370,6 +1385,119 @@ class BacktestTests(unittest.TestCase):
         spread = result[result["market"] == "spread"].iloc[0]
         self.assertEqual(int(spread["pushes"]), 1)
         self.assertTrue(pd.isna(spread["win_rate_pct"]))
+
+
+    def test_selection_backtest_ranks_independently_within_market_and_price_pools(self):
+        from app.backtest import build_bet_selection_backtest
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "model_market_history.csv"
+            rows = []
+            def add(game_id, date, home, away, market, side, line, probability, odds, book="A"):
+                rows.append({
+                    "game_id": game_id, "date": date,
+                    "home_team": home, "away_team": away, "book": book,
+                    "period": "ft", "market": market,
+                    "captured_at": date.replace("23:00:00Z", "22:30:00Z"),
+                    "side": side, "line": line, "selection_line": line,
+                    "odds": odds, "odds_format": "decimal",
+                    "model_probability": probability, "model_version": "v1",
+                    "selection": f"{side} {market}",
+                })
+            d1 = "2026-12-04T23:00:00Z"
+            add("g1", d1, "Alpha", "Beta", "spread", "away", 3.5, .82, 1.95)
+            add("g1", d1, "Alpha", "Beta", "spread", "home", -3.5, .18, 1.91)
+            add("g1", d1, "Alpha", "Beta", "total", "under", 138.5, .75, 1.91)
+            add("g2", d1, "Gamma", "Delta", "spread", "home", -5.5, .88, 1.90)
+            add("g2", d1, "Gamma", "Delta", "spread", "away", 5.5, .12, 1.90)
+            d2 = "2026-12-05T23:00:00Z"
+            add("g3", d2, "Epsilon", "Zeta", "spread", "home", -2.5, .81, 1.91)
+            pd.DataFrame(rows).to_csv(path, index=False)
+            results = pd.DataFrame([
+                {"game_id": "g1", "date_result": "12/04/2026",
+                 "home_team_result": "Alpha", "away_team_result": "Beta",
+                 "home_score": 68, "away_score": 70},
+                {"game_id": "g2", "date_result": "12/04/2026",
+                 "home_team_result": "Gamma", "away_team_result": "Delta",
+                 "home_score": 80, "away_score": 65},
+                {"game_id": "g3", "date_result": "12/05/2026",
+                 "home_team_result": "Epsilon", "away_team_result": "Zeta",
+                 "home_score": 70, "away_score": 65},
+            ])
+            summary, _ = build_bet_selection_backtest(
+                path, results, top_n_values=(1,), probability_thresholds=(),
+                minimum_bets=1, minimum_dates=1,
+            )
+        spread = summary[
+            summary["selection_scope"].eq("MARKET")
+            & summary["market_scope"].eq("spread")
+            & summary["price_scope"].eq("ALL")
+            & summary["selection_rule"].eq("top_n")
+        ].iloc[0]
+        spread_price = summary[
+            summary["selection_scope"].eq("MARKET_PRICE_BAND")
+            & summary["market_scope"].eq("spread")
+            & summary["price_scope"].eq("1.75-1.99")
+            & summary["selection_rule"].eq("top_n")
+        ].iloc[0]
+        total = summary[
+            summary["selection_scope"].eq("MARKET")
+            & summary["market_scope"].eq("total")
+            & summary["selection_rule"].eq("top_n")
+        ].iloc[0]
+        self.assertEqual(int(spread["bets"]), 2)
+        self.assertEqual(int(spread["wins"]), 2)
+        self.assertEqual(int(spread_price["bets"]), 2)
+        self.assertEqual(int(spread_price["wins"]), 2)
+        self.assertEqual(int(total["bets"]), 1)
+        self.assertEqual(int(total["wins"]), 1)
+
+    def test_chronological_selection_validation_uses_only_prior_dates_to_choose_rule(self):
+        from app.backtest import build_chronological_selection_validation
+        rows = []
+        dates = ["2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04"]
+        top_n_outcomes = [[1, 1], [1, 0], [0], [1]]
+        threshold_outcomes = [[1, 0], [0, 0], [1], [0]]
+        for rule, values in (("top_n", top_n_outcomes), ("minimum_probability", threshold_outcomes)):
+            rule_value = 2 if rule == "top_n" else .80
+            for day, outcomes in zip(dates, values):
+                for index, outcome in enumerate(outcomes):
+                    rows.append({
+                        "model_version": "v1", "selection_scope": "MARKET",
+                        "market_scope": "spread", "price_scope": "ALL",
+                        "selection_rule": rule, "rule_value": rule_value,
+                        "date": day, "game_id": f"{rule}-{day}-{index}",
+                        "outcome": outcome, "net_units": .9 if outcome else -1.0,
+                    })
+        summary, detail = build_chronological_selection_validation(
+            pd.DataFrame(rows), minimum_training_dates=2, minimum_training_bets=4,
+            minimum_holdout_bets=1, minimum_holdout_dates=2, bootstrap_iterations=200,
+        )
+        first_test = detail[detail["test_date"].eq("2026-12-03")].iloc[0]
+        self.assertEqual(first_test["selected_rule"], "top_n")
+        self.assertEqual(float(first_test["training_win_rate_pct"]), 75.0)
+        self.assertEqual(int(first_test["holdout_wins"]), 0)
+        self.assertEqual(int(first_test["holdout_losses"]), 1)
+        result = summary.iloc[0]
+        self.assertEqual(int(result["holdout_dates"]), 2)
+        self.assertEqual(int(result["holdout_bets"]), 2)
+        self.assertEqual(int(result["holdout_wins"]), 1)
+        self.assertEqual(int(result["holdout_losses"]), 1)
+        self.assertEqual(result["date_block_ci_status"], "AVAILABLE")
+        self.assertEqual(result["status"], "WALK_FORWARD_EVALUATION_ONLY")
+
+    def test_chronological_selection_validation_flags_insufficient_history_dates(self):
+        from app.backtest import build_chronological_selection_validation
+        detail = pd.DataFrame([{
+            "model_version": "v1", "selection_scope": "ALL_MARKETS",
+            "market_scope": "ALL", "price_scope": "ALL",
+            "selection_rule": "top_n", "rule_value": 5,
+            "date": "2026-12-01", "game_id": "g1",
+            "outcome": 1, "net_units": .9,
+        }])
+        summary, walk_detail = build_chronological_selection_validation(detail)
+        self.assertEqual(len(summary), 1)
+        self.assertEqual(summary.iloc[0]["status"], "INSUFFICIENT_HISTORY_DATES")
+        self.assertTrue(walk_detail.empty)
 
 
 if __name__ == "__main__":
