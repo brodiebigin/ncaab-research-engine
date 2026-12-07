@@ -57,6 +57,7 @@ from .calibration import (
     build_calibration_diagnostics,
     build_period_aware_walk_forward_calibration_evaluation,
     build_moneyline_market_calibration_comparison,
+    build_walk_forward_moneyline_market_comparison,
 )
 from .market_history_coverage import build_market_history_coverage
 from .clv import update_clv_all
@@ -2241,6 +2242,33 @@ def main():
     moneyline_walk_forward_summary.to_csv(
         REPORTS / "moneyline_walk_forward_calibration_summary.csv", index=False
     )
+    moneyline_walk_forward_market_comparison = build_walk_forward_moneyline_market_comparison(
+        moneyline_walk_forward_detail,
+        market_favorite_results,
+        minimum_sample=100,
+    )
+    moneyline_walk_forward_market_comparison.to_csv(
+        REPORTS / "moneyline_walk_forward_market_comparison.csv", index=False
+    )
+    moneyline_oos_market_status = (
+        "NO_OOS_MONEYLINE_MARKET_PAIRS"
+        if moneyline_walk_forward_market_comparison.empty
+        or moneyline_walk_forward_market_comparison["paired_oos_games"].sum() == 0
+        else "OOS_PAIRED_EVALUATION_ONLY"
+        if moneyline_walk_forward_market_comparison["status"].eq("OOS_PAIRED_EVALUATION_ONLY").any()
+        else "INSUFFICIENT_SAMPLE"
+    )
+    status.append({
+        "feed": "Moneyline walk-forward versus no-vig market (identical OOS games)",
+        "status": moneyline_oos_market_status,
+        "rows": int(moneyline_walk_forward_market_comparison["paired_oos_games"].sum())
+        if not moneyline_walk_forward_market_comparison.empty else 0,
+        "detail": (
+            "Raw model, strictly-prior-date calibrated model, and no-vig market are scored on identical "
+            "out-of-sample full-game moneyline observations with matching home-win outcomes. "
+            "Date-block paired bootstrap intervals are reported. No production calibration map is applied."
+        ),
+    })
     moneyline_walk_forward_status = (
         "NO_SETTLED_MONEYLINE_PROBABILITIES" if moneyline_walk_forward_summary.empty
         else "WALK_FORWARD_EVALUATION_ONLY"
