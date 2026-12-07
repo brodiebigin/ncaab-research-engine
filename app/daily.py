@@ -40,14 +40,14 @@ from collectors.espn_first_half import extract_first_half_scores_from_scoreboard
 from collectors.ncaa_season import fetch_season_results
 from collectors.market_history import append_and_compare
 from collectors.market_quality import build_market_quality, market_quality_feed_status
-from models.projection import build_team_lookup, build_factor_lookup, filter_factor_rows_to_rated_teams, project_game, project_game_v2, grade_market_rows, _norm_team
+from models.projection import build_team_lookup, build_factor_lookup, filter_factor_rows_to_rated_teams, project_game, project_game_v2, project_game_v3, grade_market_rows, _norm_team
 from reports.render import render_report
 from .settle import settle_all, performance_summary
 from .backtest import (
     update_projection_history, evaluate_backtest, evaluate_market_probability_history,
     evaluate_first_half_market_probability_history, build_paired_market_probability_comparison,
     build_backtest_diagnostics, build_backtest_outliers,
-    append_model_market_history, build_model_comparison,
+    append_model_market_history, build_model_comparison, evaluate_v3_hca_neutral_experiment,
 )
 from .calibration import (
     build_calibration_diagnostics,
@@ -1577,6 +1577,9 @@ def main():
         v2 = project_game_v2(g.get("home_team",""), g.get("away_team",""), lookup, neutral_site=neutral_site, factor_lookup=factors_lookup)
         if v2:
             p.update(v2)
+        v3 = project_game_v3(g.get("home_team",""), g.get("away_team",""), lookup, neutral_site=neutral_site)
+        if v3:
+            p.update(v3)
         pregame_eligible = is_pregame_game(g, now)
         p.update({"game_id":g.get("game_id"),"date":g.get("date"),"tip_time":g.get("tip_time"),"neutral_site":neutral_site,"pregame_eligible":pregame_eligible})
         projections.append(p)
@@ -1592,6 +1595,11 @@ def main():
             v2_for_markets = {**p, "projected_margin_home": v2["v2_projected_margin_home"], "projected_total": v2["v2_projected_total"], "projected_home": v2["v2_projected_home"], "projected_away": v2["v2_projected_away"]}
             for ev in grade_market_rows(v2_for_markets, game_odds):
                 ev["model_version"] = v2["v2_model"]
+                evaluations.append(ev)
+        if v3:
+            v3_for_markets = {**p, "projected_margin_home": v3["v3_projected_margin_home"], "projected_total": v3["v3_projected_total"], "projected_home": v3["v3_projected_home"], "projected_away": v3["v3_projected_away"]}
+            for ev in grade_market_rows(v3_for_markets, game_odds):
+                ev["model_version"] = v3["v3_model"]
                 evaluations.append(ev)
 
     # Reconcile by Eastern date and normalized unordered team pair. Provider IDs can
@@ -1870,6 +1878,15 @@ def main():
                         for ev in grade_market_rows(v2_projection, game_alt_odds):
                             ev["model_version"] = projection.get("v2_model", "experimental_v2")
                             evaluations.append(ev)
+                    if projection.get("v3_projected_margin_home") is not None:
+                        v3_projection = {**projection,
+                            "projected_margin_home": projection["v3_projected_margin_home"],
+                            "projected_total": projection.get("v3_projected_total"),
+                            "projected_home": projection.get("v3_projected_home"),
+                            "projected_away": projection.get("v3_projected_away")}
+                        for ev in grade_market_rows(v3_projection, game_alt_odds):
+                            ev["model_version"] = projection.get("v3_model", "experimental_v3_hca_neutral_total")
+                            evaluations.append(ev)
         else:
             alternate_meta = {"status": "MISSING_KEY", "source": "The Odds API alternates",
                               "detail": "Alternates enabled but THE_ODDS_API_KEY is not configured."}
@@ -1896,6 +1913,21 @@ def main():
     projection_history = DATA / "projection_history.csv"
     update_projection_history(projection_history, pregame_projections)
     backtest_rows, backtest_summary = evaluate_backtest(DATA / "schedule_history.csv", projection_history)
+    v3_hca_neutral_summary = evaluate_v3_hca_neutral_experiment(backtest_rows)
+    save_csv(REPORTS / "v3_hca_neutral_backtest_summary.csv", [v3_hca_neutral_summary])
+    status.append({
+        "feed": "Experimental V3 HCA-neutral total evaluation",
+        "status": v3_hca_neutral_summary.get("status", "NO_DATA"),
+        "rows": v3_hca_neutral_summary.get("games", 0),
+        "detail": (
+            f"Paired pregame games: {v3_hca_neutral_summary.get('games', 0)}; "
+            f"V1 total MAE: {v3_hca_neutral_summary.get('v1_total_mae')}; "
+            f"V3 total MAE: {v3_hca_neutral_summary.get('v3_total_mae')}; "
+            f"V3-minus-V1 total MAE: {v3_hca_neutral_summary.get('v3_minus_v1_total_mae')} "
+            f"(95% CI {v3_hca_neutral_summary.get('delta_ci95_low')} to {v3_hca_neutral_summary.get('delta_ci95_high')}). "
+            "V3 margin is unchanged from V1; V3 is diagnostic only, no parameter fitting or ROI claim."
+        ),
+    })
     backtest_diagnostics = build_backtest_diagnostics(backtest_rows)
     backtest_outliers = build_backtest_outliers(backtest_rows, limit_per_group=5)
     probability_results, probability_summary = evaluate_market_probability_history(
