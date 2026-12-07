@@ -52,7 +52,7 @@ from .backtest import (
     evaluate_market_favorite_accuracy, build_paired_market_winner_comparison,
     build_identical_game_v1_v2_market_comparison, build_bet_selection_backtest,
     build_bet_selection_market_price_slices, build_chronological_selection_validation,
-    build_market_result_match_audit,
+    build_market_result_match_audit, build_torvik_archive_settled_results,
     append_model_market_history, build_model_comparison, evaluate_v3_hca_neutral_experiment,
 )
 from .calibration import (
@@ -1993,34 +1993,7 @@ def main():
     # Measure overlap between the market archive and games with valid prior-day
     # Torvik archive predictions. This is the bridge needed to reconstruct a
     # larger historical model-vs-market selection sample after odds backfill.
-    torvik_market_results = pd.DataFrame()
-    required_torvik_result_columns = {
-        "game_id", "date", "home_team", "away_team",
-        "actual_margin_home", "actual_total",
-    }
-    if (
-        isinstance(torvik_archive_rows, pd.DataFrame)
-        and not torvik_archive_rows.empty
-        and required_torvik_result_columns.issubset(torvik_archive_rows.columns)
-    ):
-        torvik_market_results = torvik_archive_rows.copy()
-        torvik_market_results["actual_margin_home"] = pd.to_numeric(
-            torvik_market_results["actual_margin_home"], errors="coerce"
-        )
-        torvik_market_results["actual_total"] = pd.to_numeric(
-            torvik_market_results["actual_total"], errors="coerce"
-        )
-        torvik_market_results = torvik_market_results.dropna(
-            subset=["actual_margin_home", "actual_total"]
-        ).copy()
-        torvik_market_results["home_score"] = (
-            torvik_market_results["actual_total"]
-            + torvik_market_results["actual_margin_home"]
-        ) / 2
-        torvik_market_results["away_score"] = (
-            torvik_market_results["actual_total"]
-            - torvik_market_results["actual_margin_home"]
-        ) / 2
+    torvik_market_results = build_torvik_archive_settled_results(torvik_archive_rows)
     torvik_archive_market_match_audit = build_market_result_match_audit(
         DATA / "odds_history.csv", torvik_market_results
     )
