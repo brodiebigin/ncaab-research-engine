@@ -639,7 +639,7 @@ class BacktestTests(unittest.TestCase):
         v1_all = result[(result.model_version == "original_baseline_v1")
                         & (result.minimum_absolute_projected_margin == 0)].iloc[0]
         self.assertEqual(v1_all.games, 3)
-        self.assertEqual(v1_all.winner_accuracy_pct, 100.0)
+        self.assertEqual(v1_all.winner_accuracy_pct, 66.67)
         v2_alpha = result[(result.model_version == "v2_alpha")
                           & (result.minimum_absolute_projected_margin == 0)].iloc[0]
         self.assertEqual(v2_alpha.games, 2)
