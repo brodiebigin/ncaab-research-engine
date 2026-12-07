@@ -48,6 +48,7 @@ from .backtest import (
     update_projection_history, evaluate_backtest, evaluate_market_probability_history,
     evaluate_first_half_market_probability_history, build_paired_market_probability_comparison,
     build_backtest_diagnostics, build_backtest_outliers, build_selective_winner_accuracy_diagnostics,
+    build_chronological_winner_confidence_bands,
     evaluate_market_favorite_accuracy, build_paired_market_winner_comparison,
     append_model_market_history, build_model_comparison, evaluate_v3_hca_neutral_experiment,
 )
@@ -1933,6 +1934,8 @@ def main():
     })
     backtest_diagnostics = build_backtest_diagnostics(backtest_rows)
     selective_winner_diagnostics = build_selective_winner_accuracy_diagnostics(backtest_rows)
+    chronological_winner_confidence = build_chronological_winner_confidence_bands(backtest_rows)
+    save_csv(REPORTS / "chronological_winner_confidence_bands.csv", chronological_winner_confidence.to_dict("records"))
     market_history_coverage = build_market_history_coverage(DATA / "odds_history.csv")
     save_csv(REPORTS / "market_history_coverage.csv", market_history_coverage.to_dict("records"))
     market_favorite_results, market_favorite_summary = evaluate_market_favorite_accuracy(
