@@ -712,5 +712,37 @@ class BacktestTests(unittest.TestCase):
             self.assertEqual(float(summary.iloc[0]["favorite_accuracy_pct"]), 100.0)
             self.assertEqual(int(summary.iloc[0]["post_tip_quotes_excluded"]), 2)
 
+
+    def test_paired_market_model_winner_comparison_uses_identical_games(self):
+        from app.backtest import build_paired_market_model_winner_comparison
+        market = pd.DataFrame([
+            {"game_id": "1", "market_favorite": "home", "actual_winner": "home"},
+            {"game_id": "2", "market_favorite": "away", "actual_winner": "home"},
+            {"game_id": "3", "market_favorite": "home", "actual_winner": "away"},
+        ])
+        models = pd.DataFrame([
+            {"game_id": "1", "projected_margin_home": 5, "v2_projected_margin_home": 4,
+             "v2_model": "test_v2"},
+            {"game_id": "2", "projected_margin_home": -3, "v2_projected_margin_home": 2,
+             "v2_model": "test_v2"},
+            {"game_id": "3", "projected_margin_home": 2, "v2_projected_margin_home": -1,
+             "v2_model": "test_v2"},
+            {"game_id": "4", "projected_margin_home": 10, "v2_projected_margin_home": 9,
+             "v2_model": "test_v2"},
+        ])
+        result = build_paired_market_model_winner_comparison(market, models)
+        self.assertEqual(set(result["model_version"]), {"V1", "V2:test_v2"})
+        v1 = result[result.model_version == "V1"].iloc[0]
+        self.assertEqual(v1.games, 3)
+        self.assertEqual(v1.model_correct, 2)
+        self.assertEqual(v1.market_favorite_correct, 1)
+        self.assertEqual(v1.model_only_wins, 2)
+        self.assertEqual(v1.market_only_wins, 1)
+        self.assertEqual(v1.ties, 0)
+        v2 = result[result.model_version == "V2:test_v2"].iloc[0]
+        self.assertEqual(v2.games, 3)
+        self.assertEqual(v2.model_correct, 1)
+        self.assertEqual(v2.market_favorite_correct, 1)
+
 if __name__ == "__main__":
     unittest.main()
