@@ -2742,6 +2742,8 @@ def build_market_result_match_audit(
         format="mixed", utc=True, errors="coerce",
     )
     quotes["_capture"] = historical.where(historical.notna(), observed.where(observed.notna(), provider))
+    quotes["period"] = quotes["period"].astype(str).str.lower().str.strip()
+    quotes["market"] = quotes["market"].astype(str).str.lower().str.strip()
     quotes["_invalid_historical_timestamp"] = historical.notna() & provider.notna() & provider.gt(historical)
     invalid_historical_counts = quotes[quotes["_invalid_historical_timestamp"]].groupby(
         ["period", "market"], dropna=False
@@ -2756,9 +2758,20 @@ def build_market_result_match_audit(
         & ~quotes["_invalid_historical_timestamp"]
     ].copy()
     if quotes.empty:
-        return empty
-    quotes["period"] = quotes["period"].astype(str).str.lower().str.strip()
-    quotes["market"] = quotes["market"].astype(str).str.lower().str.strip()
+        settled_events = set(results["_event"])
+        return pd.DataFrame([
+            {
+                "period": period, "market": market, "quote_games": 0,
+                "matched_by_game_id": 0, "matched_by_event_fallback": 0,
+                "ambiguous_event_fallback": 0, "unmatched_quote_games": 0,
+                "settled_games": len(settled_events), "settled_games_with_quote": 0,
+                "settled_games_without_quote": len(settled_events), "match_rate_pct": None,
+                "historical_snapshot_rows": 0, "live_observation_rows": 0,
+                "invalid_historical_timestamp_rows": int(count),
+                "status": "MATCH_REVIEW_REQUIRED",
+            }
+            for (period, market), count in sorted(invalid_historical_counts.items())
+        ], columns=columns) if invalid_historical_counts else empty
     quotes["_home"] = quotes["home_team"].map(_norm_team)
     quotes["_away"] = quotes["away_team"].map(_norm_team)
     quotes["_date"] = quotes["_tip"].dt.tz_convert("America/New_York").dt.strftime("%Y-%m-%d")
@@ -2806,7 +2819,26 @@ def build_market_result_match_audit(
             "historical_snapshot_rows": int(group["_timestamp_basis"].eq("HISTORICAL_SNAPSHOT_AT").sum()),
             "live_observation_rows": int(group["_timestamp_basis"].eq("LIVE_OBSERVED_AT").sum()),
             "invalid_historical_timestamp_rows": int(invalid_historical_counts.get((period, market), 0)),
-            "status": "AUDIT_AVAILABLE" if not ambiguous and not unmatched else "MATCH_REVIEW_REQUIRED",
+            "status": (
+                "AUDIT_AVAILABLE"
+                if not ambiguous and not unmatched and not invalid_historical_counts.get((period, market), 0)
+                else "MATCH_REVIEW_REQUIRED"
+            ),
+        })
+    present_groups = {(row["period"], row["market"]) for row in output}
+    settled_events = set(results["_event"])
+    for (period, market), count in sorted(invalid_historical_counts.items()):
+        if (period, market) in present_groups:
+            continue
+        output.append({
+            "period": period, "market": market, "quote_games": 0,
+            "matched_by_game_id": 0, "matched_by_event_fallback": 0,
+            "ambiguous_event_fallback": 0, "unmatched_quote_games": 0,
+            "settled_games": len(settled_events), "settled_games_with_quote": 0,
+            "settled_games_without_quote": len(settled_events), "match_rate_pct": None,
+            "historical_snapshot_rows": 0, "live_observation_rows": 0,
+            "invalid_historical_timestamp_rows": int(count),
+            "status": "MATCH_REVIEW_REQUIRED",
         })
     return pd.DataFrame(output, columns=columns)
 
