@@ -54,7 +54,8 @@ from .backtest import (
     build_identical_game_v1_v2_market_comparison, build_bet_selection_backtest,
     build_bet_selection_market_price_slices, build_chronological_selection_validation,
     build_market_result_match_audit, build_torvik_archive_settled_results,
-    append_model_market_history, build_model_comparison, evaluate_v3_hca_neutral_experiment,\n    build_hybrid_margin_total_backtest,
+    append_model_market_history, build_model_comparison, evaluate_v3_hca_neutral_experiment,
+    build_hybrid_margin_total_backtest,
 )
 from .calibration import (
     build_calibration_diagnostics,
