@@ -2343,9 +2343,17 @@ def build_bet_selection_backtest(
     results["_date_key"] = pd.to_datetime(results[date_col], errors="coerce").dt.strftime("%Y-%m-%d")
     results["_home_key"] = results[home_col].map(_norm_team)
     results["_away_key"] = results[away_col].map(_norm_team)
-    results["_id_key"] = results["game_id"].map(_game_key) if "game_id" in results else ""
-    results = results.dropna(subset=["_date_key"]).drop_duplicates("_id_key", keep="last")
-    by_id = {row["_id_key"]: row for _, row in results.iterrows() if row["_id_key"]}
+    results["_id_key"] = results["game_id"].map(_game_key)
+    # A present game_id column is not sufficient: blank IDs share one deduplication
+    # key and can collapse unrelated settled games. Exclude them before fallback.
+    results = results[
+        results["_date_key"].notna()
+        & results["_id_key"].astype(str).str.strip().ne("")
+    ].copy()
+    if results.empty:
+        return empty_summary, empty_detail
+    results = results.drop_duplicates("_id_key", keep="last")
+    by_id = {row["_id_key"]: row for _, row in results.iterrows()}
     by_event = {}
     for _, row in results.iterrows():
         event = (row["_date_key"], tuple(sorted([row["_home_key"], row["_away_key"]])))
@@ -2361,6 +2369,10 @@ def build_bet_selection_backtest(
     market = market[market["period"].astype(str).str.lower().eq("ft")].copy()
     market["_local_date"] = market["_game_start_utc"].dt.tz_convert("America/New_York").dt.strftime("%Y-%m-%d")
     market["_id_key"] = market["game_id"].map(_game_key)
+    # Do not use team/date fallback to rescue quotes without their own stable ID.
+    market = market[market["_id_key"].astype(str).str.strip().ne("")].copy()
+    if market.empty:
+        return empty_summary, empty_detail
     market["_home_key"] = market["home_team"].map(_norm_team)
     market["_away_key"] = market["away_team"].map(_norm_team)
 
