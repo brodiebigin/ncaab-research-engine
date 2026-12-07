@@ -2803,13 +2803,13 @@ def build_market_result_match_audit(
             else f"event:{row['_event'][0]}:{row['_event'][1][0]}:{row['_event'][1][1]}"
         ), axis=1,
     )
-    result_teams_by_id = (
-        results[results["_id"].astype(str).str.strip().ne("")]
-        .drop_duplicates("_id", keep="last")
-        .set_index("_id")
-        .apply(lambda row: tuple(sorted([row["_home"], row["_away"]])), axis=1)
-        .to_dict()
-    )
+    results_with_ids = results[results["_id"].astype(str).str.strip().ne("")].drop_duplicates(
+        "_id", keep="last"
+    ).set_index("_id")
+    result_event_by_id = results_with_ids["_event"].to_dict()
+    result_teams_by_id = results_with_ids.apply(
+        lambda row: tuple(sorted([row["_home"], row["_away"]])), axis=1
+    ).to_dict()
     output = []
     for (period, market), group in quotes.groupby(
         ["period", "market"], dropna=False, sort=True
@@ -2823,7 +2823,9 @@ def build_market_result_match_audit(
                 quote_teams = tuple(sorted([quote["_home"], quote["_away"]]))
                 if quote_teams == result_teams_by_id[quote_id]:
                     statuses[quote["_quote_key"]] = "GAME_ID"
-                    matched_quote_events.add(quote["_event"])
+                    # Stable IDs are authoritative when provider and settled
+                    # feeds encode the tip on different UTC/Eastern dates.
+                    matched_quote_events.add(result_event_by_id[quote_id])
                 else:
                     statuses[quote["_quote_key"]] = "ID_TEAM_MISMATCH"
             else:
