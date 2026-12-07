@@ -1,11 +1,11 @@
 game_id,date,tip_time,home_team,away_team,projection_status,home_rating_found,away_rating_found,missing_team_names,reason,opponent_classification,classification_sources
 6649550,12/07/2026,11:00 AM ET,Western Caro.,Southern Va.,VENUE_STATUS_UNKNOWN,True,False,,Neutral-site status is unknown; excluded rather than assuming home-court advantage.,,
-6654097,12/07/2026,6:00 PM ET,VMI,Christendom,MISSING_TEAM_RATING,True,False,Christendom,"Unresolved team rating; verify alias, classification, and ratings-source coverage",,
-6654342,12/07/2026,6:00 PM ET,Army West Point,York (NY),MISSING_TEAM_RATING,True,False,York (NY),"Unresolved team rating; verify alias, classification, and ratings-source coverage",,
+6654097,12/07/2026,6:00 PM ET,VMI,Christendom,NON_NCAA_DI_OPPONENT,True,False,Christendom,"Opponent classification verified; no NCAA-DI rating expected, so no rating was fabricated",Christendom: USCAA member (not NCAA Division I),https://www.christendom.edu/campus-life/christendom-crusaders/
+6654342,12/07/2026,6:00 PM ET,Army West Point,York (NY),NON_NCAA_DI_OPPONENT,True,False,York (NY),"Opponent classification verified; no NCAA-DI rating expected, so no rating was fabricated",York (NY): NCAA Division III,https://ncaaorg.s3.amazonaws.com/governance/d3/ann_rprt/2025-26D3Gov_AnnualReport.pdf#page=57
 6649065,12/07/2026,7:00 PM ET,Coppin St.,Mercyhurst,PROJECTED,True,True,,Both teams matched the ratings lookup,,
 6649230,12/07/2026,7:00 PM ET,Mississippi St.,Alabama A&M,PROJECTED,True,True,,Both teams matched the ratings lookup,,
 6650404,12/07/2026,7:00 PM ET,Southeastern La.,Houston Christian,PROJECTED,True,True,,Both teams matched the ratings lookup,,
-6651342,12/07/2026,7:00 PM ET,Charleston So.,Warren Wilson,MISSING_TEAM_RATING,True,False,Warren Wilson,"Unresolved team rating; verify alias, classification, and ratings-source coverage",,
+6651342,12/07/2026,7:00 PM ET,Charleston So.,Warren Wilson,NON_NCAA_DI_OPPONENT,True,False,Warren Wilson,"Opponent classification verified; no NCAA-DI rating expected, so no rating was fabricated",Warren Wilson: NCAA Division III,https://ncaaorg.s3.amazonaws.com/governance/d3/ann_rprt/2025-26D3Gov_AnnualReport.pdf#page=57
 6652739,12/07/2026,7:00 PM ET,Iowa,Indiana,PROJECTED,True,True,,Both teams matched the ratings lookup,,
 6654485,12/07/2026,7:00 PM ET,VCU,N.C. Central,PROJECTED,True,True,,Both teams matched the ratings lookup,,
 6654742,12/07/2026,7:00 PM ET,Lamar University,East Texas A&M,PROJECTED,True,True,,Both teams matched the ratings lookup,,
@@ -15,10 +15,10 @@ game_id,date,tip_time,home_team,away_team,projection_status,home_rating_found,aw
 6652941,12/07/2026,7:30 PM ET,LSU New Orleans ,A&M-Corpus Christi,VENUE_STATUS_UNKNOWN,True,True,,Neutral-site status is unknown; excluded rather than assuming home-court advantage.,,
 6653756,12/07/2026,7:30 PM ET,LMU (CA),FGCU,PROJECTED,True,True,,Both teams matched the ratings lookup,,
 6654109,12/07/2026,7:30 PM ET,McNeese,UIW,PROJECTED,True,True,,Both teams matched the ratings lookup,,
-6654296,12/07/2026,7:30 PM ET,Tennessee Tech,Welch,MISSING_TEAM_RATING,True,False,Welch,"Unresolved team rating; verify alias, classification, and ratings-source coverage",,
+6654296,12/07/2026,7:30 PM ET,Tennessee Tech,Welch,NON_NCAA_DI_OPPONENT,True,False,Welch,"Opponent classification verified; no NCAA-DI rating expected, so no rating was fabricated",Welch: NCCAA Division II (not NCAA Division I),https://s3.amazonaws.com/nccaa.sidearmsports.com/documents/2026/2/25/DII_MBB_Power_Ratings_2_25_26.pdf
 6653397,12/07/2026,8:00 PM ET,Ole Miss,William & Mary,PROJECTED,True,True,,Both teams matched the ratings lookup,,
 6653043,12/07/2026,9:00 PM ET,Oklahoma,Alabama St.,PROJECTED,True,True,,Both teams matched the ratings lookup,,
 6655817,12/07/2026,9:00 PM ET,Montana St.,West Coast Baptist,VENUE_STATUS_UNKNOWN,True,False,,Neutral-site status is unknown; excluded rather than assuming home-court advantage.,,
 espn:401926209,2026-12-07,11:00 AM ET,W Carolina,S Virginia,MISSING_TEAM_RATING,True,False,S Virginia,"Unresolved team rating; verify alias, classification, and ratings-source coverage",,
 espn:401925052,2026-12-07,7:30 PM ET,LSU N Orleans,Texas A&M-CC,MISSING_TEAM_RATING,False,True,LSU N Orleans,"Unresolved team rating; verify alias, classification, and ratings-source coverage",,
-espn:401925882,2026-12-07,9:00 PM ET,Montana St,West Coast,MISSING_TEAM_RATING,True,False,West Coast,"Unresolved team rating; verify alias, classification, and ratings-source coverage",,
+espn:401925882,2026-12-07,9:00 PM ET,Montana St,West Coast,NON_NCAA_DI_OPPONENT,True,False,West Coast,"Opponent classification verified; no NCAA-DI rating expected, so no rating was fabricated",West Coast: NCCAA Division II (not NCAA Division I),https://s3.amazonaws.com/nccaa.sidearmsports.com/documents/2026/2/25/DII_MBB_Power_Ratings_2_25_26.pdf

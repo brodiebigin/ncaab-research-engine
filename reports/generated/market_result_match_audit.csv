@@ -1,5 +1,5 @@
 period,market,quote_games,matched_by_game_id,matched_by_event_fallback,game_id_team_mismatch,ambiguous_event_fallback,unmatched_quote_games,settled_games,settled_games_with_quote,settled_games_without_quote,settled_results_missing_game_id,match_rate_pct,historical_snapshot_rows,live_observation_rows,invalid_historical_timestamp_rows,status
-ft,moneyline,204,0,188,0,0,16,213,187,26,0,92.16,0,2756,0,MATCH_REVIEW_REQUIRED
+ft,moneyline,204,0,188,0,0,16,213,187,26,0,92.16,0,2758,0,MATCH_REVIEW_REQUIRED
 ft,spread,204,0,188,0,0,16,213,187,26,0,92.16,0,2998,0,MATCH_REVIEW_REQUIRED
 ft,team_total_away,204,0,188,0,0,16,213,187,26,0,92.16,0,2456,0,MATCH_REVIEW_REQUIRED
 ft,team_total_home,204,0,188,0,0,16,213,187,26,0,92.16,0,2458,0,MATCH_REVIEW_REQUIRED
