@@ -9,6 +9,7 @@ Automated NCAA Division I men's basketball research pipeline.
 - Bart Torvik Four Factors and player advanced profiles: free public CSV exports; the player endpoint may return 403, so source availability is monitored.
 - ESPN men's college basketball player and team box scores mirrored by [SportsDataverse hoopR-mbb-data](https://github.com/sportsdataverse/hoopR-mbb-data): public GitHub release asset, no API key, CC BY 4.0. The engine checks both player-box and team-box GitHub updated_at timestamps and rejects the fallback if either is older than 48 hours; source ages over 24 hours are explicitly marked stale and block confidence in an availability/profile match. Attribution: hoopR-mbb-data / SportsDataverse; upstream source ESPN. [CC BY 4.0 license](https://creativecommons.org/licenses/by/4.0/).
 - HoopsAPI NCAA odds: primary provider; free tier advertises 10 requests/day; API key required.
+- TheRundown NCAA odds: optional free-tier fallback when HoopsAPI has no fresh quotes; 20,000 data points/day and up to 200,000/month, five-minute-delayed pregame moneyline/spread/total from DraftKings, FanDuel and BetMGM; API key required. It is not a historical odds archive.
 - The Odds API NCAA odds: optional secondary provider, intentionally disconnected from the free-only production workflow. Do not add `THE_ODDS_API_KEY` or enable secondary/alternate requests unless the user explicitly approves a verified no-cost quota.
 - Optional alternate spreads/totals: implemented for research but hard-disabled in the free-only production workflow. Do not enable or supply a secondary-provider key without explicit user approval and confirmation that the usage is fully covered by a free quota.
 - Playbook API aggregate betting splits: free tier advertises 500 requests/month; API key required.
@@ -69,6 +70,7 @@ V1 remains the benchmark forecast and V2 remains experimental. Neither model is 
 ## GitHub Actions secrets
 Add these API keys as repository Actions secrets:
 - `HOOPSAPI_API_KEY` — primary NCAA odds provider: https://hoopsapi.com/sign-up
+- `THERUNDOWN_API_KEY` — optional free independent odds fallback: https://therundown.io/docs/quickstart
 - `PLAYBOOK_API_KEY` — optional aggregate betting splits: https://playbook-api.com
 
 Never paste API keys into source files, commit history or chat. Add them at:
