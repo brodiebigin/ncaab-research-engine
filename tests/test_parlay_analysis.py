@@ -41,6 +41,33 @@ class ParlayAnalysisTests(unittest.TestCase):
         self.assertIsNone(result["independence_probability_estimate"])
         self.assertIsNone(result["estimated_ev_per_unit"])
 
+    def test_two_leg_candidate_builder_uses_v1_one_outcome_per_distinct_game(self):
+        from app.parlay_analysis import build_two_leg_parlay_candidates
+        pool = {"likely_winners": [
+            {"game_id":"g1","model_version":"original_baseline_v1","matchup":"A at B",
+             "side":"home","market":"moneyline","odds":-300,"odds_format":"american",
+             "model_probability":0.75,"book":"Book A"},
+            {"game_id":"g1","model_version":"original_baseline_v1","matchup":"A at B",
+             "side":"away","market":"moneyline","odds":250,"odds_format":"american",
+             "model_probability":0.25,"book":"Book A"},
+            {"game_id":"g2","model_version":"original_baseline_v1","matchup":"C at D",
+             "side":"home","market":"moneyline","odds":-200,"odds_format":"american",
+             "model_probability":0.67,"book":"Book B"},
+            {"game_id":"g2","model_version":"experimental_v3_hca_neutral_total","matchup":"C at D",
+             "side":"home","market":"moneyline","odds":-200,"odds_format":"american",
+             "model_probability":0.99,"book":"Book B"},
+            {"game_id":"g3","model_version":"original_baseline_v1","matchup":"E at F",
+             "side":"home","market":"moneyline","odds":-150,"odds_format":"american",
+             "model_probability":0.60,"book":"Book C"},
+        ]}
+        rows = build_two_leg_parlay_candidates(pool, limit=10)
+        self.assertEqual(len(rows), 3)
+        self.assertEqual(rows[0]["leg_1_model_probability"], 0.75)
+        self.assertEqual(rows[0]["leg_2_model_probability"], 0.67)
+        self.assertEqual(rows[0]["probability_basis"], "INDEPENDENCE_ASSUMPTION_ONLY")
+        self.assertEqual(rows[0]["ev_status"], "ASSUMPTION_ONLY_NOT_CALIBRATED")
+        self.assertTrue(all(row["not_a_bet_instruction"] for row in rows))
+
     def test_invalid_ticket_inputs_fail_closed(self):
         with self.assertRaises(ValueError):
             evaluate_parlay(self.legs[:1])

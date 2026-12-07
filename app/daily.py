@@ -23,6 +23,7 @@ from collectors.travel_context import fetch_travel_context
 from .decision_engine import build_decision_ledger
 from .alternate_candidates import rank_alternate_candidates
 from .candidate_pool import build_candidate_pool
+from .parlay_analysis import build_two_leg_parlay_candidates
 from .analyst_review import build_analyst_review_queue, merge_analyst_review_queue, build_review_recommendation_events
 from .recommendation_ledger import append_recommendation_events
 from .recommendation_performance import build_recommendation_performance
@@ -2295,6 +2296,14 @@ def main():
     save_csv(REPORTS / "performance.csv", performance)
     status.append({"feed":"Tracker settlement","status":"OK","rows":len(settled),"detail":"Only settled picks with verified final scores; B-tier remains 0u unless marked placed_by_user"})
     candidate_pool = build_candidate_pool(evaluations)
+    parlay_candidates = build_two_leg_parlay_candidates(candidate_pool)
+    save_csv(REPORTS / "parlay_candidates.csv", parlay_candidates)
+    status.append({
+        "feed": "Two-leg parlay payout diagnostics",
+        "status": "ASSUMPTION_ONLY_NOT_CALIBRATED" if parlay_candidates else "NO_ELIGIBLE_PAIRS",
+        "rows": len(parlay_candidates),
+        "detail": "Pairs use one V1 likely-winner outcome per distinct game. Combined odds and break-even are arithmetic; joint probability is an uncalibrated independence assumption, not a verified edge or bet recommendation.",
+    })
 
     # Seed the persistent human queue with exact market candidates after
     # evaluations exist. Rows remain unreviewed until a human explicitly acts.
@@ -2364,7 +2373,7 @@ def main():
     save_csv(REPORTS / "candidate_pool.csv", candidate_pool_rows)
     render_report(REPORTS / "daily_report.md", games, odds_rows, projections, evaluations, split_rows, divergence, movement, status, performance, availability_rows, backtest_summary, legacy_summary, investigative_rows, decision_ledger, market_quality_rows, backtest_diagnostics.to_dict("records"), user_ticket_rows, backtest_outliers.to_dict("records"), market_probability_summary.to_dict("records"), ratings_replay_summary,
                   alternate_paired_market_comparison.to_dict("records"),
-                  analyst_review_queue=analyst_review_queue, candidate_pool=candidate_pool, recommendation_performance=recommendation_performance, recommendation_detail=recommendation_detail)
+                  analyst_review_queue=analyst_review_queue, candidate_pool=candidate_pool, parlay_candidates=parlay_candidates, recommendation_performance=recommendation_performance, recommendation_detail=recommendation_detail)
     print(f"Settled picks this run: {len(settled)}")
     print(f"Generated report: {REPORTS / 'daily_report.md'}")
 

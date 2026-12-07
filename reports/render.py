@@ -16,7 +16,7 @@ def _number(value, default=0.0):
         return default
 
 
-def render_report(path: Path, games, odds, projections, evaluations, splits, divergence, movement, status, performance, availability=None, backtest_summary=None, legacy_summary=None, investigative_research=None, decision_ledger=None, market_quality=None, backtest_diagnostics=None, user_tickets=None, backtest_outliers=None, market_probability_summary=None, ratings_history_summary=None, alternate_paired_market_comparison=None, analyst_review_queue=None, candidate_pool=None, recommendation_performance=None, recommendation_detail=None):
+def render_report(path: Path, games, odds, projections, evaluations, splits, divergence, movement, status, performance, availability=None, backtest_summary=None, legacy_summary=None, investigative_research=None, decision_ledger=None, market_quality=None, backtest_diagnostics=None, user_tickets=None, backtest_outliers=None, market_probability_summary=None, ratings_history_summary=None, alternate_paired_market_comparison=None, analyst_review_queue=None, candidate_pool=None, recommendation_performance=None, recommendation_detail=None, parlay_candidates=None):
     now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     pregame_count = sum(1 for p in projections if str(p.get("pregame_eligible", True)).lower() in ("true", "1", "yes"))
     started_count = len(projections) - pregame_count
@@ -95,11 +95,14 @@ def render_report(path: Path, games, odds, projections, evaluations, splits, div
         _table((analyst_review_queue or [])[:30]),
         "## Required qualitative handicapping protocol", "Complete the source-backed injury, travel, tip-time, comparable-matchup, coaching/tactical, schedule, and market review for every game using research/qualitative_research_protocol.md. A projection or positive EV row alone does not mean a game is fully handicapped.", "",
         "## Winner-first candidate rankings (not approved bets)",
-        "These lists intentionally retain short-priced likely winners and parlay-leg candidates even when straight-bet raw EV is negative. Current model probabilities are uncalibrated. Parlay payout, leg correlation, and combined ticket EV are not evaluated here. Every candidate remains subject to independent matchup review and exact-price verification.",
+        "These lists intentionally retain short-priced likely winners and parlay-leg candidates even when straight-bet raw EV is negative. Current model probabilities are uncalibrated. Every candidate remains subject to independent matchup review and exact-price verification.",
         "### Likely winners — raw model win-probability ranking",
         _table((candidate_pool or {}).get("likely_winners", [])[:60]),
         "### Parlay-leg candidates — high win-probability outcomes",
         _table((candidate_pool or {}).get("parlay_legs", [])[:60]),
+        "### Two-leg parlay payout diagnostics — not approved tickets",
+        "Pairs use one V1 likely-winner outcome per distinct game. Combined prices and break-even rates are arithmetic only. The probability product assumes independence and uses uncalibrated model probabilities; raw assumption EV is not a verified edge. Do not use this table as a staking instruction.",
+        _table((parlay_candidates or [])[:20]),
         "### Best straight-bet research candidates — raw EV ranking (all signs retained)",
         _table((candidate_pool or {}).get("straight_bets", [])[:60]),
         "### Underdogs",
