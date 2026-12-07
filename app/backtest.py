@@ -1185,7 +1185,7 @@ def evaluate_market_favorite_accuracy(
     )
     results["_event_key"] = results.apply(
         lambda row: "|".join([row["_local_date"], *sorted([row["_home_key"], row["_away_key"]])])
-        if row["_local_date"] and row["_home_key"] and row["_away_key"] else "",
+        if pd.notna(row["_local_date"]) and str(row["_local_date"]).strip() and row["_home_key"] and row["_away_key"] else "",
         axis=1,
     )
     results = results.drop_duplicates("game_id", keep="last")
