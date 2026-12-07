@@ -2636,16 +2636,12 @@ def build_bet_selection_backtest(
 
 
 def build_bet_selection_market_price_slices(detail: pd.DataFrame):
-    """Summarize selected bets by market, side, and executable decimal-price band.
-
-    These are descriptive slices of the selection backtest, not independent
-    model fits or evidence of a calibrated edge. Pushes remain in stake counts
-    and ROI denominators; win-rate intervals use decided bets only.
-    """
+    """Summarize each independently selected market/price cohort by actual price band."""
     columns = [
-        "model_version", "selection_rule", "rule_value", "market", "side",
-        "price_band", "evaluation_dates", "games", "bets", "wins", "losses",
-        "pushes", "win_rate_pct", "wilson_95_low_pct", "wilson_95_high_pct",
+        "model_version", "selection_scope", "market_scope", "price_scope",
+        "selection_rule", "rule_value", "market", "side", "price_band",
+        "evaluation_dates", "games", "bets", "wins", "losses", "pushes",
+        "win_rate_pct", "wilson_95_low_pct", "wilson_95_high_pct",
         "net_units", "roi_pct", "average_decimal_odds",
     ]
     if detail is None or detail.empty:
@@ -2657,6 +2653,13 @@ def build_bet_selection_market_price_slices(detail: pd.DataFrame):
     if not required.issubset(detail.columns):
         return pd.DataFrame(columns=columns)
     rows = detail.copy()
+    for column, default in (
+        ("selection_scope", "ALL_MARKETS"),
+        ("market_scope", "ALL"),
+        ("price_scope", "ALL"),
+    ):
+        if column not in rows:
+            rows[column] = default
     rows["best_decimal_odds"] = pd.to_numeric(rows["best_decimal_odds"], errors="coerce")
     rows["net_units"] = pd.to_numeric(rows["net_units"], errors="coerce").fillna(0.0)
     rows["outcome"] = pd.to_numeric(rows["outcome"], errors="coerce")
@@ -2669,7 +2672,10 @@ def build_bet_selection_market_price_slices(detail: pd.DataFrame):
         rows["best_decimal_odds"], bins=band_edges, labels=band_labels,
         right=False, include_lowest=True,
     ).astype(str)
-    group_columns = ["model_version", "selection_rule", "rule_value", "market", "side", "price_band"]
+    group_columns = [
+        "model_version", "selection_scope", "market_scope", "price_scope",
+        "selection_rule", "rule_value", "market", "side", "price_band",
+    ]
     output = []
     for key, group in rows.groupby(group_columns, dropna=False, observed=True, sort=True):
         wins = int(group["outcome"].eq(1).sum())
@@ -2700,3 +2706,229 @@ def build_bet_selection_market_price_slices(detail: pd.DataFrame):
             "average_decimal_odds": round(float(group["best_decimal_odds"].mean()), 4),
         })
     return pd.DataFrame(output, columns=columns)
+
+
+def build_chronological_selection_validation(
+    detail: pd.DataFrame,
+    minimum_training_dates: int = 3,
+    minimum_training_bets: int = 20,
+    minimum_holdout_bets: int = 20,
+    minimum_holdout_dates: int = 2,
+    bootstrap_iterations: int = 2000,
+    seed: int = 20261207,
+):
+    """Walk-forward select a rule using only prior dates, then score the next date.
+
+    Each target slate date is held out. The rule is chosen using earlier settled
+    dates only, ranking eligible rules by training win rate, then ROI, then
+    sample size. Holdout outcomes never participate in rule selection.
+    """
+    summary_columns = [
+        "model_version", "selection_scope", "market_scope", "price_scope",
+        "training_minimum_dates", "training_minimum_bets",
+        "holdout_minimum_bets", "holdout_minimum_dates", "holdout_dates",
+        "holdout_bets", "holdout_wins", "holdout_losses", "holdout_pushes",
+        "holdout_win_rate_pct", "holdout_wilson_95_low_pct",
+        "holdout_wilson_95_high_pct", "holdout_date_block_95_low_pct",
+        "holdout_date_block_95_high_pct", "date_block_ci_status",
+        "holdout_net_units", "holdout_roi_pct", "selected_rule_sequence", "status",
+    ]
+    detail_columns = [
+        "model_version", "selection_scope", "market_scope", "price_scope",
+        "test_date", "selected_rule", "selected_rule_value",
+        "training_dates", "training_bets", "training_wins", "training_losses",
+        "training_pushes", "training_win_rate_pct", "training_roi_pct",
+        "holdout_bets", "holdout_wins", "holdout_losses", "holdout_pushes",
+        "holdout_win_rate_pct", "holdout_net_units", "holdout_roi_pct", "status",
+    ]
+    empty_summary = pd.DataFrame(columns=summary_columns)
+    empty_detail = pd.DataFrame(columns=detail_columns)
+    required = {
+        "model_version", "selection_rule", "rule_value", "date", "game_id",
+        "outcome", "net_units",
+    }
+    if detail is None or detail.empty or not required.issubset(detail.columns):
+        return empty_summary, empty_detail
+
+    rows = detail.copy()
+    for column, default in (
+        ("selection_scope", "ALL_MARKETS"),
+        ("market_scope", "ALL"),
+        ("price_scope", "ALL"),
+    ):
+        if column not in rows:
+            rows[column] = default
+    rows["date"] = pd.to_datetime(rows["date"], errors="coerce").dt.strftime("%Y-%m-%d")
+    rows["outcome"] = pd.to_numeric(rows["outcome"], errors="coerce")
+    rows["net_units"] = pd.to_numeric(rows["net_units"], errors="coerce").fillna(0.0)
+    rows = rows.dropna(subset=["date"]).copy()
+    if rows.empty:
+        return empty_summary, empty_detail
+
+    scope_columns = ["model_version", "selection_scope", "market_scope", "price_scope"]
+    detail_rows = []
+    summary_rows = []
+    import random
+    rng = random.Random(seed)
+
+    def wilson_interval(wins, losses):
+        decided = wins + losses
+        if not decided:
+            return None, None
+        rate = wins / decided
+        z = 1.959963984540054
+        denom = 1 + z * z / decided
+        center = (rate + z * z / (2 * decided)) / denom
+        radius = z * math.sqrt(rate * (1 - rate) / decided + z * z / (4 * decided * decided)) / denom
+        return round(100 * (center - radius), 2), round(100 * (center + radius), 2)
+
+    for scope_key, scope_rows in rows.groupby(scope_columns, dropna=False, sort=True):
+        model_version, selection_scope, market_scope, price_scope = scope_key
+        available_dates = sorted(scope_rows["date"].dropna().unique())
+        if len(available_dates) <= int(minimum_training_dates):
+            continue
+        for test_date in available_dates[int(minimum_training_dates):]:
+            training = scope_rows[scope_rows["date"] < test_date]
+            training_rule_rows = []
+            for (rule, value), rule_rows in training.groupby(
+                ["selection_rule", "rule_value"], dropna=False, sort=True
+            ):
+                wins = int(rule_rows["outcome"].eq(1).sum())
+                losses = int(rule_rows["outcome"].eq(0).sum())
+                pushes = int(rule_rows["outcome"].isna().sum())
+                bets = len(rule_rows)
+                decided = wins + losses
+                dates = int(rule_rows["date"].nunique())
+                net_units = float(rule_rows["net_units"].sum())
+                if bets < int(minimum_training_bets) or dates < int(minimum_training_dates) or not decided:
+                    continue
+                training_rule_rows.append({
+                    "selection_rule": rule, "rule_value": value,
+                    "training_dates": dates, "training_bets": bets,
+                    "training_wins": wins, "training_losses": losses,
+                    "training_pushes": pushes,
+                    "training_win_rate": wins / decided,
+                    "training_roi": net_units / bets,
+                })
+            if not training_rule_rows:
+                detail_rows.append({
+                    "model_version": model_version, "selection_scope": selection_scope,
+                    "market_scope": market_scope, "price_scope": price_scope,
+                    "test_date": test_date, "status": "NO_QUALIFYING_TRAINING_RULE",
+                })
+                continue
+
+            # Deterministic tie-breaking; only pre-test-date outcomes are used.
+            chosen = sorted(
+                training_rule_rows,
+                key=lambda item: (
+                    -item["training_win_rate"], -item["training_roi"],
+                    -item["training_bets"], str(item["selection_rule"]), str(item["rule_value"]),
+                ),
+            )[0]
+            holdout = scope_rows[
+                scope_rows["date"].eq(test_date)
+                & scope_rows["selection_rule"].eq(chosen["selection_rule"])
+                & scope_rows["rule_value"].eq(chosen["rule_value"])
+            ].copy()
+            wins = int(holdout["outcome"].eq(1).sum())
+            losses = int(holdout["outcome"].eq(0).sum())
+            pushes = int(holdout["outcome"].isna().sum())
+            bets = len(holdout)
+            decided = wins + losses
+            win_rate = wins / decided if decided else None
+            net_units = float(holdout["net_units"].sum())
+            detail_rows.append({
+                "model_version": model_version, "selection_scope": selection_scope,
+                "market_scope": market_scope, "price_scope": price_scope,
+                "test_date": test_date,
+                "selected_rule": chosen["selection_rule"],
+                "selected_rule_value": chosen["rule_value"],
+                "training_dates": chosen["training_dates"],
+                "training_bets": chosen["training_bets"],
+                "training_wins": chosen["training_wins"],
+                "training_losses": chosen["training_losses"],
+                "training_pushes": chosen["training_pushes"],
+                "training_win_rate_pct": round(100 * chosen["training_win_rate"], 2),
+                "training_roi_pct": round(100 * chosen["training_roi"], 2),
+                "holdout_bets": bets, "holdout_wins": wins,
+                "holdout_losses": losses, "holdout_pushes": pushes,
+                "holdout_win_rate_pct": round(100 * win_rate, 2) if win_rate is not None else None,
+                "holdout_net_units": round(net_units, 3),
+                "holdout_roi_pct": round(100 * net_units / bets, 2) if bets else None,
+                "status": "WALK_FORWARD_TEST" if bets else "NO_HOLDOUT_BETS",
+            })
+
+        scope_detail = [
+            row for row in detail_rows
+            if row.get("model_version") == model_version
+            and row.get("selection_scope") == selection_scope
+            and row.get("market_scope") == market_scope
+            and row.get("price_scope") == price_scope
+            and row.get("status") in ("WALK_FORWARD_TEST", "NO_HOLDOUT_BETS")
+        ]
+        tested = [row for row in scope_detail if int(row.get("holdout_bets", 0) or 0) > 0]
+        holdout_bets = sum(int(row["holdout_bets"]) for row in tested)
+        holdout_wins = sum(int(row["holdout_wins"]) for row in tested)
+        holdout_losses = sum(int(row["holdout_losses"]) for row in tested)
+        holdout_pushes = sum(int(row["holdout_pushes"]) for row in tested)
+        decided = holdout_wins + holdout_losses
+        win_rate = holdout_wins / decided if decided else None
+        ci_low, ci_high = wilson_interval(holdout_wins, holdout_losses)
+        blocks = [
+            (int(row["holdout_wins"]), int(row["holdout_wins"]) + int(row["holdout_losses"]))
+            for row in tested
+        ]
+        estimates = []
+        if len(blocks) >= 2 and int(bootstrap_iterations) > 0:
+            for _ in range(int(bootstrap_iterations)):
+                sampled = [blocks[rng.randrange(len(blocks))] for _ in blocks]
+                sample_decided = sum(block[1] for block in sampled)
+                if sample_decided:
+                    estimates.append(100.0 * sum(block[0] for block in sampled) / sample_decided)
+        estimates.sort()
+        block_low = round(estimates[int(.025 * (len(estimates) - 1))], 2) if estimates else None
+        block_high = round(estimates[int(.975 * (len(estimates) - 1))], 2) if estimates else None
+        block_status = (
+            "AVAILABLE" if estimates else "SINGLE_DATE" if len(blocks) == 1
+            else "NO_HOLDOUT_BETS" if not blocks else "UNAVAILABLE"
+        )
+        net_units = sum(float(row.get("holdout_net_units", 0) or 0) for row in tested)
+        selected_rules = ";".join(
+            f"{row.get('test_date')}:{row.get('selected_rule')}={row.get('selected_rule_value')}"
+            for row in tested
+        )
+        holdout_dates = len(tested)
+        status = (
+            "WALK_FORWARD_EVALUATION_ONLY"
+            if holdout_bets >= int(minimum_holdout_bets)
+            and holdout_dates >= int(minimum_holdout_dates)
+            else "INSUFFICIENT_SAMPLE"
+            if tested else "NO_QUALIFYING_TRAINING_RULE"
+        )
+        summary_rows.append({
+            "model_version": model_version, "selection_scope": selection_scope,
+            "market_scope": market_scope, "price_scope": price_scope,
+            "training_minimum_dates": int(minimum_training_dates),
+            "training_minimum_bets": int(minimum_training_bets),
+            "holdout_minimum_bets": int(minimum_holdout_bets),
+            "holdout_minimum_dates": int(minimum_holdout_dates),
+            "holdout_dates": holdout_dates, "holdout_bets": holdout_bets,
+            "holdout_wins": holdout_wins, "holdout_losses": holdout_losses,
+            "holdout_pushes": holdout_pushes,
+            "holdout_win_rate_pct": round(100 * win_rate, 2) if win_rate is not None else None,
+            "holdout_wilson_95_low_pct": ci_low,
+            "holdout_wilson_95_high_pct": ci_high,
+            "holdout_date_block_95_low_pct": block_low,
+            "holdout_date_block_95_high_pct": block_high,
+            "date_block_ci_status": block_status,
+            "holdout_net_units": round(net_units, 3),
+            "holdout_roi_pct": round(100 * net_units / holdout_bets, 2) if holdout_bets else None,
+            "selected_rule_sequence": selected_rules,
+            "status": status,
+        })
+
+    return (
+        pd.DataFrame(summary_rows, columns=summary_columns),
+        pd.DataFrame(detail_rows, columns=detail_columns),
+    )
