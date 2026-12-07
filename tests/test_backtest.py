@@ -1216,5 +1216,6 @@ class BacktestTests(unittest.TestCase):
         self.assertEqual(result.iloc[0]["date_block_ci_status"], "MISSING_GAME_DATES")
         self.assertIsNone(result.iloc[0]["v2_minus_v1_date_block_ci95_low_pp"])
 
-\nif __name__ == "__main__":
+
+if __name__ == "__main__":
     unittest.main()
