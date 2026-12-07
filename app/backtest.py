@@ -1325,11 +1325,10 @@ def build_paired_market_model_winner_comparison(
         valid = margin.notna() & margin.ne(0) & actual.isin(["home", "away"])
         if not valid.any():
             continue
-        model_correct = np.where(
-            margin.loc[valid] > 0,
-            actual.loc[valid].eq("home"),
-            actual.loc[valid].eq("away"),
-        )
+        model_correct = (
+            ((margin.loc[valid] > 0) & actual.loc[valid].eq("home"))
+            | ((margin.loc[valid] < 0) & actual.loc[valid].eq("away"))
+        ).to_numpy(dtype=bool)
         market_hits = market_correct.loc[valid].to_numpy(dtype=bool)
         delta = pd.Series(model_correct.astype(float) - market_hits.astype(float))
         ci = _paired_bootstrap_mean_ci(delta, seed=20261207)
