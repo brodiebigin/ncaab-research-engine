@@ -59,7 +59,11 @@ from .calibration import (
     build_moneyline_market_calibration_comparison,
     build_walk_forward_moneyline_market_comparison,
 )
-from .market_history_coverage import build_market_history_coverage
+from .market_history_coverage import (
+    build_market_history_coverage,
+    build_pregame_market_snapshot_depth,
+    build_market_snapshot_gap_audit,
+)
 from .clv import update_clv_all
 from .model_market_clv import build_model_market_clv
 from .feature_history import append_team_factor_snapshot
@@ -1941,6 +1945,30 @@ def main():
     save_csv(REPORTS / "chronological_winner_confidence_bands.csv", chronological_winner_confidence.to_dict("records"))
     market_history_coverage = build_market_history_coverage(DATA / "odds_history.csv", DATA / "schedule_history.csv")
     save_csv(REPORTS / "market_history_coverage.csv", market_history_coverage.to_dict("records"))
+    market_snapshot_depth = build_pregame_market_snapshot_depth(DATA / "odds_history.csv")
+    save_csv(REPORTS / "market_snapshot_depth.csv", market_snapshot_depth.to_dict("records"))
+    status.append({
+        "feed": "Per-game pregame market snapshot depth",
+        "status": "NO_SNAPSHOT_DEPTH_ROWS" if market_snapshot_depth.empty else "AUDIT_AVAILABLE",
+        "rows": int(len(market_snapshot_depth)),
+        "detail": (
+            "One row per provider game/period/market. Counts strict pre-tip quote rows, distinct capture runs, "
+            "books, sides, timestamp provenance, and same-book moneyline pairing/skew."
+        ),
+    })
+    market_snapshot_gap_audit = build_market_snapshot_gap_audit(
+        DATA / "odds_history.csv", DATA / "schedule_history.csv", DATA / "team_stats.csv"
+    )
+    save_csv(REPORTS / "market_snapshot_gap_audit.csv", market_snapshot_gap_audit.to_dict("records"))
+    status.append({
+        "feed": "Scheduled events missing full-game pregame moneyline snapshots",
+        "status": "NO_SCHEDULE_GAPS" if market_snapshot_gap_audit.empty else "GAPS_REQUIRING_REVIEW",
+        "rows": int(len(market_snapshot_gap_audit)),
+        "detail": (
+            "Unmatched schedule events are listed individually. Torvik roster membership is a triage heuristic, "
+            "not an official NCAA division classification; high-priority rows have both teams in the ratings roster."
+        ),
+    })
     market_favorite_results, market_favorite_summary = evaluate_market_favorite_accuracy(
         DATA / "odds_history.csv", backtest_rows
     )
