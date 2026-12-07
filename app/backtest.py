@@ -1574,8 +1574,9 @@ def build_paired_market_winner_comparison(
         "model_version", "paired_games", "model_wins", "model_losses",
         "model_accuracy_pct", "market_favorite_wins", "market_favorite_losses",
         "market_favorite_accuracy_pct", "model_minus_market_accuracy_pp",
+        "paired_accuracy_delta_ci95_low_pp", "paired_accuracy_delta_ci95_high_pp",
         "model_only_correct", "market_only_correct", "same_prediction",
-        "status", "interpretation",
+        "mcnemar_exact_p_value", "status", "interpretation",
     ]
     if backtest_rows is None or market_favorite_detail is None:
         return pd.DataFrame(columns=columns)
@@ -1637,6 +1638,28 @@ def build_paired_market_winner_comparison(
         market_only = int((~model_correct & market_correct).sum())
         model_accuracy = 100.0 * model_wins / n
         market_accuracy = 100.0 * market_wins / n
+
+        # Paired uncertainty: each game's model-vs-market correctness difference
+        # is resampled as a unit. This preserves the paired design.
+        paired_delta = (model_correct.astype(int) - market_correct.astype(int)).tolist()
+        delta_ci = _paired_bootstrap_mean_ci(paired_delta)
+        ci_low_pp = (
+            round(100.0 * delta_ci["ci_low"], 2)
+            if delta_ci["ci_low"] is not None else None
+        )
+        ci_high_pp = (
+            round(100.0 * delta_ci["ci_high"], 2)
+            if delta_ci["ci_high"] is not None else None
+        )
+
+        # Exact two-sided McNemar/binomial test over discordant game outcomes.
+        discordant = model_only + market_only
+        if discordant == 0:
+            mcnemar_p = 1.0
+        else:
+            tail = sum(math.comb(discordant, k) for k in range(min(model_only, market_only) + 1))
+            mcnemar_p = min(1.0, 2.0 * tail / (2 ** discordant))
+
         output.append({
             "model_version": version,
             "paired_games": n,
@@ -1647,10 +1670,13 @@ def build_paired_market_winner_comparison(
             "market_favorite_losses": n - market_wins,
             "market_favorite_accuracy_pct": round(market_accuracy, 2),
             "model_minus_market_accuracy_pp": round(model_accuracy - market_accuracy, 2),
+            "paired_accuracy_delta_ci95_low_pp": ci_low_pp,
+            "paired_accuracy_delta_ci95_high_pp": ci_high_pp,
             "model_only_correct": model_only,
             "market_only_correct": market_only,
             "same_prediction": int((model_correct == market_correct).sum()),
+            "mcnemar_exact_p_value": round(mcnemar_p, 6),
             "status": "PAIRED_EVALUATION_ONLY" if n >= 100 else "INSUFFICIENT_SAMPLE",
-            "interpretation": "Accuracy comparison only; not ROI, CLV, or evidence of positive betting value",
+            "interpretation": "Paired accuracy only; CI and exact McNemar test quantify uncertainty; not ROI, CLV, or positive betting value",
         })
     return pd.DataFrame(output, columns=columns)
