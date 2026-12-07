@@ -2507,8 +2507,10 @@ def build_bet_selection_backtest(
         for _, day in selected_rows.groupby("date", sort=True):
             wins_day = int((day["outcome"] == 1).sum())
             decided_day = int(day["outcome"].isin([0, 1]).sum())
-            if decided_day:
-                blocks.append((wins_day, decided_day))
+            # Keep push-only dates as blocks: they contribute no decided-bet
+            # denominator, but still determine whether the sample spans one or
+            # multiple independent slate dates.
+            blocks.append((wins_day, decided_day))
         if len(blocks) < 2 or bootstrap_iterations < 1:
             return None, None, len(blocks)
         estimates = []
