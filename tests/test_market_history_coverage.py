@@ -79,5 +79,29 @@ class MarketHistoryCoverageTests(unittest.TestCase):
         self.assertEqual(int(row["pregame_rows"]), 0)
         self.assertEqual(int(row["post_tip_rows"]), 1)
 
+\n
+    def test_schedule_coverage_uses_unordered_team_pair_and_reports_missing_events(self):
+        with tempfile.TemporaryDirectory() as directory:
+            history_path = Path(directory) / "odds_history.csv"
+            schedule_path = Path(directory) / "schedule_history.csv"
+            pd.DataFrame([{
+                "game_id": "provider-1", "date": "2026-12-08T20:00:00Z",
+                "captured_at": "2026-12-08T19:00:00Z", "observed_at": "",
+                "period": "ft", "market": "moneyline", "book": "A", "side": "home",
+                "home_team": "Arizona St.", "away_team": "Oklahoma",
+            }]).to_csv(history_path, index=False)
+            pd.DataFrame([
+                {"game_id": "ncaa-1", "date": "12/08/2026", "home_team": "Oklahoma", "away_team": "Arizona State"},
+                {"game_id": "ncaa-2", "date": "12/08/2026", "home_team": "Duke", "away_team": "North Carolina"},
+            ]).to_csv(schedule_path, index=False)
+            result = build_market_history_coverage(history_path, schedule_path)
+
+        row = result.iloc[0]
+        self.assertEqual(int(row["schedule_games_in_period"]), 2)
+        self.assertEqual(int(row["schedule_games_with_pregame_snapshot"]), 1)
+        self.assertEqual(float(row["schedule_market_coverage_pct"]), 50.0)
+        self.assertEqual(int(row["scheduled_games_without_pregame_snapshot"]), 1)
+        self.assertEqual(int(row["market_games_not_in_schedule"]), 0)
+
 \nif __name__ == "__main__":
     unittest.main()

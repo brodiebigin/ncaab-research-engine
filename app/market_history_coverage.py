@@ -2,6 +2,8 @@
 from pathlib import Path
 import pandas as pd
 
+from models.projection import _norm_team
+
 
 COVERAGE_COLUMNS = [
     "period", "market", "rows", "unique_games", "pregame_rows",
@@ -10,11 +12,16 @@ COVERAGE_COLUMNS = [
     "pregame_game_coverage_pct", "distinct_capture_runs",
     "median_minutes_before_tip", "p90_minutes_before_tip",
     "paired_moneyline_games", "paired_moneyline_books",
-    "median_home_away_capture_skew_minutes", "status",
+    "median_home_away_capture_skew_minutes",
+    "schedule_games_in_period", "schedule_games_with_pregame_snapshot",
+    "schedule_market_coverage_pct", "scheduled_games_without_pregame_snapshot",
+    "market_games_not_in_schedule", "status",
 ]
 
 
-def build_market_history_coverage(history_path: Path) -> pd.DataFrame:
+def build_market_history_coverage(
+    history_path: Path, schedule_path: Path | None = None,
+) -> pd.DataFrame:
     """Audit snapshot coverage without conflating provider and engine timestamps.
 
     Provider captured_at is preferred. If it is absent for a row, observed_at
@@ -32,6 +39,29 @@ def build_market_history_coverage(history_path: Path) -> pd.DataFrame:
     required = {"game_id", "date", "period", "market"}
     if frame.empty or not required.issubset(frame.columns):
         return empty
+
+    schedule = pd.DataFrame()
+    if schedule_path is not None and schedule_path.exists():
+        try:
+            schedule = pd.read_csv(schedule_path, dtype={"game_id": "string"})
+        except Exception:
+            schedule = pd.DataFrame()
+        if not {"date", "home_team", "away_team"}.issubset(schedule.columns):
+            schedule = pd.DataFrame()
+        elif not schedule.empty:
+            schedule = schedule.copy()
+            schedule["_local_date"] = pd.to_datetime(
+                schedule["date"], format="mixed", errors="coerce"
+            ).dt.strftime("%Y-%m-%d")
+            schedule["_home_key"] = schedule["home_team"].map(_norm_team)
+            schedule["_away_key"] = schedule["away_team"].map(_norm_team)
+            schedule["_event_key"] = schedule.apply(
+                lambda row: "|".join([
+                    row["_local_date"], *sorted([row["_home_key"], row["_away_key"]])
+                ]) if pd.notna(row["_local_date"]) and row["_home_key"] and row["_away_key"] else "",
+                axis=1,
+            )
+            schedule = schedule[schedule["_event_key"].ne("")].copy()
 
     frame = frame.copy()
     frame["game_id"] = frame["game_id"].astype("string").str.strip()
@@ -54,6 +84,21 @@ def build_market_history_coverage(history_path: Path) -> pd.DataFrame:
     frame = frame[valid_ids & frame["period"].notna() & frame["market"].notna()].copy()
     if frame.empty:
         return empty
+
+    frame["_local_date"] = (
+        frame["_start"].dt.tz_convert("America/New_York").dt.strftime("%Y-%m-%d")
+    )
+    if {"home_team", "away_team"}.issubset(frame.columns):
+        frame["_home_key"] = frame["home_team"].map(_norm_team)
+        frame["_away_key"] = frame["away_team"].map(_norm_team)
+        frame["_event_key"] = frame.apply(
+            lambda row: "|".join([
+                row["_local_date"], *sorted([row["_home_key"], row["_away_key"]])
+            ]) if pd.notna(row["_local_date"]) and row["_home_key"] and row["_away_key"] else "",
+            axis=1,
+        )
+    else:
+        frame["_event_key"] = ""
 
     frame["_pregame"] = (
         frame["_start"].notna() & frame["_capture"].notna()
@@ -97,6 +142,19 @@ def build_market_history_coverage(history_path: Path) -> pd.DataFrame:
             median_skew = round(float(pd.Series([item[2] for item in paired]).median()), 2) if paired else None
 
         lags = pregame["_minutes_before_tip"].dropna()
+        schedule_games = schedule_with_snapshot = scheduled_missing = market_not_scheduled = None
+        if not schedule.empty:
+            dates = group["_local_date"].dropna()
+            if not dates.empty:
+                period_schedule = schedule[
+                    schedule["_local_date"].between(dates.min(), dates.max())
+                ]
+                schedule_keys = set(period_schedule["_event_key"])
+                market_keys = set(pregame.loc[pregame["_event_key"].ne(""), "_event_key"])
+                schedule_games = len(schedule_keys)
+                schedule_with_snapshot = len(schedule_keys & market_keys)
+                scheduled_missing = len(schedule_keys - market_keys)
+                market_not_scheduled = len(market_keys - schedule_keys)
         provider_rows = int(group["_timestamp_basis"].eq("PROVIDER_CAPTURED_AT").sum())
         observation_rows = int(group["_timestamp_basis"].eq("ENGINE_OBSERVED_AT").sum())
         rows.append({
@@ -117,6 +175,14 @@ def build_market_history_coverage(history_path: Path) -> pd.DataFrame:
             "paired_moneyline_games": paired_games,
             "paired_moneyline_books": paired_books,
             "median_home_away_capture_skew_minutes": median_skew,
+            "schedule_games_in_period": schedule_games,
+            "schedule_games_with_pregame_snapshot": schedule_with_snapshot,
+            "schedule_market_coverage_pct": (
+                round(100.0 * schedule_with_snapshot / schedule_games, 2)
+                if schedule_games else None
+            ),
+            "scheduled_games_without_pregame_snapshot": scheduled_missing,
+            "market_games_not_in_schedule": market_not_scheduled,
             "status": (
                 "PROVIDER_TIMESTAMP_COVERAGE" if provider_rows and pregame_games
                 else "ENGINE_OBSERVATION_ONLY" if observation_rows and pregame_games
