@@ -2683,7 +2683,8 @@ def build_market_result_match_audit(
         "matched_by_event_fallback", "ambiguous_event_fallback",
         "unmatched_quote_games", "settled_games", "settled_games_with_quote",
         "settled_games_without_quote", "match_rate_pct",
-        "historical_snapshot_rows", "live_observation_rows", "status",
+        "historical_snapshot_rows", "live_observation_rows",
+        "invalid_historical_timestamp_rows", "status",
     ]
     empty = pd.DataFrame(columns=columns)
     if not market_history_path.exists() or settled_results is None or settled_results.empty:
@@ -2741,6 +2742,10 @@ def build_market_result_match_audit(
         format="mixed", utc=True, errors="coerce",
     )
     quotes["_capture"] = historical.where(historical.notna(), observed.where(observed.notna(), provider))
+    quotes["_invalid_historical_timestamp"] = historical.notna() & provider.notna() & provider.gt(historical)
+    invalid_historical_counts = quotes[quotes["_invalid_historical_timestamp"]].groupby(
+        ["period", "market"], dropna=False
+    ).size().to_dict()
     quotes["_timestamp_basis"] = "CAPTURED_AT_FALLBACK"
     quotes.loc[observed.notna() & historical.isna(), "_timestamp_basis"] = "LIVE_OBSERVED_AT"
     quotes.loc[historical.notna(), "_timestamp_basis"] = "HISTORICAL_SNAPSHOT_AT"
@@ -2748,6 +2753,7 @@ def build_market_result_match_audit(
         quotes["_id"].astype(str).str.strip().ne("")
         & quotes["_tip"].notna() & quotes["_capture"].notna()
         & quotes["_capture"].lt(quotes["_tip"])
+        & ~quotes["_invalid_historical_timestamp"]
     ].copy()
     if quotes.empty:
         return empty
@@ -2799,6 +2805,7 @@ def build_market_result_match_audit(
             "match_rate_pct": round(100 * (matched_id + matched_fallback) / quote_games, 2) if quote_games else None,
             "historical_snapshot_rows": int(group["_timestamp_basis"].eq("HISTORICAL_SNAPSHOT_AT").sum()),
             "live_observation_rows": int(group["_timestamp_basis"].eq("LIVE_OBSERVED_AT").sum()),
+            "invalid_historical_timestamp_rows": int(invalid_historical_counts.get((period, market), 0)),
             "status": "AUDIT_AVAILABLE" if not ambiguous and not unmatched else "MATCH_REVIEW_REQUIRED",
         })
     return pd.DataFrame(output, columns=columns)
