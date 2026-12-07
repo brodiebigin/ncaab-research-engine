@@ -2025,20 +2025,37 @@ def main():
     )
     save_csv(REPORTS / "identical_game_v1_v2_market_comparison.csv",
              identical_game_v1_v2_market.to_dict("records"))
+    identical_game_cohort = (
+        identical_game_v1_v2_market.iloc[0]
+        if not identical_game_v1_v2_market.empty else None
+    )
+    identical_game_detail = (
+        (
+            f"Exact overlap: {int(identical_game_cohort['paired_games'])} games; "
+            f"eligible V1/V2 games: {int(identical_game_cohort['eligible_v1_v2_games'])}; "
+            f"market-favorite games: {int(identical_game_cohort['market_favorite_games'])}; "
+            f"model-to-market match: {identical_game_cohort['model_to_market_match_pct']}%; "
+            f"market-to-model match: {identical_game_cohort['market_to_model_match_pct']}%; "
+            f"model games without market: {int(identical_game_cohort['model_games_without_market'])}; "
+            f"market games without model: {int(identical_game_cohort['market_games_without_models'])}. "
+        )
+        if identical_game_cohort is not None
+        else "No eligible V1/V2 or market-favorite rows are available. "
+    ) + (
+        "V1, primary four-factor V2, and market favorite are compared on the exact same settled games, "
+        "with paired bootstrap confidence intervals and exact McNemar tests. Accuracy diagnostic only."
+    )
     status.append({
         "feed": "Identical-game V1 versus V2 versus market winner comparison",
         "status": (
-            identical_game_v1_v2_market.iloc[0]["status"]
-            if not identical_game_v1_v2_market.empty else "NO_IDENTICAL_GAMES"
+            identical_game_cohort["status"]
+            if identical_game_cohort is not None else "NO_IDENTICAL_GAMES"
         ),
         "rows": (
-            int(identical_game_v1_v2_market.iloc[0]["paired_games"])
-            if not identical_game_v1_v2_market.empty else 0
+            int(identical_game_cohort["paired_games"])
+            if identical_game_cohort is not None else 0
         ),
-        "detail": (
-            "V1, primary four-factor V2, and market favorite are compared on the exact same settled games, "
-            "with paired bootstrap confidence intervals and exact McNemar tests. Accuracy diagnostic only."
-        ),
+        "detail": identical_game_detail,
     })
     backtest_outliers = build_backtest_outliers(backtest_rows, limit_per_group=5)
     probability_results, probability_summary = evaluate_market_probability_history(
