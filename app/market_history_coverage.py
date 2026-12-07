@@ -65,9 +65,16 @@ def build_market_history_coverage(history_path: Path) -> pd.DataFrame:
         median_skew = None
         if market == "moneyline" and {"book", "side"}.issubset(group.columns):
             quotes = pregame.copy()
-            quotes["side"] = quotes["side"].astype("string").str.lower()
-            quotes = quotes[quotes["side"].isin(["home", "away"])]
-            quotes["book"] = quotes["book"].fillna("UNKNOWN_BOOK").astype(str)
+            quotes["side"] = quotes["side"].astype("string").str.lower().str.strip()
+            quotes["book"] = quotes["book"].astype("string").str.strip()
+            # A same-book pair cannot be established when the sportsbook
+            # identity is missing. Never collapse unrelated blank-book quotes
+            # into a synthetic UNKNOWN_BOOK.
+            quotes = quotes[
+                quotes["side"].isin(["home", "away"])
+                & quotes["book"].notna()
+                & quotes["book"].ne("")
+            ]
             quotes = quotes.sort_values("_captured", kind="stable").drop_duplicates(
                 ["game_id", "book", "side"], keep="last"
             )
