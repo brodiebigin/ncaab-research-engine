@@ -187,5 +187,35 @@ class CalibrationDiagnosticsTests(unittest.TestCase):
         self.assertTrue(build_moneyline_market_calibration_comparison(model, market).empty)
 
 
-if __name__ == "__main__":
+
+    def test_moneyline_walk_forward_uses_strictly_prior_settled_dates(self):
+        from app.calibration import build_period_aware_walk_forward_calibration_evaluation
+        rows = []
+        for index, outcome in enumerate([0, 1, 0, 1]):
+            rows.append({
+                "model_version": "v2",
+                "market": "moneyline",
+                "model_probability": [0.35, 0.65, 0.40, 0.60][index],
+                "outcome": outcome,
+                "date": (pd.Timestamp("2026-11-01") + pd.Timedelta(days=index)).strftime("%Y-%m-%d"),
+                "game_id": f"prior-{index}",
+            })
+        rows.extend([
+            {"model_version": "v2", "market": "moneyline", "model_probability": 0.62,
+             "outcome": 1, "date": "2026-11-05", "game_id": "target-a"},
+            {"model_version": "v2", "market": "moneyline", "model_probability": 0.38,
+             "outcome": 0, "date": "2026-11-05", "game_id": "target-b"},
+        ])
+        detail, summary = build_period_aware_walk_forward_calibration_evaluation(
+            pd.DataFrame(rows), None, minimum_training_observations=4
+        )
+        self.assertEqual(len(detail), 2)
+        self.assertEqual(set(detail["market"]), {"moneyline"})
+        self.assertTrue((detail["training_through_date"] < detail["target_date"]).all())
+        self.assertTrue((detail["training_observations"] == 4).all())
+        self.assertTrue(summary["status"].eq("WALK_FORWARD_EVALUATION_ONLY").all())
+        self.assertTrue(summary["training_fit_performed"].all())
+        self.assertFalse(summary["production_map_applied"].any())
+
+\nif __name__ == "__main__":
     unittest.main()
