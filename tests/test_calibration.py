@@ -219,5 +219,91 @@ class CalibrationDiagnosticsTests(unittest.TestCase):
         self.assertFalse(summary["production_map_applied"].any())
 
 
-if __name__ == "__main__":
+
+    def test_walk_forward_reports_date_block_confidence_intervals(self):
+        rows = []
+        for index in range(100):
+            rows.append({
+                "model_version": "v1", "market": "moneyline",
+                "model_probability": 0.4 + (index % 2) * 0.2,
+                "outcome": 1 if index % 4 in (0, 3) else 0,
+                "date": (pd.Timestamp("2026-01-01") + pd.Timedelta(days=index)).strftime("%Y-%m-%d"),
+                "game_id": f"train-{index}",
+            })
+        for date_index, day in enumerate(["2026-04-11", "2026-04-12", "2026-04-13"]):
+            for game_index in range(2):
+                rows.append({
+                    "model_version": "v1", "market": "moneyline",
+                    "model_probability": 0.55, "outcome": (date_index + game_index) % 2,
+                    "date": day, "game_id": f"target-{date_index}-{game_index}",
+                })
+        _, summary = build_walk_forward_calibration_evaluation(
+            pd.DataFrame(rows), minimum_training_observations=100,
+            bootstrap_iterations=100, seed=19,
+        )
+        result = summary.iloc[0]
+        self.assertEqual(int(result["evaluation_dates"]), 3)
+        self.assertEqual(result["evaluation_start_date"], "2026-04-11")
+        self.assertEqual(result["evaluation_end_date"], "2026-04-13")
+        self.assertEqual(result["uncertainty_method"], "PAIRED_TARGET_DATE_BLOCK_BOOTSTRAP")
+        self.assertIsNotNone(result["brier_improvement_ci95_low"])
+        self.assertIsNotNone(result["brier_improvement_ci95_high"])
+
+    def test_walk_forward_moneyline_market_comparison_uses_identical_oos_games(self):
+        from app.calibration import build_walk_forward_moneyline_market_comparison
+        walk = pd.DataFrame([
+            {"model_version": "v2", "period": "full_game", "market": "moneyline",
+             "game_id": "g1", "target_date": "2026-12-06",
+             "raw_probability": 0.60, "calibrated_probability": 0.65, "outcome": 1},
+            {"model_version": "v2", "period": "full_game", "market": "moneyline",
+             "game_id": "g2", "target_date": "2026-12-07",
+             "raw_probability": 0.40, "calibrated_probability": 0.45, "outcome": 0},
+            {"model_version": "v2", "period": "full_game", "market": "moneyline",
+             "game_id": "g3", "target_date": "2026-12-08",
+             "raw_probability": 0.80, "calibrated_probability": 0.75, "outcome": 1},
+            {"model_version": "v2", "period": "h1", "market": "moneyline",
+             "game_id": "h1", "target_date": "2026-12-06",
+             "raw_probability": 0.70, "calibrated_probability": 0.72, "outcome": 1},
+            {"model_version": "v2", "period": "full_game", "market": "spread",
+             "game_id": "spread-only", "target_date": "2026-12-06",
+             "raw_probability": 0.90, "calibrated_probability": 0.91, "outcome": 1},
+        ])
+        market = pd.DataFrame([
+            {"game_id": "g1", "median_home_no_vig_probability": 0.62, "actual_home_win": 1},
+            {"game_id": "g2", "median_home_no_vig_probability": 0.42, "actual_home_win": 0},
+            {"game_id": "g3", "median_home_no_vig_probability": 0.55, "actual_home_win": 0},
+            {"game_id": "g4", "median_home_no_vig_probability": 0.90, "actual_home_win": 1},
+        ])
+        result = build_walk_forward_moneyline_market_comparison(
+            walk, market, minimum_sample=2, bootstrap_iterations=100, seed=9
+        )
+        self.assertEqual(len(result), 1)
+        row = result.iloc[0]
+        self.assertEqual(int(row["walk_forward_games"]), 3)
+        self.assertEqual(int(row["market_games"]), 4)
+        self.assertEqual(int(row["paired_oos_games"]), 2)
+        self.assertEqual(int(row["oos_games_without_market"]), 0)
+        self.assertEqual(int(row["market_games_without_oos_model"]), 2)
+        self.assertEqual(int(row["oos_market_outcome_mismatch_games"]), 1)
+        self.assertEqual(int(row["evaluation_dates"]), 2)
+        self.assertEqual(row["status"], "OOS_PAIRED_EVALUATION_ONLY")
+        self.assertAlmostEqual(float(row["raw_brier"]), (0.40**2 + 0.40**2) / 2, places=6)
+        self.assertAlmostEqual(float(row["calibrated_brier"]), (0.35**2 + 0.45**2) / 2, places=6)
+        self.assertEqual(row["uncertainty_method"], "PAIRED_TARGET_DATE_BLOCK_BOOTSTRAP")
+
+    def test_walk_forward_moneyline_market_comparison_rejects_outcome_mismatch(self):
+        from app.calibration import build_walk_forward_moneyline_market_comparison
+        walk = pd.DataFrame([{
+            "model_version": "v1", "period": "full_game", "market": "moneyline",
+            "game_id": "g1", "target_date": "2026-12-06",
+            "raw_probability": 0.7, "calibrated_probability": 0.7, "outcome": 1,
+        }])
+        market = pd.DataFrame([{
+            "game_id": "g1", "median_home_no_vig_probability": 0.6, "actual_home_win": 0,
+        }])
+        result = build_walk_forward_moneyline_market_comparison(walk, market)
+        self.assertEqual(int(result.iloc[0]["paired_oos_games"]), 0)
+        self.assertEqual(result.iloc[0]["status"], "NO_PAIRED_OOS_MARKET_GAMES")
+
+\nif __name__ == "__main__":
     unittest.main()
