@@ -2214,12 +2214,20 @@ def main():
     # Dedicated moneyline report: same chronological walk-forward rules, but
     # isolated from spread/total markets so probability calibration can be
     # reviewed without cross-market aggregation or accidental pooling.
-    moneyline_full_game = probability_results[
-        probability_results["market"].astype(str).str.lower().eq("moneyline")
-    ].copy() if "market" in probability_results.columns else probability_results.iloc[0:0].copy()
-    moneyline_first_half = first_half_probability_results[
-        first_half_probability_results["market"].astype(str).str.lower().eq("moneyline")
-    ].copy() if "market" in first_half_probability_results.columns else first_half_probability_results.iloc[0:0].copy()
+    moneyline_full_game = (
+        probability_results[
+            probability_results["market"].astype(str).str.lower().eq("moneyline")
+        ].copy()
+        if "market" in probability_results.columns
+        else probability_results.iloc[0:0].copy()
+    )
+    moneyline_first_half = (
+        first_half_probability_results[
+            first_half_probability_results["market"].astype(str).str.lower().eq("moneyline")
+        ].copy()
+        if "market" in first_half_probability_results.columns
+        else first_half_probability_results.iloc[0:0].copy()
+    )
     moneyline_walk_forward_detail, moneyline_walk_forward_summary = (
         build_period_aware_walk_forward_calibration_evaluation(
             moneyline_full_game,
