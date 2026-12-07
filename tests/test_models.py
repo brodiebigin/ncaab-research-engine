@@ -368,5 +368,43 @@ class ModelTests(unittest.TestCase):
         invalid = {**valid, "ftr": 30.0}
         self.assertIsNone(adjustment(invalid, opponent))
 
-if __name__ == "__main__":
+
+    def test_december_market_archive_team_aliases_are_reconciled(self):
+        from models.projection import _norm_team
+        pairs = [
+            ("Detroit", "Detroit Mercy"),
+            ("ETSU", "East Tenn State"),
+            ("IU Indy", "IU Indianapolis"),
+            ("IPFW", "Purdue Fort Wayne"),
+            ("MD Eastern Shore", "Maryland Eastern Shore"),
+            ("N.C. Central", "North Carolina Central"),
+            ("NC Greensboro", "UNC Greensboro"),
+            ("UMBC", "MD Baltimore County"),
+            ("Western KY", "Western Kentucky"),
+            ("Charleston So.", "Charleston Southern"),
+            ("SFA", "Stephen F. Austin"),
+            ("LSU New Orleans", "New Orleans"),
+            ("UNCW", "NC Wilmington"),
+            ("FGCU", "Florida Gulf Coast"),
+            ("St. Joseph's", "Saint Joseph's"),
+            ("Albany NY", "UAlbany"),
+            ("MTSU", "Middle Tennessee State"),
+            ("Texas A&M Corpus", "Texas A&M Corpus Christi"),
+            ("SIUE", "SIU Edwardsville"),
+            ("UTSA", "Texas San Antonio"),
+            ("Miami Florida", "Miami (FL)"),
+            ("UCF", "Central Florida"),
+            ("St. Peter's", "Saint Peter's"),
+            ("UL Lafayette", "Louisiana"),
+            ("Charlotte U", "Charlotte"),
+            ("SE Missouri State", "Southeast Mo. St."),
+            ("Arkansas Little Rock", "Little Rock"),
+            ("UIW", "Incarnate Word"),
+            ("Southeastern La.", "Southeastern Louisiana"),
+        ]
+        for left, right in pairs:
+            with self.subTest(left=left, right=right):
+                self.assertEqual(_norm_team(left), _norm_team(right))
+
+\nif __name__ == "__main__":
     unittest.main()
