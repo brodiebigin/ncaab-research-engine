@@ -1094,6 +1094,172 @@ def build_backtest_outliers(joined: pd.DataFrame, limit_per_group: int = 5) -> p
     return pd.DataFrame(output, columns=columns)
 
 
+def evaluate_market_favorite_accuracy(
+    market_history_path: Path, settled_results: pd.DataFrame,
+):
+    """Benchmark the pregame no-vig consensus moneyline favorite, one game once.
+
+    Uses paired home/away moneyline quotes from the same bookmaker and latest
+    pre-tip capture per side. Removes each book's vig before taking the median
+    home win probability across books. No model probabilities or post-tip quotes
+    enter this independent market baseline.
+    """
+    detail_columns = [
+        "game_id", "date", "matchup", "book_count",
+        "median_home_no_vig_probability", "market_favorite",
+        "actual_winner", "favorite_won", "latest_pregame_capture_utc",
+    ]
+    summary_columns = [
+        "games", "favorites_won", "favorites_lost", "favorite_accuracy_pct",
+        "median_books_per_game", "status", "method", "post_tip_quotes_excluded",
+    ]
+    empty_detail = pd.DataFrame(columns=detail_columns)
+    empty_summary = pd.DataFrame(columns=summary_columns)
+    if not market_history_path.exists() or settled_results is None or settled_results.empty:
+        return empty_detail, empty_summary
+    try:
+        market = pd.read_csv(market_history_path, dtype={"game_id": "string"})
+    except Exception:
+        return empty_detail, empty_summary
+    if market.empty or not {
+        "game_id", "book", "period", "market", "side", "odds",
+        "odds_format", "date", "captured_at",
+    }.issubset(market.columns):
+        return empty_detail, empty_summary
+    required_results = {"game_id", "home_score", "away_score"}
+    if not required_results.issubset(settled_results.columns):
+        return empty_detail, empty_summary
+
+    results = settled_results.copy()
+    results["game_id"] = results["game_id"].map(_game_key)
+    if "status" in results:
+        results = results[results["status"].astype(str).str.lower().str.contains("final", na=False)]
+    results["home_score"] = pd.to_numeric(results["home_score"], errors="coerce")
+    results["away_score"] = pd.to_numeric(results["away_score"], errors="coerce")
+    results = results.dropna(subset=["home_score", "away_score"])
+    results = results[(results["home_score"] > 0) & (results["away_score"] > 0)]
+    results = results.drop_duplicates("game_id", keep="last")
+    if results.empty:
+        return empty_detail, empty_summary
+
+    market["game_id"] = market["game_id"].map(_game_key)
+    market["period"] = market["period"].astype(str).str.lower()
+    market["market"] = market["market"].astype(str).str.lower()
+    market["side"] = market["side"].astype(str).str.lower()
+    market = market[
+        (market["period"] == "ft") & (market["market"] == "moneyline")
+        & market["side"].isin(["home", "away"])
+        & market["game_id"].isin(set(results["game_id"]))
+    ].copy()
+    if market.empty:
+        return empty_detail, empty_summary
+
+    market["_start"] = pd.to_datetime(market["date"], format="mixed", utc=True, errors="coerce")
+    market["_captured"] = pd.to_datetime(market["captured_at"], format="mixed", utc=True, errors="coerce")
+    before_filter = len(market)
+    market = market.dropna(subset=["_start", "_captured"])
+    market = market[market["_captured"] < market["_start"]].copy()
+    post_tip_excluded = before_filter - len(market)
+    if market.empty:
+        summary = pd.DataFrame([{
+            "games": 0, "favorites_won": 0, "favorites_lost": 0,
+            "favorite_accuracy_pct": None, "median_books_per_game": None,
+            "status": "NO_VALID_PREGAME_QUOTES",
+            "method": "PAIRED_BOOK_NO_VIG_MEDIAN_HOME_PROBABILITY",
+            "post_tip_quotes_excluded": post_tip_excluded,
+        }], columns=summary_columns)
+        return empty_detail, summary
+
+    market["odds"] = pd.to_numeric(market["odds"], errors="coerce")
+    market["book"] = market["book"].fillna("UNKNOWN_BOOK").astype(str)
+    market["odds_format"] = market["odds_format"].fillna("american").astype(str).str.lower()
+    market = market.dropna(subset=["odds"])
+    market = market.sort_values("_captured", kind="stable").drop_duplicates(
+        ["game_id", "book", "side"], keep="last"
+    )
+    paired = []
+    for (game_id, book), group in market.groupby(["game_id", "book"], sort=False):
+        quotes = {}
+        for side in ("home", "away"):
+            side_rows = group[group["side"] == side]
+            if side_rows.empty:
+                continue
+            row = side_rows.iloc[-1]
+            price = float(row["odds"])
+            fmt = row["odds_format"]
+            try:
+                if fmt == "american":
+                    if price == 0:
+                        continue
+                    implied = (-price) / (-price + 100.0) if price < 0 else 100.0 / (price + 100.0)
+                elif fmt == "decimal":
+                    if price <= 1.0:
+                        continue
+                    implied = 1.0 / price
+                else:
+                    continue
+            except (ValueError, ZeroDivisionError, OverflowError):
+                continue
+            if math.isfinite(implied) and 0.0 < implied < 1.0:
+                quotes[side] = (implied, row["_captured"])
+        if set(quotes) == {"home", "away"}:
+            total = quotes["home"][0] + quotes["away"][0]
+            if total > 0:
+                paired.append({
+                    "game_id": game_id, "book": book,
+                    "home_probability": quotes["home"][0] / total,
+                    "captured": max(quotes["home"][1], quotes["away"][1]),
+                })
+
+    if not paired:
+        summary = pd.DataFrame([{
+            "games": 0, "favorites_won": 0, "favorites_lost": 0,
+            "favorite_accuracy_pct": None, "median_books_per_game": None,
+            "status": "NO_PAIRED_MONEYLINE_QUOTES",
+            "method": "PAIRED_BOOK_NO_VIG_MEDIAN_HOME_PROBABILITY",
+            "post_tip_quotes_excluded": post_tip_excluded,
+        }], columns=summary_columns)
+        return empty_detail, summary
+
+    paired_frame = pd.DataFrame(paired)
+    result_lookup = results.set_index("game_id", drop=False)
+    details = []
+    for game_id, group in paired_frame.groupby("game_id", sort=False):
+        result = result_lookup.loc[game_id]
+        if isinstance(result, pd.DataFrame):
+            result = result.iloc[-1]
+        home_probability = float(group["home_probability"].median())
+        if abs(home_probability - 0.5) < 1e-12:
+            continue
+        favorite = "home" if home_probability > 0.5 else "away"
+        actual = "home" if float(result["home_score"]) > float(result["away_score"]) else "away"
+        home_team = _first_present_text(result, "home_team_result", "home_team_pred", "home_team")
+        away_team = _first_present_text(result, "away_team_result", "away_team_pred", "away_team")
+        date = _first_present_text(result, "date_result", "date_pred", "date")
+        details.append({
+            "game_id": game_id, "date": date,
+            "matchup": f"{away_team} @ {home_team}",
+            "book_count": int(group["book"].nunique()),
+            "median_home_no_vig_probability": round(home_probability, 6),
+            "market_favorite": favorite, "actual_winner": actual,
+            "favorite_won": int(favorite == actual),
+            "latest_pregame_capture_utc": group["captured"].max().isoformat(),
+        })
+
+    detail = pd.DataFrame(details, columns=detail_columns)
+    n = len(detail)
+    wins = int(detail["favorite_won"].sum()) if n else 0
+    summary = pd.DataFrame([{
+        "games": n, "favorites_won": wins, "favorites_lost": n - wins,
+        "favorite_accuracy_pct": round(100.0 * wins / n, 2) if n else None,
+        "median_books_per_game": round(float(detail["book_count"].median()), 2) if n else None,
+        "status": "EVALUATION_ONLY" if n >= 100 else "INSUFFICIENT_SAMPLE",
+        "method": "PAIRED_BOOK_NO_VIG_MEDIAN_HOME_PROBABILITY",
+        "post_tip_quotes_excluded": post_tip_excluded,
+    }], columns=summary_columns)
+    return detail, summary
+
+
 MODEL_MARKET_KEY_FIELDS = (
     "game_id", "date", "model_version", "book", "period", "market",
     "side", "line", "odds", "captured_at",

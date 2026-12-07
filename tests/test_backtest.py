@@ -665,5 +665,52 @@ class BacktestTests(unittest.TestCase):
         self.assertIn("target_reached", result.columns)
 
 
+
+    def test_market_favorite_benchmark_uses_paired_no_vig_pregame_quotes_once_per_game(self):
+        from app.backtest import evaluate_market_favorite_accuracy
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "odds_history.csv"
+            pd.DataFrame([
+                {"game_id": "1", "book": "A", "period": "ft", "market": "moneyline",
+                 "side": "home", "odds": -150, "odds_format": "american",
+                 "date": "2026-12-01T23:00:00Z", "captured_at": "2026-12-01T22:00:00Z"},
+                {"game_id": "1", "book": "A", "period": "ft", "market": "moneyline",
+                 "side": "away", "odds": 130, "odds_format": "american",
+                 "date": "2026-12-01T23:00:00Z", "captured_at": "2026-12-01T22:00:00Z"},
+                {"game_id": "1", "book": "B", "period": "ft", "market": "moneyline",
+                 "side": "home", "odds": -140, "odds_format": "american",
+                 "date": "2026-12-01T23:00:00Z", "captured_at": "2026-12-01T22:05:00Z"},
+                {"game_id": "1", "book": "B", "period": "ft", "market": "moneyline",
+                 "side": "away", "odds": 120, "odds_format": "american",
+                 "date": "2026-12-01T23:00:00Z", "captured_at": "2026-12-01T22:05:00Z"},
+                {"game_id": "2", "book": "A", "period": "ft", "market": "moneyline",
+                 "side": "home", "odds": 130, "odds_format": "american",
+                 "date": "2026-12-01T23:00:00Z", "captured_at": "2026-12-01T22:00:00Z"},
+                {"game_id": "2", "book": "A", "period": "ft", "market": "moneyline",
+                 "side": "away", "odds": -150, "odds_format": "american",
+                 "date": "2026-12-01T23:00:00Z", "captured_at": "2026-12-01T22:00:00Z"},
+                {"game_id": "3", "book": "A", "period": "ft", "market": "moneyline",
+                 "side": "home", "odds": -150, "odds_format": "american",
+                 "date": "2026-12-01T23:00:00Z", "captured_at": "2026-12-01T23:30:00Z"},
+                {"game_id": "3", "book": "A", "period": "ft", "market": "moneyline",
+                 "side": "away", "odds": 130, "odds_format": "american",
+                 "date": "2026-12-01T23:00:00Z", "captured_at": "2026-12-01T23:30:00Z"},
+            ]).to_csv(path, index=False)
+            results = pd.DataFrame([
+                {"game_id": "1", "status": "final", "home_score": 80, "away_score": 70,
+                 "home_team": "Home One", "away_team": "Away One"},
+                {"game_id": "2", "status": "final", "home_score": 70, "away_score": 80,
+                 "home_team": "Home Two", "away_team": "Away Two"},
+                {"game_id": "3", "status": "final", "home_score": 80, "away_score": 70,
+                 "home_team": "Home Three", "away_team": "Away Three"},
+            ])
+            detail, summary = evaluate_market_favorite_accuracy(path, results)
+            self.assertEqual(len(detail), 2)
+            self.assertEqual(set(detail["market_favorite"]), {"home", "away"})
+            self.assertEqual(int(summary.iloc[0]["games"]), 2)
+            self.assertEqual(int(summary.iloc[0]["favorites_won"]), 2)
+            self.assertEqual(float(summary.iloc[0]["favorite_accuracy_pct"]), 100.0)
+            self.assertEqual(int(summary.iloc[0]["post_tip_quotes_excluded"]), 2)
+
 if __name__ == "__main__":
     unittest.main()
