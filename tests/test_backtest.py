@@ -1722,6 +1722,29 @@ class BacktestTests(unittest.TestCase):
         self.assertEqual(row["status"], "AUDIT_AVAILABLE")
 
 
+
+
+
+    def test_v3_late_snapshot_is_invalidated_independently_of_v1(self):
+        from app.backtest import _enforce_pregame_only
+
+        rows = pd.DataFrame([{
+            "date_result": "2026-12-03",
+            "tip_time_result": "7:00 PM ET",
+            "projected_at_utc": "2026-12-03T23:00:00Z",
+            "v3_projected_at_utc": "2026-12-04T00:00:00Z",
+            "projected_margin_home": 5.0,
+            "projected_total": 150.0,
+            "v3_projected_margin_home": 5.0,
+            "v3_projected_total": 147.5,
+        }])
+        filtered, audit = _enforce_pregame_only(rows)
+        self.assertEqual(len(filtered), 1)
+        self.assertEqual(float(filtered.iloc[0]["projected_margin_home"]), 5.0)
+        self.assertTrue(pd.isna(filtered.iloc[0]["v3_projected_total"]))
+        self.assertTrue(audit["pregame_filter_applied"])
+
+
 if __name__ == "__main__":
     unittest.main()
 
