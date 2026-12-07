@@ -1,20 +1,20 @@
 model_version,segment_type,segment,games,margin_mae,margin_bias,total_mae,total_bias,minimum_games_for_interpretation
 original_baseline_v1,tip_time_bucket,AFTERNOON,87,9.861,-3.788,12.39,3.006,30
-original_baseline_v1,tip_time_bucket,EVENING,78,10.852,-2.051,13.422,1.536,30
+original_baseline_v1,tip_time_bucket,EVENING,81,10.915,-1.511,13.384,1.51,30
 original_baseline_v1,absolute_projected_margin,12_PLUS,8,26.25,-26.25,9.551,4.724,30
-original_baseline_v1,absolute_projected_margin,3_TO_7,78,10.438,-2.588,13.177,3.423,30
+original_baseline_v1,absolute_projected_margin,3_TO_7,79,10.574,-2.287,13.262,3.632,30
 original_baseline_v1,absolute_projected_margin,7_TO_12,14,8.477,-8.14,15.179,5.41,30
-original_baseline_v1,absolute_projected_margin,UNDER_3,65,8.64,0.557,12.433,0.012,30
-original_baseline_v1,projected_total_band,135_TO_150,87,10.264,-2.161,13.161,4.324,30
+original_baseline_v1,absolute_projected_margin,UNDER_3,67,8.627,0.787,12.32,-0.248,30
+original_baseline_v1,projected_total_band,135_TO_150,90,10.34,-1.671,13.136,4.208,30
 original_baseline_v1,projected_total_band,150_TO_165,78,10.403,-3.866,12.562,0.066,30
 Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware,tip_time_bucket,AFTERNOON,87,9.915,-3.691,12.483,4.872,30
-Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware,tip_time_bucket,EVENING,76,10.697,-1.83,13.708,1.433,30
+Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware,tip_time_bucket,EVENING,79,10.729,-1.322,13.601,1.507,30
 Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware,absolute_projected_margin,12_PLUS,10,22.926,-22.506,9.233,4.219,30
-Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware,absolute_projected_margin,3_TO_7,78,10.369,-3.414,12.023,4.079,30
+Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware,absolute_projected_margin,3_TO_7,80,10.509,-2.929,12.066,4.167,30
 Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware,absolute_projected_margin,7_TO_12,17,8.244,-2.705,16.995,9.408,30
-Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware,absolute_projected_margin,UNDER_3,58,8.577,1.33,13.944,0.215,30
-Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware,projected_total_band,135_TO_150,70,10.096,-1.073,13.925,5.252,30
-Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware,projected_total_band,150_TO_165,91,10.614,-4.241,11.969,2.049,30
+Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware,absolute_projected_margin,UNDER_3,59,8.476,1.352,13.795,0.124,30
+Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware,projected_total_band,135_TO_150,71,10.229,-0.783,14.03,5.48,30
+Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware,projected_total_band,150_TO_165,93,10.547,-3.988,11.833,1.884,30
 Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware,projected_total_band,165_PLUS,1,1.14,-1.14,42.65,-42.65,30
 Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware,projected_total_band,UNDER_135,1,1.94,1.94,21.27,21.27,30
 Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware,tip_time_bucket,EVENING,40,9.711,-1.901,12.854,0.485,30
@@ -32,12 +32,12 @@ v2_interaction_fallback_v1,absolute_projected_margin,UNDER_3,7,5.049,0.037,17.49
 v2_interaction_fallback_v1,projected_total_band,135_TO_150,15,9.821,-2.546,17.411,10.574,30
 v2_interaction_fallback_v1,projected_total_band,150_TO_165,4,6.497,-6.407,15.11,-14.02,30
 v2_four_factor_matchup_prior_v1_espn,tip_time_bucket,AFTERNOON,86,10.021,-3.724,11.992,5.564,30
-v2_four_factor_matchup_prior_v1_espn,tip_time_bucket,EVENING,54,10.819,-2.168,15.359,5.563,30
+v2_four_factor_matchup_prior_v1_espn,tip_time_bucket,EVENING,57,10.856,-1.447,15.124,5.448,30
 v2_four_factor_matchup_prior_v1_espn,absolute_projected_margin,12_PLUS,9,21.717,-21.25,9.99,5.357,30
-v2_four_factor_matchup_prior_v1_espn,absolute_projected_margin,3_TO_7,67,10.346,-3.189,12.208,5.142,30
+v2_four_factor_matchup_prior_v1_espn,absolute_projected_margin,3_TO_7,69,10.51,-2.633,12.254,5.213,30
 v2_four_factor_matchup_prior_v1_espn,absolute_projected_margin,7_TO_12,19,8.798,-3.842,16.065,10.846,30
-v2_four_factor_matchup_prior_v1_espn,absolute_projected_margin,UNDER_3,45,8.67,0.902,14.391,4.003,30
-v2_four_factor_matchup_prior_v1_espn,projected_total_band,135_TO_150,49,9.797,-2.064,14.197,7.003,30
-v2_four_factor_matchup_prior_v1_espn,projected_total_band,150_TO_165,89,10.819,-3.787,12.372,5.137,30
+v2_four_factor_matchup_prior_v1_espn,absolute_projected_margin,UNDER_3,46,8.539,0.939,14.189,3.805,30
+v2_four_factor_matchup_prior_v1_espn,projected_total_band,135_TO_150,50,9.992,-1.632,14.341,7.291,30
+v2_four_factor_matchup_prior_v1_espn,projected_total_band,150_TO_165,91,10.746,-3.538,12.224,4.9,30
 v2_four_factor_matchup_prior_v1_espn,projected_total_band,165_PLUS,1,1.14,-1.14,42.65,-42.65,30
 v2_four_factor_matchup_prior_v1_espn,projected_total_band,UNDER_135,1,1.94,1.94,21.27,21.27,30

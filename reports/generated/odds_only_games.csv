@@ -1,1 +1,6 @@
-
+date,home_team,away_team,provider_game_ids,provider_event_id_count,status
+2026-12-07,SE Louisiana,Houston Christian,1641619045,1,ODDS_GAME_NOT_ON_NCAA_DAILY_SCHEDULE
+2026-12-07,VCU,North Carolina Central,1641631018,1,ODDS_GAME_NOT_ON_NCAA_DAILY_SCHEDULE
+2026-12-07,New Orleans,Texas A&M Corpus,1641631035,1,ODDS_GAME_NOT_ON_NCAA_DAILY_SCHEDULE
+2026-12-07,Loyola Marymount,Florida Gulf Coast,1641631037,1,ODDS_GAME_NOT_ON_NCAA_DAILY_SCHEDULE
+2026-12-07,McNeese State,Incarnate Word,1641631038,1,ODDS_GAME_NOT_ON_NCAA_DAILY_SCHEDULE

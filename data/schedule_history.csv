@@ -1952,23 +1952,23 @@ game_id,date,tip_time,home_team,away_team,venue,neutral_site,status,home_score,a
 6654724,12/05/2026,10:00 PM ET,Colorado,Colorado St.,CU Events Center,False,final,75,60,NCAA.com scoreboard via ncaa-api.henrygd.me,,0.0,ESPN historical scoreboard,2207,Boulder,CO,ESPN historical scoreboard
 6655345,12/05/2026,10:00 PM ET,UC Irvine,UC San Diego,Bren Events Center,False,final,77,57,NCAA.com scoreboard via ncaa-api.henrygd.me,,0.0,ESPN historical scoreboard,469,Irvine,CA,ESPN historical scoreboard
 6650218,12/05/2026,11:30 PM ET,UCLA,Gonzaga,Honda Center,True,final,89,81,NCAA.com scoreboard via ncaa-api.henrygd.me,,0.0,ESPN historical scoreboard,1842,Anaheim,CA,ESPN historical scoreboard
-espn:401909745,2026-12-05,12:00 PM ET,St John's,Arizona,Madison Square Garden,False,STATUS_FINAL,64,62,ESPN public scoreboard; absent from NCAA daily feed,,0.0,ESPN historical scoreboard,1830,New York,NY,ESPN historical scoreboard
-espn:401921033,2026-12-05,1:00 PM ET,GA Southern,Johnson C Smth,Jack and Ruth Ann Hill Convocation Center,False,STATUS_FINAL,103,62,ESPN public scoreboard; absent from NCAA daily feed,,0.0,ESPN historical scoreboard,10675,Statesboro,GA,ESPN historical scoreboard
-espn:401922255,2026-12-05,2:00 PM ET,West Florida,Pensacola Chrs,UWF Field House,False,STATUS_FINAL,109,33,ESPN public scoreboard; absent from NCAA daily feed,,0.0,ESPN historical scoreboard,11945,Pensacola,FL,ESPN historical scoreboard
-espn:401922226,2026-12-05,2:00 PM ET,North Florida,Florida Polyte,UNF Arena,False,STATUS_FINAL,85,75,ESPN public scoreboard; absent from NCAA daily feed,,0.0,ESPN historical scoreboard,2123,Jacksonville,FL,ESPN historical scoreboard
-espn:401920820,2026-12-05,2:00 PM ET,SE Louisiana,Incarnate Word,University Center,False,STATUS_FINAL,68,63,ESPN public scoreboard; absent from NCAA daily feed,,0.0,ESPN historical scoreboard,2040,Hammond,LA,ESPN historical scoreboard
-espn:401919811,2026-12-05,2:00 PM ET,G Washington,Long Island,Charles E. Smith Center,False,STATUS_FINAL,88,57,ESPN public scoreboard; absent from NCAA daily feed,,0.0,ESPN historical scoreboard,2125,Washington,DC,ESPN historical scoreboard
-espn:401917922,2026-12-05,2:00 PM ET,C Arkansas,Kansas Chrstn,Farris Center,False,STATUS_FINAL,117,52,ESPN public scoreboard; absent from NCAA daily feed,,0.0,ESPN historical scoreboard,1908,Conway,AR,ESPN historical scoreboard
-espn:401928362,2026-12-05,2:35 PM ET,Fresno St,Southern,Save Mart Center,False,STATUS_FINAL,87,69,ESPN public scoreboard; absent from NCAA daily feed,,0.0,ESPN historical scoreboard,914,Fresno,CA,ESPN historical scoreboard
-espn:401909711,2026-12-05,3:00 PM ET,Pitt,Tarleton St,Petersen Events Center,False,STATUS_FINAL,70,50,ESPN public scoreboard; absent from NCAA daily feed,,0.0,ESPN historical scoreboard,2025,Pittsburgh,PA,ESPN historical scoreboard
-espn:401917558,2026-12-05,3:15 PM ET,Oklahoma St,Saint Mary's,Gallagher-Iba Arena,False,STATUS_FINAL,87,65,ESPN public scoreboard; absent from NCAA daily feed,,0.0,ESPN historical scoreboard,1992,Stillwater,OK,ESPN historical scoreboard
-espn:401925069,2026-12-05,4:00 PM ET,Nicholls,Texas A&M-CC,David R. Stopher Gymnasium,False,STATUS_FINAL,66,86,ESPN public scoreboard; absent from NCAA daily feed,,0.0,ESPN historical scoreboard,2067,Thibodaux,LA,ESPN historical scoreboard
-espn:401925051,2026-12-05,6:00 PM ET,LSU N Orleans,UT Rio Grande,Lakefront Arena,False,STATUS_FINAL,73,78,ESPN public scoreboard; absent from NCAA daily feed,,0.0,ESPN historical scoreboard,1926,New Orleans,LA,ESPN historical scoreboard
-espn:401925015,2026-12-05,7:00 PM ET,Lamar,N'Western St,Montagne Center,False,STATUS_FINAL,69,70,ESPN public scoreboard; absent from NCAA daily feed,,0.0,ESPN historical scoreboard,1896,Beaumont,TX,ESPN historical scoreboard
-espn:401920861,2026-12-05,7:00 PM ET,Marshall,Bethune,Cam Henderson Center,False,STATUS_FINAL,86,74,ESPN public scoreboard; absent from NCAA daily feed,,0.0,ESPN historical scoreboard,1935,Huntington,WV,ESPN historical scoreboard
-espn:401917970,2026-12-05,7:00 PM ET,Abilene Chrstn,S Dakota St,Moody Coliseum (Abilene),False,STATUS_FINAL,58,75,ESPN public scoreboard; absent from NCAA daily feed,,0.0,ESPN historical scoreboard,4531,Abilene,TX,ESPN historical scoreboard
-espn:401920985,2026-12-05,8:00 PM ET,SF Austin,East Texas A&M,William R. Johnson Coliseum,False,STATUS_FINAL,73,66,ESPN public scoreboard; absent from NCAA daily feed,,0.0,ESPN historical scoreboard,2079,Nacogdoches,TX,ESPN historical scoreboard
-espn:401920763,2026-12-05,8:00 PM ET,Belmont,MTSU,Curb Event Center Arena,False,STATUS_FINAL,71,65,ESPN public scoreboard; absent from NCAA daily feed,,0.0,ESPN historical scoreboard,2098,Nashville,TN,ESPN historical scoreboard
+espn:401909745,2026-12-05,12:00 PM ET,St John's,Arizona,Madison Square Garden,False,STATUS_FINAL,64.0,62.0,ESPN public scoreboard; absent from NCAA daily feed,,0.0,ESPN historical scoreboard,1830,New York,NY,ESPN historical scoreboard
+espn:401921033,2026-12-05,1:00 PM ET,GA Southern,Johnson C Smth,Jack and Ruth Ann Hill Convocation Center,False,STATUS_FINAL,103.0,62.0,ESPN public scoreboard; absent from NCAA daily feed,,0.0,ESPN historical scoreboard,10675,Statesboro,GA,ESPN historical scoreboard
+espn:401922255,2026-12-05,2:00 PM ET,West Florida,Pensacola Chrs,UWF Field House,False,STATUS_FINAL,109.0,33.0,ESPN public scoreboard; absent from NCAA daily feed,,0.0,ESPN historical scoreboard,11945,Pensacola,FL,ESPN historical scoreboard
+espn:401922226,2026-12-05,2:00 PM ET,North Florida,Florida Polyte,UNF Arena,False,STATUS_FINAL,85.0,75.0,ESPN public scoreboard; absent from NCAA daily feed,,0.0,ESPN historical scoreboard,2123,Jacksonville,FL,ESPN historical scoreboard
+espn:401920820,2026-12-05,2:00 PM ET,SE Louisiana,Incarnate Word,University Center,False,STATUS_FINAL,68.0,63.0,ESPN public scoreboard; absent from NCAA daily feed,,0.0,ESPN historical scoreboard,2040,Hammond,LA,ESPN historical scoreboard
+espn:401919811,2026-12-05,2:00 PM ET,G Washington,Long Island,Charles E. Smith Center,False,STATUS_FINAL,88.0,57.0,ESPN public scoreboard; absent from NCAA daily feed,,0.0,ESPN historical scoreboard,2125,Washington,DC,ESPN historical scoreboard
+espn:401917922,2026-12-05,2:00 PM ET,C Arkansas,Kansas Chrstn,Farris Center,False,STATUS_FINAL,117.0,52.0,ESPN public scoreboard; absent from NCAA daily feed,,0.0,ESPN historical scoreboard,1908,Conway,AR,ESPN historical scoreboard
+espn:401928362,2026-12-05,2:35 PM ET,Fresno St,Southern,Save Mart Center,False,STATUS_FINAL,87.0,69.0,ESPN public scoreboard; absent from NCAA daily feed,,0.0,ESPN historical scoreboard,914,Fresno,CA,ESPN historical scoreboard
+espn:401909711,2026-12-05,3:00 PM ET,Pitt,Tarleton St,Petersen Events Center,False,STATUS_FINAL,70.0,50.0,ESPN public scoreboard; absent from NCAA daily feed,,0.0,ESPN historical scoreboard,2025,Pittsburgh,PA,ESPN historical scoreboard
+espn:401917558,2026-12-05,3:15 PM ET,Oklahoma St,Saint Mary's,Gallagher-Iba Arena,False,STATUS_FINAL,87.0,65.0,ESPN public scoreboard; absent from NCAA daily feed,,0.0,ESPN historical scoreboard,1992,Stillwater,OK,ESPN historical scoreboard
+espn:401925069,2026-12-05,4:00 PM ET,Nicholls,Texas A&M-CC,David R. Stopher Gymnasium,False,STATUS_FINAL,66.0,86.0,ESPN public scoreboard; absent from NCAA daily feed,,0.0,ESPN historical scoreboard,2067,Thibodaux,LA,ESPN historical scoreboard
+espn:401925051,2026-12-05,6:00 PM ET,LSU N Orleans,UT Rio Grande,Lakefront Arena,False,STATUS_FINAL,73.0,78.0,ESPN public scoreboard; absent from NCAA daily feed,,0.0,ESPN historical scoreboard,1926,New Orleans,LA,ESPN historical scoreboard
+espn:401925015,2026-12-05,7:00 PM ET,Lamar,N'Western St,Montagne Center,False,STATUS_FINAL,69.0,70.0,ESPN public scoreboard; absent from NCAA daily feed,,0.0,ESPN historical scoreboard,1896,Beaumont,TX,ESPN historical scoreboard
+espn:401920861,2026-12-05,7:00 PM ET,Marshall,Bethune,Cam Henderson Center,False,STATUS_FINAL,86.0,74.0,ESPN public scoreboard; absent from NCAA daily feed,,0.0,ESPN historical scoreboard,1935,Huntington,WV,ESPN historical scoreboard
+espn:401917970,2026-12-05,7:00 PM ET,Abilene Chrstn,S Dakota St,Moody Coliseum (Abilene),False,STATUS_FINAL,58.0,75.0,ESPN public scoreboard; absent from NCAA daily feed,,0.0,ESPN historical scoreboard,4531,Abilene,TX,ESPN historical scoreboard
+espn:401920985,2026-12-05,8:00 PM ET,SF Austin,East Texas A&M,William R. Johnson Coliseum,False,STATUS_FINAL,73.0,66.0,ESPN public scoreboard; absent from NCAA daily feed,,0.0,ESPN historical scoreboard,2079,Nacogdoches,TX,ESPN historical scoreboard
+espn:401920763,2026-12-05,8:00 PM ET,Belmont,MTSU,Curb Event Center Arena,False,STATUS_FINAL,71.0,65.0,ESPN public scoreboard; absent from NCAA daily feed,,0.0,ESPN historical scoreboard,2098,Nashville,TN,ESPN historical scoreboard
 6650458,12/06/2026,12:00 PM ET,Florida,Vermont,Tower Hill Arena,False,final,87,47,NCAA.com scoreboard via ncaa-api.henrygd.me,,0.0,ESPN historical scoreboard,360,Gainesville,FL,ESPN historical scoreboard
 6652132,12/06/2026,12:00 PM ET,Ohio St.,Maryland,Schottenstein Center,False,final,65,66,NCAA.com scoreboard via ncaa-api.henrygd.me,,0.0,ESPN historical scoreboard,317,Columbus,OH,ESPN historical scoreboard
 6653958,12/06/2026,12:00 PM ET,South Carolina,UT Martin,Colonial Life Arena,False,final,64,57,NCAA.com scoreboard via ncaa-api.henrygd.me,,0.0,ESPN historical scoreboard,1962,Columbia,SC,ESPN historical scoreboard
@@ -2007,6 +2007,26 @@ espn:401920763,2026-12-05,8:00 PM ET,Belmont,MTSU,Curb Event Center Arena,False,
 6650703,12/06/2026,5:00 PM ET,Missouri,Kansas,T-Mobile Center,True,final,64,97,NCAA.com scoreboard via ncaa-api.henrygd.me,,0.0,ESPN historical scoreboard,2561,Kansas City,MO,ESPN historical scoreboard
 6655312,12/06/2026,5:00 PM ET,New Haven,Medgar Evers,Jeffery P. Hazell Athletics Center,False,final,88,45,NCAA.com scoreboard via ncaa-api.henrygd.me,,0.0,ESPN historical scoreboard,11540,West Haven,CT,ESPN historical scoreboard
 6654511,12/06/2026,6:00 PM ET,West Ga.,Life (GA),,,final,92,56,NCAA.com scoreboard via ncaa-api.henrygd.me,,,,,,,UNAVAILABLE
-6651458,12/06/2026,7:00 PM ET,Tennessee,NC State,Bridgestone Arena,True,live,41,35,NCAA.com scoreboard via ncaa-api.henrygd.me,,0.0,ESPN historical scoreboard,1834,Nashville,TN,ESPN historical scoreboard
-6653564,12/06/2026,7:00 PM ET,Missouri St.,Tulsa,Great Southern Bank Arena,False,live,15,23,NCAA.com scoreboard via ncaa-api.henrygd.me,,0.0,ESPN historical scoreboard,1966,Springfield,MO,ESPN historical scoreboard
-6651724,12/06/2026,8:00 PM ET,California,Vanderbilt,Haas Pavilion,False,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,,0.0,ESPN historical scoreboard,496,Berkeley,CA,ESPN historical scoreboard
+6651458,12/06/2026,7:00 PM ET,Tennessee,NC State,Bridgestone Arena,True,final,78,79,NCAA.com scoreboard via ncaa-api.henrygd.me,,0.0,ESPN historical scoreboard,1834,Nashville,TN,ESPN historical scoreboard
+6653564,12/06/2026,7:00 PM ET,Missouri St.,Tulsa,Great Southern Bank Arena,False,final,50,75,NCAA.com scoreboard via ncaa-api.henrygd.me,,0.0,ESPN historical scoreboard,1966,Springfield,MO,ESPN historical scoreboard
+6651724,12/06/2026,8:00 PM ET,California,Vanderbilt,Haas Pavilion,False,final,70,87,NCAA.com scoreboard via ncaa-api.henrygd.me,,0.0,ESPN historical scoreboard,496,Berkeley,CA,ESPN historical scoreboard
+6649550,12/07/2026,11:00 AM ET,Western Caro.,Southern Va.,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,,,,,,,UNAVAILABLE
+6654097,12/07/2026,6:00 PM ET,VMI,Christendom,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,,,,,,,UNAVAILABLE
+6654342,12/07/2026,6:00 PM ET,Army West Point,York (NY),,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,,,,,,,UNAVAILABLE
+6649065,12/07/2026,7:00 PM ET,Coppin St.,Mercyhurst,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,,,,,,,UNAVAILABLE
+6649230,12/07/2026,7:00 PM ET,Mississippi St.,Alabama A&M,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,,,,,,,UNAVAILABLE
+6650404,12/07/2026,7:00 PM ET,Southeastern La.,Houston Christian,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,,,,,,,UNAVAILABLE
+6651342,12/07/2026,7:00 PM ET,Charleston So.,Warren Wilson,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,,,,,,,UNAVAILABLE
+6652739,12/07/2026,7:00 PM ET,Iowa,Indiana,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,,,,,,,UNAVAILABLE
+6654485,12/07/2026,7:00 PM ET,VCU,N.C. Central,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,,,,,,,UNAVAILABLE
+6654742,12/07/2026,7:00 PM ET,Lamar University,East Texas A&M,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,,,,,,,UNAVAILABLE
+6655402,12/07/2026,7:00 PM ET,Fordham,FDU,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,,,,,,,UNAVAILABLE
+6655494,12/07/2026,7:00 PM ET,Seton Hall,NJIT,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,,,,,,,UNAVAILABLE
+6655607,12/07/2026,7:00 PM ET,Lafayette,Penn,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,,,,,,,UNAVAILABLE
+6652941,12/07/2026,7:30 PM ET,LSU New Orleans ,A&M-Corpus Christi,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,,,,,,,UNAVAILABLE
+6653756,12/07/2026,7:30 PM ET,LMU (CA),FGCU,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,,,,,,,UNAVAILABLE
+6654109,12/07/2026,7:30 PM ET,McNeese,UIW,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,,,,,,,UNAVAILABLE
+6654296,12/07/2026,7:30 PM ET,Tennessee Tech,Welch,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,,,,,,,UNAVAILABLE
+6653397,12/07/2026,8:00 PM ET,Ole Miss,William & Mary,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,,,,,,,UNAVAILABLE
+6653043,12/07/2026,9:00 PM ET,Oklahoma,Alabama St.,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,,,,,,,UNAVAILABLE
+6655817,12/07/2026,9:00 PM ET,Montana St.,West Coast Baptist,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,,,,,,,UNAVAILABLE

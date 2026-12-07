@@ -237,3 +237,6 @@ event_id,date,home_team_id,away_team_id,home_team,away_team,home_first_half_scor
 401909791,2026-12-06T22:00Z,142,2305,Missouri,Kansas,34,43,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-07T01:01:18.792181+00:00
 401920800,2026-12-06T21:00Z,2,2198,Auburn,E Kentucky,57,36,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-07T01:01:18.792181+00:00
 401917907,2026-12-06T23:00Z,2698,124721,West Georgia,Life Univ,48,29,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-07T01:01:18.792181+00:00
+401906855,2026-12-07T00:00Z,2633,152,Tennessee,NC State,41,35,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-07T12:50:23.421621+00:00
+401918059,2026-12-07T01:00Z,25,238,California,Vanderbilt,33,38,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-07T12:50:23.421621+00:00
+401925868,2026-12-07T00:00Z,2623,202,Missouri St,Tulsa,15,23,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-07T12:50:23.421621+00:00
