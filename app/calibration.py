@@ -352,3 +352,128 @@ def build_walk_forward_calibration_evaluation(
         pd.DataFrame(output, columns=detail_columns),
         pd.DataFrame(summaries, columns=summary_columns),
     )
+
+
+def build_moneyline_market_calibration_comparison(
+    model_detail: pd.DataFrame,
+    market_favorite_detail: pd.DataFrame,
+    minimum_sample: int = 100,
+    bootstrap_iterations: int = 3000,
+    seed: int = 20261207,
+) -> pd.DataFrame:
+    """Compare model home-win probabilities with same-game no-vig market probabilities.
+
+    Uses only exact game-ID overlaps and the same settled home-win outcome for
+    both forecasts. Market probabilities must come from paired same-book,
+    strictly pre-tip home/away quotes. This is a calibration/scoring diagnostic,
+    not a betting ROI or production-calibration authorization.
+    """
+    columns = [
+        "model_version", "paired_games", "model_brier", "market_brier",
+        "model_minus_market_brier", "brier_delta_ci95_low",
+        "brier_delta_ci95_high", "model_log_loss", "market_log_loss",
+        "model_minus_market_log_loss", "log_loss_delta_ci95_low",
+        "log_loss_delta_ci95_high", "model_mean_home_probability",
+        "market_mean_home_probability", "observed_home_win_rate",
+        "model_calibration_bias", "market_calibration_bias",
+        "status", "benchmark_method",
+    ]
+    empty = pd.DataFrame(columns=columns)
+    if model_detail is None or market_favorite_detail is None or model_detail.empty or market_favorite_detail.empty:
+        return empty
+    model_required = {"model_version", "game_id", "market", "model_probability", "outcome"}
+    market_required = {"game_id", "median_home_no_vig_probability", "actual_home_win"}
+    if not model_required.issubset(model_detail.columns) or not market_required.issubset(market_favorite_detail.columns):
+        return empty
+
+    model = model_detail.copy()
+    model = model[model["market"].astype(str).str.lower().eq("moneyline")].copy()
+    model["_game_id"] = model["game_id"].astype("string").str.strip().str.replace(r"\.0+$", "", regex=True)
+    model["_model_p"] = pd.to_numeric(model["model_probability"], errors="coerce")
+    model["_outcome"] = pd.to_numeric(model["outcome"], errors="coerce")
+    model = model.dropna(subset=["_game_id", "_model_p", "_outcome"])
+    model = model[
+        model["_game_id"].ne("") & model["_model_p"].between(0, 1)
+        & model["_outcome"].isin([0, 1])
+    ].copy()
+    # The current moneyline market evaluator stores the home side only. Reject
+    # mixed/unknown side rows if a future schema adds side to its detail.
+    if "side" in model.columns:
+        model = model[model["side"].astype(str).str.lower().eq("home")].copy()
+    model = model.drop_duplicates(["model_version", "_game_id"], keep="last")
+
+    market = market_favorite_detail.copy()
+    market["_game_id"] = market["game_id"].astype("string").str.strip().str.replace(r"\.0+$", "", regex=True)
+    market["_market_p"] = pd.to_numeric(market["median_home_no_vig_probability"], errors="coerce")
+    market["_outcome"] = pd.to_numeric(market["actual_home_win"], errors="coerce")
+    market = market.dropna(subset=["_game_id", "_market_p", "_outcome"])
+    market = market[
+        market["_game_id"].ne("") & market["_market_p"].between(0, 1)
+        & market["_outcome"].isin([0, 1])
+    ].copy()
+    market = market.drop_duplicates("_game_id", keep="last")
+    if model.empty or market.empty:
+        return empty
+
+    paired = model.merge(
+        market[["_game_id", "_market_p", "_outcome"]],
+        on="_game_id", how="inner", suffixes=("_model", "_market"), validate="many_to_one",
+    )
+    paired = paired[
+        paired["_outcome_model"].eq(paired["_outcome_market"])
+    ].copy()
+    if paired.empty:
+        return empty
+
+    import random
+    rng = random.Random(seed)
+    output = []
+    for version, group in paired.groupby("model_version", sort=True):
+        y = group["_outcome_model"].astype(float).tolist()
+        mp = [min(1 - 1e-15, max(1e-15, float(v))) for v in group["_model_p"]]
+        kp = [min(1 - 1e-15, max(1e-15, float(v))) for v in group["_market_p"]]
+        model_brier_values = [(p - actual) ** 2 for p, actual in zip(mp, y)]
+        market_brier_values = [(p - actual) ** 2 for p, actual in zip(kp, y)]
+        model_log_values = [-(actual * math.log(p) + (1-actual) * math.log(1-p)) for p, actual in zip(mp, y)]
+        market_log_values = [-(actual * math.log(p) + (1-actual) * math.log(1-p)) for p, actual in zip(kp, y)]
+        brier_delta = [a-b for a, b in zip(model_brier_values, market_brier_values)]
+        log_delta = [a-b for a, b in zip(model_log_values, market_log_values)]
+        n = len(group)
+
+        def interval(values):
+            if n < 2 or bootstrap_iterations < 1:
+                return None, None
+            means = []
+            for _ in range(bootstrap_iterations):
+                sample = [values[rng.randrange(n)] for _ in range(n)]
+                means.append(sum(sample) / n)
+            means.sort()
+            return means[int(0.025 * (len(means)-1))], means[int(0.975 * (len(means)-1))]
+
+        b_low, b_high = interval(brier_delta)
+        l_low, l_high = interval(log_delta)
+        model_mean = sum(mp) / n
+        market_mean = sum(kp) / n
+        observed = sum(y) / n
+        output.append({
+            "model_version": str(version),
+            "paired_games": n,
+            "model_brier": round(sum(model_brier_values) / n, 6),
+            "market_brier": round(sum(market_brier_values) / n, 6),
+            "model_minus_market_brier": round(sum(brier_delta) / n, 6),
+            "brier_delta_ci95_low": round(b_low, 6) if b_low is not None else None,
+            "brier_delta_ci95_high": round(b_high, 6) if b_high is not None else None,
+            "model_log_loss": round(sum(model_log_values) / n, 6),
+            "market_log_loss": round(sum(market_log_values) / n, 6),
+            "model_minus_market_log_loss": round(sum(log_delta) / n, 6),
+            "log_loss_delta_ci95_low": round(l_low, 6) if l_low is not None else None,
+            "log_loss_delta_ci95_high": round(l_high, 6) if l_high is not None else None,
+            "model_mean_home_probability": round(model_mean, 6),
+            "market_mean_home_probability": round(market_mean, 6),
+            "observed_home_win_rate": round(observed, 6),
+            "model_calibration_bias": round(model_mean-observed, 6),
+            "market_calibration_bias": round(market_mean-observed, 6),
+            "status": "PAIRED_EVALUATION_ONLY" if n >= minimum_sample else "INSUFFICIENT_SAMPLE",
+            "benchmark_method": "same_game_no_vig_median_of_paired_book_pregame_moneylines",
+        })
+    return pd.DataFrame(output, columns=columns)
