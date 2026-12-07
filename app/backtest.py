@@ -1892,6 +1892,9 @@ def build_identical_game_v1_v2_market_comparison(
     """
     columns = [
         "comparison_cohort", "v1_model_version", "v2_model_version", "paired_games",
+        "eligible_v1_v2_games", "market_favorite_games",
+        "model_games_without_market", "market_games_without_models",
+        "model_to_market_match_pct", "market_to_model_match_pct",
         "v1_wins", "v1_accuracy_pct", "v2_wins", "v2_accuracy_pct",
         "market_favorite_wins", "market_favorite_accuracy_pct",
         "v2_minus_v1_accuracy_pp", "v2_minus_v1_ci95_low_pp",
@@ -1935,6 +1938,8 @@ def build_identical_game_v1_v2_market_comparison(
     market = market[
         market["game_id"].ne("") & market["favorite_won"].isin([0, 1])
     ].drop_duplicates("game_id", keep="last")
+    model_game_ids = set(base["game_id"])
+    market_game_ids = set(market["game_id"])
     paired = base[
         ["game_id", "actual_margin_home", "projected_margin_home", v2_column]
     ].merge(market, on="game_id", how="inner", validate="one_to_one")
@@ -1975,6 +1980,12 @@ def build_identical_game_v1_v2_market_comparison(
             else "v2_legacy_fallback"
         ),
         "paired_games": n,
+        "eligible_v1_v2_games": len(model_game_ids),
+        "market_favorite_games": len(market_game_ids),
+        "model_games_without_market": len(model_game_ids - market_game_ids),
+        "market_games_without_models": len(market_game_ids - model_game_ids),
+        "model_to_market_match_pct": round(100 * n / len(model_game_ids), 2) if model_game_ids else None,
+        "market_to_model_match_pct": round(100 * n / len(market_game_ids), 2) if market_game_ids else None,
         "v1_wins": v1_wins,
         "v1_accuracy_pct": round(100 * v1_wins / n, 2),
         "v2_wins": v2_wins,
