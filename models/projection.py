@@ -252,6 +252,30 @@ def project_game(home: str, away: str, lookup: dict, neutral_site: bool = False)
     }
 
 
+
+def project_game_v3(home: str, away: str, lookup: dict, neutral_site: bool = False) -> dict | None:
+    """Experimental V3: V1 efficiency matchup with margin-only home-court treatment.
+
+    Unlike V1, venue advantage is split equally between the two team scores.
+    This preserves the V1 projected margin while removing the artificial 2.5-point
+    venue contribution from the projected game total. V3 is diagnostic only.
+    """
+    baseline = project_game(home, away, lookup, neutral_site=neutral_site)
+    if baseline is None:
+        return None
+    hca = 0.0 if neutral_site else HOME_COURT_POINTS
+    home_pts = float(baseline["projected_home"]) - hca / 2.0
+    away_pts = float(baseline["projected_away"]) + hca / 2.0
+    return {
+        "v3_projected_home": round(home_pts, 2),
+        "v3_projected_away": round(away_pts, 2),
+        "v3_projected_margin_home": round(home_pts - away_pts, 2),
+        "v3_projected_total": round(home_pts + away_pts, 2),
+        "v3_model": "experimental_v3_hca_neutral_total",
+        "v3_hca_treatment": "margin_only_split_home_advantage",
+    }
+
+
 def _factor_value(row: dict, key: str):
     try:
         value = float(row[key])
