@@ -1925,13 +1925,13 @@ def build_identical_game_v1_v2_market_comparison(
         return empty
 
     base = backtest_rows.copy()
-    date_col = next((c for c in ("date_result", "date_pred", "date") if c in base), None)
-    if date_col is not None:
-        base["_evaluation_date"] = pd.to_datetime(
-            base[date_col], errors="coerce"
-        ).dt.strftime("%Y-%m-%d")
-    else:
-        base["_evaluation_date"] = pd.NA
+    parsed_dates = pd.Series(pd.NaT, index=base.index, dtype="datetime64[ns]")
+    for date_col in ("date_result", "date_pred", "date"):
+        if date_col in base:
+            parsed_dates = parsed_dates.fillna(
+                pd.to_datetime(base[date_col], errors="coerce")
+            )
+    base["_evaluation_date"] = parsed_dates.dt.strftime("%Y-%m-%d")
     base["game_id"] = base["game_id"].map(_game_key)
     for column in ("actual_margin_home", "projected_margin_home", v2_column):
         base[column] = pd.to_numeric(base[column], errors="coerce")
