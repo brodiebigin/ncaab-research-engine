@@ -1043,5 +1043,29 @@ class BacktestTests(unittest.TestCase):
         self.assertEqual(float(result.iloc[0]["v2_minus_v1_accuracy_pp"]), 20.0)
 
 
-if __name__ == "__main__":
+
+    def test_moneyline_probability_history_inverts_reversed_provider_orientation(self):
+        from app.backtest import evaluate_market_probability_history
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "model_market_history.csv"
+            pd.DataFrame([{
+                "game_id": "provider-77", "date": "2026-12-05T23:00:00Z",
+                "captured_at": "2026-12-05T22:00:00Z",
+                "home_team": "Arizona St.", "away_team": "Oklahoma",
+                "book": "A", "period": "ft", "market": "moneyline", "side": "home",
+                "model_probability": 0.30, "model_version": "v1",
+            }]).to_csv(path, index=False)
+            results = pd.DataFrame([{
+                "game_id": "ncaa-77", "date_result": "12/05/2026",
+                "home_team_result": "Oklahoma", "away_team_result": "Arizona State",
+                "home_score": 80, "away_score": 70,
+            }])
+            detail, summary = evaluate_market_probability_history(path, results)
+
+        self.assertEqual(len(detail), 1)
+        self.assertTrue(bool(detail.iloc[0]["orientation_reversed"]))
+        self.assertAlmostEqual(float(detail.iloc[0]["model_probability"]), 0.70, places=6)
+        self.assertEqual(float(detail.iloc[0]["outcome"]), 1.0)
+
+\nif __name__ == "__main__":
     unittest.main()
