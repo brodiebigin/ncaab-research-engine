@@ -158,7 +158,7 @@ def append_historical_rows(path, rows):
 
 
 def run_historical_backfill(api_key, start_date, end_date, snapshot_hours_et=(10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22),
-                            max_credits=300, execute=False, output_path=None,
+                            max_credits=3900, execute=False, output_path=None,
                             markets=MARKETS, regions="us"):
     """Plan or execute a historical snapshot backfill under an explicit credit ceiling."""
     schedule = build_snapshot_schedule(start_date, end_date, snapshot_hours_et)
@@ -221,7 +221,7 @@ def main():
     parser.add_argument("--start-date", required=True, help="Inclusive Eastern slate date, YYYY-MM-DD")
     parser.add_argument("--end-date", required=True, help="Inclusive Eastern slate date, YYYY-MM-DD")
     parser.add_argument("--snapshot-hours-et", default="10,11,12,13,14,15,16,17,18,19,20,21,22",
-                        help="Comma-separated Eastern local hours; default: 11,15,19")
+                        help="Comma-separated Eastern local hours; default: hourly 10 through 22")
     parser.add_argument("--max-credits", type=int, default=3900,
                         help="Hard maximum estimated provider credits; default: 3900 (10 dates x 13 snapshots x 3 markets)")
     parser.add_argument("--markets", default="h2h,spreads,totals",
