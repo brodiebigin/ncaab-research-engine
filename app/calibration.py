@@ -493,6 +493,7 @@ def build_moneyline_market_calibration_comparison(
 
     import random
     rng = random.Random(seed)
+    date_rng = random.Random(seed)
     output = []
     for version, group in paired.groupby("model_version", sort=True):
         y = group["_outcome_model"].astype(float).tolist()
@@ -534,7 +535,7 @@ def build_moneyline_market_calibration_comparison(
                 return None, None
             estimates = []
             for _ in range(bootstrap_iterations):
-                sampled = [clusters[rng.randrange(len(clusters))] for _ in clusters]
+                sampled = [clusters[date_rng.randrange(len(clusters))] for _ in clusters]
                 flattened = [value for block in sampled for value in block]
                 estimates.append(sum(flattened) / len(flattened))
             estimates.sort()
