@@ -36,11 +36,6 @@ on:
         type: boolean
         required: false
         default: false
-      run_alternates:
-        description: "Retrieve alternate spreads/totals across the expanded shortlist (uses extra The Odds API quota)"
-        type: boolean
-        required: false
-        default: false
   schedule:
     # UTC snapshots: morning baseline plus pre-tip refreshes. Provider caches
     # enforce request budgets; schedule cadence does not imply fresh odds exist.
@@ -107,10 +102,8 @@ jobs:
       - name: Generate daily research
         env:
           HOOPSAPI_API_KEY: ${{ secrets.HOOPSAPI_API_KEY }}
-          THE_ODDS_API_KEY: ${{ secrets.THE_ODDS_API_KEY }}
           PLAYBOOK_API_KEY: ${{ secrets.PLAYBOOK_API_KEY }}
-          THE_ODDS_API_ALTERNATES_ENABLED: ${{ inputs.run_alternates == true || vars.THE_ODDS_API_ALTERNATES_ENABLED == '1' || vars.THE_ODDS_API_ALTERNATES_ENABLED == 'true' }}
-          THE_ODDS_API_ALTERNATES_MAX_EVENTS: ${{ vars.THE_ODDS_API_ALTERNATES_MAX_EVENTS || '20' }}
+          THE_ODDS_API_ALTERNATES_ENABLED: '0'
         run: python -m app.daily
       - name: Publish report artifact
         uses: actions/upload-artifact@v4
