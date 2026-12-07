@@ -623,5 +623,47 @@ class BacktestTests(unittest.TestCase):
             self.assertEqual(summary["experimental_v2_games"], 1)
 
 
+    def test_selective_winner_accuracy_reports_coverage_and_separates_v2_versions(self):
+        from app.backtest import build_selective_winner_accuracy_diagnostics
+        rows = pd.DataFrame([
+            {"projected_margin_home": 12, "v2_projected_margin_home": 8,
+             "v2_model": "v2_alpha", "v3_projected_margin_home": 12, "actual_margin_home": 5},
+            {"projected_margin_home": 2, "v2_projected_margin_home": -2,
+             "v2_model": "v2_beta", "v3_projected_margin_home": 2, "actual_margin_home": -4},
+            {"projected_margin_home": -9, "v2_projected_margin_home": -7,
+             "v2_model": "v2_alpha", "v3_projected_margin_home": -9, "actual_margin_home": -3},
+            {"projected_margin_home": 0, "v2_projected_margin_home": 0,
+             "v2_model": "v2_beta", "v3_projected_margin_home": 0, "actual_margin_home": 0},
+        ])
+        result = build_selective_winner_accuracy_diagnostics(rows)
+        v1_all = result[(result.model_version == "original_baseline_v1")
+                        & (result.minimum_absolute_projected_margin == 0)].iloc[0]
+        self.assertEqual(v1_all.games, 3)
+        self.assertEqual(v1_all.winner_accuracy_pct, 66.67)
+        v2_alpha = result[(result.model_version == "v2_alpha")
+                          & (result.minimum_absolute_projected_margin == 0)].iloc[0]
+        self.assertEqual(v2_alpha.games, 2)
+        self.assertEqual(v2_alpha.winner_accuracy_pct, 100.0)
+        self.assertEqual(v2_alpha.status, "INSUFFICIENT_SAMPLE")
+        self.assertFalse(bool(v2_alpha.target_reached))
+        self.assertIn("coverage_pct", result.columns)
+        self.assertIn("band_upper_margin_exclusive", result.columns)
+        band = result[(result.model_version == "original_baseline_v1")
+                      & (result.diagnostic_type == "margin_band")
+                      & (result.confidence_band == "0-3")].iloc[0]
+        self.assertEqual(band.games, 1)
+        v3_all = result[(result.model_version == "experimental_v3_hca_neutral")
+                        & (result.minimum_absolute_projected_margin == 0)].iloc[0]
+        self.assertEqual(v3_all.winner_accuracy_pct, v1_all.winner_accuracy_pct)
+        self.assertTrue(bool(v3_all.winner_projection_equivalent_to_v1))
+
+
+    def test_selective_winner_accuracy_empty_input_is_schema_stable(self):
+        from app.backtest import build_selective_winner_accuracy_diagnostics
+        result = build_selective_winner_accuracy_diagnostics(pd.DataFrame())
+        self.assertTrue(result.empty)
+        self.assertIn("target_reached", result.columns)
+
+
 if __name__ == "__main__":
     unittest.main()

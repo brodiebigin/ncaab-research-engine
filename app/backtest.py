@@ -269,6 +269,90 @@ def _enforce_pregame_only(joined: pd.DataFrame):
     }
 
 
+
+def build_selective_winner_accuracy_diagnostics(rows: pd.DataFrame) -> pd.DataFrame:
+    """Measure winner accuracy at increasingly selective margin-confidence cutoffs.
+
+    This is a descriptive diagnostic, not a probability calibration or betting
+    edge test. Each model version is evaluated separately on the same eligible
+    settled rows. V3 HCA-neutral is reported explicitly but flagged as identical
+    to V1 for winner direction because its margin projection is unchanged.
+    """
+    columns = [
+        "model_version", "diagnostic_type", "confidence_band",
+        "minimum_absolute_projected_margin", "band_upper_margin_exclusive", "games",
+        "coverage_pct", "winner_correct", "winner_incorrect",
+        "winner_accuracy_pct", "winner_projection_equivalent_to_v1",
+        "status", "target_accuracy_pct", "target_reached",
+    ]
+    if rows is None or rows.empty or not {
+        "actual_margin_home", "projected_margin_home"
+    }.issubset(rows.columns):
+        return pd.DataFrame(columns=columns)
+
+    models = [("original_baseline_v1", "projected_margin_home", None, False)]
+    if "v2_projected_margin_home" in rows.columns:
+        if "v2_model" in rows.columns:
+            labels = rows["v2_model"].fillna("UNVERSIONED").astype(str)
+            for version in sorted(labels.unique()):
+                slug_mask = labels.eq(version)
+                models.append((version, "v2_projected_margin_home", slug_mask, False))
+        else:
+            models.append(("experimental_interaction_v2", "v2_projected_margin_home", None, False))
+
+    if "v3_projected_margin_home" in rows.columns:
+        models.append(("experimental_v3_hca_neutral", "v3_projected_margin_home", None, True))
+
+    thresholds = (0.0, 3.0, 5.0, 7.0, 10.0, 12.0, 15.0, 18.0)
+    output = []
+    for model in models:
+        version, margin_col, version_mask, equivalent_to_v1 = model
+        subset = rows.copy()
+        if version_mask is not None:
+            subset = subset.loc[version_mask].copy()
+        if margin_col not in subset:
+            continue
+        subset["_predicted_margin"] = pd.to_numeric(subset[margin_col], errors="coerce")
+        subset["_actual_margin"] = pd.to_numeric(subset["actual_margin_home"], errors="coerce")
+        subset = subset.dropna(subset=["_predicted_margin", "_actual_margin"])
+        subset = subset[(subset["_predicted_margin"] != 0) & (subset["_actual_margin"] != 0)]
+        if subset.empty:
+            continue
+        coverage_base = len(subset)
+        diagnostics = [
+            ("cumulative_threshold", f"{threshold:g}+", subset[subset["_predicted_margin"].abs() >= threshold], threshold, None)
+            for threshold in thresholds
+        ]
+        bands = ((0.0, 3.0), (3.0, 5.0), (5.0, 7.0), (7.0, 10.0),
+                 (10.0, 15.0), (15.0, float("inf")))
+        for lower, upper in bands:
+            selected = subset[(subset["_predicted_margin"].abs() >= lower)
+                              & (subset["_predicted_margin"].abs() < upper)]
+            label = f"{lower:g}-{upper:g}" if math.isfinite(upper) else f"{lower:g}+"
+            diagnostics.append(("margin_band", label, selected, lower, upper))
+        for diagnostic_type, band, selected, threshold, upper in diagnostics:
+            n = len(selected)
+            correct = int(((selected["_predicted_margin"] > 0) == (selected["_actual_margin"] > 0)).sum())
+            accuracy = 100.0 * correct / n if n else None
+            output.append({
+                "model_version": version,
+                "diagnostic_type": diagnostic_type,
+                "confidence_band": band,
+                "minimum_absolute_projected_margin": threshold,
+                "games": n,
+                "coverage_pct": round(100.0 * n / coverage_base, 2),
+                "band_upper_margin_exclusive": upper,
+                "winner_correct": correct,
+                "winner_incorrect": n - correct,
+                "winner_accuracy_pct": round(accuracy, 2) if accuracy is not None else None,
+                "winner_projection_equivalent_to_v1": equivalent_to_v1,
+                "status": "REVIEW_ONLY" if n >= 100 else "INSUFFICIENT_SAMPLE",
+                "target_accuracy_pct": 80.0,
+                "target_reached": bool(accuracy is not None and accuracy >= 80.0 and n >= 100),
+            })
+    return pd.DataFrame(output, columns=columns)
+
+
 def evaluate_backtest(schedule_path: Path, projection_path: Path):
     empty = pd.DataFrame()
     if not schedule_path.exists() or not projection_path.exists():
