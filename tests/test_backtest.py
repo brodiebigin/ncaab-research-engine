@@ -837,5 +837,46 @@ class BacktestTests(unittest.TestCase):
         self.assertTrue(result.empty)
         self.assertIn("wilson_95_low_pct", result.columns)
 
+    def test_paired_market_winner_comparison_keeps_each_namespaced_v2_version_separate(self):
+        from app.backtest import build_paired_market_winner_comparison
+
+        rows = pd.DataFrame([
+            {
+                "game_id": "1", "actual_margin_home": 8, "projected_margin_home": 5,
+                "v2model_alpha_projected_margin_home": 4, "v2model_alpha_model": "alpha",
+                "v2model_beta_projected_margin_home": -3, "v2model_beta_model": "beta",
+            },
+            {
+                "game_id": "2", "actual_margin_home": -4, "projected_margin_home": 2,
+                "v2model_alpha_projected_margin_home": -2, "v2model_alpha_model": "alpha",
+                "v2model_beta_projected_margin_home": 3, "v2model_beta_model": "beta",
+            },
+            {
+                "game_id": "3", "actual_margin_home": 6, "projected_margin_home": -1,
+                "v2model_alpha_projected_margin_home": 4, "v2model_alpha_model": "alpha",
+                "v2model_beta_projected_margin_home": 2, "v2model_beta_model": "beta",
+            },
+            {
+                "game_id": "4", "actual_margin_home": -2, "projected_margin_home": -3,
+                "v2model_alpha_projected_margin_home": None, "v2model_alpha_model": None,
+                "v2model_beta_projected_margin_home": -1, "v2model_beta_model": "beta",
+            },
+        ])
+        market = pd.DataFrame([
+            {"game_id": str(i), "favorite_won": int(i != 2), "market_favorite": "home"}
+            for i in range(1, 5)
+        ])
+
+        result = build_paired_market_winner_comparison(rows, market)
+        self.assertEqual(
+            set(result["model_version"]),
+            {"original_baseline_v1", "V2:alpha", "V2:beta"},
+        )
+        alpha = result[result.model_version == "V2:alpha"].iloc[0]
+        beta = result[result.model_version == "V2:beta"].iloc[0]
+        self.assertEqual(int(alpha.paired_games), 3)
+        self.assertEqual(int(beta.paired_games), 4)
+
+
 if __name__ == "__main__":
     unittest.main()
