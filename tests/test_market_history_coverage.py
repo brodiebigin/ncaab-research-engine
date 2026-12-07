@@ -4,7 +4,11 @@ from pathlib import Path
 
 import pandas as pd
 
-from app.market_history_coverage import build_market_history_coverage
+from app.market_history_coverage import (
+    build_market_history_coverage,
+    build_pregame_market_snapshot_depth,
+    build_market_snapshot_gap_audit,
+)
 
 
 class MarketHistoryCoverageTests(unittest.TestCase):
@@ -139,5 +143,74 @@ class MarketHistoryCoverageTests(unittest.TestCase):
         self.assertEqual(float(moneyline["archive_window_schedule_market_coverage_pct"]), 50.0)
 
 
-if __name__ == "__main__":
+
+
+class MarketSnapshotDepthAuditTests(unittest.TestCase):
+    def test_per_game_depth_counts_only_strict_pregame_quotes_and_provenance(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "odds_history.csv"
+            pd.DataFrame([
+                {"game_id": "g1", "date": "2026-12-08T20:00:00Z",
+                 "captured_at": "2026-12-08T19:00:00Z", "observed_at": "",
+                 "period": "ft", "market": "moneyline", "book": "A", "side": "home",
+                 "home_team": "Duke", "away_team": "North Carolina"},
+                {"game_id": "g1", "date": "2026-12-08T20:00:00Z",
+                 "captured_at": "2026-12-08T19:05:00Z", "observed_at": "",
+                 "period": "ft", "market": "moneyline", "book": "A", "side": "away",
+                 "home_team": "Duke", "away_team": "North Carolina"},
+                {"game_id": "g1", "date": "2026-12-08T20:00:00Z",
+                 "captured_at": "2026-12-08T20:01:00Z", "observed_at": "",
+                 "period": "ft", "market": "moneyline", "book": "B", "side": "home",
+                 "home_team": "Duke", "away_team": "North Carolina"},
+                {"game_id": "g1", "date": "2026-12-08T20:00:00Z",
+                 "captured_at": "", "observed_at": "2026-12-08T19:10:00Z",
+                 "period": "ft", "market": "moneyline", "book": "B", "side": "away",
+                 "home_team": "Duke", "away_team": "North Carolina"},
+            ]).to_csv(path, index=False)
+            result = build_pregame_market_snapshot_depth(path)
+
+        self.assertEqual(len(result), 1)
+        row = result.iloc[0]
+        self.assertEqual(int(row["quote_rows"]), 4)
+        self.assertEqual(int(row["pregame_quote_rows"]), 3)
+        self.assertEqual(int(row["post_tip_quote_rows"]), 1)
+        self.assertEqual(int(row["provider_timestamp_rows"]), 3)
+        self.assertEqual(int(row["engine_observation_timestamp_rows"]), 1)
+        self.assertEqual(int(row["distinct_pregame_capture_runs"]), 2)
+        self.assertEqual(int(row["distinct_pregame_books"]), 1)
+        self.assertEqual(int(row["paired_moneyline_books"]), 1)
+        self.assertEqual(row["pregame_sides_seen"], "away|home")
+
+    def test_schedule_gap_audit_uses_roster_only_as_triage_heuristic(self):
+        with tempfile.TemporaryDirectory() as directory:
+            history_path = Path(directory) / "odds_history.csv"
+            schedule_path = Path(directory) / "schedule_history.csv"
+            stats_path = Path(directory) / "team_stats.csv"
+            pd.DataFrame([{
+                "game_id": "g1", "date": "2026-12-08T20:00:00Z",
+                "captured_at": "2026-12-08T19:00:00Z", "period": "ft",
+                "market": "moneyline", "home_team": "Duke", "away_team": "North Carolina",
+            }]).to_csv(history_path, index=False)
+            pd.DataFrame([
+                {"game_id": "s1", "date": "12/08/2026", "home_team": "Duke",
+                 "away_team": "North Carolina", "status": "final"},
+                {"game_id": "s2", "date": "12/08/2026", "home_team": "Kansas",
+                 "away_team": "Baylor", "status": "final"},
+                {"game_id": "s3", "date": "12/08/2026", "home_team": "Howard",
+                 "away_team": "Mitchell", "status": "final"},
+            ]).to_csv(schedule_path, index=False)
+            pd.DataFrame([{"team": "Kansas"}, {"team": "Baylor"}, {"team": "Howard"}]).to_csv(
+                stats_path, index=False
+            )
+            result = build_market_snapshot_gap_audit(history_path, schedule_path, stats_path)
+
+        self.assertEqual(len(result), 2)
+        both = result[result["game_id"] == "s2"].iloc[0]
+        one = result[result["game_id"] == "s3"].iloc[0]
+        self.assertEqual(both["roster_match_classification"], "BOTH_TEAMS_IN_TORVIK_ROSTER")
+        self.assertEqual(both["review_priority"], "HIGH_POTENTIAL_D1_MARKET_GAP")
+        self.assertEqual(one["roster_match_classification"], "ONE_TEAM_IN_TORVIK_ROSTER")
+        self.assertIn("not official", one["classification_basis"])
+
+\nif __name__ == "__main__":
     unittest.main()
