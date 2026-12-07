@@ -51,7 +51,7 @@ from .backtest import (
     build_chronological_winner_confidence_bands,
     evaluate_market_favorite_accuracy, build_paired_market_winner_comparison,
     build_identical_game_v1_v2_market_comparison, build_bet_selection_backtest,
-    build_bet_selection_market_price_slices, build_chronological_selection_validation,
+    build_bet_selection_market_price_slices, build_chronological_selection_validation,\n    build_market_result_match_audit,
     append_model_market_history, build_model_comparison, evaluate_v3_hca_neutral_experiment,
 )
 from .calibration import (
@@ -1961,6 +1961,28 @@ def main():
     projection_history = DATA / "projection_history.csv"
     update_projection_history(projection_history, pregame_projections)
     backtest_rows, backtest_summary = evaluate_backtest(DATA / "schedule_history.csv", projection_history)
+    market_result_match_audit = build_market_result_match_audit(
+        DATA / "model_market_history.csv", backtest_rows
+    )
+    save_csv(
+        REPORTS / "market_result_match_audit.csv",
+        market_result_match_audit.to_dict("records"),
+    )
+    status.append({
+        "feed": "Pregame market quote to settled-result matching audit",
+        "status": (
+            "NO_ELIGIBLE_QUOTE_ROWS" if market_result_match_audit.empty
+            else "MATCH_REVIEW_REQUIRED"
+            if market_result_match_audit["status"].eq("MATCH_REVIEW_REQUIRED").any()
+            else "AUDIT_AVAILABLE"
+        ),
+        "rows": len(market_result_match_audit),
+        "detail": (
+            "Counts stable game-ID matches, unique date/team fallback matches, ambiguous fallback events, "
+            "unmatched quote games, and settled games without a quote by model/period/market. "
+            "Only strict pre-tip quotes within 60 minutes are included."
+        ),
+    })
     bet_selection_summary, bet_selection_detail = build_bet_selection_backtest(
         DATA / "model_market_history.csv", backtest_rows
     )
