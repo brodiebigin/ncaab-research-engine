@@ -103,5 +103,34 @@ class MarketHistoryCoverageTests(unittest.TestCase):
         self.assertEqual(int(row["scheduled_games_without_pregame_snapshot"]), 1)
         self.assertEqual(int(row["market_games_not_in_schedule"]), 0)
 
+\n
+    def test_schedule_coverage_counts_dates_missing_for_one_market(self):
+        with tempfile.TemporaryDirectory() as directory:
+            history_path = Path(directory) / "odds_history.csv"
+            schedule_path = Path(directory) / "schedule_history.csv"
+            pd.DataFrame([
+                {"game_id": "g1", "date": "2026-12-08T20:00:00Z",
+                 "captured_at": "2026-12-08T19:00:00Z", "period": "ft",
+                 "market": "moneyline", "book": "A", "side": "home",
+                 "home_team": "Duke", "away_team": "North Carolina"},
+                {"game_id": "g2", "date": "2026-12-09T20:00:00Z",
+                 "captured_at": "2026-12-09T19:00:00Z", "period": "ft",
+                 "market": "spread", "book": "A", "side": "home",
+                 "home_team": "Kansas", "away_team": "Baylor"},
+            ]).to_csv(history_path, index=False)
+            pd.DataFrame([
+                {"game_id": "s1", "date": "12/08/2026",
+                 "home_team": "Duke", "away_team": "North Carolina"},
+                {"game_id": "s2", "date": "12/09/2026",
+                 "home_team": "Kansas", "away_team": "Baylor"},
+            ]).to_csv(schedule_path, index=False)
+            result = build_market_history_coverage(history_path, schedule_path)
+
+        moneyline = result[result["market"] == "moneyline"].iloc[0]
+        self.assertEqual(int(moneyline["schedule_games_in_period"]), 2)
+        self.assertEqual(int(moneyline["schedule_games_with_pregame_snapshot"]), 1)
+        self.assertEqual(int(moneyline["scheduled_games_without_pregame_snapshot"]), 1)
+        self.assertEqual(float(moneyline["schedule_market_coverage_pct"]), 50.0)
+
 \nif __name__ == "__main__":
     unittest.main()
