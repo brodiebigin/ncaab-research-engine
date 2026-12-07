@@ -79,7 +79,8 @@ class MarketHistoryCoverageTests(unittest.TestCase):
         self.assertEqual(int(row["pregame_rows"]), 0)
         self.assertEqual(int(row["post_tip_rows"]), 1)
 
-\n
+
+
     def test_schedule_coverage_uses_unordered_team_pair_and_reports_missing_events(self):
         with tempfile.TemporaryDirectory() as directory:
             history_path = Path(directory) / "odds_history.csv"
@@ -103,5 +104,6 @@ class MarketHistoryCoverageTests(unittest.TestCase):
         self.assertEqual(int(row["scheduled_games_without_pregame_snapshot"]), 1)
         self.assertEqual(int(row["market_games_not_in_schedule"]), 0)
 
-\nif __name__ == "__main__":
+
+if __name__ == "__main__":
     unittest.main()
