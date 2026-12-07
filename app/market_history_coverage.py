@@ -287,7 +287,7 @@ def build_missing_market_schedule_events(
     schedule = schedule[
         schedule["_event_key"].ne("")
         & schedule["_local_date"].between(archive_start, archive_end)
-    ].copy()
+    ].copy().drop_duplicates("_event_key", keep="last")
     if schedule.empty:
         return empty
 
