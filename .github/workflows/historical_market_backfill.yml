@@ -1,0 +1,111 @@
+name: Historical NCAAB Market Backfill
+
+on:
+  workflow_dispatch:
+    inputs:
+      start_date:
+        description: "Inclusive Eastern slate date (YYYY-MM-DD)"
+        required: true
+        type: string
+      end_date:
+        description: "Inclusive Eastern slate date (YYYY-MM-DD)"
+        required: true
+        type: string
+      snapshot_hours_et:
+        description: "Comma-separated Eastern snapshot hours (for example 11,17,21)"
+        required: true
+        default: "11,17,21"
+        type: string
+      max_credits:
+        description: "Hard maximum estimated The Odds API credits for this run"
+        required: true
+        default: "900"
+        type: string
+      execute:
+        description: "Actually retrieve paid historical odds (unchecked = cost estimate only)"
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    name: Quality gate (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+      - name: Compile all Python modules
+        run: python -m compileall -q app collectors models reports tests
+      - name: Run complete unit test suite
+        run: python -m unittest discover -s tests -v
+
+  backfill:
+    name: Historical market snapshot backfill
+    needs: quality
+    if: ${{ github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+      - name: Plan or retrieve historical snapshots
+        env:
+          THE_ODDS_API_KEY: ${{ secrets.THE_ODDS_API_KEY }}
+          START_DATE: ${{ inputs.start_date }}
+          END_DATE: ${{ inputs.end_date }}
+          SNAPSHOT_HOURS_ET: ${{ inputs.snapshot_hours_et }}
+          MAX_CREDITS: ${{ inputs.max_credits }}
+          EXECUTE_BACKFILL: ${{ inputs.execute }}
+        run: |
+          mkdir -p reports/generated
+          args=(
+            --start-date "$START_DATE"
+            --end-date "$END_DATE"
+            --snapshot-hours-et "$SNAPSHOT_HOURS_ET"
+            --max-credits "$MAX_CREDITS"
+            --output data/odds_history.csv
+          )
+          if [ "$EXECUTE_BACKFILL" = "true" ]; then
+            args+=(--execute)
+          fi
+          python -m collectors.historical_the_odds_api "${args[@]}" | tee reports/generated/historical_market_backfill_manifest.json
+      - name: Commit retrieved historical quotes
+        if: ${{ inputs.execute == true }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/odds_history.csv reports/generated/historical_market_backfill_manifest.json
+          git diff --cached --quiet || git commit -m "Backfill historical NCAAB market snapshots"
+          git push
+      - name: Publish backfill manifest
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: historical-ncaab-market-backfill
+          path: reports/generated/historical_market_backfill_manifest.json
+          if-no-files-found: warn
+          retention-days: 14
