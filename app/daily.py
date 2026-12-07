@@ -28,6 +28,7 @@ from .analyst_review import build_analyst_review_queue, merge_analyst_review_que
 from .recommendation_ledger import append_recommendation_events
 from .recommendation_performance import build_recommendation_performance
 from collectors.hoopsapi import fetch_games, normalize_odds, filter_odds_rows_to_date
+from collectors.therundown import fetch_odds as fetch_therundown_odds
 from collectors.the_odds_api import fetch_odds as fetch_secondary_odds, fetch_alternate_odds
 from collectors.odds_cache import load_same_day_odds, load_odds_attempt, save_odds_attempt
 from collectors.playbook import (
@@ -1330,6 +1331,78 @@ def main():
                 odds_rows = []
                 status_name = "RATE_LIMITED_COOLDOWN" if "RATE_LIMITED" in fetch_error else "ERROR_COOLDOWN" if "cooldown" in fetch_error.lower() else "ERROR"
                 status.append({"feed":"HoopsAPI odds","status":status_name,"rows":0,"detail":(fetch_error + " No usable same-slate cache.")[:220]})
+
+    # Free independent fallback: TheRundown provides delayed pregame NCAAB
+    # main lines from DraftKings, FanDuel and BetMGM. Use it only when HoopsAPI
+    # has no fresh provider quotes; preserve each price's own update timestamp.
+    rundown_key = os.getenv("THERUNDOWN_API_KEY", "")
+    primary_quotes_fresh = has_fresh_provider_quotes(odds_rows, now)
+    if not primary_quotes_fresh:
+        if not rundown_key:
+            status.append({
+                "feed": "TheRundown free odds",
+                "status": "NOT_CONFIGURED",
+                "rows": 0,
+                "detail": "Optional free-tier fallback key THERUNDOWN_API_KEY is not configured; no request was made.",
+            })
+        else:
+            rundown_cache_path = DATA / "therundown_odds" / "odds.csv"
+            rundown_cache = load_same_day_odds(
+                rundown_cache_path, now, max_age_hours=0.75
+            )
+            rundown_cached_rows = (
+                filter_cached_odds_to_slate(rundown_cache, target_slate_date)
+                if rundown_cache else None
+            )
+            if rundown_cached_rows:
+                rundown_rows = rundown_cached_rows
+                rundown_meta = {"status": "CACHED"}
+                rundown_detail = (
+                    "Reused TheRundown quotes captured "
+                    f"{rundown_cache.get('age_hours', 0):.1f} hours ago."
+                )
+            else:
+                try:
+                    rundown_rows, rundown_meta = fetch_therundown_odds(
+                        rundown_key, target_slate_date,
+                        timezone_name="America/New_York",
+                    )
+                    rundown_rows = filter_odds_rows_to_date(
+                        rundown_rows, target_slate_date
+                    )
+                    rundown_detail = (
+                        f"Fetched {rundown_meta.get('events_returned', 0)} events; "
+                        f"{len(rundown_rows)} normalized quote rows."
+                    )
+                    if rundown_rows:
+                        rundown_cache_path.parent.mkdir(parents=True, exist_ok=True)
+                        save_csv(rundown_cache_path, rundown_rows)
+                        save_json(
+                            rundown_cache_path.with_name("odds_meta.json"),
+                            {"observed_at_utc": now.isoformat(), **rundown_meta},
+                        )
+                except Exception as rundown_exc:
+                    rundown_rows = []
+                    rundown_meta = {"status": "ERROR"}
+                    rundown_detail = f"Free fallback request failed: {str(rundown_exc)[:120]}"
+            if rundown_rows:
+                odds_rows = rundown_rows
+                odds_fetched_live = rundown_meta.get("status") != "CACHED"
+                rundown_frame = pd.DataFrame(odds_rows)
+                games = (
+                    rundown_frame[["game_id", "date", "home_team", "away_team"]]
+                    .drop_duplicates("game_id").to_dict("records")
+                )
+            status.append({
+                "feed": "TheRundown free odds",
+                "status": rundown_meta.get("status", "EMPTY"),
+                "rows": len(rundown_rows),
+                "detail": (
+                    rundown_detail
+                    + " Free plan: five-minute-delayed pregame main lines from three books; "
+                    "provider timestamps are validated per quote."
+                )[:280],
+            })
 
     # Secondary live provider: use only when the primary has no usable
     # quotes for this slate. Preserve bookmaker update timestamps and American
