@@ -28,7 +28,7 @@ class HistoricalOddsBackfillTests(unittest.TestCase):
         values = build_snapshot_schedule("2026-12-01", "2026-12-01")
         self.assertEqual(len(values), 13)
         self.assertEqual(values[0].isoformat(), "2026-12-01T15:00:00+00:00")
-        self.assertEqual(values[-1].isoformat(), "2026-12-01T03:00:00+00:00")
+        self.assertEqual(values[-1].isoformat(), "2026-12-02T03:00:00+00:00")
         self.assertEqual(
             estimate_historical_credits(len(values), markets=("h2h", "spreads", "totals")),
             390,
