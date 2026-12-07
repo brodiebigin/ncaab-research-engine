@@ -220,6 +220,8 @@ def build_period_aware_walk_forward_calibration_evaluation(
 def build_walk_forward_calibration_evaluation(
     detail: pd.DataFrame,
     minimum_training_observations: int = 100,
+    bootstrap_iterations: int = 2000,
+    seed: int = 20261207,
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Evaluate a calibration overlay using strictly earlier settled dates only.
 
@@ -242,6 +244,11 @@ def build_walk_forward_calibration_evaluation(
         "brier_improvement", "raw_log_loss", "calibrated_log_loss",
         "log_loss_improvement", "minimum_training_observations", "status",
         "training_fit_performed", "production_map_applied",
+        "evaluation_dates", "evaluation_start_date", "evaluation_end_date",
+        "brier_improvement_ci95_low", "brier_improvement_ci95_high",
+        "log_loss_improvement_ci95_low", "log_loss_improvement_ci95_high",
+        "brier_improvement_evidence", "log_loss_improvement_evidence",
+        "uncertainty_method",
     ]
     empty_detail = pd.DataFrame(columns=detail_columns)
     empty_summary = pd.DataFrame(columns=summary_columns)
@@ -268,6 +275,34 @@ def build_walk_forward_calibration_evaluation(
     ].copy()
     if frame.empty:
         return empty_detail, empty_summary
+
+    import random
+    rng = random.Random(seed)
+
+    def date_block_interval(scored: pd.DataFrame, metric: str):
+        """Paired cluster bootstrap, resampling whole target dates rather than games."""
+        date_groups = [
+            values.astype(float).tolist()
+            for _, values in scored.groupby("target_date", sort=True)[metric]
+        ]
+        if len(date_groups) < 2 or bootstrap_iterations < 1:
+            return None, None
+        estimates = []
+        for _ in range(bootstrap_iterations):
+            sampled_dates = [date_groups[rng.randrange(len(date_groups))] for _ in date_groups]
+            flattened = [value for day in sampled_dates for value in day]
+            estimates.append(sum(flattened) / len(flattened))
+        estimates.sort()
+        return estimates[int(.025 * (len(estimates) - 1))], estimates[int(.975 * (len(estimates) - 1))]
+
+    def evidence(low, high):
+        if low is None or high is None:
+            return "INSUFFICIENT_EVALUATION_DATES"
+        if low > 0:
+            return "CALIBRATED_BETTER"
+        if high < 0:
+            return "RAW_BETTER"
+        return "INCONCLUSIVE"
 
     output = []
     summaries = []
@@ -319,6 +354,14 @@ def build_walk_forward_calibration_evaluation(
             cal_brier = float(((cal - y) ** 2).mean())
             raw_log = float((-(y * raw.map(math.log) + (1-y) * (1-raw).map(math.log))).mean())
             cal_log = float((-(y * cal.map(math.log) + (1-y) * (1-cal).map(math.log))).mean())
+            scored["_brier_improvement"] = (raw - y) ** 2 - (cal - y) ** 2
+            scored["_log_loss_improvement"] = (
+                -(y * raw.map(math.log) + (1-y) * (1-raw).map(math.log))
+                + y * cal.map(math.log) + (1-y) * (1-cal).map(math.log)
+            )
+            b_low, b_high = date_block_interval(scored, "_brier_improvement")
+            l_low, l_high = date_block_interval(scored, "_log_loss_improvement")
+            evaluation_dates = sorted(scored["target_date"].astype(str).unique())
             summaries.append({
                 "period": str(period),
                 "model_version": str(model),
@@ -335,6 +378,16 @@ def build_walk_forward_calibration_evaluation(
                 "status": "WALK_FORWARD_EVALUATION_ONLY",
                 "training_fit_performed": True,
                 "production_map_applied": False,
+                "evaluation_dates": len(evaluation_dates),
+                "evaluation_start_date": evaluation_dates[0],
+                "evaluation_end_date": evaluation_dates[-1],
+                "brier_improvement_ci95_low": round(b_low, 6) if b_low is not None else None,
+                "brier_improvement_ci95_high": round(b_high, 6) if b_high is not None else None,
+                "log_loss_improvement_ci95_low": round(l_low, 6) if l_low is not None else None,
+                "log_loss_improvement_ci95_high": round(l_high, 6) if l_high is not None else None,
+                "brier_improvement_evidence": evidence(b_low, b_high),
+                "log_loss_improvement_evidence": evidence(l_low, l_high),
+                "uncertainty_method": "PAIRED_TARGET_DATE_BLOCK_BOOTSTRAP",
             })
         else:
             summaries.append({
@@ -347,6 +400,16 @@ def build_walk_forward_calibration_evaluation(
                 "status": "INSUFFICIENT_PRIOR_HISTORY",
                 "training_fit_performed": False,
                 "production_map_applied": False,
+                "evaluation_dates": 0,
+                "evaluation_start_date": None,
+                "evaluation_end_date": None,
+                "brier_improvement_ci95_low": None,
+                "brier_improvement_ci95_high": None,
+                "log_loss_improvement_ci95_low": None,
+                "log_loss_improvement_ci95_high": None,
+                "brier_improvement_evidence": "INSUFFICIENT_EVALUATION_DATES",
+                "log_loss_improvement_evidence": "INSUFFICIENT_EVALUATION_DATES",
+                "uncertainty_method": "PAIRED_TARGET_DATE_BLOCK_BOOTSTRAP",
             })
     return (
         pd.DataFrame(output, columns=detail_columns),
@@ -469,6 +532,225 @@ def build_moneyline_market_calibration_comparison(
             "status": "PAIRED_EVALUATION_ONLY" if n >= minimum_sample else "INSUFFICIENT_SAMPLE",
             "benchmark_method": "same_game_no_vig_median_of_paired_book_pregame_moneylines",
         })
+    return pd.DataFrame(output, columns=columns)
+
+
+
+
+
+def build_walk_forward_moneyline_market_comparison(
+    walk_forward_detail: pd.DataFrame,
+    market_favorite_detail: pd.DataFrame,
+    minimum_sample: int = 100,
+    bootstrap_iterations: int = 3000,
+    seed: int = 20261207,
+) -> pd.DataFrame:
+    """Compare strictly walk-forward moneyline probabilities with the no-vig market.
+
+    Only full-game moneyline rows are eligible. Each calibrated probability was
+    fitted on strictly earlier settled dates. Model, calibrated, and market
+    probabilities are compared on identical game IDs and identical outcomes.
+    Confidence intervals resample whole target dates to respect temporal
+    clustering; they are not game-level independent bootstrap intervals.
+    """
+    columns = [
+        "model_version", "period", "walk_forward_games", "market_games",
+        "paired_oos_games", "oos_games_without_market", "market_games_without_oos_model",
+        "oos_market_outcome_mismatch_games", "evaluation_dates",
+        "raw_brier", "calibrated_brier", "market_brier",
+        "calibrated_minus_raw_brier", "calibrated_minus_raw_brier_ci95_low",
+        "calibrated_minus_raw_brier_ci95_high",
+        "calibrated_minus_market_brier", "calibrated_minus_market_brier_ci95_low",
+        "calibrated_minus_market_brier_ci95_high",
+        "raw_log_loss", "calibrated_log_loss", "market_log_loss",
+        "calibrated_minus_raw_log_loss", "calibrated_minus_raw_log_loss_ci95_low",
+        "calibrated_minus_raw_log_loss_ci95_high",
+        "calibrated_minus_market_log_loss", "calibrated_minus_market_log_loss_ci95_low",
+        "calibrated_minus_market_log_loss_ci95_high",
+        "status", "uncertainty_method", "benchmark_method",
+    ]
+    empty = pd.DataFrame(columns=columns)
+    required_walk = {
+        "model_version", "game_id", "market", "raw_probability",
+        "calibrated_probability", "outcome", "target_date",
+    }
+    required_market = {
+        "game_id", "median_home_no_vig_probability", "actual_home_win",
+    }
+    if walk_forward_detail is None or market_favorite_detail is None:
+        return empty
+    if not required_walk.issubset(walk_forward_detail.columns):
+        return empty
+    if not required_market.issubset(market_favorite_detail.columns):
+        return empty
+
+    walk = walk_forward_detail.copy()
+    walk["market"] = walk["market"].astype(str).str.lower().str.strip()
+    walk = walk[walk["market"].eq("moneyline")].copy()
+    if "period" not in walk.columns:
+        walk["period"] = "full_game"
+    walk["period"] = walk["period"].astype(str).str.lower().str.strip()
+    walk = walk[walk["period"].isin(["full_game", "ft"])].copy()
+    walk["_game_id"] = (
+        walk["game_id"].astype("string").str.strip()
+        .str.replace(r"\.0+$", "", regex=True)
+    )
+    walk["target_date"] = walk["target_date"].astype("string").str.strip()
+    for source, target in (
+        ("raw_probability", "_raw_p"),
+        ("calibrated_probability", "_cal_p"),
+        ("outcome", "_outcome"),
+    ):
+        walk[target] = pd.to_numeric(walk[source], errors="coerce")
+    walk = walk.dropna(subset=[
+        "model_version", "_game_id", "_raw_p", "_cal_p", "_outcome", "target_date",
+    ])
+    walk = walk[
+        walk["_game_id"].ne("")
+        & walk["target_date"].ne("")
+        & walk["_raw_p"].between(0, 1)
+        & walk["_cal_p"].between(0, 1)
+        & walk["_outcome"].isin([0, 1])
+    ].copy()
+    walk = walk.drop_duplicates(["model_version", "period", "_game_id"], keep="last")
+
+    market = market_favorite_detail.copy()
+    market["_game_id"] = (
+        market["game_id"].astype("string").str.strip()
+        .str.replace(r"\.0+$", "", regex=True)
+    )
+    market["_market_p"] = pd.to_numeric(
+        market["median_home_no_vig_probability"], errors="coerce"
+    )
+    market["_outcome"] = pd.to_numeric(market["actual_home_win"], errors="coerce")
+    market = market.dropna(subset=["_game_id", "_market_p", "_outcome"])
+    market = market[
+        market["_game_id"].ne("")
+        & market["_market_p"].between(0, 1)
+        & market["_outcome"].isin([0, 1])
+    ].drop_duplicates("_game_id", keep="last")
+    if walk.empty:
+        return empty
+
+    market_ids = set(market["_game_id"])
+    output = []
+    import random
+    rng = random.Random(seed)
+
+    def score(probabilities, outcomes):
+        clipped = [min(1 - 1e-15, max(1e-15, float(p))) for p in probabilities]
+        brier = [(p-y)**2 for p, y in zip(clipped, outcomes)]
+        logloss = [-(y*math.log(p)+(1-y)*math.log(1-p)) for p, y in zip(clipped, outcomes)]
+        return sum(brier)/len(brier), sum(logloss)/len(logloss)
+
+    def date_block_interval(scored, metric):
+        clusters = [
+            values.astype(float).tolist()
+            for _, values in scored.groupby("target_date", sort=True)[metric]
+        ]
+        if len(clusters) < 2 or bootstrap_iterations < 1:
+            return None, None
+        estimates = []
+        for _ in range(bootstrap_iterations):
+            sampled = [clusters[rng.randrange(len(clusters))] for _ in clusters]
+            flattened = [value for day in sampled for value in day]
+            estimates.append(sum(flattened)/len(flattened))
+        estimates.sort()
+        return (
+            estimates[int(.025*(len(estimates)-1))],
+            estimates[int(.975*(len(estimates)-1))],
+        )
+
+    for (version, period), group in walk.groupby(["model_version", "period"], sort=True):
+        walk_ids = set(group["_game_id"])
+        joined = group.merge(
+            market[["_game_id", "_market_p", "_outcome"]],
+            on="_game_id", how="inner", suffixes=("_walk", "_market"),
+            validate="one_to_one",
+        )
+        mismatches = int((~joined["_outcome_walk"].eq(joined["_outcome_market"])).sum())
+        paired = joined[joined["_outcome_walk"].eq(joined["_outcome_market"])].copy()
+        n = len(paired)
+        evaluation_dates = int(paired["target_date"].nunique()) if n else 0
+        if n == 0:
+            status = "NO_PAIRED_OOS_MARKET_GAMES"
+        elif n < minimum_sample:
+            status = "INSUFFICIENT_SAMPLE"
+        elif evaluation_dates < 2:
+            status = "INSUFFICIENT_EVALUATION_DATES"
+        else:
+            status = "OOS_PAIRED_EVALUATION_ONLY"
+        base = {
+            "model_version": str(version),
+            "period": str(period),
+            "walk_forward_games": len(walk_ids),
+            "market_games": len(market_ids),
+            "paired_oos_games": n,
+            "oos_games_without_market": len(walk_ids-market_ids),
+            "market_games_without_oos_model": len(market_ids-walk_ids),
+            "oos_market_outcome_mismatch_games": mismatches,
+            "evaluation_dates": evaluation_dates,
+            "status": status,
+            "uncertainty_method": "PAIRED_TARGET_DATE_BLOCK_BOOTSTRAP",
+            "benchmark_method": (
+                "strictly_prior_date_moneyline_walk_forward_vs_same_game_no_vig_market; "
+                "identical_game_ids_and_outcomes"
+            ),
+        }
+        if n == 0:
+            output.append(base)
+            continue
+
+        outcomes = paired["_outcome_walk"].astype(float).tolist()
+        raw_p = paired["_raw_p"].astype(float).tolist()
+        cal_p = paired["_cal_p"].astype(float).tolist()
+        market_p = paired["_market_p"].astype(float).tolist()
+        raw_brier, raw_log = score(raw_p, outcomes)
+        cal_brier, cal_log = score(cal_p, outcomes)
+        market_brier, market_log = score(market_p, outcomes)
+        def row_scores(probabilities, kind):
+            clipped = [min(1-1e-15, max(1e-15, float(p))) for p in probabilities]
+            if kind == "brier":
+                return [(p-y)**2 for p, y in zip(clipped, outcomes)]
+            return [-(y*math.log(p)+(1-y)*math.log(1-p)) for p, y in zip(clipped, outcomes)]
+
+        deltas = {
+            "cal_raw_brier": [
+                a-b for a,b in zip(row_scores(cal_p, "brier"), row_scores(raw_p, "brier"))
+            ],
+            "cal_market_brier": [
+                a-b for a,b in zip(row_scores(cal_p, "brier"), row_scores(market_p, "brier"))
+            ],
+            "cal_raw_log": [
+                a-b for a,b in zip(row_scores(cal_p, "log"), row_scores(raw_p, "log"))
+            ],
+            "cal_market_log": [
+                a-b for a,b in zip(row_scores(cal_p, "log"), row_scores(market_p, "log"))
+            ],
+        }
+        intervals = {name: date_block_interval(paired.assign(**{name: values}), name)
+                     for name, values in deltas.items()}
+        base.update({
+            "raw_brier": round(raw_brier, 6),
+            "calibrated_brier": round(cal_brier, 6),
+            "market_brier": round(market_brier, 6),
+            "calibrated_minus_raw_brier": round(sum(deltas["cal_raw_brier"])/n, 6),
+            "calibrated_minus_raw_brier_ci95_low": round(intervals["cal_raw_brier"][0], 6) if intervals["cal_raw_brier"][0] is not None else None,
+            "calibrated_minus_raw_brier_ci95_high": round(intervals["cal_raw_brier"][1], 6) if intervals["cal_raw_brier"][1] is not None else None,
+            "calibrated_minus_market_brier": round(sum(deltas["cal_market_brier"])/n, 6),
+            "calibrated_minus_market_brier_ci95_low": round(intervals["cal_market_brier"][0], 6) if intervals["cal_market_brier"][0] is not None else None,
+            "calibrated_minus_market_brier_ci95_high": round(intervals["cal_market_brier"][1], 6) if intervals["cal_market_brier"][1] is not None else None,
+            "raw_log_loss": round(raw_log, 6),
+            "calibrated_log_loss": round(cal_log, 6),
+            "market_log_loss": round(market_log, 6),
+            "calibrated_minus_raw_log_loss": round(sum(deltas["cal_raw_log"])/n, 6),
+            "calibrated_minus_raw_log_loss_ci95_low": round(intervals["cal_raw_log"][0], 6) if intervals["cal_raw_log"][0] is not None else None,
+            "calibrated_minus_raw_log_loss_ci95_high": round(intervals["cal_raw_log"][1], 6) if intervals["cal_raw_log"][1] is not None else None,
+            "calibrated_minus_market_log_loss": round(sum(deltas["cal_market_log"])/n, 6),
+            "calibrated_minus_market_log_loss_ci95_low": round(intervals["cal_market_log"][0], 6) if intervals["cal_market_log"][0] is not None else None,
+            "calibrated_minus_market_log_loss_ci95_high": round(intervals["cal_market_log"][1], 6) if intervals["cal_market_log"][1] is not None else None,
+        })
+        output.append(base)
     return pd.DataFrame(output, columns=columns)
 
 
