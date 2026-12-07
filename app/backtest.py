@@ -1128,7 +1128,7 @@ def evaluate_market_favorite_accuracy(
     detail_columns = [
         "game_id", "market_source_game_id", "market_match_basis",
         "date", "matchup", "book_count", "median_home_no_vig_probability",
-        "market_favorite", "actual_winner", "favorite_won",
+        "market_favorite", "actual_winner", "actual_home_win", "favorite_won",
         "latest_pregame_capture_utc",
     ]
     summary_columns = [
@@ -1388,6 +1388,7 @@ def evaluate_market_favorite_accuracy(
             "median_home_no_vig_probability": round(home_probability, 6),
             "market_favorite": favorite,
             "actual_winner": actual,
+            "actual_home_win": int(actual == "home"),
             "favorite_won": int(favorite == actual),
             "latest_pregame_capture_utc": group["captured"].max().isoformat(),
         })
