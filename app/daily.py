@@ -1990,6 +1990,59 @@ def main():
             "this is archive coverage, not the 60-minute bet-selection eligibility test."
         ),
     })
+    # Measure overlap between the market archive and games with valid prior-day
+    # Torvik archive predictions. This is the bridge needed to reconstruct a
+    # larger historical model-vs-market selection sample after odds backfill.
+    torvik_market_results = pd.DataFrame()
+    required_torvik_result_columns = {
+        "game_id", "date", "home_team", "away_team",
+        "actual_margin_home", "actual_total",
+    }
+    if (
+        isinstance(torvik_archive_rows, pd.DataFrame)
+        and not torvik_archive_rows.empty
+        and required_torvik_result_columns.issubset(torvik_archive_rows.columns)
+    ):
+        torvik_market_results = torvik_archive_rows.copy()
+        torvik_market_results["actual_margin_home"] = pd.to_numeric(
+            torvik_market_results["actual_margin_home"], errors="coerce"
+        )
+        torvik_market_results["actual_total"] = pd.to_numeric(
+            torvik_market_results["actual_total"], errors="coerce"
+        )
+        torvik_market_results = torvik_market_results.dropna(
+            subset=["actual_margin_home", "actual_total"]
+        ).copy()
+        torvik_market_results["home_score"] = (
+            torvik_market_results["actual_total"]
+            + torvik_market_results["actual_margin_home"]
+        ) / 2
+        torvik_market_results["away_score"] = (
+            torvik_market_results["actual_total"]
+            - torvik_market_results["actual_margin_home"]
+        ) / 2
+    torvik_archive_market_match_audit = build_market_result_match_audit(
+        DATA / "odds_history.csv", torvik_market_results
+    )
+    save_csv(
+        REPORTS / "torvik_archive_market_match_audit.csv",
+        torvik_archive_market_match_audit.to_dict("records"),
+    )
+    status.append({
+        "feed": "Historical Torvik archive to market coverage",
+        "status": (
+            "NO_TORVIK_ARCHIVE_GAMES" if torvik_market_results.empty
+            else "MATCH_REVIEW_REQUIRED"
+            if torvik_archive_market_match_audit["status"].eq("MATCH_REVIEW_REQUIRED").any()
+            else "AUDIT_AVAILABLE"
+        ),
+        "rows": len(torvik_archive_market_match_audit),
+        "detail": (
+            "Matches archived pregame market quotes to settled games with valid prior-day Torvik archive "
+            "predictions using stable IDs and date/team fallback. This measures potential historical "
+            "model-market reconstruction coverage; it does not itself create model probabilities or picks."
+        ),
+    })
     bet_selection_summary, bet_selection_detail = build_bet_selection_backtest(
         DATA / "model_market_history.csv", backtest_rows
     )
