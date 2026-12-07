@@ -2786,6 +2786,23 @@ def build_chronological_selection_validation(
         model_version, selection_scope, market_scope, price_scope = scope_key
         available_dates = sorted(scope_rows["date"].dropna().unique())
         if len(available_dates) <= int(minimum_training_dates):
+            summary_rows.append({
+                "model_version": model_version, "selection_scope": selection_scope,
+                "market_scope": market_scope, "price_scope": price_scope,
+                "training_minimum_dates": int(minimum_training_dates),
+                "training_minimum_bets": int(minimum_training_bets),
+                "holdout_minimum_bets": int(minimum_holdout_bets),
+                "holdout_minimum_dates": int(minimum_holdout_dates),
+                "holdout_dates": 0, "holdout_bets": 0, "holdout_wins": 0,
+                "holdout_losses": 0, "holdout_pushes": 0,
+                "holdout_win_rate_pct": None, "holdout_wilson_95_low_pct": None,
+                "holdout_wilson_95_high_pct": None,
+                "holdout_date_block_95_low_pct": None,
+                "holdout_date_block_95_high_pct": None,
+                "date_block_ci_status": "INSUFFICIENT_HISTORY_DATES",
+                "holdout_net_units": 0.0, "holdout_roi_pct": None,
+                "selected_rule_sequence": "", "status": "INSUFFICIENT_HISTORY_DATES",
+            })
             continue
         for test_date in available_dates[int(minimum_training_dates):]:
             training = scope_rows[scope_rows["date"] < test_date]
@@ -2904,7 +2921,9 @@ def build_chronological_selection_validation(
             if holdout_bets >= int(minimum_holdout_bets)
             and holdout_dates >= int(minimum_holdout_dates)
             else "INSUFFICIENT_SAMPLE"
-            if tested else "NO_QUALIFYING_TRAINING_RULE"
+            if tested else "NO_HOLDOUT_BETS"
+            if any(row.get("selected_rule") is not None for row in scope_detail)
+            else "NO_QUALIFYING_TRAINING_RULE"
         )
         summary_rows.append({
             "model_version": model_version, "selection_scope": selection_scope,
