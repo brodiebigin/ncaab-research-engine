@@ -2780,7 +2780,11 @@ def build_market_result_match_audit(
                 "game_id_team_mismatch": 0, "ambiguous_event_fallback": 0,
                 "unmatched_quote_games": 0,
                 "settled_games": len(settled_events), "settled_games_with_quote": 0,
-                "settled_games_without_quote": len(settled_events), "match_rate_pct": None,
+                "settled_games_without_quote": len(settled_events),
+                "settled_results_missing_game_id": int(
+                    results.loc[results["_id"].astype(str).str.strip().eq(""), "_event"].nunique()
+                ),
+                "match_rate_pct": None,
                 "historical_snapshot_rows": 0, "live_observation_rows": 0,
                 "invalid_historical_timestamp_rows": int(count),
                 "status": "MATCH_REVIEW_REQUIRED",
