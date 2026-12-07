@@ -24,6 +24,16 @@ class HistoricalOddsBackfillTests(unittest.TestCase):
         self.assertEqual(values[0].isoformat(), "2026-12-01T16:00:00+00:00")
         self.assertEqual(values[1].isoformat(), "2026-12-02T00:00:00+00:00")
 
+    def test_default_snapshot_schedule_is_hourly_for_strict_pregame_selection(self):
+        values = build_snapshot_schedule("2026-12-01", "2026-12-01")
+        self.assertEqual(len(values), 13)
+        self.assertEqual(values[0].isoformat(), "2026-12-01T15:00:00+00:00")
+        self.assertEqual(values[-1].isoformat(), "2026-12-02T03:00:00+00:00")
+        self.assertEqual(
+            estimate_historical_credits(len(values), markets=("h2h", "spreads", "totals")),
+            390,
+        )
+
     def test_snapshot_schedule_rejects_invalid_or_reversed_ranges(self):
         with self.assertRaises(ValueError):
             build_snapshot_schedule("2026-12-02", "2026-12-01")
