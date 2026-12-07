@@ -768,6 +768,11 @@ def evaluate_market_probability_history(market_history_path: Path, settled_resul
     results["_game_key"] = (
         results["_local_date"].fillna("") + "|" + results["_home_key"] + "|" + results["_away_key"]
     )
+    results["_event_key"] = results.apply(
+        lambda row: "|".join([row["_local_date"], *sorted([row["_home_key"], row["_away_key"]])])
+        if pd.notna(row["_local_date"]) and row["_home_key"] and row["_away_key"] else "",
+        axis=1,
+    )
     results = results[results["_game_key"].str.count(r"\|") == 2].drop_duplicates("_game_key", keep="last")
     if results.empty:
         return empty_detail, empty_summary
