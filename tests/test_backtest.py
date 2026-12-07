@@ -742,5 +742,31 @@ class BacktestTests(unittest.TestCase):
         self.assertEqual(int(v2["model_wins"]), 3)
         self.assertEqual(int(v2["market_favorite_wins"]), 2)
 
+    def test_80_percent_target_requires_wilson_lower_bound_to_clear_80(self):
+        from app.backtest import build_selective_winner_accuracy_diagnostics
+        rows = []
+        for game in range(100):
+            rows.append({
+                "projected_margin_home": 5.0,
+                "actual_margin_home": 10.0 if game < 90 else -10.0,
+            })
+        result = build_selective_winner_accuracy_diagnostics(pd.DataFrame(rows))
+        row = result[(result.model_version == "original_baseline_v1")
+                     & (result.minimum_absolute_projected_margin == 0)].iloc[0]
+        self.assertEqual(row.games, 100)
+        self.assertEqual(row.winner_accuracy_pct, 90.0)
+        self.assertGreaterEqual(row.winner_accuracy_ci95_low_pct, 80.0)
+        self.assertTrue(bool(row.target_reached))
+
+        for game in range(100):
+            rows[game]["actual_margin_home"] = 10.0 if game < 80 else -10.0
+        result = build_selective_winner_accuracy_diagnostics(pd.DataFrame(rows))
+        row = result[(result.model_version == "original_baseline_v1")
+                     & (result.minimum_absolute_projected_margin == 0)].iloc[0]
+        self.assertEqual(row.winner_accuracy_pct, 80.0)
+        self.assertLess(row.winner_accuracy_ci95_low_pct, 80.0)
+        self.assertFalse(bool(row.target_reached))
+
+
 if __name__ == "__main__":
     unittest.main()
