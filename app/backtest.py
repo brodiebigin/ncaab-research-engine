@@ -2471,7 +2471,6 @@ def build_bet_selection_backtest(
         ["model_version", "date", "model_probability", "raw_ev_per_unit"],
         ascending=[True, True, False, False], kind="stable",
     ).drop_duplicates(["model_version", "date", "game_id"], keep="first")
-    candidates = candidates[candidates["outcome"].notna()].copy()
     if candidates.empty:
         return empty_summary, empty_detail
 
