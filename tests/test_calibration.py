@@ -132,7 +132,7 @@ class CalibrationDiagnosticsTests(unittest.TestCase):
             rows.append({
                 "model_version": "v1", "market": "moneyline",
                 "model_probability": 0.4 + (index % 2) * 0.2,
-                "outcome": index % 2,
+                "outcome": 1 if index % 4 in (0, 3) else 0,
                 "date": (pd.Timestamp("2026-01-01") + pd.Timedelta(days=index)).strftime("%Y-%m-%d"),
                 "game_id": f"train-{index}",
             })
