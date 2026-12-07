@@ -2302,19 +2302,21 @@ def build_bet_selection_backtest(
     markets are excluded because the settled archive has no half-time scores.
     """
     summary_columns = [
-        "model_version", "selection_rule", "rule_value", "evaluation_dates",
-        "eligible_game_days", "bets", "wins", "losses", "pushes",
-        "win_rate_pct", "wilson_95_low_pct", "wilson_95_high_pct",
-        "date_block_95_low_pct", "date_block_95_high_pct", "date_block_ci_status",
-        "uncertainty_method", "net_units", "roi_pct", "average_decimal_odds",
+        "model_version", "selection_scope", "market_scope", "price_scope",
+        "selection_rule", "rule_value", "evaluation_dates", "eligible_game_days",
+        "bets", "wins", "losses", "pushes", "win_rate_pct",
+        "wilson_95_low_pct", "wilson_95_high_pct", "date_block_95_low_pct",
+        "date_block_95_high_pct", "date_block_ci_status", "uncertainty_method",
+        "net_units", "roi_pct", "average_decimal_odds",
         "minimum_bets_for_interpretation", "minimum_dates_for_interpretation",
         "status", "price_basis", "max_quote_age_minutes", "one_bet_per_game",
     ]
     detail_columns = [
-        "model_version", "selection_rule", "rule_value", "date", "game_id",
-        "matchup", "market", "side", "line", "selection", "model_probability",
+        "model_version", "selection_scope", "market_scope", "price_scope",
+        "selection_rule", "rule_value", "date", "game_id", "matchup",
+        "market", "side", "line", "selection", "model_probability",
         "best_decimal_odds", "best_book", "books_at_line", "raw_ev_per_unit",
-        "outcome", "net_units", "snapshot_at", "quote_age_minutes",
+        "outcome", "net_units", "snapshot_at", "quote_age_minutes", "price_band",
     ]
     empty_summary = pd.DataFrame(columns=summary_columns)
     empty_detail = pd.DataFrame(columns=detail_columns)
@@ -2487,14 +2489,49 @@ def build_bet_selection_backtest(
     # Extreme-priced moneylines remain valid winner observations but are not
     # treated as useful straight-bet candidates in this selection experiment.
     candidates = candidates[
-        ~((candidates["market"] == "moneyline") & (candidates["best_decimal_odds"] < 1.10))
+        candidates["market"].isin(["moneyline", "spread", "total", "team_total_home", "team_total_away"])
+        & ~((candidates["market"] == "moneyline") & (candidates["best_decimal_odds"] < 1.10))
     ].copy()
-    candidates = candidates.sort_values(
-        ["model_version", "date", "model_probability", "raw_ev_per_unit"],
-        ascending=[True, True, False, False], kind="stable",
-    ).drop_duplicates(["model_version", "date", "game_id"], keep="first")
     if candidates.empty:
         return empty_summary, empty_detail
+
+    price_edges = [-float("inf"), 1.10, 1.25, 1.50, 1.75, 2.00, 2.50, float("inf")]
+    price_labels = ["<1.10", "1.10-1.24", "1.25-1.49", "1.50-1.74",
+                    "1.75-1.99", "2.00-2.49", "2.50+"]
+    candidates["price_band"] = pd.cut(
+        candidates["best_decimal_odds"], bins=price_edges, labels=price_labels,
+        right=False, include_lowest=True,
+    ).astype(str)
+
+    # Keep separate candidate pools. Each pool enforces one selection per game,
+    # but a game can be evaluated independently in its spread, total, and price
+    # cohorts instead of being assigned to only its single highest-probability
+    # market across the entire slate.
+    candidate_pools = []
+    def add_candidate_pool(frame, selection_scope, market_scope, price_scope):
+        if frame.empty:
+            return
+        pool = frame.sort_values(
+            ["model_version", "date", "model_probability", "raw_ev_per_unit"],
+            ascending=[True, True, False, False], kind="stable",
+        ).drop_duplicates(["model_version", "date", "game_id"], keep="first").copy()
+        if pool.empty:
+            return
+        pool["selection_scope"] = selection_scope
+        pool["market_scope"] = market_scope
+        pool["price_scope"] = price_scope
+        candidate_pools.append(pool)
+
+    add_candidate_pool(candidates, "ALL_MARKETS", "ALL", "ALL")
+    for market_name in sorted(candidates["market"].unique()):
+        market_candidates = candidates[candidates["market"] == market_name]
+        add_candidate_pool(market_candidates, "MARKET", market_name, "ALL")
+        for price_label in price_labels:
+            price_candidates = market_candidates[market_candidates["price_band"] == price_label]
+            add_candidate_pool(price_candidates, "MARKET_PRICE_BAND", market_name, price_label)
+    if not candidate_pools:
+        return empty_summary, empty_detail
+    candidates = pd.concat(candidate_pools, ignore_index=True)
 
     detail_rows, summary_rows = [], []
     import random
@@ -2530,7 +2567,9 @@ def build_bet_selection_backtest(
     rules = [("top_n", int(n)) for n in top_n_values] + [
         ("minimum_probability", float(p)) for p in probability_thresholds
     ]
-    for model_version, model_group in candidates.groupby("model_version", sort=True):
+    pool_keys = ["model_version", "selection_scope", "market_scope", "price_scope"]
+    for pool_key, model_group in candidates.groupby(pool_keys, sort=True, dropna=False):
+        model_version, selection_scope, market_scope, price_scope = pool_key
         for rule, value in rules:
             if rule == "top_n":
                 selected = model_group.groupby("date", sort=True, group_keys=False).head(int(value)).copy()
@@ -2568,7 +2607,9 @@ def build_bet_selection_backtest(
                 else "UNAVAILABLE"
             )
             summary_rows.append({
-                "model_version": model_version, "selection_rule": rule, "rule_value": value,
+                "model_version": model_version, "selection_scope": selection_scope,
+                "market_scope": market_scope, "price_scope": price_scope,
+                "selection_rule": rule, "rule_value": value,
                 "evaluation_dates": dates, "eligible_game_days": int(model_group["date"].nunique()),
                 "bets": bets, "wins": wins, "losses": losses, "pushes": pushes,
                 "win_rate_pct": round(100 * p_hat, 2) if p_hat is not None else None,
