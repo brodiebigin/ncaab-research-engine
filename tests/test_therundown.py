@@ -85,6 +85,8 @@ class TheRundownTests(unittest.TestCase):
         self.assertIn("/sports/5/events/2026-12-07", args[0])
         self.assertEqual(kwargs["params"]["market_ids"], "1,2,3")
         self.assertEqual(kwargs["params"]["affiliate_ids"], "19,22,23")
+        self.assertEqual(kwargs["params"]["offset"], 300)
+        self.assertEqual(kwargs["params"]["hide_closed"], "true")
         self.assertEqual(kwargs["headers"]["X-TheRundown-Key"], "test-key")
 
     def test_missing_key_makes_no_request(self):
