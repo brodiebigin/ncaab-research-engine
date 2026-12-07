@@ -1305,5 +1305,33 @@ class BacktestTests(unittest.TestCase):
         self.assertEqual(summary.iloc[0]["status"], "INSUFFICIENT_SAMPLE")
         self.assertEqual(float(detail.iloc[0]["net_units"]), 0.0)
 
+    def test_bet_selection_backtest_rejects_blank_game_ids_before_event_fallback(self):
+        from app.backtest import build_bet_selection_backtest
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "model_market_history.csv"
+            pd.DataFrame([{
+                "game_id": "market-game", "date": "2026-12-04T23:00:00Z",
+                "home_team": "Alpha", "away_team": "Beta", "book": "A",
+                "period": "ft", "market": "moneyline", "captured_at": "2026-12-04T22:30:00Z",
+                "side": "home", "line": None, "selection_line": None,
+                "odds": 1.91, "odds_format": "decimal", "model_probability": .72,
+                "model_version": "original_baseline_v1", "selection": "Alpha moneyline",
+            }]).to_csv(path, index=False)
+            # Blank result IDs must not be rescued by date/team fallback.
+            results = pd.DataFrame([
+                {"game_id": "", "date_result": "12/04/2026",
+                 "home_team_result": "Alpha", "away_team_result": "Beta",
+                 "home_score": 80, "away_score": 70},
+                {"game_id": None, "date_result": "12/04/2026",
+                 "home_team_result": "Gamma", "away_team_result": "Delta",
+                 "home_score": 75, "away_score": 65},
+            ])
+            summary, detail = build_bet_selection_backtest(
+                path, results, top_n_values=(1,), probability_thresholds=(),
+            )
+        self.assertTrue(summary.empty)
+        self.assertTrue(detail.empty)
+
+
 if __name__ == "__main__":
     unittest.main()
