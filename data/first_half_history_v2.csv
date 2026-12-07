@@ -234,3 +234,6 @@ event_id,date,home_team_id,away_team_id,home_team,away_team,home_first_half_scor
 401920812,2026-12-06T21:00Z,245,2029,Texas A&M,AR-Pine Bluff,61,25,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-06T23:43:45.855427+00:00
 401920311,2026-12-06T21:00Z,59,93,Georgia Tech,Murray St,33,49,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-06T23:43:45.855427+00:00
 401917561,2026-12-06T21:00Z,24,279,Stanford,Pacific,22,27,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-06T23:43:45.855427+00:00
+401909791,2026-12-06T22:00Z,142,2305,Missouri,Kansas,34,43,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-07T01:01:18.792181+00:00
+401920800,2026-12-06T21:00Z,2,2198,Auburn,E Kentucky,57,36,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-07T01:01:18.792181+00:00
+401917907,2026-12-06T23:00Z,2698,124721,West Georgia,Life Univ,48,29,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-07T01:01:18.792181+00:00

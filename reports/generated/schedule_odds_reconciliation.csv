@@ -1,42 +1,42 @@
 schedule_game_id,home_team,away_team,odds_game_found,odds_game_id,odds_game_ids,provider_event_id_count,status
-6650458,Florida,Vermont,False,,,0,NO_ODDS_GAME_MATCH
-6652132,Ohio St.,Maryland,False,,,0,NO_ODDS_GAME_MATCH
-6653958,South Carolina,UT Martin,False,,,0,NO_ODDS_GAME_MATCH
-6650509,Canisius,Mount St. Mary's,False,,,0,NO_ODDS_GAME_MATCH
-6651229,Northeastern,Princeton,False,,,0,NO_ODDS_GAME_MATCH
-6651540,Massachusetts,Wake Forest,False,,,0,NO_ODDS_GAME_MATCH
-6651905,UCF,American,False,,,0,NO_ODDS_GAME_MATCH
-6653022,Clemson,Le Moyne,False,,,0,NO_ODDS_GAME_MATCH
-6653261,Indiana St.,Southern Ind.,False,,,0,NO_ODDS_GAME_MATCH
-6654797,Iona,Marist,False,,,0,NO_ODDS_GAME_MATCH
-6656309,Merrimack,Fairfield,False,,,0,NO_ODDS_GAME_MATCH
-6649201,Tulane,Louisiana,False,,,0,NO_ODDS_GAME_MATCH
-6650286,Dartmouth,Maine Maritime,False,,,0,NO_ODDS_GAME_MATCH
-6650571,Air Force,Navy,False,,,0,NO_ODDS_GAME_MATCH
-6650827,High Point,William Peace,False,,,0,NO_ODDS_GAME_MATCH
-6650995,Saint Peter's,Sacred Heart,False,,,0,NO_ODDS_GAME_MATCH
-6653556,Elon,N.C. Wesleyan,False,,,0,NO_ODDS_GAME_MATCH
-6653975,Niagara,Rider,False,,,0,NO_ODDS_GAME_MATCH
-6654140,Col. of Charleston,Davidson,False,,,0,NO_ODDS_GAME_MATCH
-6654856,Quinnipiac,Siena,False,,,0,NO_ODDS_GAME_MATCH
-6655042,UNC Asheville,Alice Lloyd,False,,,0,NO_ODDS_GAME_MATCH
-6655808,Charlotte,North Ala.,False,,,0,NO_ODDS_GAME_MATCH
-6656146,Saint Louis,Southeast Mo. St.,False,,,0,NO_ODDS_GAME_MATCH
-6649290,North Carolina,Butler,False,,,0,NO_ODDS_GAME_MATCH
-6654314,Arkansas St.,Little Rock,False,,,0,NO_ODDS_GAME_MATCH
-6655679,UIC,Calumet Col.,False,,,0,NO_ODDS_GAME_MATCH
-6652595,Central Conn. St.,Brown,False,,,0,NO_ODDS_GAME_MATCH
-6649607,Texas A&M,Ark.-Pine Bluff,False,,,0,NO_ODDS_GAME_MATCH
-6649748,James Madison,Longwood,False,,,0,NO_ODDS_GAME_MATCH
-6653802,Jacksonville St.,Louisiana Tech,False,,,0,NO_ODDS_GAME_MATCH
-6654616,Auburn,Eastern Ky.,False,,,0,NO_ODDS_GAME_MATCH
-6654639,Washington St.,North Dakota St.,False,,,0,NO_ODDS_GAME_MATCH
-6655307,Stanford,Pacific,False,,,0,NO_ODDS_GAME_MATCH
-6655382,Georgia Tech,Murray St.,False,,,0,NO_ODDS_GAME_MATCH
-6656015,North Texas,Mississippi Val.,False,,,0,NO_ODDS_GAME_MATCH
-6650703,Missouri,Kansas,False,,,0,NO_ODDS_GAME_MATCH
-6655312,New Haven,Medgar Evers,False,,,0,NO_ODDS_GAME_MATCH
-6654511,West Ga.,Life (GA),False,,,0,NO_ODDS_GAME_MATCH
-6651458,Tennessee,NC State,True,1641583598,1641583598,1,MATCHED
-6653564,Missouri St.,Tulsa,True,1641579928,1641579928,1,MATCHED
-6651724,California,Vanderbilt,True,1641577116,1641577116,1,MATCHED
+6650458,Florida,Vermont,False,,,0,ODDS_FEED_UNAVAILABLE
+6652132,Ohio St.,Maryland,False,,,0,ODDS_FEED_UNAVAILABLE
+6653958,South Carolina,UT Martin,False,,,0,ODDS_FEED_UNAVAILABLE
+6650509,Canisius,Mount St. Mary's,False,,,0,ODDS_FEED_UNAVAILABLE
+6651229,Northeastern,Princeton,False,,,0,ODDS_FEED_UNAVAILABLE
+6651540,Massachusetts,Wake Forest,False,,,0,ODDS_FEED_UNAVAILABLE
+6651905,UCF,American,False,,,0,ODDS_FEED_UNAVAILABLE
+6653022,Clemson,Le Moyne,False,,,0,ODDS_FEED_UNAVAILABLE
+6653261,Indiana St.,Southern Ind.,False,,,0,ODDS_FEED_UNAVAILABLE
+6654797,Iona,Marist,False,,,0,ODDS_FEED_UNAVAILABLE
+6656309,Merrimack,Fairfield,False,,,0,ODDS_FEED_UNAVAILABLE
+6649201,Tulane,Louisiana,False,,,0,ODDS_FEED_UNAVAILABLE
+6650286,Dartmouth,Maine Maritime,False,,,0,ODDS_FEED_UNAVAILABLE
+6650571,Air Force,Navy,False,,,0,ODDS_FEED_UNAVAILABLE
+6650827,High Point,William Peace,False,,,0,ODDS_FEED_UNAVAILABLE
+6650995,Saint Peter's,Sacred Heart,False,,,0,ODDS_FEED_UNAVAILABLE
+6653556,Elon,N.C. Wesleyan,False,,,0,ODDS_FEED_UNAVAILABLE
+6653975,Niagara,Rider,False,,,0,ODDS_FEED_UNAVAILABLE
+6654140,Col. of Charleston,Davidson,False,,,0,ODDS_FEED_UNAVAILABLE
+6654856,Quinnipiac,Siena,False,,,0,ODDS_FEED_UNAVAILABLE
+6655042,UNC Asheville,Alice Lloyd,False,,,0,ODDS_FEED_UNAVAILABLE
+6655808,Charlotte,North Ala.,False,,,0,ODDS_FEED_UNAVAILABLE
+6656146,Saint Louis,Southeast Mo. St.,False,,,0,ODDS_FEED_UNAVAILABLE
+6649290,North Carolina,Butler,False,,,0,ODDS_FEED_UNAVAILABLE
+6654314,Arkansas St.,Little Rock,False,,,0,ODDS_FEED_UNAVAILABLE
+6655679,UIC,Calumet Col.,False,,,0,ODDS_FEED_UNAVAILABLE
+6652595,Central Conn. St.,Brown,False,,,0,ODDS_FEED_UNAVAILABLE
+6649607,Texas A&M,Ark.-Pine Bluff,False,,,0,ODDS_FEED_UNAVAILABLE
+6649748,James Madison,Longwood,False,,,0,ODDS_FEED_UNAVAILABLE
+6653802,Jacksonville St.,Louisiana Tech,False,,,0,ODDS_FEED_UNAVAILABLE
+6654616,Auburn,Eastern Ky.,False,,,0,ODDS_FEED_UNAVAILABLE
+6654639,Washington St.,North Dakota St.,False,,,0,ODDS_FEED_UNAVAILABLE
+6655307,Stanford,Pacific,False,,,0,ODDS_FEED_UNAVAILABLE
+6655382,Georgia Tech,Murray St.,False,,,0,ODDS_FEED_UNAVAILABLE
+6656015,North Texas,Mississippi Val.,False,,,0,ODDS_FEED_UNAVAILABLE
+6650703,Missouri,Kansas,False,,,0,ODDS_FEED_UNAVAILABLE
+6655312,New Haven,Medgar Evers,False,,,0,ODDS_FEED_UNAVAILABLE
+6654511,West Ga.,Life (GA),False,,,0,ODDS_FEED_UNAVAILABLE
+6651458,Tennessee,NC State,False,,,0,ODDS_FEED_UNAVAILABLE
+6653564,Missouri St.,Tulsa,False,,,0,ODDS_FEED_UNAVAILABLE
+6651724,California,Vanderbilt,False,,,0,ODDS_FEED_UNAVAILABLE

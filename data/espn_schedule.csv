@@ -1,9 +1,8 @@
 espn_event_id,date,tip_time,home_team,away_team,home_team_espn_id,away_team_espn_id,home_score,away_score,status,neutral_site,venue,venue_id,venue_city,venue_state,venue_country,source
-401909791,2026-12-06,5:00 PM ET,Missouri,Kansas,142,2305,52,70,STATUS_IN_PROGRESS,True,T-Mobile Center,2561,Kansas City,MO,,ESPN public scoreboard
-401920800,2026-12-06,4:00 PM ET,Auburn,E Kentucky,2,2198,95,60,STATUS_DELAYED,False,Neville Arena,1953,Auburn,AL,,ESPN public scoreboard
-401929037,2026-12-06,5:00 PM ET,New Haven,Medgar Evers,2441,2380,88,45,STATUS_FINAL,False,Jeffery P. Hazell Athletics Center,11540,West Haven,CT,,ESPN public scoreboard
-401917907,2026-12-06,6:00 PM ET,West Georgia,Life Univ,2698,124721,45,29,STATUS_IN_PROGRESS,False,The Coliseum,9548,Carrollton,GA,,ESPN public scoreboard
+401906855,2026-12-06,7:00 PM ET,Tennessee,NC State,2633,152,41,35,STATUS_HALFTIME,True,Bridgestone Arena,1834,Nashville,TN,,ESPN public scoreboard
+401925868,2026-12-06,7:00 PM ET,Missouri St,Tulsa,2623,202,15,23,STATUS_HALFTIME,False,Great Southern Bank Arena,1966,Springfield,MO,,ESPN public scoreboard
 401906776,2026-12-06,12:00 PM ET,Florida,Vermont,57,261,87,47,STATUS_FINAL,False,Tower Hill Arena,360,Gainesville,FL,,ESPN public scoreboard
+401909791,2026-12-06,5:00 PM ET,Missouri,Kansas,142,2305,64,97,STATUS_FINAL,True,T-Mobile Center,2561,Kansas City,MO,,ESPN public scoreboard
 401921881,2026-12-06,12:00 PM ET,Ohio State,Maryland,194,120,65,66,STATUS_FINAL,False,Schottenstein Center,317,Columbus,OH,,ESPN public scoreboard
 401921822,2026-12-06,12:00 PM ET,South Carolina,UT Martin,2579,2630,64,57,STATUS_FINAL,False,Colonial Life Arena,1962,Columbia,SC,,ESPN public scoreboard
 401924766,2026-12-06,1:00 PM ET,Merrimack,Fairfield,2771,2217,67,60,STATUS_FINAL,False,Lawler Arena,1218,North Andover,MA,,ESPN public scoreboard
@@ -35,8 +34,9 @@ espn_event_id,date,tip_time,home_team,away_team,home_team_espn_id,away_team_espn
 401925833,2026-12-06,4:00 PM ET,North Texas,Miss Valley St,249,2400,67,60,STATUS_FINAL,False,The Super Pit,1938,Denton,TX,,ESPN public scoreboard
 401922050,2026-12-06,4:00 PM ET,James Madison,Longwood,256,2344,79,81,STATUS_FINAL,False,Atlantic Union Bank Center,7107,Harrisonburg,VA,,ESPN public scoreboard
 401920812,2026-12-06,4:00 PM ET,Texas A&M,AR-Pine Bluff,245,2029,120,42,STATUS_FINAL,False,Reed Arena,2114,College Station,TX,,ESPN public scoreboard
+401920800,2026-12-06,4:00 PM ET,Auburn,E Kentucky,2,2198,95,60,STATUS_FINAL,False,Neville Arena,1953,Auburn,AL,,ESPN public scoreboard
 401920311,2026-12-06,4:00 PM ET,Georgia Tech,Murray St,59,93,77,88,STATUS_FINAL,True,Bridgestone Arena,1834,Nashville,TN,,ESPN public scoreboard
 401917561,2026-12-06,4:00 PM ET,Stanford,Pacific,24,279,62,49,STATUS_FINAL,False,Maples Pavilion,820,Stanford,CA,,ESPN public scoreboard
-401906855,2026-12-06,7:00 PM ET,Tennessee,NC State,2633,152,0,0,STATUS_SCHEDULED,True,Bridgestone Arena,1834,Nashville,TN,,ESPN public scoreboard
-401925868,2026-12-06,7:00 PM ET,Missouri St,Tulsa,2623,202,0,0,STATUS_SCHEDULED,False,Great Southern Bank Arena,1966,Springfield,MO,,ESPN public scoreboard
+401929037,2026-12-06,5:00 PM ET,New Haven,Medgar Evers,2441,2380,88,45,STATUS_FINAL,False,Jeffery P. Hazell Athletics Center,11540,West Haven,CT,,ESPN public scoreboard
+401917907,2026-12-06,6:00 PM ET,West Georgia,Life Univ,2698,124721,92,56,STATUS_FINAL,False,The Coliseum,9548,Carrollton,GA,,ESPN public scoreboard
 401918059,2026-12-06,8:00 PM ET,California,Vanderbilt,25,238,0,0,STATUS_SCHEDULED,False,Haas Pavilion,496,Berkeley,CA,,ESPN public scoreboard
