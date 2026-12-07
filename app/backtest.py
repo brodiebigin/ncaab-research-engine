@@ -1391,7 +1391,7 @@ def evaluate_market_favorite_accuracy(
             except (ValueError, ZeroDivisionError, OverflowError):
                 continue
             if math.isfinite(implied) and 0.0 < implied < 1.0:
-                quotes[side] = (implied, row["_captured"])
+                quotes[side] = (implied, row["_captured"], row["_provider_captured"])
         if set(quotes) == {"home", "away"}:
             total = quotes["home"][0] + quotes["away"][0]
             if total > 0:
@@ -1407,6 +1407,9 @@ def evaluate_market_favorite_accuracy(
                     "home_probability": result_home_probability,
                     "orientation_reversed": reversed_orientation,
                     "captured": max(quotes["home"][1], quotes["away"][1]),
+                    "provider_captured": max(
+                        [quote[2] for quote in quotes.values() if pd.notna(quote[2])]
+                    ) if any(pd.notna(quote[2]) for quote in quotes.values()) else pd.NaT,
                 })
 
     if not paired:
@@ -1455,8 +1458,8 @@ def evaluate_market_favorite_accuracy(
             "favorite_won": int(favorite == actual),
             "latest_pregame_capture_utc": group["captured"].max().isoformat(),
             "latest_provider_quote_update_utc": (
-                group["_provider_captured"].max().isoformat()
-                if group["_provider_captured"].notna().any() else None
+                group["provider_captured"].max().isoformat()
+                if group["provider_captured"].notna().any() else None
             ),
         })
 
