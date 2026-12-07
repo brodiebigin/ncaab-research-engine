@@ -126,6 +126,38 @@ class CalibrationDiagnosticsTests(unittest.TestCase):
         self.assertTrue(bool(summary.iloc[0]["training_fit_performed"]))
         self.assertFalse(bool(summary.iloc[0]["production_map_applied"]))
 
+    def test_walk_forward_reports_date_block_confidence_intervals(self):
+        rows = []
+        for index in range(100):
+            rows.append({
+                "model_version": "v1", "market": "moneyline",
+                "model_probability": 0.4 + (index % 2) * 0.2,
+                "outcome": 1 if index % 4 in (0, 3) else 0,
+                "date": (pd.Timestamp("2026-01-01") + pd.Timedelta(days=index)).strftime("%Y-%m-%d"),
+                "game_id": f"train-{index}",
+            })
+        for date_index, day in enumerate(["2026-04-11", "2026-04-12", "2026-04-13"]):
+            for game_index in range(2):
+                rows.append({
+                    "model_version": "v1", "market": "moneyline",
+                    "model_probability": 0.55, "outcome": (date_index + game_index) % 2,
+                    "date": day, "game_id": f"target-{date_index}-{game_index}",
+                })
+        _, summary = build_walk_forward_calibration_evaluation(
+            pd.DataFrame(rows), minimum_training_observations=100,
+            bootstrap_iterations=100, seed=19,
+        )
+        result = summary.iloc[0]
+        self.assertEqual(int(result["evaluation_dates"]), 3)
+        self.assertEqual(result["evaluation_start_date"], "2026-04-11")
+        self.assertEqual(result["evaluation_end_date"], "2026-04-13")
+        self.assertEqual(result["uncertainty_method"], "PAIRED_TARGET_DATE_BLOCK_BOOTSTRAP")
+        self.assertIsNotNone(result["brier_improvement_ci95_low"])
+        self.assertIsNotNone(result["brier_improvement_ci95_high"])
+        self.assertIn(result["brier_improvement_evidence"], {
+            "CALIBRATED_BETTER", "RAW_BETTER", "INCONCLUSIVE"
+        })
+
     def test_walk_forward_calibration_stays_blocked_below_prior_sample_gate(self):
         rows = [{"model_version": "v1", "market": "total", "model_probability": 0.55, "outcome": i % 2, "date": (pd.Timestamp("2026-01-01") + pd.Timedelta(days=i)).strftime("%Y-%m-%d"), "game_id": str(i)} for i in range(20)]
         detail, summary = build_walk_forward_calibration_evaluation(pd.DataFrame(rows), minimum_training_observations=100)
