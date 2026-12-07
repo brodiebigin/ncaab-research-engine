@@ -104,3 +104,69 @@ def evaluate_parlay(legs, joint_probability=None):
         ),
         "not_a_bet_instruction": True,
     }
+
+
+
+def build_two_leg_parlay_candidates(candidate_pool, limit=12, max_source_games=8):
+    """Build payout-only two-game combinations from the V1 likely-winner list.
+
+    The independence product is explicitly uncalibrated and is never treated as
+    a verified joint probability, official pick, or staking recommendation.
+    One most-likely V1 moneyline outcome is retained per game to avoid combining
+    both sides of a matchup or mixing model versions.
+    """
+    from itertools import combinations
+
+    source = (candidate_pool or {}).get("likely_winners", [])
+    by_game = {}
+    for row in source:
+        if str(row.get("model_version") or "") != "original_baseline_v1":
+            continue
+        game_id = str(row.get("game_id") or "").strip()
+        probability = row.get("model_probability")
+        price = _decimal_odds(row.get("odds"), row.get("odds_format"))
+        try:
+            probability = float(probability)
+        except (TypeError, ValueError):
+            continue
+        if not game_id or price is None or not math.isfinite(probability) or not 0.0 <= probability <= 1.0:
+            continue
+        current = by_game.get(game_id)
+        if current is None or probability > float(current["model_probability"]):
+            by_game[game_id] = dict(row)
+    ranked = sorted(
+        by_game.values(),
+        key=lambda row: float(row["model_probability"]),
+        reverse=True,
+    )[:max(2, int(max_source_games))]
+    output = []
+    for first, second in combinations(ranked, 2):
+        result = evaluate_parlay([first, second])
+        output.append({
+            "leg_1": first.get("matchup", ""),
+            "leg_1_selection": f"{first.get('side')} {first.get('market')}",
+            "leg_1_odds": first.get("odds"),
+            "leg_1_book": first.get("book"),
+            "leg_1_model_probability": first.get("model_probability"),
+            "leg_2": second.get("matchup", ""),
+            "leg_2_selection": f"{second.get('side')} {second.get('market')}",
+            "leg_2_odds": second.get("odds"),
+            "leg_2_book": second.get("book"),
+            "leg_2_model_probability": second.get("model_probability"),
+            "combined_american_odds": result["combined_american_odds"],
+            "combined_decimal_odds": result["combined_decimal_odds"],
+            "break_even_joint_probability": result["break_even_joint_probability"],
+            "independence_probability_estimate": result["independence_probability_estimate"],
+            "raw_assumption_ev_per_unit": result["estimated_ev_per_unit"],
+            "probability_basis": result["probability_basis"],
+            "ev_status": result["ev_status"],
+            "not_a_bet_instruction": True,
+        })
+    output.sort(
+        key=lambda row: (
+            row["independence_probability_estimate"] is not None,
+            row["independence_probability_estimate"] or -1,
+        ),
+        reverse=True,
+    )
+    return output[:max(0, int(limit))]
