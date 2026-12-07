@@ -1068,5 +1068,46 @@ class BacktestTests(unittest.TestCase):
         self.assertEqual(float(detail.iloc[0]["outcome"]), 1.0)
 
 
-if __name__ == "__main__":
+
+    def test_identical_game_comparison_reports_cohort_coverage(self):
+        from app.backtest import build_identical_game_v1_v2_market_comparison
+        rows = pd.DataFrame([
+            {"game_id": f"g{i}", "actual_margin_home": 5 if i % 2 else -3,
+             "projected_margin_home": 2,
+             "v2model_v2_four_factor_matchup_prior_v1_espn_projected_margin_home": 3}
+            for i in range(1, 6)
+        ])
+        market = pd.DataFrame([
+            {"game_id": f"g{i}", "favorite_won": 1} for i in range(1, 6)
+        ] + [{"game_id": "market-only", "favorite_won": 1}])
+        result = build_identical_game_v1_v2_market_comparison(
+            rows, market, minimum_sample=1, bootstrap_iterations=100, seed=11
+        )
+        row = result.iloc[0]
+        self.assertEqual(int(row["paired_games"]), 5)
+        self.assertEqual(int(row["eligible_v1_v2_games"]), 5)
+        self.assertEqual(int(row["market_favorite_games"]), 6)
+        self.assertEqual(int(row["model_games_without_market"]), 0)
+        self.assertEqual(int(row["market_games_without_models"]), 1)
+        self.assertEqual(float(row["model_to_market_match_pct"]), 100.0)
+        self.assertAlmostEqual(float(row["market_to_model_match_pct"]), 83.33, places=2)
+
+    def test_identical_game_comparison_reports_no_overlap_instead_of_silent_empty(self):
+        from app.backtest import build_identical_game_v1_v2_market_comparison
+        rows = pd.DataFrame([
+            {"game_id": "g1", "actual_margin_home": 5, "projected_margin_home": 2,
+             "v2model_v2_four_factor_matchup_prior_v1_espn_projected_margin_home": 3},
+            {"game_id": "g2", "actual_margin_home": -3, "projected_margin_home": -1,
+             "v2model_v2_four_factor_matchup_prior_v1_espn_projected_margin_home": -2},
+        ])
+        market = pd.DataFrame(columns=["game_id", "favorite_won"])
+        result = build_identical_game_v1_v2_market_comparison(rows, market, minimum_sample=1)
+        self.assertEqual(len(result), 1)
+        self.assertEqual(result.iloc[0]["status"], "NO_IDENTICAL_GAMES")
+        self.assertEqual(int(result.iloc[0]["eligible_v1_v2_games"]), 2)
+        self.assertEqual(int(result.iloc[0]["market_favorite_games"]), 0)
+        self.assertEqual(int(result.iloc[0]["model_games_without_market"]), 2)
+        self.assertEqual(float(result.iloc[0]["model_to_market_match_pct"]), 0.0)
+
+\nif __name__ == "__main__":
     unittest.main()
