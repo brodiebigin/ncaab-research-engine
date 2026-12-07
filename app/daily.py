@@ -54,7 +54,7 @@ from .backtest import (
     build_identical_game_v1_v2_market_comparison, build_bet_selection_backtest,
     build_bet_selection_market_price_slices, build_chronological_selection_validation,
     build_market_result_match_audit, build_torvik_archive_settled_results,
-    append_model_market_history, build_model_comparison, evaluate_v3_hca_neutral_experiment,\n    build_hybrid_margin_total_comparison,
+    append_model_market_history, build_model_comparison, evaluate_v3_hca_neutral_experiment,
     build_hybrid_margin_total_backtest,
 )
 from .calibration import (
@@ -2247,17 +2247,6 @@ def main():
             "direction, paired game-bootstrap and tip-date-block intervals. Diagnostic only; "
             "no fitted weights, model promotion, probability or ROI claim."
         ),
-    })
-    hybrid_margin_total = build_hybrid_margin_total_comparison(backtest_rows, minimum_sample=100)
-    save_csv(REPORTS / "hybrid_margin_total_comparison.csv", hybrid_margin_total.to_dict("records"))
-    status.append({
-        "feed": "Paired V1/V2 hybrid margin-total diagnostic",
-        "status": "NO_PAIRED_V2_PROJECTIONS" if hybrid_margin_total.empty else (
-            "DIAGNOSTIC_ONLY" if hybrid_margin_total["status"].eq("DIAGNOSTIC_ONLY").any()
-            else "INSUFFICIENT_SAMPLE"
-        ),
-        "rows": int(len(hybrid_margin_total)),
-        "detail": "Fixed 25/75, 50/50 and 75/25 V1/V2 blends scored on identical settled games per persisted V2 implementation. Margin/total MAE, RMSE, bias and winner accuracy are reported. No fitted weights, V1 mutation or production promotion.",
     })
     v3_hca_neutral_summary = evaluate_v3_hca_neutral_experiment(backtest_rows)
     save_csv(REPORTS / "v3_hca_neutral_backtest_summary.csv", [v3_hca_neutral_summary])
