@@ -708,7 +708,7 @@ def evaluate_market_probability_history(market_history_path: Path, settled_resul
     detail_columns = [
         "model_version", "game_id", "date", "matchup", "market", "line",
         "model_probability", "outcome", "books", "snapshot_at", "snapshot_basis",
-        "market_variant",
+        "market_variant", "orientation_reversed",
     ]
     summary_columns = [
         "model_version", "market", "market_variant", "observations", "pushes_excluded",
@@ -783,12 +783,14 @@ def evaluate_market_probability_history(market_history_path: Path, settled_resul
     )
     market["_home_key"] = market["home_team"].map(_norm_team)
     market["_away_key"] = market["away_team"].map(_norm_team)
-    market["_game_key"] = (
+    market["_ordered_game_key"] = (
         market["_local_date"].fillna("") + "|" + market["_home_key"] + "|" + market["_away_key"]
     )
-    market = market[market["_game_key"].isin(set(results["_game_key"]))].copy()
-    if market.empty:
-        return empty_detail, empty_summary
+    market["_event_key"] = market.apply(
+        lambda row: "|".join([row["_local_date"], *sorted([row["_home_key"], row["_away_key"]])])
+        if pd.notna(row["_local_date"]) and row["_home_key"] and row["_away_key"] else "",
+        axis=1,
+    )
 
     market["period"] = market["period"].astype(str).str.lower()
     market["market"] = market["market"].astype(str).str.lower()
@@ -807,11 +809,37 @@ def evaluate_market_probability_history(market_history_path: Path, settled_resul
     if market.empty:
         return empty_detail, empty_summary
 
+    result_event_counts = results.groupby("_event_key")["_game_key"].nunique()
+    unique_result_event_keys = set(result_event_counts[result_event_counts == 1].index)
+    event_to_result_key = (
+        results[results["_event_key"].isin(unique_result_event_keys)]
+        .drop_duplicates("_event_key")
+        .set_index("_event_key")["_game_key"].to_dict()
+    )
+    result_game_keys = set(results["_game_key"])
+    market["_orientation_reversed"] = False
+    market["_game_key"] = market["_ordered_game_key"]
+    for index, row in market.iterrows():
+        if row["_ordered_game_key"] in result_game_keys:
+            continue
+        if (
+            row["market"] == "moneyline" and row["side"] == "home"
+            and row["_event_key"] in event_to_result_key
+        ):
+            market.at[index, "_game_key"] = event_to_result_key[row["_event_key"]]
+            market.at[index, "_orientation_reversed"] = True
+    market = market[market["_game_key"].isin(result_game_keys)].copy()
+    if market.empty:
+        return empty_detail, empty_summary
+
     market["model_probability"] = pd.to_numeric(market["model_probability"], errors="coerce")
     market = market[
         market["model_probability"].notna()
         & market["model_probability"].between(0.0, 1.0)
     ].copy()
+    market["_score_probability"] = market["model_probability"].where(
+        ~market["_orientation_reversed"], 1.0 - market["model_probability"]
+    )
     market["book"] = market["book"].fillna("UNKNOWN_BOOK").astype(str)
     market["line"] = pd.to_numeric(market.get("line"), errors="coerce")
     if "home_handicap_line" in market:
@@ -860,7 +888,7 @@ def evaluate_market_probability_history(market_history_path: Path, settled_resul
             line = selected_line
         else:
             line = None
-        probability = float(group["model_probability"].median())
+        probability = float(group["_score_probability"].median())
         margin = float(result["home_score"] - result["away_score"])
         total = float(result["home_score"] + result["away_score"])
         home_score, away_score = float(result["home_score"]), float(result["away_score"])
@@ -891,6 +919,7 @@ def evaluate_market_probability_history(market_history_path: Path, settled_resul
             "snapshot_at": group["_captured_utc"].max().isoformat(),
             "snapshot_basis": "LATEST_PROVIDER_CAPTURED_PRETIP_PER_BOOK; MEDIAN_ACROSS_BOOKS",
             "market_variant": variant,
+            "orientation_reversed": bool(group["_orientation_reversed"].any()),
         })
 
     detail = pd.DataFrame(detail_rows, columns=detail_columns)
