@@ -3422,3 +3422,70 @@ def build_hybrid_margin_total_backtest(
                 "status": "INSUFFICIENT_SAMPLE" if len(paired) < int(minimum_sample) else "EVALUATION_ONLY",
             })
     return pd.DataFrame(output, columns=columns)
+
+
+def build_hybrid_margin_total_comparison(
+    rows: pd.DataFrame,
+    blend_weights=(0.25, 0.50, 0.75),
+    minimum_sample: int = 100,
+) -> pd.DataFrame:
+    """Score fixed V1/V2 blends on identical settled games; diagnostic, never fitted."""
+    columns = [
+        "model_version", "v2_weight", "v1_weight", "paired_games",
+        "v1_margin_mae", "hybrid_margin_mae", "margin_mae_delta_vs_v1",
+        "v1_total_mae", "hybrid_total_mae", "total_mae_delta_vs_v1",
+        "hybrid_margin_rmse", "hybrid_total_rmse", "hybrid_margin_bias",
+        "hybrid_total_bias", "v1_winner_accuracy_pct",
+        "hybrid_winner_accuracy_pct", "winner_accuracy_delta_pp",
+        "status", "promotion_eligible",
+    ]
+    if rows is None or rows.empty:
+        return pd.DataFrame(columns=columns)
+    required = {"projected_margin_home", "projected_total", "actual_margin_home", "actual_total"}
+    if not required.issubset(rows.columns):
+        return pd.DataFrame(columns=columns)
+    candidates = [c for c in rows.columns if c.startswith("v2model_") and c.endswith("_projected_margin_home")]
+    output = []
+    for margin_col in sorted(candidates):
+        prefix = margin_col[:-len("projected_margin_home")]
+        total_col, model_col = prefix + "projected_total", prefix + "model"
+        if total_col not in rows.columns:
+            continue
+        paired = rows.copy()
+        numeric = ["projected_margin_home", "projected_total", "actual_margin_home", "actual_total", margin_col, total_col]
+        for col in numeric:
+            paired[col] = pd.to_numeric(paired[col], errors="coerce")
+        paired = paired.dropna(subset=numeric)
+        if paired.empty:
+            continue
+        version = str(paired[model_col].dropna().iloc[0]) if model_col in paired and paired[model_col].notna().any() else prefix.removeprefix("v2model_").rstrip("_")
+        me1 = paired["projected_margin_home"] - paired["actual_margin_home"]
+        te1 = paired["projected_total"] - paired["actual_total"]
+        v1_direction = _directional_accuracy(paired["projected_margin_home"], paired["actual_margin_home"])
+        for weight in blend_weights:
+            weight = float(weight)
+            if not 0.0 < weight < 1.0:
+                continue
+            margin = (1.0-weight)*paired["projected_margin_home"] + weight*paired[margin_col]
+            total = (1.0-weight)*paired["projected_total"] + weight*paired[total_col]
+            me, te = margin-paired["actual_margin_home"], total-paired["actual_total"]
+            direction = _directional_accuracy(margin, paired["actual_margin_home"])
+            n = len(paired)
+            output.append({
+                "model_version": version, "v2_weight": weight, "v1_weight": 1.0-weight,
+                "paired_games": n, "v1_margin_mae": round(float(me1.abs().mean()), 3),
+                "hybrid_margin_mae": round(float(me.abs().mean()), 3),
+                "margin_mae_delta_vs_v1": round(float(me.abs().mean()-me1.abs().mean()), 3),
+                "v1_total_mae": round(float(te1.abs().mean()), 3),
+                "hybrid_total_mae": round(float(te.abs().mean()), 3),
+                "total_mae_delta_vs_v1": round(float(te.abs().mean()-te1.abs().mean()), 3),
+                "hybrid_margin_rmse": round(float((me**2).mean()**0.5), 3),
+                "hybrid_total_rmse": round(float((te**2).mean()**0.5), 3),
+                "hybrid_margin_bias": round(float(me.mean()), 3), "hybrid_total_bias": round(float(te.mean()), 3),
+                "v1_winner_accuracy_pct": v1_direction["accuracy_pct"],
+                "hybrid_winner_accuracy_pct": direction["accuracy_pct"],
+                "winner_accuracy_delta_pp": round(direction["accuracy_pct"]-v1_direction["accuracy_pct"], 2) if direction["accuracy_pct"] is not None and v1_direction["accuracy_pct"] is not None else None,
+                "status": "DIAGNOSTIC_ONLY" if n >= int(minimum_sample) else "INSUFFICIENT_SAMPLE",
+                "promotion_eligible": False,
+            })
+    return pd.DataFrame(output, columns=columns)
