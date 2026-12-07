@@ -218,5 +218,6 @@ class CalibrationDiagnosticsTests(unittest.TestCase):
         self.assertTrue(summary["training_fit_performed"].all())
         self.assertFalse(summary["production_map_applied"].any())
 
-\nif __name__ == "__main__":
+
+if __name__ == "__main__":
     unittest.main()
