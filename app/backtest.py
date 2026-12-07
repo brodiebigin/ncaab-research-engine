@@ -279,7 +279,8 @@ def build_selective_winner_accuracy_diagnostics(rows: pd.DataFrame) -> pd.DataFr
     to V1 for winner direction because its margin projection is unchanged.
     """
     columns = [
-        "model_version", "minimum_absolute_projected_margin", "games",
+        "model_version", "diagnostic_type", "confidence_band",
+        "minimum_absolute_projected_margin", "games",
         "coverage_pct", "winner_correct", "winner_incorrect",
         "winner_accuracy_pct", "winner_projection_equivalent_to_v1",
         "status", "target_accuracy_pct", "target_reached",
@@ -318,16 +319,29 @@ def build_selective_winner_accuracy_diagnostics(rows: pd.DataFrame) -> pd.DataFr
         if subset.empty:
             continue
         coverage_base = len(subset)
-        for threshold in thresholds:
-            selected = subset[subset["_predicted_margin"].abs() >= threshold]
+        diagnostics = [
+            ("cumulative_threshold", f"{threshold:g}+", subset[subset["_predicted_margin"].abs() >= threshold], threshold, None)
+            for threshold in thresholds
+        ]
+        bands = ((0.0, 3.0), (3.0, 5.0), (5.0, 7.0), (7.0, 10.0),
+                 (10.0, 15.0), (15.0, float("inf")))
+        for lower, upper in bands:
+            selected = subset[(subset["_predicted_margin"].abs() >= lower)
+                              & (subset["_predicted_margin"].abs() < upper)]
+            label = f"{lower:g}-{upper:g}" if math.isfinite(upper) else f"{lower:g}+"
+            diagnostics.append(("margin_band", label, selected, lower, upper))
+        for diagnostic_type, band, selected, threshold, upper in diagnostics:
             n = len(selected)
             correct = int(((selected["_predicted_margin"] > 0) == (selected["_actual_margin"] > 0)).sum())
             accuracy = 100.0 * correct / n if n else None
             output.append({
                 "model_version": version,
+                "diagnostic_type": diagnostic_type,
+                "confidence_band": band,
                 "minimum_absolute_projected_margin": threshold,
                 "games": n,
                 "coverage_pct": round(100.0 * n / coverage_base, 2),
+                "band_upper_margin_exclusive": upper,
                 "winner_correct": correct,
                 "winner_incorrect": n - correct,
                 "winner_accuracy_pct": round(accuracy, 2) if accuracy is not None else None,
