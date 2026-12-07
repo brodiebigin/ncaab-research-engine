@@ -1537,3 +1537,98 @@ def build_paired_market_probability_comparison(
                 "status": "INSUFFICIENT_SAMPLE" if len(paired) < minimum_review_sample else "REVIEW_ONLY",
             })
     return pd.DataFrame(rows, columns=columns)
+
+
+def build_paired_market_winner_comparison(
+    backtest_rows: pd.DataFrame,
+    market_favorite_detail: pd.DataFrame,
+) -> pd.DataFrame:
+    """Compare model winner direction with the market favorite on identical games.
+
+    This is a paired accuracy diagnostic, not an ROI, CLV, or probability
+    calibration test. Each game contributes once to each eligible model version.
+    """
+    columns = [
+        "model_version", "paired_games", "model_wins", "model_losses",
+        "model_accuracy_pct", "market_favorite_wins", "market_favorite_losses",
+        "market_favorite_accuracy_pct", "model_minus_market_accuracy_pp",
+        "model_only_correct", "market_only_correct", "same_prediction",
+        "status", "interpretation",
+    ]
+    if backtest_rows is None or market_favorite_detail is None:
+        return pd.DataFrame(columns=columns)
+    if backtest_rows.empty or market_favorite_detail.empty:
+        return pd.DataFrame(columns=columns)
+    if not {"game_id", "actual_margin_home", "projected_margin_home"}.issubset(backtest_rows.columns):
+        return pd.DataFrame(columns=columns)
+    if not {"game_id", "favorite_won", "market_favorite"}.issubset(market_favorite_detail.columns):
+        return pd.DataFrame(columns=columns)
+
+    market = market_favorite_detail.copy()
+    market["game_id"] = market["game_id"].map(_game_key)
+    market["favorite_won"] = pd.to_numeric(market["favorite_won"], errors="coerce")
+    market = market.dropna(subset=["game_id", "favorite_won"])
+    market = market.drop_duplicates("game_id", keep="last")
+    market = market[market["favorite_won"].isin([0, 1])].copy()
+    if market.empty:
+        return pd.DataFrame(columns=columns)
+
+    base = backtest_rows.copy()
+    base["game_id"] = base["game_id"].map(_game_key)
+    base["actual_margin_home"] = pd.to_numeric(base["actual_margin_home"], errors="coerce")
+    base = base.dropna(subset=["game_id", "actual_margin_home"])
+    base = base[base["actual_margin_home"] != 0].copy()
+    if base.empty:
+        return pd.DataFrame(columns=columns)
+
+    model_specs = [("original_baseline_v1", "projected_margin_home", None)]
+    if "v2_projected_margin_home" in base.columns:
+        if "v2_model" in base.columns:
+            labels = base["v2_model"].fillna("UNVERSIONED").astype(str)
+            for version in sorted(labels.unique()):
+                model_specs.append((version, "v2_projected_margin_home", labels.eq(version)))
+        else:
+            model_specs.append(("experimental_interaction_v2", "v2_projected_margin_home", None))
+
+    output = []
+    for version, margin_column, version_mask in model_specs:
+        subset = base.copy()
+        if version_mask is not None:
+            subset = subset.loc[version_mask].copy()
+        if margin_column not in subset:
+            continue
+        subset[margin_column] = pd.to_numeric(subset[margin_column], errors="coerce")
+        subset = subset.dropna(subset=[margin_column])
+        subset = subset[subset[margin_column] != 0]
+        subset = subset.drop_duplicates("game_id", keep="last")
+        paired = subset[["game_id", "actual_margin_home", margin_column]].merge(
+            market[["game_id", "favorite_won"]], on="game_id", how="inner", validate="one_to_one"
+        )
+        if paired.empty:
+            continue
+        model_correct = ((paired[margin_column] > 0) == (paired["actual_margin_home"] > 0))
+        market_correct = paired["favorite_won"].astype(int).eq(1)
+        n = len(paired)
+        model_wins = int(model_correct.sum())
+        market_wins = int(market_correct.sum())
+        model_only = int((model_correct & ~market_correct).sum())
+        market_only = int((~model_correct & market_correct).sum())
+        model_accuracy = 100.0 * model_wins / n
+        market_accuracy = 100.0 * market_wins / n
+        output.append({
+            "model_version": version,
+            "paired_games": n,
+            "model_wins": model_wins,
+            "model_losses": n - model_wins,
+            "model_accuracy_pct": round(model_accuracy, 2),
+            "market_favorite_wins": market_wins,
+            "market_favorite_losses": n - market_wins,
+            "market_favorite_accuracy_pct": round(market_accuracy, 2),
+            "model_minus_market_accuracy_pp": round(model_accuracy - market_accuracy, 2),
+            "model_only_correct": model_only,
+            "market_only_correct": market_only,
+            "same_prediction": int((model_correct == market_correct).sum()),
+            "status": "PAIRED_EVALUATION_ONLY" if n >= 100 else "INSUFFICIENT_SAMPLE",
+            "interpretation": "Accuracy comparison only; not ROI, CLV, or evidence of positive betting value",
+        })
+    return pd.DataFrame(output, columns=columns)

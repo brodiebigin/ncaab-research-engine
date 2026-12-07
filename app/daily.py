@@ -48,7 +48,7 @@ from .backtest import (
     update_projection_history, evaluate_backtest, evaluate_market_probability_history,
     evaluate_first_half_market_probability_history, build_paired_market_probability_comparison,
     build_backtest_diagnostics, build_backtest_outliers, build_selective_winner_accuracy_diagnostics,
-    evaluate_market_favorite_accuracy,
+    evaluate_market_favorite_accuracy, build_paired_market_winner_comparison,
     append_model_market_history, build_model_comparison, evaluate_v3_hca_neutral_experiment,
 )
 from .calibration import (
@@ -1935,6 +1935,9 @@ def main():
     market_favorite_results, market_favorite_summary = evaluate_market_favorite_accuracy(
         DATA / "odds_history.csv", backtest_rows
     )
+    paired_market_winner_comparison = build_paired_market_winner_comparison(
+        backtest_rows, market_favorite_results
+    )
     backtest_outliers = build_backtest_outliers(backtest_rows, limit_per_group=5)
     probability_results, probability_summary = evaluate_market_probability_history(
         DATA / "model_market_history.csv", backtest_rows, market_variant="main"
@@ -2257,6 +2260,8 @@ def main():
     save_csv(REPORTS / "selective_winner_accuracy.csv", selective_winner_diagnostics.to_dict("records"))
     save_csv(REPORTS / "market_favorite_benchmark.csv", market_favorite_results.to_dict("records"))
     save_csv(REPORTS / "market_favorite_benchmark_summary.csv", market_favorite_summary.to_dict("records"))
+    save_csv(REPORTS / "paired_market_winner_comparison.csv",
+             paired_market_winner_comparison.to_dict("records"))
     save_csv(REPORTS / "backtest_outliers.csv", backtest_outliers.to_dict("records"))
     status.append({
         "feed": "Out-of-sample model backtest",
