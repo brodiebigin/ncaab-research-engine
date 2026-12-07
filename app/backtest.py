@@ -2326,7 +2326,7 @@ def build_bet_selection_backtest(
         "market", "captured_at", "side", "line", "odds", "odds_format",
         "model_probability", "model_version",
     }
-    required_results = {"home_score", "away_score"}
+    required_results = {"game_id", "home_score", "away_score"}
     if market.empty or not required_market.issubset(market.columns) or not required_results.issubset(settled_results.columns):
         return empty_summary, empty_detail
 
