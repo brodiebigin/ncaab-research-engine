@@ -50,7 +50,7 @@ from .backtest import (
     build_backtest_diagnostics, build_backtest_outliers, build_selective_winner_accuracy_diagnostics,
     build_chronological_winner_confidence_bands,
     evaluate_market_favorite_accuracy, build_paired_market_winner_comparison,
-    build_identical_game_v1_v2_market_comparison,
+    build_identical_game_v1_v2_market_comparison, build_bet_selection_backtest,
     append_model_market_history, build_model_comparison, evaluate_v3_hca_neutral_experiment,
 )
 from .calibration import (
@@ -1960,6 +1960,30 @@ def main():
     projection_history = DATA / "projection_history.csv"
     update_projection_history(projection_history, pregame_projections)
     backtest_rows, backtest_summary = evaluate_backtest(DATA / "schedule_history.csv", projection_history)
+    bet_selection_summary, bet_selection_detail = build_bet_selection_backtest(
+        DATA / "model_market_history.csv", backtest_rows
+    )
+    save_csv(REPORTS / "bet_selection_backtest.csv", bet_selection_summary.to_dict("records"))
+    save_csv(REPORTS / "bet_selection_backtest_detail.csv", bet_selection_detail.to_dict("records"))
+    selection_status = (
+        "NO_SETTLED_MARKET_CANDIDATES" if bet_selection_summary.empty
+        else "INSUFFICIENT_HISTORICAL_SAMPLE"
+        if bet_selection_summary["status"].eq("INSUFFICIENT_SAMPLE").all()
+        else "EVALUATION_ONLY"
+    )
+    status.append({
+        "feed": "Chronological all-market bet selection backtest",
+        "status": selection_status,
+        "rows": len(bet_selection_detail),
+        "detail": (
+            "One best-priced, full-game spread/total/team-total/moneyline selection per game; "
+            "latest pre-tip quote per book, most widely quoted exact line, best available decimal price; "
+            "top-5/10/20 and probability-threshold rules are reported separately. Extreme-price moneylines "
+            "below 1.10 decimal are excluded from straight-bet selection. First-half markets are excluded "
+            "because verified half-time results are not archived. Minimum interpretation threshold: "
+            "100 bets across 10 dates. Diagnostic only; not a calibrated betting edge."
+        ),
+    })
     v3_hca_neutral_summary = evaluate_v3_hca_neutral_experiment(backtest_rows)
     save_csv(REPORTS / "v3_hca_neutral_backtest_summary.csv", [v3_hca_neutral_summary])
     status.append({
