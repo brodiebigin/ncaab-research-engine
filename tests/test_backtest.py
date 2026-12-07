@@ -1011,5 +1011,38 @@ class BacktestTests(unittest.TestCase):
         self.assertAlmostEqual(float(detail.iloc[0]["median_home_no_vig_probability"]), 0.571429, places=5)
         self.assertEqual(int(summary.iloc[0]["games_with_reversed_market_orientation"]), 1)
 
-\nif __name__ == "__main__":
+\n
+    def test_identical_game_v1_v2_market_comparison_uses_one_common_cohort(self):
+        from app.backtest import build_identical_game_v1_v2_market_comparison
+        rows = pd.DataFrame([
+            {"game_id": "g1", "actual_margin_home": 5, "projected_margin_home": 2,
+             "v2model_v2_four_factor_matchup_prior_v1_espn_projected_margin_home": 3},
+            {"game_id": "g2", "actual_margin_home": -3, "projected_margin_home": -1,
+             "v2model_v2_four_factor_matchup_prior_v1_espn_projected_margin_home": 2},
+            {"game_id": "g3", "actual_margin_home": 8, "projected_margin_home": -4,
+             "v2model_v2_four_factor_matchup_prior_v1_espn_projected_margin_home": 9},
+            {"game_id": "g4", "actual_margin_home": -2, "projected_margin_home": 5,
+             "v2model_v2_four_factor_matchup_prior_v1_espn_projected_margin_home": -1},
+            {"game_id": "g5", "actual_margin_home": 4, "projected_margin_home": 3,
+             "v2model_v2_four_factor_matchup_prior_v1_espn_projected_margin_home": 4},
+        ])
+        market = pd.DataFrame([
+            {"game_id": "g1", "favorite_won": 1},
+            {"game_id": "g2", "favorite_won": 1},
+            {"game_id": "g3", "favorite_won": 0},
+            {"game_id": "g4", "favorite_won": 1},
+            {"game_id": "g5", "favorite_won": 1},
+            {"game_id": "not-in-model", "favorite_won": 1},
+        ])
+        result = build_identical_game_v1_v2_market_comparison(
+            rows, market, minimum_sample=1, bootstrap_iterations=200, seed=11
+        )
+        self.assertEqual(int(result.iloc[0]["paired_games"]), 5)
+        self.assertEqual(float(result.iloc[0]["v1_accuracy_pct"]), 60.0)
+        self.assertEqual(float(result.iloc[0]["v2_accuracy_pct"]), 80.0)
+        self.assertEqual(float(result.iloc[0]["market_favorite_accuracy_pct"]), 80.0)
+        self.assertEqual(float(result.iloc[0]["v2_minus_v1_accuracy_pp"]), 20.0)
+
+
+if __name__ == "__main__":
     unittest.main()
