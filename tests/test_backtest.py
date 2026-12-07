@@ -811,5 +811,31 @@ class BacktestTests(unittest.TestCase):
         self.assertEqual(float(result.iloc[0]["paired_accuracy_delta_ci95_high_pp"]), 0.0)
 
 
+
+    def test_chronological_winner_confidence_bands_are_time_ordered_and_sample_gated(self):
+        from app.backtest import build_chronological_winner_confidence_bands
+        rows = []
+        for index in range(24):
+            rows.append({
+                "game_id": f"g{index:02d}",
+                "date_result": "2026-11-01" if index < 12 else "2026-12-01",
+                "projected_margin_home": 4.0 if index % 2 == 0 else -4.0,
+                "actual_margin_home": 3.0 if index % 2 == 0 else -2.0,
+            })
+        result = build_chronological_winner_confidence_bands(pd.DataFrame(rows), minimum_sample=10)
+        monthly = result[result["period_type"] == "monthly"]
+        expanding = result[result["period_type"] == "expanding_to_date"]
+        self.assertEqual(set(monthly["period"]), {"2026-11", "2026-12"})
+        self.assertEqual(set(expanding["period"]), {"2026-11", "2026-12"})
+        self.assertTrue(monthly["wilson_95_low_pct"].le(monthly["winner_accuracy_pct"]).all())
+        self.assertTrue(monthly["wilson_95_high_pct"].ge(monthly["winner_accuracy_pct"]).all())
+        self.assertTrue(monthly["status"].eq("REVIEW_ONLY").all())
+
+    def test_chronological_winner_confidence_bands_empty_input_is_stable(self):
+        from app.backtest import build_chronological_winner_confidence_bands
+        result = build_chronological_winner_confidence_bands(pd.DataFrame())
+        self.assertTrue(result.empty)
+        self.assertIn("wilson_95_low_pct", result.columns)
+
 if __name__ == "__main__":
     unittest.main()
