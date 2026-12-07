@@ -117,3 +117,108 @@ def append_recommendation_events(path: Path, events):
     elif not path.exists():
         pd.DataFrame(columns=RECOMMENDATION_EVENT_FIELDS).to_csv(path, index=False)
     return {"appended": len(additions), "duplicates": duplicates, "total": len(by_id)}
+
+
+def build_legacy_recommendation_migration_audit(tracker_dir: Path) -> pd.DataFrame:
+    """Audit legacy official/B-tier rows without silently inventing event provenance.
+
+    User-placed tickets are deliberately excluded: they remain a separate ledger.
+    Rows are marked READY_FOR_REVIEW only when all immutable recommendation
+    provenance validates; this function never writes or migrates events.
+    """
+    columns = [
+        "source_file", "source_row", "bucket", "game_date", "game_id",
+        "away_team", "home_team", "market", "period", "side", "line",
+        "book", "odds", "odds_format", "missing_fields",
+        "validation_error", "migration_status",
+    ]
+    tracker_dir = Path(tracker_dir)
+    output = []
+    sources = (
+        ("official_picks.csv", "official"),
+        ("b_tier_picks.csv", "b_tier"),
+    )
+    required = (
+        "game_date", "game_id", "purpose", "bucket", "recorded_at_utc",
+        "market", "side", "book", "odds", "odds_format", "quote_timestamp_utc",
+    )
+    for filename, bucket in sources:
+        path = tracker_dir / filename
+        if not path.exists():
+            continue
+        try:
+            legacy = pd.read_csv(path, dtype=str).fillna("")
+        except Exception as exc:
+            output.append({
+                "source_file": filename, "source_row": 0, "bucket": bucket,
+                "missing_fields": "", "validation_error": f"CSV_READ_ERROR: {str(exc)[:180]}",
+                "migration_status": "BLOCKED_INVALID_SOURCE",
+            })
+            continue
+        for index, row in legacy.iterrows():
+            def first_value(*keys):
+                for key in keys:
+                    value = _clean(row.get(key))
+                    if value:
+                        return value
+                return ""
+
+            event = {
+                "event_id": f"legacy-audit-{bucket}-{index + 2}",
+                "recommendation_id": f"legacy-audit-{bucket}-{index + 2}",
+                "event_type": "recommendation",
+                "recorded_at_utc": first_value("recorded_at_utc", "recommended_at_utc"),
+                "game_date": first_value("game_date", "date"),
+                "game_id": first_value("game_id"),
+                "away_team": first_value("away_team"),
+                "home_team": first_value("home_team"),
+                "purpose": first_value("purpose"),
+                "bucket": bucket,
+                "market": first_value("market"),
+                "period": first_value("period"),
+                "side": first_value("side"),
+                "line": first_value("line"),
+                "line_convention": first_value("line_convention"),
+                "book": first_value("book"),
+                "odds": first_value("odds"),
+                "odds_format": first_value("odds_format"),
+                "quote_timestamp_utc": first_value("quote_timestamp_utc"),
+                "model_version": first_value("model_version"),
+                "model_probability": first_value("model_probability"),
+                "tip_time_utc": first_value("tip_time_utc"),
+                "probability_status": first_value("probability_status"),
+                "source_urls": first_value("source_urls"),
+                "notes": first_value("notes"),
+            }
+            missing = [field for field in required if not _clean(event.get(field))]
+            validation_error = ""
+            if not missing:
+                try:
+                    validate_recommendation_event(event)
+                except ValueError as exc:
+                    validation_error = str(exc)
+            migration_status = (
+                "BLOCKED_MISSING_PROVENANCE" if missing
+                else "BLOCKED_INVALID_PROVENANCE" if validation_error
+                else "READY_FOR_REVIEW"
+            )
+            output.append({
+                "source_file": filename,
+                "source_row": int(index) + 2,
+                "bucket": bucket,
+                "game_date": event["game_date"],
+                "game_id": event["game_id"],
+                "away_team": event["away_team"],
+                "home_team": event["home_team"],
+                "market": event["market"],
+                "period": event["period"],
+                "side": event["side"],
+                "line": event["line"],
+                "book": event["book"],
+                "odds": event["odds"],
+                "odds_format": event["odds_format"],
+                "missing_fields": ";".join(missing),
+                "validation_error": validation_error,
+                "migration_status": migration_status,
+            })
+    return pd.DataFrame(output, columns=columns)
