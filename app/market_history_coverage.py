@@ -15,6 +15,9 @@ COVERAGE_COLUMNS = [
     "median_home_away_capture_skew_minutes",
     "schedule_games_in_period", "schedule_games_with_pregame_snapshot",
     "schedule_market_coverage_pct", "scheduled_games_without_pregame_snapshot",
+    "archive_window_schedule_games", "archive_window_schedule_games_with_pregame_snapshot",
+    "archive_window_schedule_market_coverage_pct",
+    "archive_window_scheduled_games_without_pregame_snapshot",
     "market_games_not_in_schedule", "status",
 ]
 
@@ -154,16 +157,25 @@ def build_market_history_coverage(
 
         lags = pregame["_minutes_before_tip"].dropna()
         schedule_games = schedule_with_snapshot = scheduled_missing = market_not_scheduled = None
+        archive_schedule_games = archive_schedule_with_snapshot = archive_scheduled_missing = None
         if not schedule.empty and history_start is not None and history_end is not None:
+            dates = group["_local_date"].dropna()
             period_schedule = schedule[
+                schedule["_local_date"].between(dates.min(), dates.max())
+            ] if not dates.empty else schedule.iloc[0:0]
+            archive_schedule = schedule[
                 schedule["_local_date"].between(history_start, history_end)
             ]
             schedule_keys = set(period_schedule["_event_key"])
+            archive_schedule_keys = set(archive_schedule["_event_key"])
             market_keys = set(pregame.loc[pregame["_event_key"].ne(""), "_event_key"])
             schedule_games = len(schedule_keys)
             schedule_with_snapshot = len(schedule_keys & market_keys)
             scheduled_missing = len(schedule_keys - market_keys)
-            market_not_scheduled = len(market_keys - schedule_keys)
+            archive_schedule_games = len(archive_schedule_keys)
+            archive_schedule_with_snapshot = len(archive_schedule_keys & market_keys)
+            archive_scheduled_missing = len(archive_schedule_keys - market_keys)
+            market_not_scheduled = len(market_keys - archive_schedule_keys)
         provider_rows = int(group["_timestamp_basis"].eq("PROVIDER_CAPTURED_AT").sum())
         observation_rows = int(group["_timestamp_basis"].eq("ENGINE_OBSERVED_AT").sum())
         rows.append({
@@ -191,6 +203,13 @@ def build_market_history_coverage(
                 if schedule_games else None
             ),
             "scheduled_games_without_pregame_snapshot": scheduled_missing,
+            "archive_window_schedule_games": archive_schedule_games,
+            "archive_window_schedule_games_with_pregame_snapshot": archive_schedule_with_snapshot,
+            "archive_window_schedule_market_coverage_pct": (
+                round(100.0 * archive_schedule_with_snapshot / archive_schedule_games, 2)
+                if archive_schedule_games else None
+            ),
+            "archive_window_scheduled_games_without_pregame_snapshot": archive_scheduled_missing,
             "market_games_not_in_schedule": market_not_scheduled,
             "status": (
                 "PROVIDER_TIMESTAMP_COVERAGE" if provider_rows and pregame_games
