@@ -406,11 +406,13 @@ class ModelTests(unittest.TestCase):
             with self.subTest(left=left, right=right):
                 self.assertEqual(_norm_team(left), _norm_team(right))
 
-\n
+
+
     def test_final_december_schedule_abbreviations_are_reconciled(self):
         from models.projection import _norm_team
         self.assertEqual(_norm_team("Southern Ind."), _norm_team("Southern Indiana"))
         self.assertEqual(_norm_team("North Ala."), _norm_team("North Alabama"))
         self.assertEqual(_norm_team("A&M-Corpus Christi"), _norm_team("Texas A&M Corpus"))
-\nif __name__ == "__main__":
+
+if __name__ == "__main__":
     unittest.main()
