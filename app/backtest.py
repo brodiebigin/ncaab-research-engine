@@ -1892,6 +1892,9 @@ def build_identical_game_v1_v2_market_comparison(
     """
     columns = [
         "comparison_cohort", "v1_model_version", "v2_model_version", "paired_games",
+        "eligible_v1_v2_games", "market_favorite_games",
+        "model_games_without_market", "market_games_without_models",
+        "model_to_market_match_pct", "market_to_model_match_pct",
         "v1_wins", "v1_accuracy_pct", "v2_wins", "v2_accuracy_pct",
         "market_favorite_wins", "market_favorite_accuracy_pct",
         "v2_minus_v1_accuracy_pp", "v2_minus_v1_ci95_low_pp",
@@ -1905,7 +1908,7 @@ def build_identical_game_v1_v2_market_comparison(
     empty = pd.DataFrame(columns=columns)
     if backtest_rows is None or market_favorite_detail is None:
         return empty
-    if backtest_rows.empty or market_favorite_detail.empty or minimum_sample < 1:
+    if backtest_rows.empty or minimum_sample < 1:
         return empty
 
     v2_column = "v2model_v2_four_factor_matchup_prior_v1_espn_projected_margin_home"
@@ -1935,11 +1938,40 @@ def build_identical_game_v1_v2_market_comparison(
     market = market[
         market["game_id"].ne("") & market["favorite_won"].isin([0, 1])
     ].drop_duplicates("game_id", keep="last")
+    model_game_ids = set(base["game_id"])
+    market_game_ids = set(market["game_id"])
     paired = base[
         ["game_id", "actual_margin_home", "projected_margin_home", v2_column]
     ].merge(market, on="game_id", how="inner", validate="one_to_one")
     if paired.empty:
-        return empty
+        v2_label = (
+            "v2_four_factor_matchup_prior_v1_espn"
+            if v2_column.startswith("v2model_v2_four_factor")
+            else "v2_legacy_fallback"
+        )
+        return pd.DataFrame([{
+            "comparison_cohort": "same_settled_games_with_pregame_v1_v2_and_market_favorite",
+            "v1_model_version": "original_baseline_v1",
+            "v2_model_version": v2_label,
+            "paired_games": 0,
+            "eligible_v1_v2_games": len(model_game_ids),
+            "market_favorite_games": len(market_game_ids),
+            "model_games_without_market": len(model_game_ids - market_game_ids),
+            "market_games_without_models": len(market_game_ids - model_game_ids),
+            "model_to_market_match_pct": 0.0 if model_game_ids else None,
+            "market_to_model_match_pct": 0.0 if market_game_ids else None,
+            "v1_wins": None, "v1_accuracy_pct": None,
+            "v2_wins": None, "v2_accuracy_pct": None,
+            "market_favorite_wins": None, "market_favorite_accuracy_pct": None,
+            "v2_minus_v1_accuracy_pp": None, "v2_minus_v1_ci95_low_pp": None,
+            "v2_minus_v1_ci95_high_pp": None, "v2_vs_v1_mcnemar_p": None,
+            "v1_minus_market_accuracy_pp": None, "v1_minus_market_ci95_low_pp": None,
+            "v1_minus_market_ci95_high_pp": None, "v1_vs_market_mcnemar_p": None,
+            "v2_minus_market_accuracy_pp": None, "v2_minus_market_ci95_low_pp": None,
+            "v2_minus_market_ci95_high_pp": None, "v2_vs_market_mcnemar_p": None,
+            "status": "NO_IDENTICAL_GAMES",
+            "interpretation": "No exact game IDs overlap between eligible V1/V2 projections and pregame market favorites.",
+        }], columns=columns)
 
     actual = paired["actual_margin_home"] > 0
     v1_correct = (paired["projected_margin_home"] > 0).eq(actual)
@@ -1975,6 +2007,12 @@ def build_identical_game_v1_v2_market_comparison(
             else "v2_legacy_fallback"
         ),
         "paired_games": n,
+        "eligible_v1_v2_games": len(model_game_ids),
+        "market_favorite_games": len(market_game_ids),
+        "model_games_without_market": len(model_game_ids - market_game_ids),
+        "market_games_without_models": len(market_game_ids - model_game_ids),
+        "model_to_market_match_pct": round(100 * n / len(model_game_ids), 2) if model_game_ids else None,
+        "market_to_model_match_pct": round(100 * n / len(market_game_ids), 2) if market_game_ids else None,
         "v1_wins": v1_wins,
         "v1_accuracy_pct": round(100 * v1_wins / n, 2),
         "v2_wins": v2_wins,
