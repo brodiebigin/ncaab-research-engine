@@ -41,5 +41,43 @@ class MarketHistoryCoverageTests(unittest.TestCase):
         self.assertIn("pregame_game_coverage_pct", result.columns)
 
 
-if __name__ == "__main__":
+
+    def test_uses_engine_observation_when_provider_capture_is_missing_and_labels_it(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "odds_history.csv"
+            pd.DataFrame([
+                {"game_id": "g1", "date": "2026-12-08T20:00:00Z", "captured_at": "",
+                 "observed_at": "2026-12-08T19:00:00Z", "period": "ft", "market": "spread",
+                 "book": "A", "side": "home"},
+                {"game_id": "g2", "date": "2026-12-08T20:00:00Z", "captured_at": "",
+                 "observed_at": "2026-12-08T20:01:00Z", "period": "ft", "market": "spread",
+                 "book": "A", "side": "home"},
+            ]).to_csv(path, index=False)
+            result = build_market_history_coverage(path)
+
+        row = result.iloc[0]
+        self.assertEqual(int(row["provider_timestamp_rows"]), 0)
+        self.assertEqual(int(row["engine_observation_timestamp_rows"]), 2)
+        self.assertEqual(int(row["pregame_rows"]), 1)
+        self.assertEqual(int(row["post_tip_rows"]), 1)
+        self.assertEqual(row["status"], "ENGINE_OBSERVATION_ONLY")
+
+    def test_provider_capture_timestamp_takes_precedence_over_engine_observation(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "odds_history.csv"
+            pd.DataFrame([{
+                "game_id": "g1", "date": "2026-12-08T20:00:00Z",
+                "captured_at": "2026-12-08T20:01:00Z",
+                "observed_at": "2026-12-08T19:00:00Z",
+                "period": "ft", "market": "spread", "book": "A", "side": "home",
+            }]).to_csv(path, index=False)
+            result = build_market_history_coverage(path)
+
+        row = result.iloc[0]
+        self.assertEqual(int(row["provider_timestamp_rows"]), 1)
+        self.assertEqual(int(row["engine_observation_timestamp_rows"]), 0)
+        self.assertEqual(int(row["pregame_rows"]), 0)
+        self.assertEqual(int(row["post_tip_rows"]), 1)
+
+\nif __name__ == "__main__":
     unittest.main()
