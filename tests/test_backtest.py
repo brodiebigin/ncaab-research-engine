@@ -1037,6 +1037,12 @@ class BacktestTests(unittest.TestCase):
             rows, market, minimum_sample=1, bootstrap_iterations=200, seed=11
         )
         self.assertEqual(int(result.iloc[0]["paired_games"]), 5)
+        self.assertEqual(int(result.iloc[0]["eligible_v1_v2_games"]), 5)
+        self.assertEqual(int(result.iloc[0]["market_favorite_games"]), 6)
+        self.assertEqual(int(result.iloc[0]["model_games_without_market"]), 0)
+        self.assertEqual(int(result.iloc[0]["market_games_without_models"]), 1)
+        self.assertEqual(float(result.iloc[0]["model_to_market_match_pct"]), 100.0)
+        self.assertAlmostEqual(float(result.iloc[0]["market_to_model_match_pct"]), 83.33, places=2)
         self.assertEqual(float(result.iloc[0]["v1_accuracy_pct"]), 60.0)
         self.assertEqual(float(result.iloc[0]["v2_accuracy_pct"]), 80.0)
         self.assertEqual(float(result.iloc[0]["market_favorite_accuracy_pct"]), 80.0)
