@@ -816,20 +816,51 @@ class BacktestTests(unittest.TestCase):
         from app.backtest import build_chronological_winner_confidence_bands
         rows = []
         for index in range(24):
+            game_date = "2026-11-01" if index < 12 else "2026-12-01"
             rows.append({
                 "game_id": f"g{index:02d}",
-                "date_result": "2026-11-01" if index < 12 else "2026-12-01",
+                "date_result": game_date,
+                "tip_time_result": "20:00",
+                "projected_at_utc": f"{game_date}T18:00:00Z",
                 "projected_margin_home": 4.0 if index % 2 == 0 else -4.0,
                 "actual_margin_home": 3.0 if index % 2 == 0 else -2.0,
+                "v2model_alpha_projected_at_utc": f"{game_date}T18:30:00Z",
+                "v2model_alpha_projected_margin_home": 3.5 if index % 2 == 0 else -3.5,
+                "v2model_alpha_model": "alpha",
             })
         result = build_chronological_winner_confidence_bands(pd.DataFrame(rows), minimum_sample=10)
-        monthly = result[result["period_type"] == "monthly"]
-        expanding = result[result["period_type"] == "expanding_to_date"]
+        monthly = result[(result["period_type"] == "monthly")
+                         & (result["model_version"] == "original_baseline_v1")]
+        expanding = result[(result["period_type"] == "expanding_to_date")
+                           & (result["model_version"] == "original_baseline_v1")]
         self.assertEqual(set(monthly["period"]), {"2026-11", "2026-12"})
         self.assertEqual(set(expanding["period"]), {"2026-11", "2026-12"})
         self.assertTrue(monthly["wilson_95_low_pct"].le(monthly["winner_accuracy_pct"]).all())
         self.assertTrue(monthly["wilson_95_high_pct"].ge(monthly["winner_accuracy_pct"]).all())
         self.assertTrue(monthly["status"].eq("REVIEW_ONLY").all())
+        self.assertIn("V2:alpha", set(result["model_version"]))
+        self.assertTrue(result["projection_timestamp_column"].notna().all())
+
+    def test_chronological_winner_confidence_bands_exclude_missing_and_post_tip_model_snapshots(self):
+        from app.backtest import build_chronological_winner_confidence_bands
+        rows = pd.DataFrame([
+            {"game_id": "1", "date_result": "2026-12-01", "tip_time_result": "20:00",
+             "projected_at_utc": "2026-12-01T18:00:00Z", "projected_margin_home": 4,
+             "actual_margin_home": 3, "v2model_alpha_projected_at_utc": "2026-12-01T18:00:00Z",
+             "v2model_alpha_projected_margin_home": 4, "v2model_alpha_model": "alpha"},
+            {"game_id": "2", "date_result": "2026-12-01", "tip_time_result": "20:00",
+             "projected_at_utc": "2026-12-02T02:00:00Z", "projected_margin_home": -4,
+             "actual_margin_home": -3, "v2model_alpha_projected_at_utc": "2026-12-01T19:00:00Z",
+             "v2model_alpha_projected_margin_home": -4, "v2model_alpha_model": "alpha"},
+            {"game_id": "3", "date_result": "2026-12-01", "tip_time_result": "20:00",
+             "projected_at_utc": "", "projected_margin_home": 3,
+             "actual_margin_home": 2, "v2model_alpha_projected_at_utc": "2026-12-02T02:00:00Z",
+             "v2model_alpha_projected_margin_home": 3, "v2model_alpha_model": "alpha"},
+        ])
+        result = build_chronological_winner_confidence_bands(rows, minimum_sample=1)
+        games = result.groupby("model_version")["games"].sum().to_dict()
+        self.assertEqual(games["original_baseline_v1"], 1)
+        self.assertEqual(games["V2:alpha"], 2)
 
     def test_chronological_winner_confidence_bands_empty_input_is_stable(self):
         from app.backtest import build_chronological_winner_confidence_bands
