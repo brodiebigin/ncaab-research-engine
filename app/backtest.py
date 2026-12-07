@@ -3290,11 +3290,11 @@ def build_hybrid_margin_total_backtest(
         prefix = margin_column[:-len("projected_margin_home")]
         total_column = prefix + "projected_total"
         if total_column in backtest_rows.columns:
-            model_column = prefix + "model"
+            model_column = prefix.removesuffix("_projected_") + "_model"
             label = (
                 str(backtest_rows[model_column].dropna().iloc[0])
                 if model_column in backtest_rows and backtest_rows[model_column].notna().any()
-                else prefix.removeprefix("v2model_").rstrip("_")
+                else prefix.removeprefix("v2model_").removesuffix("_projected_").rstrip("_")
             )
             v2_pairs.append((label, margin_column, total_column))
     if not v2_pairs and {"v2_projected_margin_home", "v2_projected_total"}.issubset(backtest_rows.columns):
