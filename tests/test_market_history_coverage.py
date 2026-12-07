@@ -1,0 +1,45 @@
+import tempfile
+import unittest
+from pathlib import Path
+
+import pandas as pd
+
+from app.market_history_coverage import build_market_history_coverage
+
+
+class MarketHistoryCoverageTests(unittest.TestCase):
+    def test_reports_pregame_coverage_and_paired_moneyline_quote_skew(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "odds_history.csv"
+            pd.DataFrame([
+                {"game_id": "g1", "date": "2026-12-08T20:00:00Z", "captured_at": "2026-12-08T19:00:00Z", "period": "ft", "market": "moneyline", "book": "A", "side": "home"},
+                {"game_id": "g1", "date": "2026-12-08T20:00:00Z", "captured_at": "2026-12-08T19:05:00Z", "period": "ft", "market": "moneyline", "book": "A", "side": "away"},
+                {"game_id": "g1", "date": "2026-12-08T20:00:00Z", "captured_at": "2026-12-08T20:01:00Z", "period": "ft", "market": "moneyline", "book": "A", "side": "home"},
+                {"game_id": "g1", "date": "2026-12-08T20:00:00Z", "captured_at": "", "period": "ft", "market": "moneyline", "book": "A", "side": "home"},
+                {"game_id": "g1", "date": "2026-12-08T20:00:00Z", "captured_at": "2026-12-08T19:10:00Z", "period": "ft", "market": "moneyline", "book": "", "side": "home"},
+                {"game_id": "g1", "date": "2026-12-08T20:00:00Z", "captured_at": "2026-12-08T19:12:00Z", "period": "ft", "market": "moneyline", "book": "", "side": "away"},
+                {"game_id": "g1", "date": "2026-12-08T20:00:00Z", "captured_at": "2026-12-08T19:00:00Z", "period": "ft", "market": "spread", "book": "A", "side": "home"},
+            ]).to_csv(path, index=False)
+            result = build_market_history_coverage(path)
+
+        ml = result[result["market"] == "moneyline"].iloc[0]
+        spread = result[result["market"] == "spread"].iloc[0]
+        self.assertEqual(int(ml["unique_games"]), 1)
+        self.assertEqual(int(ml["pregame_rows"]), 4)
+        self.assertEqual(int(ml["post_tip_rows"]), 1)
+        self.assertEqual(int(ml["missing_timestamp_rows"]), 1)
+        self.assertEqual(int(ml["games_with_pregame_snapshot"]), 1)
+        self.assertEqual(int(ml["paired_moneyline_games"]), 1)
+        self.assertEqual(int(ml["paired_moneyline_books"]), 1)
+        self.assertEqual(float(ml["median_home_away_capture_skew_minutes"]), 5.0)
+        self.assertEqual(int(spread["games_with_pregame_snapshot"]), 1)
+
+    def test_missing_or_invalid_history_returns_stable_empty_schema(self):
+        with tempfile.TemporaryDirectory() as directory:
+            result = build_market_history_coverage(Path(directory) / "missing.csv")
+        self.assertTrue(result.empty)
+        self.assertIn("pregame_game_coverage_pct", result.columns)
+
+
+if __name__ == "__main__":
+    unittest.main()
