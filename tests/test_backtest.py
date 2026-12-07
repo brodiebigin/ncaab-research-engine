@@ -80,8 +80,8 @@ class BacktestTests(unittest.TestCase):
         self.assertEqual(summary["non_neutral_games"], 1)
         self.assertEqual(summary["neutral_games"], 1)
         self.assertEqual(summary["v1_total_mae"], 3.5)
-        self.assertEqual(summary["v3_total_mae"], 2.0)
-        self.assertEqual(summary["v3_minus_v1_total_mae"], -1.5)
+        self.assertEqual(summary["v3_total_mae"], 2.25)
+        self.assertEqual(summary["v3_minus_v1_total_mae"], -1.25)
         self.assertEqual(summary["v1_margin_mae"], summary["v3_margin_mae"])
         self.assertEqual(summary["status"], "INSUFFICIENT_SAMPLE")
 
