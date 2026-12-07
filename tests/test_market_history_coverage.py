@@ -139,5 +139,38 @@ class MarketHistoryCoverageTests(unittest.TestCase):
         self.assertEqual(float(moneyline["archive_window_schedule_market_coverage_pct"]), 50.0)
 
 
+
+    def test_missing_schedule_events_use_archive_wide_window_and_strict_pregame_quotes(self):
+        from app.market_history_coverage import build_missing_market_schedule_events
+        with tempfile.TemporaryDirectory() as directory:
+            history_path = Path(directory) / "odds_history.csv"
+            schedule_path = Path(directory) / "schedule_history.csv"
+            pd.DataFrame([
+                {"game_id": "g1", "date": "2026-12-08T20:00:00Z",
+                 "captured_at": "2026-12-08T19:00:00Z", "period": "ft",
+                 "market": "moneyline", "home_team": "Duke", "away_team": "North Carolina"},
+                {"game_id": "g2", "date": "2026-12-09T20:00:00Z",
+                 "captured_at": "2026-12-09T19:00:00Z", "period": "ft",
+                 "market": "spread", "home_team": "Kansas", "away_team": "Baylor"},
+                {"game_id": "g3", "date": "2026-12-09T20:00:00Z",
+                 "captured_at": "2026-12-09T20:00:00Z", "period": "ft",
+                 "market": "moneyline", "home_team": "Iowa", "away_team": "Drake"},
+            ]).to_csv(history_path, index=False)
+            pd.DataFrame([
+                {"game_id": "s1", "date": "12/08/2026",
+                 "home_team": "Duke", "away_team": "North Carolina"},
+                {"game_id": "s2", "date": "12/09/2026",
+                 "home_team": "Kansas", "away_team": "Baylor"},
+                {"game_id": "s3", "date": "12/09/2026",
+                 "home_team": "Iowa", "away_team": "Drake"},
+            ]).to_csv(schedule_path, index=False)
+            result = build_missing_market_schedule_events(
+                history_path, schedule_path, period="ft", market="moneyline"
+            )
+        self.assertEqual(len(result), 2)
+        self.assertEqual(set(result["schedule_game_id"]), {"s2", "s3"})
+        self.assertTrue(result["coverage_status"].eq("MISSING_STRICT_PREGAME_SNAPSHOT").all())
+
+
 if __name__ == "__main__":
     unittest.main()
