@@ -146,11 +146,12 @@ def append_historical_rows(path, rows):
             "captured_at", "historical_snapshot_at",
         ) if column in combined.columns
     ]
+    existing_unique = existing.drop_duplicates(identity, keep="last") if identity and not existing.empty else existing
     before = len(combined)
     combined = combined.drop_duplicates(identity, keep="last") if identity else combined
     combined.to_csv(path, index=False)
     return {
-        "appended_rows": int(len(combined) - len(existing)),
+        "appended_rows": int(max(0, len(combined) - len(existing_unique))),
         "total_rows": int(len(combined)),
         "duplicates_removed": int(before - len(combined)),
     }
