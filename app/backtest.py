@@ -2290,16 +2290,18 @@ def build_bet_selection_backtest(
     bootstrap_iterations: int = 2000,
     seed: int = 20261207,
 ):
-    """Chronologically evaluate one best-priced full-game bet per settled game.
+    """Evaluate fixed selection rules in independent market and price cohorts.
 
     Uses only the latest pre-tip quote per book, chooses the most widely quoted
     exact line for each model/game/market/side, then the best executable decimal
-    price among books at that line. One selection per game prevents a slate's
-    multiple correlated markets from inflating the apparent hit rate.
+    price among books at that line. It reports an all-market pool, separate
+    market pools, and separate market/price-band pools. One selection per game
+    is enforced within each pool, so different markets can be evaluated without
+    letting multiple same-market sides inflate a cohort.
 
-    This is an evaluation of the recorded market-history coverage, not a claim
-    that the available quote was accessible to a particular bettor. First-half
-    markets are excluded because the settled archive has no half-time scores.
+    This evaluates recorded market-history coverage, not guaranteed bet
+    availability. First-half markets are excluded because the settled archive
+    has no verified half-time scores.
     """
     summary_columns = [
         "model_version", "selection_scope", "market_scope", "price_scope",
