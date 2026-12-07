@@ -1362,29 +1362,69 @@ def main():
                     f"{rundown_cache.get('age_hours', 0):.1f} hours ago."
                 )
             else:
-                try:
-                    rundown_rows, rundown_meta = fetch_therundown_odds(
-                        rundown_key, target_slate_date,
-                        timezone_name="America/New_York",
+                rundown_attempt_path = rundown_cache_path.parent / "attempt.json"
+                recent_rundown_attempt, rundown_attempt_age = load_odds_attempt(
+                    rundown_attempt_path, now=now
+                )
+                if recent_rundown_attempt:
+                    rundown_attempt_status = str(
+                        recent_rundown_attempt.get("status", "ERROR")
+                    ).upper()
+                    rundown_cooldown_minutes = (
+                        360 if rundown_attempt_status == "RATE_LIMITED" else 60
                     )
-                    rundown_rows = filter_odds_rows_to_date(
-                        rundown_rows, target_slate_date
-                    )
-                    rundown_detail = (
-                        f"Fetched {rundown_meta.get('events_returned', 0)} events; "
-                        f"{len(rundown_rows)} normalized quote rows."
-                    )
-                    if rundown_rows:
-                        rundown_cache_path.parent.mkdir(parents=True, exist_ok=True)
-                        save_csv(rundown_cache_path, rundown_rows)
-                        save_json(
-                            rundown_cache_path.with_name("odds_meta.json"),
-                            {"observed_at_utc": now.isoformat(), **rundown_meta},
-                        )
-                except Exception as rundown_exc:
                     rundown_rows = []
-                    rundown_meta = {"status": "ERROR"}
-                    rundown_detail = f"Free fallback request failed: {str(rundown_exc)[:120]}"
+                    rundown_meta = {
+                        "status": (
+                            "RATE_LIMITED_COOLDOWN"
+                            if rundown_attempt_status == "RATE_LIMITED"
+                            else "ERROR_COOLDOWN"
+                        )
+                    }
+                    rundown_detail = (
+                        f"Skipped TheRundown request during "
+                        f"{rundown_cooldown_minutes // 60}h cooldown after "
+                        f"{rundown_attempt_status} {rundown_attempt_age:.0f} minutes ago."
+                    )
+                else:
+                    try:
+                        rundown_rows, rundown_meta = fetch_therundown_odds(
+                            rundown_key, target_slate_date,
+                            timezone_name="America/New_York",
+                        )
+                        rundown_rows = filter_odds_rows_to_date(
+                            rundown_rows, target_slate_date
+                        )
+                        rundown_status = str(rundown_meta.get("status", "EMPTY")).upper()
+                        save_odds_attempt(
+                            rundown_attempt_path,
+                            now=now,
+                            status=(
+                                "RATE_LIMITED" if rundown_status == "RATE_LIMITED"
+                                else "ERROR" if rundown_status == "ERROR"
+                                else "OK"
+                            ),
+                            error=rundown_meta.get("detail", ""),
+                        )
+                        rundown_detail = (
+                            f"Fetched {rundown_meta.get('events_returned', 0)} events; "
+                            f"{len(rundown_rows)} normalized quote rows."
+                        )
+                        if rundown_rows:
+                            rundown_cache_path.parent.mkdir(parents=True, exist_ok=True)
+                            save_csv(rundown_cache_path, rundown_rows)
+                            save_json(
+                                rundown_cache_path.with_name("odds_meta.json"),
+                                {"observed_at_utc": now.isoformat(), **rundown_meta},
+                            )
+                    except Exception as rundown_exc:
+                        rundown_rows = []
+                        rundown_meta = {"status": "ERROR"}
+                        save_odds_attempt(
+                            rundown_attempt_path, now=now, status="ERROR",
+                            error=str(rundown_exc)[:160],
+                        )
+                        rundown_detail = f"Free fallback request failed: {str(rundown_exc)[:120]}"
             if rundown_rows:
                 odds_rows = rundown_rows
                 odds_fetched_live = rundown_meta.get("status") != "CACHED"
