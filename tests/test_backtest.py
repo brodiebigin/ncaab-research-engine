@@ -1606,6 +1606,27 @@ class BacktestTests(unittest.TestCase):
         self.assertEqual(row["status"], "MATCH_REVIEW_REQUIRED")
 
 
+    def test_torvik_archive_results_convert_margin_and_total_to_scores(self):
+        from app.backtest import build_torvik_archive_settled_results
+        archive = pd.DataFrame([
+            {
+                "game_id": "g1", "date": "12/05/2026",
+                "home_team": "Alpha", "away_team": "Beta",
+                "actual_margin_home": 10, "actual_total": 150,
+            },
+            {
+                "game_id": "g2", "date": "12/05/2026",
+                "home_team": "Gamma", "away_team": "Delta",
+                "actual_margin_home": None, "actual_total": 140,
+            },
+        ])
+        results = build_torvik_archive_settled_results(archive)
+        self.assertEqual(len(results), 1)
+        self.assertEqual(results.iloc[0]["game_id"], "g1")
+        self.assertEqual(float(results.iloc[0]["home_score"]), 80.0)
+        self.assertEqual(float(results.iloc[0]["away_score"]), 70.0)
+
+
     def test_market_result_match_audit_reports_invalid_only_historical_cohort(self):
         from app.backtest import build_market_result_match_audit
         with tempfile.TemporaryDirectory() as tmp:

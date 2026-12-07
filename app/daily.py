@@ -52,7 +52,7 @@ from .backtest import (
     evaluate_market_favorite_accuracy, build_paired_market_winner_comparison,
     build_identical_game_v1_v2_market_comparison, build_bet_selection_backtest,
     build_bet_selection_market_price_slices, build_chronological_selection_validation,
-    build_market_result_match_audit,
+    build_market_result_match_audit, build_torvik_archive_settled_results,
     append_model_market_history, build_model_comparison, evaluate_v3_hca_neutral_experiment,
 )
 from .calibration import (
@@ -1990,6 +1990,32 @@ def main():
             "this is archive coverage, not the 60-minute bet-selection eligibility test."
         ),
     })
+    # Measure overlap between the market archive and games with valid prior-day
+    # Torvik archive predictions. This is the bridge needed to reconstruct a
+    # larger historical model-vs-market selection sample after odds backfill.
+    torvik_market_results = build_torvik_archive_settled_results(torvik_archive_rows)
+    torvik_archive_market_match_audit = build_market_result_match_audit(
+        DATA / "odds_history.csv", torvik_market_results
+    )
+    save_csv(
+        REPORTS / "torvik_archive_market_match_audit.csv",
+        torvik_archive_market_match_audit.to_dict("records"),
+    )
+    status.append({
+        "feed": "Historical Torvik archive to market coverage",
+        "status": (
+            "NO_TORVIK_ARCHIVE_GAMES" if torvik_market_results.empty
+            else "MATCH_REVIEW_REQUIRED"
+            if torvik_archive_market_match_audit["status"].eq("MATCH_REVIEW_REQUIRED").any()
+            else "AUDIT_AVAILABLE"
+        ),
+        "rows": len(torvik_archive_market_match_audit),
+        "detail": (
+            "Matches archived pregame market quotes to settled games with valid prior-day Torvik archive "
+            "predictions using stable IDs and date/team fallback. This measures potential historical "
+            "model-market reconstruction coverage; it does not itself create model probabilities or picks."
+        ),
+    })
     bet_selection_summary, bet_selection_detail = build_bet_selection_backtest(
         DATA / "model_market_history.csv", backtest_rows
     )
@@ -2743,7 +2769,7 @@ def main():
     save_csv(REPORTS / "candidate_pool.csv", candidate_pool_rows)
     render_report(REPORTS / "daily_report.md", games, odds_rows, projections, evaluations, split_rows, divergence, movement, status, performance, availability_rows, backtest_summary, legacy_summary, investigative_rows, decision_ledger, market_quality_rows, backtest_diagnostics.to_dict("records"), user_ticket_rows, backtest_outliers.to_dict("records"), market_probability_summary.to_dict("records"), ratings_replay_summary,
                   alternate_paired_market_comparison.to_dict("records"),
-                  analyst_review_queue=analyst_review_queue, candidate_pool=candidate_pool, parlay_candidates=parlay_candidates, recommendation_performance=recommendation_performance, recommendation_detail=recommendation_detail, bet_selection_backtest=bet_selection_summary.to_dict("records"), bet_selection_slices=bet_selection_slices.to_dict("records"), walk_forward_selection=walk_forward_selection_summary.to_dict("records"), market_result_match_audit=market_result_match_audit.to_dict("records"), bet_selection_freshness_sensitivity=bet_selection_freshness_sensitivity.to_dict("records"))
+                  analyst_review_queue=analyst_review_queue, candidate_pool=candidate_pool, parlay_candidates=parlay_candidates, recommendation_performance=recommendation_performance, recommendation_detail=recommendation_detail, bet_selection_backtest=bet_selection_summary.to_dict("records"), bet_selection_slices=bet_selection_slices.to_dict("records"), walk_forward_selection=walk_forward_selection_summary.to_dict("records"), market_result_match_audit=market_result_match_audit.to_dict("records"), bet_selection_freshness_sensitivity=bet_selection_freshness_sensitivity.to_dict("records"), torvik_archive_market_match_audit=torvik_archive_market_match_audit.to_dict("records"))
     print(f"Settled picks this run: {len(settled)}")
     print(f"Generated report: {REPORTS / 'daily_report.md'}")
 

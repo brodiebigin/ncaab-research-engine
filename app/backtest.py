@@ -2664,6 +2664,37 @@ def build_bet_selection_backtest(
 
 
 
+def build_torvik_archive_settled_results(torvik_archive_rows):
+    """Convert settled Torvik archive margins/totals into result rows for matching audits."""
+    required = {
+        "game_id", "date", "home_team", "away_team",
+        "actual_margin_home", "actual_total",
+    }
+    output_columns = [
+        "game_id", "date", "home_team", "away_team", "home_score", "away_score",
+    ]
+    if not isinstance(torvik_archive_rows, pd.DataFrame) or torvik_archive_rows.empty:
+        return pd.DataFrame(columns=output_columns)
+    if not required.issubset(torvik_archive_rows.columns):
+        return pd.DataFrame(columns=output_columns)
+    results = torvik_archive_rows.copy()
+    results["actual_margin_home"] = pd.to_numeric(
+        results["actual_margin_home"], errors="coerce"
+    )
+    results["actual_total"] = pd.to_numeric(results["actual_total"], errors="coerce")
+    results = results.dropna(
+        subset=["game_id", "date", "home_team", "away_team",
+                "actual_margin_home", "actual_total"]
+    ).copy()
+    results["home_score"] = (
+        results["actual_total"] + results["actual_margin_home"]
+    ) / 2
+    results["away_score"] = (
+        results["actual_total"] - results["actual_margin_home"]
+    ) / 2
+    return results[output_columns].reset_index(drop=True)
+
+
 def build_market_result_match_audit(
     market_history_path: Path,
     settled_results: pd.DataFrame,
