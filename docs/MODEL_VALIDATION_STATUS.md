@@ -128,10 +128,10 @@ A reconstruction from the persisted pregame model-market and odds archives, sett
 
 ### First strictly walk-forward calibration observation
 
-- The existing calibration harness trained on 103 earlier V1 observations (Dec. 4-5) and scored only the 25 Dec. 6 observations. The same 103/25 split applies to the Four-Factor V2.
-- V1 raw Dec. 6 Brier/log loss were 0.192538/0.567268; the diagnostic logistic overlay worsened them to 0.203657/0.584968. The market benchmark on those same 25 games was 0.168413/0.503173.
-- Four-Factor V2 raw Dec. 6 Brier/log loss were 0.191546/0.562600; the diagnostic overlay worsened them to 0.209002/0.598329. The market benchmark was again 0.168413/0.503173.
-- This is one small target-date test, not enough to generalize. It does show that the current 100-observation calibration fit is not ready for production. Keep `production_map_applied=False`; accumulate more chronological target dates and compare raw model, calibrated model, and no-vig market on the same games.
+- The calibration harness trains only on earlier settled dates and scores the next eligible date. The Dec. 6 target contains 25 paired model/market games. V1 used 125 earlier model observations (Dec. 4-5); Four-Factor V2 used 103.
+- V1 raw Dec. 6 Brier/log loss were 0.192538/0.567268; the diagnostic logistic overlay worsened them to 0.203177/0.582780. The no-vig market on those same 25 games scored 0.168413/0.503173.
+- Four-Factor V2 raw Dec. 6 Brier/log loss were 0.191546/0.562600; the diagnostic logistic overlay worsened them to 0.209002/0.598329. The no-vig market again scored 0.168413/0.503173.
+- This is one target date and 25 games, so it is not enough to generalize. The date-block interval is unavailable with only one evaluation date. Keep `production_map_applied=False`; the new `moneyline_walk_forward_market_comparison.csv` requires at least 100 paired OOS games across at least two target dates before it can be labeled evaluation-ready.
 
 ### Identity and orientation corrections
 
@@ -145,3 +145,10 @@ A reconstruction from the persisted pregame model-market and odds archives, sett
 - V1 remains the reference baseline for projections, but its moneyline probabilities underperform the no-vig market on this current paired sample.
 - Four-Factor V2 is not promoted: it has not shown a statistically reliable advantage over the market, and its calibration overlay worsened on the first strictly later target date.
 - Do not add matchup features or change probability outputs to chase these results. First accumulate more pregame snapshots and more settled, same-game model/market observations across additional dates.
+
+
+### Reporting integration and validation status
+
+- PR #188 adds archive-window schedule coverage so a market that has no snapshots on an entire day cannot hide that day by defining its own narrower date range. It also adds explicit identical-game V1/V2/market cohort coverage counts and match percentages.
+- PR #191 adds `moneyline_walk_forward_market_comparison.csv`. It filters to full-game moneyline only, compares raw and strictly-prior-date calibrated probabilities with the no-vig market on identical OOS game IDs/outcomes, and uses target-date block bootstrap intervals rather than treating games on the same date as independent.
+- A malformed literal-newline issue in tests was corrected in PR #186. GitHub Actions quality run #47905883198 completed both Python 3.11 and Python 3.12 compile and full unit-test jobs successfully. The production data-collection/report job was skipped because this was a push-triggered quality run; generated daily CSVs still need the next scheduled production run.
