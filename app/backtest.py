@@ -1892,17 +1892,21 @@ def build_identical_game_v1_v2_market_comparison(
     """
     columns = [
         "comparison_cohort", "v1_model_version", "v2_model_version", "paired_games",
+        "evaluation_dates", "date_block_ci_status", "uncertainty_method",
         "eligible_v1_v2_games", "market_favorite_games",
         "model_games_without_market", "market_games_without_models",
         "model_to_market_match_pct", "market_to_model_match_pct",
         "v1_wins", "v1_accuracy_pct", "v2_wins", "v2_accuracy_pct",
         "market_favorite_wins", "market_favorite_accuracy_pct",
         "v2_minus_v1_accuracy_pp", "v2_minus_v1_ci95_low_pp",
-        "v2_minus_v1_ci95_high_pp", "v2_vs_v1_mcnemar_p",
+        "v2_minus_v1_ci95_high_pp", "v2_minus_v1_date_block_ci95_low_pp",
+        "v2_minus_v1_date_block_ci95_high_pp", "v2_vs_v1_mcnemar_p",
         "v1_minus_market_accuracy_pp", "v1_minus_market_ci95_low_pp",
-        "v1_minus_market_ci95_high_pp", "v1_vs_market_mcnemar_p",
+        "v1_minus_market_ci95_high_pp", "v1_minus_market_date_block_ci95_low_pp",
+        "v1_minus_market_date_block_ci95_high_pp", "v1_vs_market_mcnemar_p",
         "v2_minus_market_accuracy_pp", "v2_minus_market_ci95_low_pp",
-        "v2_minus_market_ci95_high_pp", "v2_vs_market_mcnemar_p",
+        "v2_minus_market_ci95_high_pp", "v2_minus_market_date_block_ci95_low_pp",
+        "v2_minus_market_date_block_ci95_high_pp", "v2_vs_market_mcnemar_p",
         "status", "interpretation",
     ]
     empty = pd.DataFrame(columns=columns)
@@ -1921,6 +1925,13 @@ def build_identical_game_v1_v2_market_comparison(
         return empty
 
     base = backtest_rows.copy()
+    date_col = next((c for c in ("date_result", "date_pred", "date") if c in base), None)
+    if date_col is not None:
+        base["_evaluation_date"] = pd.to_datetime(
+            base[date_col], errors="coerce"
+        ).dt.strftime("%Y-%m-%d")
+    else:
+        base["_evaluation_date"] = pd.NA
     base["game_id"] = base["game_id"].map(_game_key)
     for column in ("actual_margin_home", "projected_margin_home", v2_column):
         base[column] = pd.to_numeric(base[column], errors="coerce")
@@ -1941,7 +1952,7 @@ def build_identical_game_v1_v2_market_comparison(
     model_game_ids = set(base["game_id"])
     market_game_ids = set(market["game_id"])
     paired = base[
-        ["game_id", "actual_margin_home", "projected_margin_home", v2_column]
+        ["game_id", "actual_margin_home", "projected_margin_home", v2_column, "_evaluation_date"]
     ].merge(market, on="game_id", how="inner", validate="one_to_one")
     if paired.empty:
         v2_label = (
@@ -1954,6 +1965,9 @@ def build_identical_game_v1_v2_market_comparison(
             "v1_model_version": "original_baseline_v1",
             "v2_model_version": v2_label,
             "paired_games": 0,
+            "evaluation_dates": 0,
+            "date_block_ci_status": "NO_PAIRED_GAMES",
+            "uncertainty_method": "GAME_BOOTSTRAP_AND_DATE_BLOCK_BOOTSTRAP",
             "eligible_v1_v2_games": len(model_game_ids),
             "market_favorite_games": len(market_game_ids),
             "model_games_without_market": len(model_game_ids - market_game_ids),
@@ -1964,11 +1978,20 @@ def build_identical_game_v1_v2_market_comparison(
             "v2_wins": None, "v2_accuracy_pct": None,
             "market_favorite_wins": None, "market_favorite_accuracy_pct": None,
             "v2_minus_v1_accuracy_pp": None, "v2_minus_v1_ci95_low_pp": None,
-            "v2_minus_v1_ci95_high_pp": None, "v2_vs_v1_mcnemar_p": None,
+            "v2_minus_v1_ci95_high_pp": None,
+            "v2_minus_v1_date_block_ci95_low_pp": None,
+            "v2_minus_v1_date_block_ci95_high_pp": None,
+            "v2_vs_v1_mcnemar_p": None,
             "v1_minus_market_accuracy_pp": None, "v1_minus_market_ci95_low_pp": None,
-            "v1_minus_market_ci95_high_pp": None, "v1_vs_market_mcnemar_p": None,
+            "v1_minus_market_ci95_high_pp": None,
+            "v1_minus_market_date_block_ci95_low_pp": None,
+            "v1_minus_market_date_block_ci95_high_pp": None,
+            "v1_vs_market_mcnemar_p": None,
             "v2_minus_market_accuracy_pp": None, "v2_minus_market_ci95_low_pp": None,
-            "v2_minus_market_ci95_high_pp": None, "v2_vs_market_mcnemar_p": None,
+            "v2_minus_market_ci95_high_pp": None,
+            "v2_minus_market_date_block_ci95_low_pp": None,
+            "v2_minus_market_date_block_ci95_high_pp": None,
+            "v2_vs_market_mcnemar_p": None,
             "status": "NO_IDENTICAL_GAMES",
             "interpretation": "No exact game IDs overlap between eligible V1/V2 projections and pregame market favorites.",
         }], columns=columns)
@@ -1979,9 +2002,35 @@ def build_identical_game_v1_v2_market_comparison(
     market_correct = paired["favorite_won"].astype(int).eq(1)
     n = len(paired)
 
+    def date_block_interval(delta_values, dates):
+        if dates.isna().any():
+            return None, None
+        clusters = [
+            group.astype(int).tolist()
+            for _, group in pd.DataFrame({
+                "_date": dates.astype(str).tolist(),
+                "_delta": delta_values,
+            }).groupby("_date", sort=True)["_delta"]
+        ]
+        if len(clusters) < 2 or bootstrap_iterations < 1:
+            return None, None
+        import random
+        rng = random.Random(seed)
+        estimates = []
+        for _ in range(bootstrap_iterations):
+            sampled = [clusters[rng.randrange(len(clusters))] for _ in clusters]
+            flattened = [value for day in sampled for value in day]
+            estimates.append(100 * sum(flattened) / len(flattened))
+        estimates.sort()
+        return (
+            round(estimates[int(.025 * (len(estimates) - 1))], 2),
+            round(estimates[int(.975 * (len(estimates) - 1))], 2),
+        )
+
     def compare(left, right):
         delta = (left.astype(int) - right.astype(int)).tolist()
         ci = _paired_bootstrap_mean_ci(delta, iterations=bootstrap_iterations, seed=seed)
+        date_ci = date_block_interval(delta, paired["_evaluation_date"])
         low = round(100 * ci["ci_low"], 2) if ci.get("ci_low") is not None else None
         high = round(100 * ci["ci_high"], 2) if ci.get("ci_high") is not None else None
         left_only = int((left & ~right).sum())
@@ -1992,7 +2041,8 @@ def build_identical_game_v1_v2_market_comparison(
         else:
             tail = sum(math.comb(discordant, k) for k in range(min(left_only, right_only) + 1))
             p_value = min(1.0, 2.0 * tail / (2 ** discordant))
-        return round(100 * sum(delta) / n, 2), low, high, round(p_value, 6)
+        date_low, date_high = date_ci
+        return round(100 * sum(delta) / n, 2), low, high, date_low, date_high, round(p_value, 6)
 
     v2_v1 = compare(v2_correct, v1_correct)
     v1_market = compare(v1_correct, market_correct)
@@ -2007,6 +2057,14 @@ def build_identical_game_v1_v2_market_comparison(
             else "v2_legacy_fallback"
         ),
         "paired_games": n,
+        "evaluation_dates": int(paired["_evaluation_date"].nunique()),
+        "date_block_ci_status": (
+            "AVAILABLE" if paired["_evaluation_date"].notna().all()
+            and paired["_evaluation_date"].nunique() >= 2
+            else "MISSING_GAME_DATES" if paired["_evaluation_date"].isna().any()
+            else "INSUFFICIENT_DATES"
+        ),
+        "uncertainty_method": "PAIRED_GAME_BOOTSTRAP_AND_PAIRED_TIP_DATE_BLOCK_BOOTSTRAP",
         "eligible_v1_v2_games": len(model_game_ids),
         "market_favorite_games": len(market_game_ids),
         "model_games_without_market": len(model_game_ids - market_game_ids),
@@ -2022,15 +2080,21 @@ def build_identical_game_v1_v2_market_comparison(
         "v2_minus_v1_accuracy_pp": v2_v1[0],
         "v2_minus_v1_ci95_low_pp": v2_v1[1],
         "v2_minus_v1_ci95_high_pp": v2_v1[2],
-        "v2_vs_v1_mcnemar_p": v2_v1[3],
+        "v2_minus_v1_date_block_ci95_low_pp": v2_v1[3],
+        "v2_minus_v1_date_block_ci95_high_pp": v2_v1[4],
+        "v2_vs_v1_mcnemar_p": v2_v1[5],
         "v1_minus_market_accuracy_pp": v1_market[0],
         "v1_minus_market_ci95_low_pp": v1_market[1],
         "v1_minus_market_ci95_high_pp": v1_market[2],
-        "v1_vs_market_mcnemar_p": v1_market[3],
+        "v1_minus_market_date_block_ci95_low_pp": v1_market[3],
+        "v1_minus_market_date_block_ci95_high_pp": v1_market[4],
+        "v1_vs_market_mcnemar_p": v1_market[5],
         "v2_minus_market_accuracy_pp": v2_market[0],
         "v2_minus_market_ci95_low_pp": v2_market[1],
         "v2_minus_market_ci95_high_pp": v2_market[2],
-        "v2_vs_market_mcnemar_p": v2_market[3],
+        "v2_minus_market_date_block_ci95_low_pp": v2_market[3],
+        "v2_minus_market_date_block_ci95_high_pp": v2_market[4],
+        "v2_vs_market_mcnemar_p": v2_market[5],
         "status": "PAIRED_EVALUATION_ONLY" if n >= minimum_sample else "INSUFFICIENT_SAMPLE",
         "interpretation": (
             "V1, primary four-factor V2, and market favorite are scored on the exact same settled games; "
