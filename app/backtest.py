@@ -2637,6 +2637,131 @@ def build_bet_selection_backtest(
 
 
 
+
+def build_market_result_match_audit(
+    market_history_path: Path,
+    settled_results: pd.DataFrame,
+    max_quote_age_minutes: int = 60,
+):
+    """Audit market-quote to settled-result joins before betting-rule filtering.
+
+    Counts stable-ID matches, unique date/team fallback matches, ambiguous
+    fallback events, unmatched quote games, and settled games without a quote
+    in each model/period/market cohort. Only strictly pre-tip quotes within the
+    stated freshness window are included. This is a coverage audit, not a
+    selection-performance calculation.
+    """
+    columns = [
+        "model_version", "period", "market", "quote_games",
+        "matched_by_game_id", "matched_by_event_fallback",
+        "ambiguous_event_fallback", "unmatched_quote_games",
+        "settled_games", "settled_games_with_quote",
+        "settled_games_without_quote", "match_rate_pct",
+        "max_quote_age_minutes", "status",
+    ]
+    empty = pd.DataFrame(columns=columns)
+    if not market_history_path.exists() or settled_results is None or settled_results.empty:
+        return empty
+    try:
+        quotes = pd.read_csv(market_history_path, dtype={"game_id": "string"})
+    except Exception:
+        return empty
+    required_q = {"game_id", "date", "home_team", "away_team", "period", "market", "captured_at", "model_version"}
+    required_r = {"game_id", "home_score", "away_score"}
+    if quotes.empty or not required_q.issubset(quotes.columns) or not required_r.issubset(settled_results.columns):
+        return empty
+    results = settled_results.copy()
+    date_col = next((col for col in ("date_result", "date_pred", "date") if col in results), None)
+    home_col = next((col for col in ("home_team_result", "home_team_pred", "home_team") if col in results), None)
+    away_col = next((col for col in ("away_team_result", "away_team_pred", "away_team") if col in results), None)
+    if not all((date_col, home_col, away_col)):
+        return empty
+    results["home_score"] = pd.to_numeric(results["home_score"], errors="coerce")
+    results["away_score"] = pd.to_numeric(results["away_score"], errors="coerce")
+    results = results.dropna(subset=["home_score", "away_score"]).copy()
+    results = results[(results["home_score"] > 0) & (results["away_score"] > 0)].copy()
+    results["_id"] = results["game_id"].map(_game_key)
+    results["_date"] = pd.to_datetime(results[date_col], errors="coerce").dt.strftime("%Y-%m-%d")
+    results["_home"] = results[home_col].map(_norm_team)
+    results["_away"] = results[away_col].map(_norm_team)
+    results = results[
+        results["_id"].astype(str).str.strip().ne("")
+        & results["_date"].notna() & results["_home"].ne("") & results["_away"].ne("")
+    ].drop_duplicates("_id", keep="last").copy()
+    results["_event"] = results.apply(
+        lambda row: (row["_date"], tuple(sorted([row["_home"], row["_away"]]))), axis=1
+    )
+    by_id = set(results["_id"])
+    by_event = {}
+    for _, row in results.iterrows():
+        by_event.setdefault(row["_event"], []).append(row["_id"])
+
+    quotes = quotes.copy()
+    quotes["_id"] = quotes["game_id"].map(_game_key)
+    quotes["_tip"] = pd.to_datetime(quotes["date"], format="mixed", utc=True, errors="coerce")
+    quotes["_capture"] = pd.to_datetime(quotes["captured_at"], format="mixed", utc=True, errors="coerce")
+    quotes = quotes[
+        quotes["_id"].astype(str).str.strip().ne("")
+        & quotes["_tip"].notna() & quotes["_capture"].notna()
+        & quotes["_capture"].lt(quotes["_tip"])
+    ].copy()
+    quotes["_age"] = (quotes["_tip"] - quotes["_capture"]).dt.total_seconds() / 60.0
+    quotes = quotes[quotes["_age"].between(0, max(1, int(max_quote_age_minutes)))].copy()
+    if quotes.empty:
+        return empty
+    quotes["period"] = quotes["period"].astype(str).str.lower().str.strip()
+    quotes["market"] = quotes["market"].astype(str).str.lower().str.strip()
+    quotes["_home"] = quotes["home_team"].map(_norm_team)
+    quotes["_away"] = quotes["away_team"].map(_norm_team)
+    quotes["_date"] = quotes["_tip"].dt.tz_convert("America/New_York").dt.strftime("%Y-%m-%d")
+    quotes["_event"] = quotes.apply(
+        lambda row: (row["_date"], tuple(sorted([row["_home"], row["_away"]]))), axis=1
+    )
+    output = []
+    for (version, period, market), group in quotes.groupby(
+        ["model_version", "period", "market"], dropna=False, sort=True
+    ):
+        games = group.drop_duplicates("_id")
+        statuses = {}
+        quote_events = set()
+        for _, quote in games.iterrows():
+            quote_id = quote["_id"]
+            quote_events.add(quote["_event"])
+            if quote_id in by_id:
+                statuses[quote_id] = "GAME_ID"
+            else:
+                matches = by_event.get(quote["_event"], [])
+                if len(matches) == 1:
+                    statuses[quote_id] = "EVENT_FALLBACK"
+                elif len(matches) > 1:
+                    statuses[quote_id] = "AMBIGUOUS"
+                else:
+                    statuses[quote_id] = "UNMATCHED"
+        settled_events = set(results["_event"])
+        matched_result_events = quote_events & settled_events
+        matched_id = sum(value == "GAME_ID" for value in statuses.values())
+        matched_fallback = sum(value == "EVENT_FALLBACK" for value in statuses.values())
+        ambiguous = sum(value == "AMBIGUOUS" for value in statuses.values())
+        unmatched = sum(value == "UNMATCHED" for value in statuses.values())
+        settled_games = len(settled_events)
+        settled_with_quote = len(matched_result_events)
+        quote_games = len(games)
+        output.append({
+            "model_version": version, "period": period, "market": market,
+            "quote_games": quote_games, "matched_by_game_id": matched_id,
+            "matched_by_event_fallback": matched_fallback,
+            "ambiguous_event_fallback": ambiguous, "unmatched_quote_games": unmatched,
+            "settled_games": settled_games,
+            "settled_games_with_quote": settled_with_quote,
+            "settled_games_without_quote": max(0, settled_games - settled_with_quote),
+            "match_rate_pct": round(100 * (matched_id + matched_fallback) / quote_games, 2) if quote_games else None,
+            "max_quote_age_minutes": int(max_quote_age_minutes),
+            "status": "AUDIT_AVAILABLE" if not ambiguous and not unmatched else "MATCH_REVIEW_REQUIRED",
+        })
+    return pd.DataFrame(output, columns=columns)
+
+
+
 def build_bet_selection_market_price_slices(detail: pd.DataFrame):
     """Summarize each independently selected market/price cohort by actual price band."""
     columns = [
