@@ -12,14 +12,14 @@ on:
         required: true
         type: string
       snapshot_hours_et:
-        description: "Comma-separated Eastern snapshot hours (for example 11,17,21)"
+        description: "Hourly Eastern snapshots recommended for the backtest's 60-minute quote freshness (10 through 22)"
         required: true
-        default: "11,17,21"
+        default: "10,11,12,13,14,15,16,17,18,19,20,21,22"
         type: string
       max_credits:
-        description: "Hard maximum estimated The Odds API credits for this run"
+        description: "Hard maximum estimated The Odds API credits; 10 dates x 13 hourly snapshots x 3 markets = 3900"
         required: true
-        default: "900"
+        default: "3900"
         type: string
       execute:
         description: "Actually retrieve paid historical odds (unchecked = cost estimate only)"
