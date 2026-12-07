@@ -1109,5 +1109,6 @@ class BacktestTests(unittest.TestCase):
         self.assertEqual(int(result.iloc[0]["model_games_without_market"]), 2)
         self.assertEqual(float(result.iloc[0]["model_to_market_match_pct"]), 0.0)
 
-\nif __name__ == "__main__":
+
+if __name__ == "__main__":
     unittest.main()
