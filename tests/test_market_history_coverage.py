@@ -4,7 +4,10 @@ from pathlib import Path
 
 import pandas as pd
 
-from app.market_history_coverage import build_market_history_coverage
+from app.market_history_coverage import (
+    build_market_history_coverage,
+    build_pregame_market_snapshot_depth,
+)
 
 
 class MarketHistoryCoverageTests(unittest.TestCase):
