@@ -1073,5 +1073,25 @@ class BacktestTests(unittest.TestCase):
         self.assertAlmostEqual(float(detail.iloc[0]["model_probability"]), 0.70, places=6)
         self.assertEqual(float(detail.iloc[0]["outcome"]), 1.0)
 
+\n
+    def test_identical_game_comparison_reports_missing_market_cohort(self):
+        from app.backtest import build_identical_game_v1_v2_market_comparison
+        rows = pd.DataFrame([
+            {"game_id": "g1", "actual_margin_home": 5, "projected_margin_home": 2,
+             "v2model_v2_four_factor_matchup_prior_v1_espn_projected_margin_home": 3},
+            {"game_id": "g2", "actual_margin_home": -3, "projected_margin_home": -1,
+             "v2model_v2_four_factor_matchup_prior_v1_espn_projected_margin_home": -2},
+        ])
+        market = pd.DataFrame(columns=["game_id", "favorite_won"])
+        result = build_identical_game_v1_v2_market_comparison(
+            rows, market, minimum_sample=1
+        )
+        self.assertEqual(len(result), 1)
+        self.assertEqual(result.iloc[0]["status"], "NO_IDENTICAL_GAMES")
+        self.assertEqual(int(result.iloc[0]["eligible_v1_v2_games"]), 2)
+        self.assertEqual(int(result.iloc[0]["market_favorite_games"]), 0)
+        self.assertEqual(int(result.iloc[0]["model_games_without_market"]), 2)
+        self.assertEqual(float(result.iloc[0]["model_to_market_match_pct"]), 0.0)
+
 \nif __name__ == "__main__":
     unittest.main()
