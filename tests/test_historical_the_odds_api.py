@@ -164,5 +164,41 @@ class HistoricalOddsBackfillTests(unittest.TestCase):
             )
 
 
+    @patch("collectors.historical_the_odds_api.get_json")
+    def test_rejects_snapshot_later_than_requested_as_of_time(self, mock_get):
+        mock_get.return_value = {
+            "timestamp": "2026-12-04T20:05:00Z",
+            "data": [],
+        }
+        with self.assertRaises(ValueError):
+            fetch_historical_snapshot("secret", "2026-12-04T20:00:00Z", markets=("h2h",))
+
+    @patch("collectors.historical_the_odds_api.get_json")
+    def test_excludes_quote_updated_after_archived_snapshot(self, mock_get):
+        mock_get.return_value = {
+            "timestamp": "2026-12-04T20:00:00Z",
+            "data": [{
+                "id": "future-market-update",
+                "commence_time": "2026-12-04T23:00:00Z",
+                "home_team": "Home",
+                "away_team": "Away",
+                "bookmakers": [{
+                    "title": "Book",
+                    "markets": [{
+                        "key": "h2h",
+                        "last_update": "2026-12-04T20:01:00Z",
+                        "outcomes": [
+                            {"name": "Home", "price": -120},
+                            {"name": "Away", "price": 100},
+                        ],
+                    }],
+                }],
+            }],
+        }
+        rows, meta = fetch_historical_snapshot("secret", "2026-12-04T20:00:00Z", markets=("h2h",))
+        self.assertEqual(rows, [])
+        self.assertEqual(meta["post_tip_or_invalid_snapshot_rows_excluded"], 2)
+
+
 if __name__ == "__main__":
     unittest.main()
