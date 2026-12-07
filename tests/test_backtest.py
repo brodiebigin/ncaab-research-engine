@@ -1722,5 +1722,100 @@ class BacktestTests(unittest.TestCase):
         self.assertEqual(row["status"], "AUDIT_AVAILABLE")
 
 
+
+
+
+    def test_v3_late_snapshot_is_invalidated_independently_of_v1(self):
+        from app.backtest import _enforce_pregame_only
+
+        rows = pd.DataFrame([{
+            "date_result": "2026-12-03",
+            "tip_time_result": "7:00 PM ET",
+            "projected_at_utc": "2026-12-03T23:00:00Z",
+            "v3_projected_at_utc": "2026-12-04T00:00:00Z",
+            "projected_margin_home": 5.0,
+            "projected_total": 150.0,
+            "v3_projected_margin_home": 5.0,
+            "v3_projected_total": 147.5,
+        }])
+        filtered, audit = _enforce_pregame_only(rows)
+        self.assertEqual(len(filtered), 1)
+        self.assertEqual(float(filtered.iloc[0]["projected_margin_home"]), 5.0)
+        self.assertTrue(pd.isna(filtered.iloc[0]["v3_projected_total"]))
+        self.assertTrue(audit["pregame_filter_applied"])
+
+
 if __name__ == "__main__":
     unittest.main()
+
+
+class V3VenueStratifiedValidationTests(unittest.TestCase):
+    def test_projection_history_preserves_first_v3_snapshot_and_timestamp(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            from app.backtest import update_projection_history
+            path = Path(tmp) / "projection_history.csv"
+            baseline = {
+                "game_id": "v3-game", "projected_margin_home": 5.0,
+                "projected_total": 150.0, "projected_at_utc": "2026-12-03T12:00:00Z",
+            }
+            update_projection_history(path, [baseline])
+            first_v3 = {
+                **baseline,
+                "projected_at_utc": "2026-12-03T18:00:00Z",
+                "v3_projected_margin_home": 5.0,
+                "v3_projected_total": 147.5,
+                "v3_model": "experimental_v3_hca_neutral_total",
+                "v3_hca_treatment": "margin_only_split_home_advantage",
+            }
+            update_projection_history(path, [first_v3])
+            later_v3 = {
+                **first_v3,
+                "projected_at_utc": "2026-12-03T19:00:00Z",
+                "v3_projected_total": 146.0,
+            }
+            saved = update_projection_history(path, [later_v3])
+            self.assertEqual(float(saved.iloc[0]["v3_projected_total"]), 147.5)
+            self.assertEqual(
+                saved.iloc[0]["v3_projected_at_utc"], "2026-12-03T18:00:00Z"
+            )
+
+    def test_v3_venue_strata_and_date_block_uncertainty(self):
+        from app.backtest import evaluate_v3_hca_neutral_experiment
+        rows = pd.DataFrame([
+            {"date_result": "2026-12-01", "neutral_site_pred": False,
+             "projected_total": 150.0, "actual_total": 145.0,
+             "projected_margin_home": 4.0, "actual_margin_home": 3.0,
+             "v3_projected_total": 147.5, "v3_projected_margin_home": 4.0},
+            {"date_result": "2026-12-02", "neutral_site_pred": True,
+             "projected_total": 140.0, "actual_total": 142.0,
+             "projected_margin_home": -2.0, "actual_margin_home": -1.0,
+             "v3_projected_total": 140.0, "v3_projected_margin_home": -2.0},
+            {"date_result": "2026-12-03", "neutral_site_pred": None,
+             "projected_total": 150.0, "actual_total": 150.0,
+             "projected_margin_home": 0.0, "actual_margin_home": 0.0,
+             "v3_projected_total": 147.5, "v3_projected_margin_home": 0.0},
+        ])
+        summary = evaluate_v3_hca_neutral_experiment(rows)
+        self.assertEqual(summary["games"], 2)
+        self.assertEqual(summary["non_neutral_games"], 1)
+        self.assertEqual(summary["neutral_games"], 1)
+        self.assertEqual(summary["neutral_site_status"], "OBSERVED")
+        self.assertEqual(summary["projection_source"], "CAPTURED_V3")
+        self.assertEqual(summary["v1_total_mae"], 3.5)
+        self.assertEqual(summary["v3_total_mae"], 2.25)
+        self.assertEqual(summary["v3_minus_v1_total_mae"], -1.25)
+        self.assertEqual(summary["margin_invariant_status"], "UNCHANGED")
+        self.assertEqual(summary["date_block_ci_status"], "AVAILABLE")
+        self.assertEqual(summary["non_neutral_date_block_ci_status"], "INSUFFICIENT_DATES")
+
+    def test_v3_deterministic_replay_is_labeled_when_legacy_rows_lack_capture(self):
+        from app.backtest import evaluate_v3_hca_neutral_experiment
+        rows = pd.DataFrame([
+            {"neutral_site_pred": False, "projected_total": 150.0, "actual_total": 145.0,
+             "projected_margin_home": 4.0, "actual_margin_home": 3.0},
+            {"neutral_site_pred": True, "projected_total": 140.0, "actual_total": 142.0,
+             "projected_margin_home": -2.0, "actual_margin_home": -1.0},
+        ])
+        summary = evaluate_v3_hca_neutral_experiment(rows)
+        self.assertEqual(summary["projection_source"], "DETERMINISTIC_V1_REPLAY")
+        self.assertEqual(summary["v3_total_mae"], 2.25)

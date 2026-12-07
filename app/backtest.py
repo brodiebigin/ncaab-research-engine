@@ -137,6 +137,37 @@ def update_projection_history(path: Path, projections: list[dict]) -> pd.DataFra
         elif "v2_projected_at_utc" not in base:
             base["v2_projected_at_utc"] = pd.NA
 
+        # Preserve the first independently captured V3 snapshot as well as V1/V2.
+        # V3 is deterministic from the same pregame rating snapshot, but storing
+        # its values and timestamp prevents later code from silently redefining it.
+        v3_required = {"v3_projected_margin_home", "v3_projected_total"}
+        if v3_required.issubset(group.columns):
+            v3_candidates = group.dropna(subset=list(v3_required)).copy()
+        else:
+            v3_candidates = pd.DataFrame()
+        if not v3_candidates.empty:
+            v3_candidates["_v3_time"] = pd.to_datetime(
+                v3_candidates.get("v3_projected_at_utc", v3_candidates["projected_at_utc"]),
+                format="mixed", utc=True, errors="coerce",
+            )
+            v3_snapshot = v3_candidates.sort_values(
+                "_v3_time", na_position="last", kind="stable"
+            ).iloc[0]
+            for field in (
+                "v3_projected_home", "v3_projected_away",
+                "v3_projected_margin_home", "v3_projected_total",
+                "v3_model", "v3_hca_treatment",
+            ):
+                if field in v3_snapshot.index and pd.notna(v3_snapshot[field]):
+                    base[field] = v3_snapshot[field]
+            base["v3_projected_at_utc"] = (
+                v3_snapshot.get("v3_projected_at_utc")
+                if pd.notna(v3_snapshot.get("v3_projected_at_utc"))
+                else v3_snapshot.get("projected_at_utc")
+            )
+        elif "v3_projected_at_utc" not in base:
+            base["v3_projected_at_utc"] = pd.NA
+
         base["game_id"] = game_id
         rows.append(base)
 
@@ -261,6 +292,19 @@ def _enforce_pregame_only(joined: pd.DataFrame):
             v2_time = pd.to_datetime(result[time_col], format="mixed", utc=True, errors="coerce")
             valid_v2 = v2_time.notna() & v2_time.lt(tips)
             result.loc[~valid_v2, [margin_col, total_col]] = float("nan")
+
+        # V3 has its own archived capture timestamp and must not inherit a valid
+        # V1 timestamp if its own projection snapshot is missing or late.
+        v3_columns = ["v3_projected_margin_home", "v3_projected_total"]
+        if set(v3_columns).issubset(result.columns):
+            if "v3_projected_at_utc" not in result:
+                result.loc[:, v3_columns] = float("nan")
+            else:
+                v3_time = pd.to_datetime(
+                    result["v3_projected_at_utc"], format="mixed", utc=True, errors="coerce"
+                )
+                valid_v3 = v3_time.notna() & v3_time.lt(tips)
+                result.loc[~valid_v3, v3_columns] = float("nan")
 
     return result, {
         "pregame_filter_applied": bool(has_tip or "pregame_eligible" in joined),
@@ -640,63 +684,172 @@ def _tip_time_bucket(value) -> str:
 
 
 def evaluate_v3_hca_neutral_experiment(backtest_rows: pd.DataFrame) -> dict:
-    """Paired diagnostic for V1 totals with the full HCA contribution removed.
+    """Evaluate the archived V3 margin-only HCA treatment by confirmed venue.
 
-    V3 keeps the V1 projected margin unchanged and subtracts the V1 home-court
-    addition from non-neutral projected totals. It is an isolated experiment,
-    not a fitted model or an authorization to use raw EV.
+    V3 leaves projected margin unchanged and removes half of the baseline home
+    advantage from each team score, reducing the full-game total by 2.5 points
+    only for confirmed non-neutral games. Unknown venue rows are excluded.
+    Captured V3 values are preferred; older rows may be deterministically replayed
+    from a strictly pregame V1 snapshot, with the source labeled explicitly.
     """
     empty = {
         "status": "NO_DATA", "games": 0, "v1_total_mae": None,
         "v3_total_mae": None, "v3_minus_v1_total_mae": None,
         "delta_ci95_low": None, "delta_ci95_high": None,
+        "delta_date_block_ci95_low": None, "delta_date_block_ci95_high": None,
+        "date_block_ci_status": "NO_DATA",
         "v1_margin_mae": None, "v3_margin_mae": None,
+        "margin_invariant_status": "NOT_EVALUATED",
+        "non_neutral_games": 0, "neutral_games": 0,
+        "neutral_site_status": "NO_CONFIRMED_NEUTRAL_GAMES",
+        "non_neutral_v1_total_mae": None, "non_neutral_v3_total_mae": None,
+        "non_neutral_v3_minus_v1_total_mae": None,
+        "non_neutral_delta_date_block_ci95_low": None,
+        "non_neutral_delta_date_block_ci95_high": None,
+        "non_neutral_date_block_ci_status": "NO_DATA",
+        "projection_source": "NONE",
         "parameter_fitting": False,
-        "method": "V1 projected total minus HOME_COURT_POINTS for confirmed non-neutral games; V1 margin unchanged",
+        "method": "V3 removes half of baseline HCA from each team score; margin unchanged; unknown venue excluded",
     }
     if backtest_rows is None or backtest_rows.empty:
         return empty
-    neutral_col = next((c for c in ("neutral_site_pred", "neutral_site") if c in backtest_rows.columns), None)
+    neutral_col = next(
+        (c for c in ("neutral_site_pred", "neutral_site") if c in backtest_rows.columns),
+        None,
+    )
     if neutral_col is None:
         return {**empty, "status": "MISSING_NEUTRAL_SITE_DATA"}
+
     frame = backtest_rows.copy()
-    flag = frame[neutral_col].astype(str).str.strip().str.lower()
-    known = flag.isin({"true", "false", "1", "0", "yes", "no"})
+    venue_flag = frame[neutral_col].astype(str).str.strip().str.lower()
+    known = venue_flag.isin({"true", "false", "1", "0", "yes", "no"})
     frame = frame.loc[known].copy()
-    flag = frame[neutral_col].astype(str).str.strip().str.lower()
-    neutral = flag.isin({"true", "1", "yes"})
-    for column in ("projected_total", "actual_total", "projected_margin_home", "actual_margin_home"):
+    venue_flag = frame[neutral_col].astype(str).str.strip().str.lower()
+    neutral = venue_flag.isin({"true", "1", "yes"})
+    required = (
+        "projected_total", "actual_total", "projected_margin_home", "actual_margin_home",
+    )
+    for column in required:
         if column not in frame:
             return {**empty, "status": "MISSING_REQUIRED_COLUMNS"}
         frame[column] = pd.to_numeric(frame[column], errors="coerce")
-    frame = frame.dropna(subset=["projected_total", "actual_total", "projected_margin_home", "actual_margin_home"])
+    frame = frame.dropna(subset=list(required)).copy()
     if frame.empty:
-        return {**empty, "status": "NO_CONFIRMED_NEUTRAL_SITE_GAMES"}
+        return {**empty, "status": "NO_CONFIRMED_VENUE_GAMES"}
     neutral = neutral.loc[frame.index]
-    frame["_v3_projected_total"] = frame["projected_total"] - (~neutral).astype(float) * 2.5
-    frame["_v1_total_abs_error"] = (frame["projected_total"] - frame["actual_total"]).abs()
-    frame["_v3_total_abs_error"] = (frame["_v3_projected_total"] - frame["actual_total"]).abs()
-    frame["_margin_abs_error"] = (frame["projected_margin_home"] - frame["actual_margin_home"]).abs()
-    delta = frame["_v3_total_abs_error"] - frame["_v1_total_abs_error"]
-    ci = _paired_bootstrap_mean_ci(delta, seed=20261207)
-    n = len(frame)
-    return {
-        "status": "INSUFFICIENT_SAMPLE" if n < 100 else "EVALUATION_ONLY",
-        "games": n,
-        "v1_total_mae": round(float(frame["_v1_total_abs_error"].mean()), 3),
-        "v3_total_mae": round(float(frame["_v3_total_abs_error"].mean()), 3),
-        "v3_minus_v1_total_mae": round(float(delta.mean()), 3),
-        "delta_ci95_low": ci["ci_low"],
-        "delta_ci95_high": ci["ci_high"],
-        "v1_margin_mae": round(float(frame["_margin_abs_error"].mean()), 3),
-        "v3_margin_mae": round(float(frame["_margin_abs_error"].mean()), 3),
-        "non_neutral_games": int((~neutral).sum()),
-        "neutral_games": int(neutral.sum()),
-        "parameter_fitting": False,
-        "uncertainty_method": "paired_game_bootstrap_percentile_95pct",
-        "method": "V1 projected total minus 2.5 points for confirmed non-neutral games; V1 projected margin unchanged; unknown venue status excluded",
-    }
+    v1_total = frame["projected_total"].astype(float)
+    v1_margin = frame["projected_margin_home"].astype(float)
+    if "v3_projected_total" in frame:
+        captured_v3 = pd.to_numeric(frame["v3_projected_total"], errors="coerce")
+    else:
+        captured_v3 = pd.Series(float("nan"), index=frame.index)
+    replay_v3 = v1_total - (~neutral).astype(float) * 2.5
+    v3_total = captured_v3.where(captured_v3.notna(), replay_v3)
+    projection_source = (
+        "CAPTURED_V3" if captured_v3.notna().all()
+        else "MIXED_CAPTURED_AND_DETERMINISTIC_V1_REPLAY"
+        if captured_v3.notna().any()
+        else "DETERMINISTIC_V1_REPLAY"
+    )
+    if "v3_projected_margin_home" in frame:
+        captured_margin = pd.to_numeric(frame["v3_projected_margin_home"], errors="coerce")
+        v3_margin = captured_margin.where(captured_margin.notna(), v1_margin)
+    else:
+        v3_margin = v1_margin.copy()
 
+    frame["_v1_total_abs_error"] = (v1_total - frame["actual_total"]).abs()
+    frame["_v3_total_abs_error"] = (v3_total - frame["actual_total"]).abs()
+    frame["_v1_margin_abs_error"] = (v1_margin - frame["actual_margin_home"]).abs()
+    frame["_v3_margin_abs_error"] = (v3_margin - frame["actual_margin_home"]).abs()
+    frame["_total_delta"] = frame["_v3_total_abs_error"] - frame["_v1_total_abs_error"]
+    frame["_non_neutral"] = ~neutral
+    date_column = next((c for c in ("date_result", "date_pred", "date") if c in frame), None)
+    if date_column:
+        frame["_evaluation_date"] = pd.to_datetime(
+            frame[date_column], format="mixed", errors="coerce"
+        ).dt.strftime("%Y-%m-%d")
+    else:
+        frame["_evaluation_date"] = None
+
+    import random
+
+    def date_block_interval(rows: pd.DataFrame, seed: int):
+        valid = rows[["_total_delta", "_evaluation_date"]].dropna()
+        blocks = [
+            group["_total_delta"].astype(float).tolist()
+            for _, group in valid.groupby("_evaluation_date", sort=True)
+        ]
+        if len(blocks) < 2:
+            return None, None, len(blocks)
+        rng = random.Random(seed)
+        estimates = []
+        for _ in range(2000):
+            sample = [blocks[rng.randrange(len(blocks))] for _ in blocks]
+            values = [value for block in sample for value in block]
+            if values:
+                estimates.append(sum(values) / len(values))
+        estimates.sort()
+        return (
+            round(estimates[int(.025 * (len(estimates) - 1))], 4),
+            round(estimates[int(.975 * (len(estimates) - 1))], 4),
+            len(blocks),
+        )
+
+    overall_ci = _paired_bootstrap_mean_ci(frame["_total_delta"], seed=20261207)
+    overall_date_ci = date_block_interval(frame, 20261207)
+    non_neutral = frame[frame["_non_neutral"]].copy()
+    non_neutral_ci = date_block_interval(non_neutral, 20261208)
+    neutral_rows = frame[~frame["_non_neutral"]].copy()
+
+    def mean_or_none(rows: pd.DataFrame, column: str):
+        return round(float(rows[column].mean()), 4) if not rows.empty else None
+
+    margin_difference = (v3_margin - v1_margin).abs()
+    return {
+        "status": "INSUFFICIENT_SAMPLE" if len(frame) < 100 else "EVALUATION_ONLY",
+        "games": int(len(frame)),
+        "v1_total_mae": mean_or_none(frame, "_v1_total_abs_error"),
+        "v3_total_mae": mean_or_none(frame, "_v3_total_abs_error"),
+        "v3_minus_v1_total_mae": mean_or_none(frame, "_total_delta"),
+        "delta_ci95_low": overall_ci["ci_low"],
+        "delta_ci95_high": overall_ci["ci_high"],
+        "delta_date_block_ci95_low": overall_date_ci[0],
+        "delta_date_block_ci95_high": overall_date_ci[1],
+        "date_block_ci_status": (
+            "AVAILABLE" if overall_date_ci[2] >= 2 and frame["_evaluation_date"].notna().all()
+            else "MISSING_DATES" if frame["_evaluation_date"].isna().any()
+            else "INSUFFICIENT_DATES"
+        ),
+        "v1_margin_mae": mean_or_none(frame, "_v1_margin_abs_error"),
+        "v3_margin_mae": mean_or_none(frame, "_v3_margin_abs_error"),
+        "margin_invariant_status": (
+            "UNCHANGED" if margin_difference.empty or float(margin_difference.max()) <= 0.01
+            else "CHANGED"
+        ),
+        "non_neutral_games": int(len(non_neutral)),
+        "neutral_games": int(len(neutral_rows)),
+        "neutral_site_status": "OBSERVED" if not neutral_rows.empty else "NO_CONFIRMED_NEUTRAL_GAMES",
+        "neutral_v1_total_mae": mean_or_none(neutral_rows, "_v1_total_abs_error"),
+        "neutral_v3_total_mae": mean_or_none(neutral_rows, "_v3_total_abs_error"),
+        "neutral_v3_minus_v1_total_mae": mean_or_none(neutral_rows, "_total_delta"),
+        "non_neutral_v1_total_mae": mean_or_none(non_neutral, "_v1_total_abs_error"),
+        "non_neutral_v3_total_mae": mean_or_none(non_neutral, "_v3_total_abs_error"),
+        "non_neutral_v3_minus_v1_total_mae": mean_or_none(non_neutral, "_total_delta"),
+        "non_neutral_delta_date_block_ci95_low": non_neutral_ci[0],
+        "non_neutral_delta_date_block_ci95_high": non_neutral_ci[1],
+        "non_neutral_date_block_ci_status": (
+            "AVAILABLE" if non_neutral_ci[2] >= 2 and non_neutral["_evaluation_date"].notna().all()
+            else "MISSING_DATES" if non_neutral["_evaluation_date"].isna().any()
+            else "INSUFFICIENT_DATES"
+        ),
+        "projection_source": projection_source,
+        "parameter_fitting": False,
+        "uncertainty_method": "PAIRED_GAME_AND_TIP_DATE_BLOCK_BOOTSTRAP",
+        "method": (
+            "Captured V3 projections preferred; otherwise deterministic replay from strictly pregame V1. "
+            "V3 removes 2.5 total points for confirmed non-neutral games, leaves neutral totals and all margins unchanged; unknown venue excluded."
+        ),
+    }
 
 def evaluate_market_probability_history(market_history_path: Path, settled_results: pd.DataFrame, market_variant: str = "main"):
     """Score one latest pre-tip observation per book, then one median market row per game.
