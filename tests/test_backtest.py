@@ -721,6 +721,50 @@ class BacktestTests(unittest.TestCase):
             self.assertEqual(int(summary.iloc[0]["post_tip_quotes_excluded"]), 2)
 
 
+    def test_market_favorite_uses_historical_snapshot_time_not_quote_update_time(self):
+        from app.backtest import evaluate_market_favorite_accuracy
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "odds_history.csv"
+            rows = []
+            for side, odds in (("home", -150), ("away", 130)):
+                rows.append({
+                    "game_id": "1", "book": "A", "period": "ft", "market": "moneyline",
+                    "home_team": "Home", "away_team": "Away", "side": side,
+                    "odds": odds, "odds_format": "american",
+                    "date": "2026-12-08T20:00:00Z",
+                    "captured_at": "2026-12-08T18:00:00Z",
+                    "historical_snapshot_at": "2026-12-08T19:55:00Z",
+                })
+                # A post-tip archive snapshot must not replace the last valid
+                # pregame snapshot even though the bookmaker quote update time
+                # itself predates tip-off.
+                rows.append({
+                    "game_id": "1", "book": "A", "period": "ft", "market": "moneyline",
+                    "home_team": "Home", "away_team": "Away", "side": side,
+                    "odds": odds, "odds_format": "american",
+                    "date": "2026-12-08T20:00:00Z",
+                    "captured_at": "2026-12-08T18:00:00Z",
+                    "historical_snapshot_at": "2026-12-08T20:00:00Z",
+                })
+            pd.DataFrame(rows).to_csv(path, index=False)
+            results = pd.DataFrame([{
+                "game_id": "1", "status": "final", "home_score": 80, "away_score": 70,
+                "home_team": "Home", "away_team": "Away", "date": "12/08/2026",
+            }])
+            detail, summary = evaluate_market_favorite_accuracy(path, results)
+
+        self.assertEqual(len(detail), 1)
+        self.assertEqual(
+            detail.iloc[0]["latest_pregame_capture_utc"],
+            "2026-12-08T19:55:00+00:00",
+        )
+        self.assertEqual(
+            detail.iloc[0]["latest_provider_quote_update_utc"],
+            "2026-12-08T18:00:00+00:00",
+        )
+        self.assertEqual(int(summary.iloc[0]["post_tip_quotes_excluded"]), 2)
+
+
     def test_market_favorite_benchmark_matches_cross_provider_ids_by_event_and_infers_legacy_format(self):
         from app.backtest import evaluate_market_favorite_accuracy
         with tempfile.TemporaryDirectory() as tmp:
