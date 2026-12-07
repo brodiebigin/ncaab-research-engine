@@ -9,8 +9,8 @@ Automated NCAA Division I men's basketball research pipeline.
 - Bart Torvik Four Factors and player advanced profiles: free public CSV exports; the player endpoint may return 403, so source availability is monitored.
 - ESPN men's college basketball player and team box scores mirrored by [SportsDataverse hoopR-mbb-data](https://github.com/sportsdataverse/hoopR-mbb-data): public GitHub release asset, no API key, CC BY 4.0. The engine checks both player-box and team-box GitHub updated_at timestamps and rejects the fallback if either is older than 48 hours; source ages over 24 hours are explicitly marked stale and block confidence in an availability/profile match. Attribution: hoopR-mbb-data / SportsDataverse; upstream source ESPN. [CC BY 4.0 license](https://creativecommons.org/licenses/by/4.0/).
 - HoopsAPI NCAA odds: primary provider; free tier advertises 10 requests/day; API key required.
-- The Odds API NCAA odds: optional independent fallback for full-game moneyline, spread and total markets when the primary has no usable quotes; requires `THE_ODDS_API_KEY`. Provider market-update timestamps are retained and independently freshness-checked. It is not called when primary quotes are available.
-- Optional alternate spreads/totals: event-scoped The Odds API additional-market requests, bounded to a shortlist ranked using model-market signals plus independent research coverage (availability/player-profile context, comparable-opponent samples, Four Factors, and venue/travel context). This is only request prioritization, not a bet ranking or edge claim. Enable with `THE_ODDS_API_ALTERNATES_ENABLED=1`; `THE_ODDS_API_ALTERNATES_MAX_EVENTS` defaults to 8 and is capped at 20. Provider-timestamped alternate quotes use a separate 45-minute cache to avoid repeat calls; each event request consumes additional quota, so leave disabled unless the key's quota supports it.
+- The Odds API NCAA odds: optional secondary provider, intentionally disconnected from the free-only production workflow. Do not add `THE_ODDS_API_KEY` or enable secondary/alternate requests unless the user explicitly approves a verified no-cost quota.
+- Optional alternate spreads/totals: implemented for research but hard-disabled in the free-only production workflow. Do not enable or supply a secondary-provider key without explicit user approval and confirmation that the usage is fully covered by a free quota.
 - Playbook API aggregate betting splits: free tier advertises 500 requests/month; API key required.
 - No paid individual large-wager feed is used. Aggregate money-share divergence is not a verified whale ticket.
 
@@ -69,14 +69,13 @@ V1 remains the benchmark forecast and V2 remains experimental. Neither model is 
 ## GitHub Actions secrets
 Add these API keys as repository Actions secrets:
 - `HOOPSAPI_API_KEY` — primary NCAA odds provider: https://hoopsapi.com/sign-up
-- `THE_ODDS_API_KEY` — optional secondary NCAA odds fallback: https://the-odds-api.com/
 - `PLAYBOOK_API_KEY` — optional aggregate betting splits: https://playbook-api.com
 
 Never paste API keys into source files, commit history or chat. Add them at:
 https://github.com/brodiebigin/ncaab-research-engine/settings/secrets/actions
 
 ## Optional alternate-line collection
-Enable alternate-line discovery either by setting `THE_ODDS_API_ALTERNATES_ENABLED=1` as a repository Actions variable (not a secret) for scheduled runs, or by selecting `run_alternates=true` when manually dispatching the workflow. Manual dispatch also requires `run_daily=true`. Set `THE_ODDS_API_ALTERNATES_MAX_EVENTS` to a value from 1 to 20; default is 8. The default is disabled to avoid unexpected API quota usage. The daily report shows the number of alternate quote rows and preserves each exact book/line/price/timestamp.
+Alternate-line collection is implemented but hard-disabled in the free-only production workflow. Do not enable it or add a secondary-provider key unless the user explicitly approves after verifying a genuinely free quota. The ordinary daily workflow uses the primary HoopsAPI provider only for odds.
 
 ## Automated schedule
 The GitHub Actions workflow runs at 12:00 UTC and hourly from 16:00 through 23:00 UTC, plus 00:00 UTC. The odds cache avoids unnecessary repeat requests between runs. The optional secondary odds provider is queried only when the primary has no usable slate quotes and no fresh secondary cache is available. Workflow runs and artifacts are available in the repository's Actions tab.
