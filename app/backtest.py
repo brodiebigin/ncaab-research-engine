@@ -2803,9 +2803,12 @@ def build_market_result_match_audit(
             else f"event:{row['_event'][0]}:{row['_event'][1][0]}:{row['_event'][1][1]}"
         ), axis=1,
     )
-    result_event_by_id = (
+    result_teams_by_id = (
         results[results["_id"].astype(str).str.strip().ne("")]
-        .drop_duplicates("_id", keep="last").set_index("_id")["_event"].to_dict()
+        .drop_duplicates("_id", keep="last")
+        .set_index("_id")
+        .apply(lambda row: tuple(sorted([row["_home"], row["_away"]])), axis=1)
+        .to_dict()
     )
     output = []
     for (period, market), group in quotes.groupby(
@@ -2816,8 +2819,9 @@ def build_market_result_match_audit(
         matched_quote_events = set()
         for _, quote in games.iterrows():
             quote_id = str(quote["_id"]).strip()
-            if quote_id and quote_id in result_event_by_id:
-                if quote["_event"] == result_event_by_id[quote_id]:
+            if quote_id and quote_id in result_teams_by_id:
+                quote_teams = tuple(sorted([quote["_home"], quote["_away"]]))
+                if quote_teams == result_teams_by_id[quote_id]:
                     statuses[quote["_quote_key"]] = "GAME_ID"
                     matched_quote_events.add(quote["_event"])
                 else:
