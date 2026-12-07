@@ -4,12 +4,12 @@ experimental_interaction_v2,spread,main,40,0,0.29373,0.806993,0.45954,0.575,-0.1
 experimental_interaction_v2,team_total_away,main,40,0,0.266468,0.740119,0.529962,0.5,0.029962,3.0,INSUFFICIENT_SAMPLE,False
 experimental_interaction_v2,team_total_home,main,40,0,0.287843,0.776188,0.482371,0.575,-0.092629,3.0,INSUFFICIENT_SAMPLE,False
 experimental_interaction_v2,total,main,40,0,0.269499,0.740116,0.509226,0.575,-0.065774,4.0,INSUFFICIENT_SAMPLE,False
-original_baseline_v1,moneyline,main,144,0,0.208868,0.604969,0.583796,0.659722,-0.075926,7.0,EVALUATION_ONLY,False
+original_baseline_v1,moneyline,main,147,0,0.209577,0.606497,0.583567,0.653061,-0.069494,7.0,EVALUATION_ONLY,False
 original_baseline_v1,spread,main,144,0,0.281611,0.798903,0.459748,0.513889,-0.054141,5.0,EVALUATION_ONLY,False
 original_baseline_v1,team_total_away,main,144,0,0.290186,0.790989,0.564393,0.451389,0.113004,4.0,EVALUATION_ONLY,False
 original_baseline_v1,team_total_home,main,144,0,0.279051,0.768013,0.508969,0.520833,-0.011865,4.0,EVALUATION_ONLY,False
 original_baseline_v1,total,main,144,0,0.279592,0.757783,0.551192,0.513889,0.037303,4.0,EVALUATION_ONLY,False
-v2_four_factor_matchup_prior_v1_espn,moneyline,main,122,0,0.198776,0.581931,0.59095,0.672131,-0.081181,7.0,EVALUATION_ONLY,False
+v2_four_factor_matchup_prior_v1_espn,moneyline,main,125,0,0.199613,0.583767,0.590824,0.664,-0.073176,7.0,EVALUATION_ONLY,False
 v2_four_factor_matchup_prior_v1_espn,spread,main,122,0,0.270302,0.759162,0.465005,0.508197,-0.043191,5.0,EVALUATION_ONLY,False
 v2_four_factor_matchup_prior_v1_espn,team_total_away,main,122,0,0.300985,0.814761,0.598715,0.418033,0.180683,4.0,EVALUATION_ONLY,False
 v2_four_factor_matchup_prior_v1_espn,team_total_home,main,122,0,0.272925,0.753254,0.550395,0.491803,0.058592,4.0,EVALUATION_ONLY,False

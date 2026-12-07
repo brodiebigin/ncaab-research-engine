@@ -19,8 +19,8 @@ full_game,experimental_interaction_v2,total,1,0.2,0.4,9,0.341276,0.444444,-0.103
 full_game,experimental_interaction_v2,total,2,0.4,0.6,21,0.535432,0.666667,-0.131235,0.131235,REVIEW_ONLY
 full_game,experimental_interaction_v2,total,3,0.6,0.8,9,0.655129,0.444444,0.210685,0.210685,LOW_SAMPLE
 full_game,original_baseline_v1,moneyline,1,0.2,0.4,6,0.363738,0.333333,0.030405,0.030405,LOW_SAMPLE
-full_game,original_baseline_v1,moneyline,2,0.4,0.6,75,0.524814,0.533333,-0.008519,0.008519,REVIEW_ONLY
-full_game,original_baseline_v1,moneyline,3,0.6,0.8,57,0.6583,0.824561,-0.166262,0.166262,REVIEW_ONLY
+full_game,original_baseline_v1,moneyline,2,0.4,0.6,76,0.524196,0.526316,-0.002119,0.002119,REVIEW_ONLY
+full_game,original_baseline_v1,moneyline,3,0.6,0.8,59,0.657,0.813559,-0.156559,0.156559,REVIEW_ONLY
 full_game,original_baseline_v1,moneyline,4,0.8,1.0,6,0.833333,1.0,-0.166667,0.166667,LOW_SAMPLE
 full_game,original_baseline_v1,spread,0,0.0,0.2,15,0.107747,0.4,-0.292253,0.292253,LOW_SAMPLE
 full_game,original_baseline_v1,spread,1,0.2,0.4,32,0.351105,0.5,-0.148895,0.148895,REVIEW_ONLY
@@ -41,8 +41,8 @@ full_game,original_baseline_v1,total,1,0.2,0.4,17,0.343882,0.470588,-0.126706,0.
 full_game,original_baseline_v1,total,2,0.4,0.6,69,0.507151,0.594203,-0.087052,0.087052,REVIEW_ONLY
 full_game,original_baseline_v1,total,3,0.6,0.8,57,0.672512,0.421053,0.251459,0.251459,REVIEW_ONLY
 full_game,v2_four_factor_matchup_prior_v1_espn,moneyline,1,0.2,0.4,11,0.344967,0.363636,-0.018669,0.018669,LOW_SAMPLE
-full_game,v2_four_factor_matchup_prior_v1_espn,moneyline,2,0.4,0.6,53,0.525954,0.566038,-0.040084,0.040084,REVIEW_ONLY
-full_game,v2_four_factor_matchup_prior_v1_espn,moneyline,3,0.6,0.8,51,0.673772,0.803922,-0.13015,0.13015,REVIEW_ONLY
+full_game,v2_four_factor_matchup_prior_v1_espn,moneyline,2,0.4,0.6,54,0.524728,0.555556,-0.030828,0.030828,REVIEW_ONLY
+full_game,v2_four_factor_matchup_prior_v1_espn,moneyline,3,0.6,0.8,53,0.672824,0.792453,-0.119629,0.119629,REVIEW_ONLY
 full_game,v2_four_factor_matchup_prior_v1_espn,moneyline,4,0.8,1.0,7,0.8662,1.0,-0.1338,0.1338,LOW_SAMPLE
 full_game,v2_four_factor_matchup_prior_v1_espn,spread,0,0.0,0.2,11,0.119036,0.363636,-0.2446,0.2446,LOW_SAMPLE
 full_game,v2_four_factor_matchup_prior_v1_espn,spread,1,0.2,0.4,22,0.321111,0.545455,-0.224343,0.224343,REVIEW_ONLY

@@ -1,7 +1,7 @@
 period,market,v2_model_version,paired_games,v1_only,v2_only,line_mismatch,outcome_mismatch,v1_brier,v2_brier,v2_minus_v1_brier,v1_log_loss,v2_log_loss,v2_minus_v1_log_loss,v1_brier_better,v2_brier_better,status,parameter_fitting
-full_game,moneyline,experimental_interaction_v2,40,104,0,0,0,0.221408,0.21998,-0.001427,0.630549,0.627529,-0.00302,False,True,INSUFFICIENT_SAMPLE,False
-full_game,moneyline,v2_four_factor_matchup_prior_v1_espn,122,22,0,0,0,0.202806,0.198776,-0.00403,0.592345,0.581931,-0.010414,False,True,REVIEW_ONLY,False
-full_game,moneyline,v2_interaction_fallback_v1,18,126,0,0,0,0.195644,0.191865,-0.003779,0.576249,0.568344,-0.007904,False,True,INSUFFICIENT_SAMPLE,False
+full_game,moneyline,experimental_interaction_v2,40,107,0,0,0,0.221408,0.21998,-0.001427,0.630549,0.627529,-0.00302,False,True,INSUFFICIENT_SAMPLE,False
+full_game,moneyline,v2_four_factor_matchup_prior_v1_espn,125,22,0,0,0,0.203784,0.199613,-0.004171,0.594444,0.583767,-0.010677,False,True,REVIEW_ONLY,False
+full_game,moneyline,v2_interaction_fallback_v1,18,129,0,0,0,0.195644,0.191865,-0.003779,0.576249,0.568344,-0.007904,False,True,INSUFFICIENT_SAMPLE,False
 full_game,spread,experimental_interaction_v2,32,104,0,8,0,0.285625,0.285381,-0.000244,0.796902,0.795173,-0.001729,False,True,INSUFFICIENT_SAMPLE,False
 full_game,spread,v2_four_factor_matchup_prior_v1_espn,122,22,0,0,0,0.280633,0.270302,-0.010331,0.798275,0.759162,-0.039113,False,True,REVIEW_ONLY,False
 full_game,spread,v2_interaction_fallback_v1,10,126,0,8,0,0.282524,0.282136,-0.000388,0.784835,0.782645,-0.00219,False,True,INSUFFICIENT_SAMPLE,False

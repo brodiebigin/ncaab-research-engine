@@ -1,57 +1,57 @@
-model_version,diagnostic_type,confidence_band,minimum_absolute_projected_margin,band_upper_margin_exclusive,games,coverage_pct,winner_correct,winner_incorrect,winner_accuracy_pct,winner_projection_equivalent_to_v1,status,target_accuracy_pct,target_reached
-original_baseline_v1,cumulative_threshold,0+,0.0,,168,100.0,110,58,65.48,False,REVIEW_ONLY,80.0,False
-original_baseline_v1,cumulative_threshold,3+,3.0,,101,60.12,79,22,78.22,False,REVIEW_ONLY,80.0,False
-original_baseline_v1,cumulative_threshold,5+,5.0,,49,29.17,41,8,83.67,False,INSUFFICIENT_SAMPLE,80.0,False
-original_baseline_v1,cumulative_threshold,7+,7.0,,22,13.1,22,0,100.0,False,INSUFFICIENT_SAMPLE,80.0,False
-original_baseline_v1,cumulative_threshold,10+,10.0,,12,7.14,12,0,100.0,False,INSUFFICIENT_SAMPLE,80.0,False
-original_baseline_v1,cumulative_threshold,12+,12.0,,8,4.76,8,0,100.0,False,INSUFFICIENT_SAMPLE,80.0,False
-original_baseline_v1,cumulative_threshold,15+,15.0,,3,1.79,3,0,100.0,False,INSUFFICIENT_SAMPLE,80.0,False
-original_baseline_v1,cumulative_threshold,18+,18.0,,1,0.6,1,0,100.0,False,INSUFFICIENT_SAMPLE,80.0,False
-original_baseline_v1,margin_band,0-3,0.0,3.0,67,39.88,31,36,46.27,False,INSUFFICIENT_SAMPLE,80.0,False
-original_baseline_v1,margin_band,3-5,3.0,5.0,52,30.95,38,14,73.08,False,INSUFFICIENT_SAMPLE,80.0,False
-original_baseline_v1,margin_band,5-7,5.0,7.0,27,16.07,19,8,70.37,False,INSUFFICIENT_SAMPLE,80.0,False
-original_baseline_v1,margin_band,7-10,7.0,10.0,10,5.95,10,0,100.0,False,INSUFFICIENT_SAMPLE,80.0,False
-original_baseline_v1,margin_band,10-15,10.0,15.0,9,5.36,9,0,100.0,False,INSUFFICIENT_SAMPLE,80.0,False
-original_baseline_v1,margin_band,15+,15.0,inf,3,1.79,3,0,100.0,False,INSUFFICIENT_SAMPLE,80.0,False
-Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware,cumulative_threshold,0+,0.0,,40,100.0,25,15,62.5,False,INSUFFICIENT_SAMPLE,80.0,False
-Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware,cumulative_threshold,3+,3.0,,22,55.0,16,6,72.73,False,INSUFFICIENT_SAMPLE,80.0,False
-Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware,cumulative_threshold,5+,5.0,,13,32.5,11,2,84.62,False,INSUFFICIENT_SAMPLE,80.0,False
-Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware,cumulative_threshold,7+,7.0,,4,10.0,4,0,100.0,False,INSUFFICIENT_SAMPLE,80.0,False
-Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware,cumulative_threshold,10+,10.0,,3,7.5,3,0,100.0,False,INSUFFICIENT_SAMPLE,80.0,False
-Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware,cumulative_threshold,12+,12.0,,3,7.5,3,0,100.0,False,INSUFFICIENT_SAMPLE,80.0,False
-Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware,cumulative_threshold,15+,15.0,,0,0.0,0,0,,False,INSUFFICIENT_SAMPLE,80.0,False
-Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware,cumulative_threshold,18+,18.0,,0,0.0,0,0,,False,INSUFFICIENT_SAMPLE,80.0,False
-Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware,margin_band,0-3,0.0,3.0,18,45.0,9,9,50.0,False,INSUFFICIENT_SAMPLE,80.0,False
-Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware,margin_band,3-5,3.0,5.0,9,22.5,5,4,55.56,False,INSUFFICIENT_SAMPLE,80.0,False
-Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware,margin_band,5-7,5.0,7.0,9,22.5,7,2,77.78,False,INSUFFICIENT_SAMPLE,80.0,False
-Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware,margin_band,7-10,7.0,10.0,1,2.5,1,0,100.0,False,INSUFFICIENT_SAMPLE,80.0,False
-Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware,margin_band,10-15,10.0,15.0,3,7.5,3,0,100.0,False,INSUFFICIENT_SAMPLE,80.0,False
-Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware,margin_band,15+,15.0,inf,0,0.0,0,0,,False,INSUFFICIENT_SAMPLE,80.0,False
-v2_four_factor_matchup_prior_v1_espn,cumulative_threshold,0+,0.0,,125,100.0,83,42,66.4,False,REVIEW_ONLY,80.0,False
-v2_four_factor_matchup_prior_v1_espn,cumulative_threshold,3+,3.0,,85,68.0,65,20,76.47,False,INSUFFICIENT_SAMPLE,80.0,False
-v2_four_factor_matchup_prior_v1_espn,cumulative_threshold,5+,5.0,,50,40.0,40,10,80.0,False,INSUFFICIENT_SAMPLE,80.0,False
-v2_four_factor_matchup_prior_v1_espn,cumulative_threshold,7+,7.0,,23,18.4,21,2,91.3,False,INSUFFICIENT_SAMPLE,80.0,False
-v2_four_factor_matchup_prior_v1_espn,cumulative_threshold,10+,10.0,,13,10.4,13,0,100.0,False,INSUFFICIENT_SAMPLE,80.0,False
-v2_four_factor_matchup_prior_v1_espn,cumulative_threshold,12+,12.0,,7,5.6,7,0,100.0,False,INSUFFICIENT_SAMPLE,80.0,False
-v2_four_factor_matchup_prior_v1_espn,cumulative_threshold,15+,15.0,,2,1.6,2,0,100.0,False,INSUFFICIENT_SAMPLE,80.0,False
-v2_four_factor_matchup_prior_v1_espn,cumulative_threshold,18+,18.0,,2,1.6,2,0,100.0,False,INSUFFICIENT_SAMPLE,80.0,False
-v2_four_factor_matchup_prior_v1_espn,margin_band,0-3,0.0,3.0,40,32.0,18,22,45.0,False,INSUFFICIENT_SAMPLE,80.0,False
-v2_four_factor_matchup_prior_v1_espn,margin_band,3-5,3.0,5.0,35,28.0,25,10,71.43,False,INSUFFICIENT_SAMPLE,80.0,False
-v2_four_factor_matchup_prior_v1_espn,margin_band,5-7,5.0,7.0,27,21.6,19,8,70.37,False,INSUFFICIENT_SAMPLE,80.0,False
-v2_four_factor_matchup_prior_v1_espn,margin_band,7-10,7.0,10.0,10,8.0,8,2,80.0,False,INSUFFICIENT_SAMPLE,80.0,False
-v2_four_factor_matchup_prior_v1_espn,margin_band,10-15,10.0,15.0,11,8.8,11,0,100.0,False,INSUFFICIENT_SAMPLE,80.0,False
-v2_four_factor_matchup_prior_v1_espn,margin_band,15+,15.0,inf,2,1.6,2,0,100.0,False,INSUFFICIENT_SAMPLE,80.0,False
-v2_interaction_fallback_v1,cumulative_threshold,0+,0.0,,1,100.0,1,0,100.0,False,INSUFFICIENT_SAMPLE,80.0,False
-v2_interaction_fallback_v1,cumulative_threshold,3+,3.0,,0,0.0,0,0,,False,INSUFFICIENT_SAMPLE,80.0,False
-v2_interaction_fallback_v1,cumulative_threshold,5+,5.0,,0,0.0,0,0,,False,INSUFFICIENT_SAMPLE,80.0,False
-v2_interaction_fallback_v1,cumulative_threshold,7+,7.0,,0,0.0,0,0,,False,INSUFFICIENT_SAMPLE,80.0,False
-v2_interaction_fallback_v1,cumulative_threshold,10+,10.0,,0,0.0,0,0,,False,INSUFFICIENT_SAMPLE,80.0,False
-v2_interaction_fallback_v1,cumulative_threshold,12+,12.0,,0,0.0,0,0,,False,INSUFFICIENT_SAMPLE,80.0,False
-v2_interaction_fallback_v1,cumulative_threshold,15+,15.0,,0,0.0,0,0,,False,INSUFFICIENT_SAMPLE,80.0,False
-v2_interaction_fallback_v1,cumulative_threshold,18+,18.0,,0,0.0,0,0,,False,INSUFFICIENT_SAMPLE,80.0,False
-v2_interaction_fallback_v1,margin_band,0-3,0.0,3.0,1,100.0,1,0,100.0,False,INSUFFICIENT_SAMPLE,80.0,False
-v2_interaction_fallback_v1,margin_band,3-5,3.0,5.0,0,0.0,0,0,,False,INSUFFICIENT_SAMPLE,80.0,False
-v2_interaction_fallback_v1,margin_band,5-7,5.0,7.0,0,0.0,0,0,,False,INSUFFICIENT_SAMPLE,80.0,False
-v2_interaction_fallback_v1,margin_band,7-10,7.0,10.0,0,0.0,0,0,,False,INSUFFICIENT_SAMPLE,80.0,False
-v2_interaction_fallback_v1,margin_band,10-15,10.0,15.0,0,0.0,0,0,,False,INSUFFICIENT_SAMPLE,80.0,False
-v2_interaction_fallback_v1,margin_band,15+,15.0,inf,0,0.0,0,0,,False,INSUFFICIENT_SAMPLE,80.0,False
+model_version,diagnostic_type,confidence_band,minimum_absolute_projected_margin,band_upper_margin_exclusive,games,coverage_pct,winner_correct,winner_incorrect,winner_accuracy_pct,winner_accuracy_ci95_low_pct,winner_accuracy_ci95_high_pct,winner_projection_equivalent_to_v1,status,target_accuracy_pct,target_reached
+original_baseline_v1,cumulative_threshold,0+,0.0,,167,100.0,109,58,65.27,57.78,72.07,False,REVIEW_ONLY,80.0,False
+original_baseline_v1,cumulative_threshold,3+,3.0,,100,59.88,78,22,78.0,68.93,85.0,False,REVIEW_ONLY,80.0,False
+original_baseline_v1,cumulative_threshold,5+,5.0,,49,29.34,41,8,83.67,70.96,91.49,False,INSUFFICIENT_SAMPLE,80.0,False
+original_baseline_v1,cumulative_threshold,7+,7.0,,22,13.17,22,0,100.0,85.13,100.0,False,INSUFFICIENT_SAMPLE,80.0,False
+original_baseline_v1,cumulative_threshold,10+,10.0,,12,7.19,12,0,100.0,75.75,100.0,False,INSUFFICIENT_SAMPLE,80.0,False
+original_baseline_v1,cumulative_threshold,12+,12.0,,8,4.79,8,0,100.0,67.56,100.0,False,INSUFFICIENT_SAMPLE,80.0,False
+original_baseline_v1,cumulative_threshold,15+,15.0,,3,1.8,3,0,100.0,43.85,100.0,False,INSUFFICIENT_SAMPLE,80.0,False
+original_baseline_v1,cumulative_threshold,18+,18.0,,1,0.6,1,0,100.0,20.65,100.0,False,INSUFFICIENT_SAMPLE,80.0,False
+original_baseline_v1,margin_band,0-3,0.0,3.0,67,40.12,31,36,46.27,34.86,58.08,False,INSUFFICIENT_SAMPLE,80.0,False
+original_baseline_v1,margin_band,3-5,3.0,5.0,51,30.54,37,14,72.55,59.05,82.89,False,INSUFFICIENT_SAMPLE,80.0,False
+original_baseline_v1,margin_band,5-7,5.0,7.0,27,16.17,19,8,70.37,51.52,84.15,False,INSUFFICIENT_SAMPLE,80.0,False
+original_baseline_v1,margin_band,7-10,7.0,10.0,10,5.99,10,0,100.0,72.25,100.0,False,INSUFFICIENT_SAMPLE,80.0,False
+original_baseline_v1,margin_band,10-15,10.0,15.0,9,5.39,9,0,100.0,70.08,100.0,False,INSUFFICIENT_SAMPLE,80.0,False
+original_baseline_v1,margin_band,15+,15.0,inf,3,1.8,3,0,100.0,43.85,100.0,False,INSUFFICIENT_SAMPLE,80.0,False
+Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware,cumulative_threshold,0+,0.0,,40,100.0,25,15,62.5,47.03,75.78,False,INSUFFICIENT_SAMPLE,80.0,False
+Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware,cumulative_threshold,3+,3.0,,22,55.0,16,6,72.73,51.85,86.85,False,INSUFFICIENT_SAMPLE,80.0,False
+Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware,cumulative_threshold,5+,5.0,,13,32.5,11,2,84.62,57.76,95.67,False,INSUFFICIENT_SAMPLE,80.0,False
+Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware,cumulative_threshold,7+,7.0,,4,10.0,4,0,100.0,51.01,100.0,False,INSUFFICIENT_SAMPLE,80.0,False
+Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware,cumulative_threshold,10+,10.0,,3,7.5,3,0,100.0,43.85,100.0,False,INSUFFICIENT_SAMPLE,80.0,False
+Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware,cumulative_threshold,12+,12.0,,3,7.5,3,0,100.0,43.85,100.0,False,INSUFFICIENT_SAMPLE,80.0,False
+Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware,cumulative_threshold,15+,15.0,,0,0.0,0,0,,,,False,INSUFFICIENT_SAMPLE,80.0,False
+Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware,cumulative_threshold,18+,18.0,,0,0.0,0,0,,,,False,INSUFFICIENT_SAMPLE,80.0,False
+Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware,margin_band,0-3,0.0,3.0,18,45.0,9,9,50.0,29.03,70.97,False,INSUFFICIENT_SAMPLE,80.0,False
+Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware,margin_band,3-5,3.0,5.0,9,22.5,5,4,55.56,26.66,81.12,False,INSUFFICIENT_SAMPLE,80.0,False
+Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware,margin_band,5-7,5.0,7.0,9,22.5,7,2,77.78,45.26,93.68,False,INSUFFICIENT_SAMPLE,80.0,False
+Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware,margin_band,7-10,7.0,10.0,1,2.5,1,0,100.0,20.65,100.0,False,INSUFFICIENT_SAMPLE,80.0,False
+Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware,margin_band,10-15,10.0,15.0,3,7.5,3,0,100.0,43.85,100.0,False,INSUFFICIENT_SAMPLE,80.0,False
+Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware,margin_band,15+,15.0,inf,0,0.0,0,0,,,,False,INSUFFICIENT_SAMPLE,80.0,False
+v2_four_factor_matchup_prior_v1_espn,cumulative_threshold,0+,0.0,,124,100.0,82,42,66.13,57.43,73.86,False,REVIEW_ONLY,80.0,False
+v2_four_factor_matchup_prior_v1_espn,cumulative_threshold,3+,3.0,,84,67.74,64,20,76.19,66.06,84.03,False,INSUFFICIENT_SAMPLE,80.0,False
+v2_four_factor_matchup_prior_v1_espn,cumulative_threshold,5+,5.0,,50,40.32,40,10,80.0,66.96,88.76,False,INSUFFICIENT_SAMPLE,80.0,False
+v2_four_factor_matchup_prior_v1_espn,cumulative_threshold,7+,7.0,,23,18.55,21,2,91.3,73.2,97.58,False,INSUFFICIENT_SAMPLE,80.0,False
+v2_four_factor_matchup_prior_v1_espn,cumulative_threshold,10+,10.0,,13,10.48,13,0,100.0,77.19,100.0,False,INSUFFICIENT_SAMPLE,80.0,False
+v2_four_factor_matchup_prior_v1_espn,cumulative_threshold,12+,12.0,,7,5.65,7,0,100.0,64.57,100.0,False,INSUFFICIENT_SAMPLE,80.0,False
+v2_four_factor_matchup_prior_v1_espn,cumulative_threshold,15+,15.0,,2,1.61,2,0,100.0,34.24,100.0,False,INSUFFICIENT_SAMPLE,80.0,False
+v2_four_factor_matchup_prior_v1_espn,cumulative_threshold,18+,18.0,,2,1.61,2,0,100.0,34.24,100.0,False,INSUFFICIENT_SAMPLE,80.0,False
+v2_four_factor_matchup_prior_v1_espn,margin_band,0-3,0.0,3.0,40,32.26,18,22,45.0,30.71,60.17,False,INSUFFICIENT_SAMPLE,80.0,False
+v2_four_factor_matchup_prior_v1_espn,margin_band,3-5,3.0,5.0,34,27.42,24,10,70.59,53.83,83.17,False,INSUFFICIENT_SAMPLE,80.0,False
+v2_four_factor_matchup_prior_v1_espn,margin_band,5-7,5.0,7.0,27,21.77,19,8,70.37,51.52,84.15,False,INSUFFICIENT_SAMPLE,80.0,False
+v2_four_factor_matchup_prior_v1_espn,margin_band,7-10,7.0,10.0,10,8.06,8,2,80.0,49.02,94.33,False,INSUFFICIENT_SAMPLE,80.0,False
+v2_four_factor_matchup_prior_v1_espn,margin_band,10-15,10.0,15.0,11,8.87,11,0,100.0,74.12,100.0,False,INSUFFICIENT_SAMPLE,80.0,False
+v2_four_factor_matchup_prior_v1_espn,margin_band,15+,15.0,inf,2,1.61,2,0,100.0,34.24,100.0,False,INSUFFICIENT_SAMPLE,80.0,False
+v2_interaction_fallback_v1,cumulative_threshold,0+,0.0,,1,100.0,1,0,100.0,20.65,100.0,False,INSUFFICIENT_SAMPLE,80.0,False
+v2_interaction_fallback_v1,cumulative_threshold,3+,3.0,,0,0.0,0,0,,,,False,INSUFFICIENT_SAMPLE,80.0,False
+v2_interaction_fallback_v1,cumulative_threshold,5+,5.0,,0,0.0,0,0,,,,False,INSUFFICIENT_SAMPLE,80.0,False
+v2_interaction_fallback_v1,cumulative_threshold,7+,7.0,,0,0.0,0,0,,,,False,INSUFFICIENT_SAMPLE,80.0,False
+v2_interaction_fallback_v1,cumulative_threshold,10+,10.0,,0,0.0,0,0,,,,False,INSUFFICIENT_SAMPLE,80.0,False
+v2_interaction_fallback_v1,cumulative_threshold,12+,12.0,,0,0.0,0,0,,,,False,INSUFFICIENT_SAMPLE,80.0,False
+v2_interaction_fallback_v1,cumulative_threshold,15+,15.0,,0,0.0,0,0,,,,False,INSUFFICIENT_SAMPLE,80.0,False
+v2_interaction_fallback_v1,cumulative_threshold,18+,18.0,,0,0.0,0,0,,,,False,INSUFFICIENT_SAMPLE,80.0,False
+v2_interaction_fallback_v1,margin_band,0-3,0.0,3.0,1,100.0,1,0,100.0,20.65,100.0,False,INSUFFICIENT_SAMPLE,80.0,False
+v2_interaction_fallback_v1,margin_band,3-5,3.0,5.0,0,0.0,0,0,,,,False,INSUFFICIENT_SAMPLE,80.0,False
+v2_interaction_fallback_v1,margin_band,5-7,5.0,7.0,0,0.0,0,0,,,,False,INSUFFICIENT_SAMPLE,80.0,False
+v2_interaction_fallback_v1,margin_band,7-10,7.0,10.0,0,0.0,0,0,,,,False,INSUFFICIENT_SAMPLE,80.0,False
+v2_interaction_fallback_v1,margin_band,10-15,10.0,15.0,0,0.0,0,0,,,,False,INSUFFICIENT_SAMPLE,80.0,False
+v2_interaction_fallback_v1,margin_band,15+,15.0,inf,0,0.0,0,0,,,,False,INSUFFICIENT_SAMPLE,80.0,False
