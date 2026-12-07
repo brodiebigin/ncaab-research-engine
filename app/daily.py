@@ -1979,9 +1979,9 @@ def main():
         "status": selection_status,
         "rows": len(bet_selection_detail),
         "detail": (
-            "One best-priced, full-game spread/total/team-total/moneyline selection per game; "
+            "At most one best-priced selection per game within each full-game market; "
             "latest pre-tip quote per book within 60 minutes of tip, most widely quoted exact line, best available decimal price; "
-            "top-5/10/20 and probability-threshold rules are reported separately. Extreme-price moneylines "
+            "top-5/10/20 and probability-threshold rules are evaluated independently within each market and slate date. Extreme-price moneylines "
             "below 1.10 decimal are excluded from straight-bet selection. First-half markets are excluded "
             "because verified half-time results are not archived. Minimum interpretation threshold: "
             "100 bets across 10 dates. Diagnostic only; not a calibrated betting edge."
