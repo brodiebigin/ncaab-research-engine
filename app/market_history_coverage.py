@@ -455,18 +455,29 @@ def build_market_snapshot_gap_audit(
     if gaps.empty:
         return empty
 
+    # These two scoreboard abbreviations are not present in the shared
+    # projection alias table but map unambiguously to Torvik roster names.
+    roster_aliases = {
+        "abilene chrstn": "abilene christian",
+        "s dakota st": "south dakota st",
+    }
+
+    def roster_key(name):
+        key = _norm_team(name)
+        return roster_aliases.get(key, key)
+
     roster = set()
     if team_stats_path.exists():
         try:
             stats = pd.read_csv(team_stats_path)
             if "team" in stats:
-                roster = set(stats["team"].dropna().map(_norm_team))
+                roster = set(stats["team"].dropna().map(roster_key))
         except Exception:
             roster = set()
 
     output = []
     for row in gaps.to_dict("records"):
-        home, away = _norm_team(row["home_team"]), _norm_team(row["away_team"])
+        home, away = roster_key(row["home_team"]), roster_key(row["away_team"])
         home_match, away_match = home in roster, away in roster
         if home_match and away_match:
             classification, priority = "BOTH_TEAMS_IN_TORVIK_ROSTER", "HIGH_POTENTIAL_D1_MARKET_GAP"
