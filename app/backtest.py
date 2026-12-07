@@ -281,25 +281,25 @@ def build_selective_winner_accuracy_diagnostics(rows: pd.DataFrame) -> pd.DataFr
     columns = [
         "model_version", "minimum_absolute_projected_margin", "games",
         "coverage_pct", "winner_correct", "winner_incorrect",
-        "winner_accuracy_pct", "status", "target_accuracy_pct",
-        "target_reached",
+        "winner_accuracy_pct", "winner_projection_equivalent_to_v1",
+        "status", "target_accuracy_pct", "target_reached",
     ]
     if rows is None or rows.empty or not {
         "actual_margin_home", "projected_margin_home"
     }.issubset(rows.columns):
         return pd.DataFrame(columns=columns)
 
-    models = [("original_baseline_v1", "projected_margin_home")]
+    models = [("original_baseline_v1", "projected_margin_home", None, False)]
     if "v2_projected_margin_home" in rows.columns:
         if "v2_model" in rows.columns:
             labels = rows["v2_model"].fillna("UNVERSIONED").astype(str)
             for version in sorted(labels.unique()):
                 slug_mask = labels.eq(version)
-                models.append((version, "v2_projected_margin_home", slug_mask))
+                models.append((version, "v2_projected_margin_home", slug_mask, False))
         else:
-            models.append(("experimental_interaction_v2", "v2_projected_margin_home"))
+            models.append(("experimental_interaction_v2", "v2_projected_margin_home", None, False))
 
-    thresholds = (0.0, 3.0, 5.0, 7.0, 10.0, 12.0, 15.0, 18.0)
+    if "v3_projected_margin_home" in rows.columns:\n        models.append(("experimental_v3_hca_neutral", "v3_projected_margin_home", None, True))\n\n    thresholds = (0.0, 3.0, 5.0, 7.0, 10.0, 12.0, 15.0, 18.0)
     output = []
     for model in models:
         version, margin_col = model[0], model[1]
