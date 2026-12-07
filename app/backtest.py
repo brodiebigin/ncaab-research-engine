@@ -2302,7 +2302,7 @@ def build_bet_selection_backtest(
     markets are excluded because the settled archive has no half-time scores.
     """
     summary_columns = [
-        "model_version", "selection_rule", "rule_value", "evaluation_dates",
+        "model_version", "market", "selection_rule", "rule_value", "evaluation_dates",
         "eligible_game_days", "bets", "wins", "losses", "pushes",
         "win_rate_pct", "wilson_95_low_pct", "wilson_95_high_pct",
         "date_block_95_low_pct", "date_block_95_high_pct", "date_block_ci_status",
@@ -2490,9 +2490,9 @@ def build_bet_selection_backtest(
         ~((candidates["market"] == "moneyline") & (candidates["best_decimal_odds"] < 1.10))
     ].copy()
     candidates = candidates.sort_values(
-        ["model_version", "date", "model_probability", "raw_ev_per_unit"],
-        ascending=[True, True, False, False], kind="stable",
-    ).drop_duplicates(["model_version", "date", "game_id"], keep="first")
+        ["model_version", "market", "date", "model_probability", "raw_ev_per_unit"],
+        ascending=[True, True, True, False, False], kind="stable",
+    ).drop_duplicates(["model_version", "date", "game_id", "market"], keep="first")
     if candidates.empty:
         return empty_summary, empty_detail
 
@@ -2530,7 +2530,12 @@ def build_bet_selection_backtest(
     rules = [("top_n", int(n)) for n in top_n_values] + [
         ("minimum_probability", float(p)) for p in probability_thresholds
     ]
-    for model_version, model_group in candidates.groupby("model_version", sort=True):
+    # Evaluate each market independently. A game's spread must not displace
+    # # its total or moneyline from that market's candidate pool; top-N and
+    # # probability thresholds are calculated within each market and slate date.
+    for (model_version, market_name), model_group in candidates.groupby(
+        ["model_version", "market"], sort=True
+    ):
         for rule, value in rules:
             if rule == "top_n":
                 selected = model_group.groupby("date", sort=True, group_keys=False).head(int(value)).copy()
@@ -2568,7 +2573,8 @@ def build_bet_selection_backtest(
                 else "UNAVAILABLE"
             )
             summary_rows.append({
-                "model_version": model_version, "selection_rule": rule, "rule_value": value,
+                "model_version": model_version, "market": market_name,
+                "selection_rule": rule, "rule_value": value,
                 "evaluation_dates": dates, "eligible_game_days": int(model_group["date"].nunique()),
                 "bets": bets, "wins": wins, "losses": losses, "pushes": pushes,
                 "win_rate_pct": round(100 * p_hat, 2) if p_hat is not None else None,
