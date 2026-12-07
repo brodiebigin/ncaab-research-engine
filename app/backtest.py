@@ -1690,21 +1690,39 @@ def build_chronological_winner_confidence_bands(rows: pd.DataFrame, minimum_samp
     if rows is None or rows.empty or minimum_sample < 1:
         return pd.DataFrame(columns=columns)
     date_col = next((c for c in ("date_result", "date_pred", "date") if c in rows), None)
-    if date_col is None or not {"projected_margin_home", "actual_margin_home"}.issubset(rows.columns):
+    if date_col is None or "actual_margin_home" not in rows:
         return pd.DataFrame(columns=columns)
     frame = rows.copy()
     frame["_date"] = pd.to_datetime(frame[date_col], errors="coerce", utc=True)
-    frame["_margin"] = pd.to_numeric(frame["projected_margin_home"], errors="coerce")
     frame["_actual"] = pd.to_numeric(frame["actual_margin_home"], errors="coerce")
-    frame = frame.dropna(subset=["_date", "_margin", "_actual"])
+    frame = frame.dropna(subset=["_date", "_actual"])
     frame = frame[frame["_actual"] != 0].copy()
     if frame.empty:
         return pd.DataFrame(columns=columns)
-    frame["_band"] = pd.cut(frame["_margin"].abs(),
-        bins=[-0.001, 3, 5, 7, 10, float("inf")],
-        labels=["0-3", "3-5", "5-7", "7-10", "10+"], right=False).astype("string")
-    frame["_correct"] = (((frame["_margin"] > 0) == (frame["_actual"] > 0))).astype(int)
-    frame = frame.sort_values(["_date", "game_id"] if "game_id" in frame else ["_date"], kind="stable")
+
+    model_specs = [("original_baseline_v1", "projected_margin_home")]
+    namespaced = sorted(
+        c for c in frame.columns
+        if c.startswith("v2model_") and c.endswith("_projected_margin_home")
+    )
+    if namespaced:
+        for column in namespaced:
+            prefix = column[:-len("projected_margin_home")]
+            model_column = prefix + "model"
+            label = (
+                str(frame[model_column].dropna().iloc[0])
+                if model_column in frame and frame[model_column].notna().any()
+                else prefix.removeprefix("v2model_").rstrip("_")
+            )
+            model_specs.append((f"V2:{label}", column))
+    elif "v2_projected_margin_home" in frame:
+        label = (
+            str(frame["v2_model"].dropna().iloc[0])
+            if "v2_model" in frame and frame["v2_model"].notna().any()
+            else "experimental_v2_unversioned"
+        )
+        model_specs.append((f"V2:{label}", "v2_projected_margin_home"))
+
     output = []
 
     def append_group(model, period_type, period, group, denominator):
@@ -1727,9 +1745,28 @@ def build_chronological_winner_confidence_bands(rows: pd.DataFrame, minimum_samp
                 "confidence_basis": "absolute_pregame_projected_margin; Wilson 95% interval",
             })
 
-    for month, group in frame.groupby(frame["_date"].dt.strftime("%Y-%m"), sort=True):
-        append_group("original_baseline_v1", "monthly", month, group, len(group))
-    for month in sorted(frame["_date"].dt.strftime("%Y-%m").unique()):
-        expanding = frame[frame["_date"].dt.strftime("%Y-%m") <= month]
-        append_group("original_baseline_v1", "expanding_to_date", month, expanding, len(expanding))
+    for model, margin_column in model_specs:
+        if margin_column not in frame:
+            continue
+        model_rows = frame.copy()
+        model_rows["_margin"] = pd.to_numeric(model_rows[margin_column], errors="coerce")
+        model_rows = model_rows.dropna(subset=["_margin"])
+        if model_rows.empty:
+            continue
+        model_rows["_band"] = pd.cut(
+            model_rows["_margin"].abs(),
+            bins=[-0.001, 3, 5, 7, 10, float("inf")],
+            labels=["0-3", "3-5", "5-7", "7-10", "10+"], right=False,
+        ).astype("string")
+        model_rows["_correct"] = (
+            ((model_rows["_margin"] > 0) == (model_rows["_actual"] > 0))
+        ).astype(int)
+        model_rows = model_rows.sort_values(
+            ["_date", "game_id"] if "game_id" in model_rows else ["_date"], kind="stable"
+        )
+        for month, group in model_rows.groupby(model_rows["_date"].dt.strftime("%Y-%m"), sort=True):
+            append_group(model, "monthly", month, group, len(group))
+        for month in sorted(model_rows["_date"].dt.strftime("%Y-%m").unique()):
+            expanding = model_rows[model_rows["_date"].dt.strftime("%Y-%m") <= month]
+            append_group(model, "expanding_to_date", month, expanding, len(expanding))
     return pd.DataFrame(output, columns=columns)
