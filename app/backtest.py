@@ -280,7 +280,7 @@ def build_selective_winner_accuracy_diagnostics(rows: pd.DataFrame) -> pd.DataFr
     """
     columns = [
         "model_version", "diagnostic_type", "confidence_band",
-        "minimum_absolute_projected_margin", "games",
+        "minimum_absolute_projected_margin", "band_upper_margin_exclusive", "games",
         "coverage_pct", "winner_correct", "winner_incorrect",
         "winner_accuracy_pct", "winner_projection_equivalent_to_v1",
         "status", "target_accuracy_pct", "target_reached",
