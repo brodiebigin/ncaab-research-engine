@@ -2236,8 +2236,15 @@ def main():
             f"V1 total MAE: {v3_hca_neutral_summary.get('v1_total_mae')}; "
             f"V3 total MAE: {v3_hca_neutral_summary.get('v3_total_mae')}; "
             f"V3-minus-V1 total MAE: {v3_hca_neutral_summary.get('v3_minus_v1_total_mae')} "
-            f"(95% CI {v3_hca_neutral_summary.get('delta_ci95_low')} to {v3_hca_neutral_summary.get('delta_ci95_high')}). "
-            "V3 margin is unchanged from V1; V3 is diagnostic only, no parameter fitting or ROI claim."
+            f"(game CI {v3_hca_neutral_summary.get('delta_ci95_low')} to {v3_hca_neutral_summary.get('delta_ci95_high')}; "
+            f"date-block CI {v3_hca_neutral_summary.get('delta_date_block_ci95_low')} to "
+            f"{v3_hca_neutral_summary.get('delta_date_block_ci95_high')}). "
+            f"Confirmed neutral/non-neutral games: {v3_hca_neutral_summary.get('neutral_games', 0)}/"
+            f"{v3_hca_neutral_summary.get('non_neutral_games', 0)}; "
+            f"venue status: {v3_hca_neutral_summary.get('neutral_site_status')}; "
+            f"margin invariant: {v3_hca_neutral_summary.get('margin_invariant_status')}; "
+            f"projection source: {v3_hca_neutral_summary.get('projection_source')}. "
+            "Unknown venue is excluded; V3 remains diagnostic only, with no parameter fitting or ROI claim."
         ),
     })
     backtest_diagnostics = build_backtest_diagnostics(backtest_rows)
