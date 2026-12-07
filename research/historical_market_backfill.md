@@ -17,7 +17,7 @@ For a dry-run estimate using the backtest's 60-minute quote-freshness target, ru
 
 Add `--execute` only after reviewing the estimated credit total. Execution is refused before any request if the estimated maximum exceeds `--max-credits`. The API key is read only from `THE_ODDS_API_KEY`; it is never written to reports or logs.
 
-The manual GitHub Actions workflow `Historical NCAAB Market Backfill` provides the same controls. Its `execute` input defaults to false. The workflow runs on `main` only and commits the appended quote archive only when execution is explicitly enabled.
+The manual GitHub Actions workflow `Historical NCAAB Market Backfill` is now restricted to dry-run estimates only: it does not pass an API key, cannot enable `--execute`, and cannot commit or retrieve paid historical quotes. The Python collector retains its paid execution option for code-level testing, but it must not be invoked with `--execute` under the free-only project policy.
 
 The default schedule takes 13 hourly snapshots per Eastern date, from 10:00 through 22:00. With three featured markets in one region, the conservative maximum is 390 credits per date and 3,900 credits for ten dates. Users can choose fewer snapshot hours to fit a smaller explicit budget, but fewer observations may not satisfy the backtest's 60-minute freshness requirement. Run dry-run first and approve the credit ceiling before enabling execution.
 
