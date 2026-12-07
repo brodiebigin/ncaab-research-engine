@@ -1680,3 +1680,56 @@ def build_paired_market_winner_comparison(
             "interpretation": "Paired accuracy only; CI and exact McNemar test quantify uncertainty; not ROI, CLV, or positive betting value",
         })
     return pd.DataFrame(output, columns=columns)
+
+
+def build_chronological_winner_confidence_bands(rows: pd.DataFrame, minimum_sample: int = 20) -> pd.DataFrame:
+    """Monthly and expanding-to-date winner accuracy by absolute pregame margin band."""
+    columns = ["model_version", "period_type", "period", "confidence_band", "games",
+               "wins", "losses", "winner_accuracy_pct", "wilson_95_low_pct",
+               "wilson_95_high_pct", "coverage_pct", "status", "confidence_basis"]
+    if rows is None or rows.empty or minimum_sample < 1:
+        return pd.DataFrame(columns=columns)
+    date_col = next((c for c in ("date_result", "date_pred", "date") if c in rows), None)
+    if date_col is None or not {"projected_margin_home", "actual_margin_home"}.issubset(rows.columns):
+        return pd.DataFrame(columns=columns)
+    frame = rows.copy()
+    frame["_date"] = pd.to_datetime(frame[date_col], errors="coerce", utc=True)
+    frame["_margin"] = pd.to_numeric(frame["projected_margin_home"], errors="coerce")
+    frame["_actual"] = pd.to_numeric(frame["actual_margin_home"], errors="coerce")
+    frame = frame.dropna(subset=["_date", "_margin", "_actual"])
+    frame = frame[frame["_actual"] != 0].copy()
+    if frame.empty:
+        return pd.DataFrame(columns=columns)
+    frame["_band"] = pd.cut(frame["_margin"].abs(),
+        bins=[-0.001, 3, 5, 7, 10, float("inf")],
+        labels=["0-3", "3-5", "5-7", "7-10", "10+"], right=False).astype("string")
+    frame["_correct"] = (((frame["_margin"] > 0) == (frame["_actual"] > 0))).astype(int)
+    frame = frame.sort_values(["_date", "game_id"] if "game_id" in frame else ["_date"], kind="stable")
+    output = []
+
+    def append_group(model, period_type, period, group, denominator):
+        for band, band_rows in group.groupby("_band", observed=True, sort=True):
+            n = len(band_rows)
+            wins = int(band_rows["_correct"].sum())
+            p = wins / n
+            z = 1.959963984540054
+            denom = 1 + z*z/n
+            center = (p + z*z/(2*n)) / denom
+            half = z * ((p*(1-p)/n + z*z/(4*n*n)) ** 0.5) / denom
+            output.append({
+                "model_version": model, "period_type": period_type, "period": period,
+                "confidence_band": str(band), "games": n, "wins": wins, "losses": n-wins,
+                "winner_accuracy_pct": round(100*p, 2),
+                "wilson_95_low_pct": round(100*max(0, center-half), 2),
+                "wilson_95_high_pct": round(100*min(1, center+half), 2),
+                "coverage_pct": round(100*n/denominator, 2) if denominator else None,
+                "status": "REVIEW_ONLY" if n >= minimum_sample else "INSUFFICIENT_SAMPLE",
+                "confidence_basis": "absolute_pregame_projected_margin; Wilson 95% interval",
+            })
+
+    for month, group in frame.groupby(frame["_date"].dt.strftime("%Y-%m"), sort=True):
+        append_group("original_baseline_v1", "monthly", month, group, len(group))
+    for month in sorted(frame["_date"].dt.strftime("%Y-%m").unique()):
+        expanding = frame[frame["_date"].dt.strftime("%Y-%m") <= month]
+        append_group("original_baseline_v1", "expanding_to_date", month, expanding, len(expanding))
+    return pd.DataFrame(output, columns=columns)
