@@ -1584,7 +1584,7 @@ class BacktestTests(unittest.TestCase):
                 {"game_id": "q1", "date_result": "12/05/2026",
                  "home_team_result": "Alpha", "away_team_result": "Beta",
                  "home_score": 70, "away_score": 65},
-                {"game_id": "r2", "date_result": "12/05/2026",
+                {"game_id": "", "date_result": "12/05/2026",
                  "home_team_result": "Gamma", "away_team_result": "Delta",
                  "home_score": 70, "away_score": 65},
                 {"game_id": "r3a", "date_result": "12/05/2026",
@@ -1599,6 +1599,7 @@ class BacktestTests(unittest.TestCase):
         self.assertEqual(int(row["quote_games"]), 4)
         self.assertEqual(int(row["matched_by_game_id"]), 1)
         self.assertEqual(int(row["matched_by_event_fallback"]), 1)
+        self.assertEqual(int(row["settled_results_missing_game_id"]), 1)
         self.assertEqual(int(row["ambiguous_event_fallback"]), 1)
         self.assertEqual(int(row["unmatched_quote_games"]), 1)
         self.assertEqual(int(row["invalid_historical_timestamp_rows"]), 1)
