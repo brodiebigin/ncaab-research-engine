@@ -1962,8 +1962,12 @@ def main():
     projection_history = DATA / "projection_history.csv"
     update_projection_history(projection_history, pregame_projections)
     backtest_rows, backtest_summary = evaluate_backtest(DATA / "schedule_history.csv", projection_history)
+    # Use every settled schedule result in the archived quote date window,
+    # including games with no V1 projection, so missing-market coverage is not
+    # understated by the model backtest's smaller projection-matched cohort.
+    settled_schedule_results = pd.read_csv(DATA / "schedule_history.csv")
     market_result_match_audit = build_market_result_match_audit(
-        DATA / "odds_history.csv", backtest_rows
+        DATA / "odds_history.csv", settled_schedule_results
     )
     save_csv(
         REPORTS / "market_result_match_audit.csv",
@@ -1980,7 +1984,8 @@ def main():
         "rows": len(market_result_match_audit),
         "detail": (
             "Counts stable game-ID matches, unique date/team fallback matches, ambiguous fallback events, "
-            "unmatched quote games, and settled games without any pre-tip quote by period/market. "
+            "unmatched quote games, and all settled schedule games without any pre-tip quote by period/market, "
+            "including games without a V1 projection. "
             "Historical archive snapshot time and live observation time are used when available; "
             "this is archive coverage, not the 60-minute bet-selection eligibility test."
         ),
