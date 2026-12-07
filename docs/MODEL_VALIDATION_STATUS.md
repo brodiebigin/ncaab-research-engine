@@ -161,3 +161,14 @@ Using the persisted `backtest_probability_results.csv` model probabilities, raw 
 
 - PR #199 adds `market_snapshot_depth.csv`, one row per provider game/period/market, with strict pre-tip and post-tip row counts, missing timestamps, provider-versus-engine timestamp provenance, distinct effective capture timestamps, books/sides, paired same-book moneyline books, and home/away capture skew. The timestamp count is explicitly not represented as a provider run ID.
 - GitHub Actions run #47907726407 passed compilation and the complete unit-test suite on Python 3.11 and 3.12. As with the other PR validation runs, production data collection was skipped; the new per-game depth CSV must be populated by the next scheduled or manually dispatched main-branch production run.
+
+
+## December 7, 2026 — chronological accuracy uncertainty follow-up
+
+- PR #200 adds date-block bootstrap 95% intervals to chronological_winner_confidence_bands.csv, retaining Wilson intervals as a binomial reference. Bootstrap resampling is by tip date, not by individual game, to account for same-date clustering.
+- The report now includes distinct evaluation-date counts and date_block_ci_status. Bands with fewer than two dates explicitly report INSUFFICIENT_DATES; a Wilson interval alone must not be mistaken for date-cluster uncertainty.
+- The analysis remains a retrospective winner-direction diagnostic grouped by absolute projected-margin magnitude. These bands are not calibrated win probabilities, expected value, or betting confidence levels.
+- PR #200 passed the complete compile and unit-test gates on Python 3.11 and 3.12 (Actions run #47908074450). The production report job was skipped, so the updated date-block intervals have not yet been populated in a fresh generated report.
+- PR #199 adds market_snapshot_depth.csv with per-game/period/market capture depth and timestamp provenance. This output also requires the next production run before new archive-depth totals can be claimed.
+- Historical odds snapshots cannot be safely backfilled from current lines. Continue collecting timestamped pregame quotes prospectively; retain the existing Dec. 3-7 archive metrics as the last audited snapshot, not as a current-season full-history sample.
+- Moneyline calibration remains diagnostic only. The last committed strictly chronological evaluation had only one target date and 25 V1 games; the overlay worsened both Brier score and log loss on that date. Do not deploy it or change production probabilities until a substantially larger multi-date out-of-sample sample beats both raw model and no-vig market with uncertainty intervals that support the improvement.
