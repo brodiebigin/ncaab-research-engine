@@ -2726,6 +2726,17 @@ def build_market_result_match_audit(
     quotes = quotes.copy()
     quotes["_id"] = quotes["game_id"].map(_game_key)
     quotes["_tip"] = pd.to_datetime(quotes["date"], format="mixed", utc=True, errors="coerce")
+    quote_local_dates = (
+        quotes["_tip"].dropna().dt.tz_convert("America/New_York").dt.strftime("%Y-%m-%d")
+    )
+    if not quote_local_dates.empty:
+        results = results[
+            results["_date"].between(quote_local_dates.min(), quote_local_dates.max())
+        ].copy()
+        by_id = set(results["_id"])
+        by_event = {}
+        for _, result_row in results.iterrows():
+            by_event.setdefault(result_row["_event"], []).append(result_row["_id"])
     historical = pd.to_datetime(
         quotes["historical_snapshot_at"] if "historical_snapshot_at" in quotes
         else pd.Series(pd.NA, index=quotes.index),
