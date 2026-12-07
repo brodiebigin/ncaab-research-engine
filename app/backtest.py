@@ -275,8 +275,8 @@ def build_selective_winner_accuracy_diagnostics(rows: pd.DataFrame) -> pd.DataFr
 
     This is a descriptive diagnostic, not a probability calibration or betting
     edge test. Each model version is evaluated separately on the same eligible
-    settled rows. V3 HCA-neutral intentionally preserves V1 margin, so it is
-    not a distinct winner model and is not duplicated here.
+    settled rows. V3 HCA-neutral is reported explicitly but flagged as identical
+    to V1 for winner direction because its margin projection is unchanged.
     """
     columns = [
         "model_version", "minimum_absolute_projected_margin", "games",
