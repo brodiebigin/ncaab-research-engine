@@ -853,5 +853,26 @@ class BacktestTests(unittest.TestCase):
         bands = dict(zip(monthly["confidence_band"], monthly["games"]))
         self.assertEqual(bands, {"3-5": 1, "5-7": 1, "7-10": 1, "10+": 1})
 
+
+    def test_chronological_confidence_bands_keep_v2_versions_separate(self):
+        from app.backtest import build_chronological_winner_confidence_bands
+        rows = []
+        for index in range(4):
+            rows.append({
+                "game_id": str(index), "date_result": f"2026-12-0{index+1}",
+                "actual_margin_home": 5 if index % 2 == 0 else -5,
+                "projected_margin_home": 4 if index % 2 == 0 else -4,
+                "v2model_alpha_projected_margin_home": 3 if index < 3 else None,
+                "v2model_alpha_model": "alpha",
+                "v2model_beta_projected_margin_home": -3 if index < 2 else 3,
+                "v2model_beta_model": "beta",
+            })
+        result = build_chronological_winner_confidence_bands(pd.DataFrame(rows), minimum_sample=1)
+        monthly = result[result["period_type"] == "monthly"]
+        counts = monthly.groupby("model_version")["games"].sum().to_dict()
+        self.assertEqual(counts["original_baseline_v1"], 4)
+        self.assertEqual(counts["V2:alpha"], 3)
+        self.assertEqual(counts["V2:beta"], 4)
+
 if __name__ == "__main__":
     unittest.main()
