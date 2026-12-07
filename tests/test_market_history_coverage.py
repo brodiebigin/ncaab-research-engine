@@ -198,18 +198,25 @@ class MarketSnapshotDepthAuditTests(unittest.TestCase):
                  "away_team": "Baylor", "status": "final"},
                 {"game_id": "s3", "date": "12/08/2026", "home_team": "Howard",
                  "away_team": "Mitchell", "status": "final"},
+                {"game_id": "s4", "date": "12/08/2026", "home_team": "Abilene Chrstn",
+                 "away_team": "S Dakota St", "status": "final"},
             ]).to_csv(schedule_path, index=False)
-            pd.DataFrame([{"team": "Kansas"}, {"team": "Baylor"}, {"team": "Howard"}]).to_csv(
+            pd.DataFrame([
+                {"team": "Kansas"}, {"team": "Baylor"}, {"team": "Howard"},
+                {"team": "Abilene Christian"}, {"team": "South Dakota St."},
+            ]).to_csv(
                 stats_path, index=False
             )
             result = build_market_snapshot_gap_audit(history_path, schedule_path, stats_path)
 
-        self.assertEqual(len(result), 2)
+        self.assertEqual(len(result), 3)
         both = result[result["game_id"] == "s2"].iloc[0]
         one = result[result["game_id"] == "s3"].iloc[0]
+        alias_pair = result[result["game_id"] == "s4"].iloc[0]
         self.assertEqual(both["roster_match_classification"], "BOTH_TEAMS_IN_TORVIK_ROSTER")
         self.assertEqual(both["review_priority"], "HIGH_POTENTIAL_D1_MARKET_GAP")
         self.assertEqual(one["roster_match_classification"], "ONE_TEAM_IN_TORVIK_ROSTER")
+        self.assertEqual(alias_pair["roster_match_classification"], "BOTH_TEAMS_IN_TORVIK_ROSTER")
         self.assertIn("not official", one["classification_basis"])
 
 \nif __name__ == "__main__":
