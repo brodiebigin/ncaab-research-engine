@@ -1119,21 +1119,24 @@ def build_backtest_outliers(joined: pd.DataFrame, limit_per_group: int = 5) -> p
 def evaluate_market_favorite_accuracy(
     market_history_path: Path, settled_results: pd.DataFrame,
 ):
-    """Benchmark the pregame no-vig consensus moneyline favorite, one game once.
+    """Benchmark the pregame no-vig market favorite on identical settled games.
 
-    Uses paired home/away moneyline quotes from the same bookmaker and latest
-    pre-tip capture per side. Removes each book's vig before taking the median
-    home win probability across books. No model probabilities or post-tip quotes
-    enter this independent market baseline.
+    Provider game IDs are not assumed to share a namespace. Prefer a shared
+    game ID when available; otherwise match on Eastern event date and normalized
+    home/away teams. Every detail row retains both IDs and the match basis.
     """
     detail_columns = [
-        "game_id", "date", "matchup", "book_count",
-        "median_home_no_vig_probability", "market_favorite",
-        "actual_winner", "favorite_won", "latest_pregame_capture_utc",
+        "game_id", "market_source_game_id", "market_match_basis",
+        "date", "matchup", "book_count", "median_home_no_vig_probability",
+        "market_favorite", "actual_winner", "favorite_won",
+        "latest_pregame_capture_utc",
     ]
     summary_columns = [
         "games", "favorites_won", "favorites_lost", "favorite_accuracy_pct",
-        "median_books_per_game", "status", "method", "post_tip_quotes_excluded",
+        "median_books_per_game", "status", "method",
+        "post_tip_quotes_excluded", "games_matched_by_game_id",
+        "games_matched_by_date_home_away", "unmatched_model_games",
+        "unmatched_market_games", "missing_book_rows", "invalid_odds_format_rows",
     ]
     empty_detail = pd.DataFrame(columns=detail_columns)
     empty_summary = pd.DataFrame(columns=summary_columns)
@@ -1143,13 +1146,13 @@ def evaluate_market_favorite_accuracy(
         market = pd.read_csv(market_history_path, dtype={"game_id": "string"})
     except Exception:
         return empty_detail, empty_summary
-    if market.empty or not {
+    required_market = {
         "game_id", "book", "period", "market", "side", "odds",
-        "odds_format", "date", "captured_at",
-    }.issubset(market.columns):
+        "odds_format", "date", "captured_at", "home_team", "away_team",
+    }
+    if market.empty or not required_market.issubset(market.columns):
         return empty_detail, empty_summary
-    required_results = {"game_id", "home_score", "away_score"}
-    if not required_results.issubset(settled_results.columns):
+    if not {"game_id", "home_score", "away_score"}.issubset(settled_results.columns):
         return empty_detail, empty_summary
 
     results = settled_results.copy()
@@ -1158,49 +1161,142 @@ def evaluate_market_favorite_accuracy(
         results = results[results["status"].astype(str).str.lower().str.contains("final", na=False)]
     results["home_score"] = pd.to_numeric(results["home_score"], errors="coerce")
     results["away_score"] = pd.to_numeric(results["away_score"], errors="coerce")
-    results = results.dropna(subset=["home_score", "away_score"])
+    results = results.dropna(subset=["game_id", "home_score", "away_score"])
     results = results[(results["home_score"] > 0) & (results["away_score"] > 0)]
-    results = results.drop_duplicates("game_id", keep="last")
+    results = results[results["home_score"] != results["away_score"]].copy()
     if results.empty:
         return empty_detail, empty_summary
 
+    result_dates = results.get(
+        "date_result", results.get("date_pred", results.get("date", pd.Series("", index=results.index)))
+    )
+    results["_local_date"] = pd.to_datetime(result_dates, errors="coerce").dt.strftime("%Y-%m-%d")
+    results["_home_key"] = results.apply(
+        lambda row: _norm_team(_first_present_text(row, "home_team_result", "home_team_pred", "home_team")),
+        axis=1,
+    )
+    results["_away_key"] = results.apply(
+        lambda row: _norm_team(_first_present_text(row, "away_team_result", "away_team_pred", "away_team")),
+        axis=1,
+    )
+    results["_event_key"] = (
+        results["_local_date"].fillna("") + "|" + results["_home_key"] + "|" + results["_away_key"]
+    )
+    results.loc[
+        results["_local_date"].isna() | results["_home_key"].eq("") | results["_away_key"].eq(""),
+        "_event_key",
+    ] = ""
+    results = results.drop_duplicates("game_id", keep="last")
+
     market["game_id"] = market["game_id"].map(_game_key)
-    market["period"] = market["period"].astype(str).str.lower()
-    market["market"] = market["market"].astype(str).str.lower()
-    market["side"] = market["side"].astype(str).str.lower()
+    market["period"] = market["period"].astype(str).str.lower().str.strip()
+    market["market"] = market["market"].astype(str).str.lower().str.strip()
+    market["side"] = market["side"].astype(str).str.lower().str.strip()
     market = market[
         (market["period"] == "ft") & (market["market"] == "moneyline")
         & market["side"].isin(["home", "away"])
-        & market["game_id"].isin(set(results["game_id"]))
     ].copy()
     if market.empty:
         return empty_detail, empty_summary
 
     market["_start"] = pd.to_datetime(market["date"], format="mixed", utc=True, errors="coerce")
-    market["_captured"] = pd.to_datetime(market["captured_at"], format="mixed", utc=True, errors="coerce")
-    before_filter = len(market)
-    market = market.dropna(subset=["_start", "_captured"])
+    market["_captured"] = pd.to_datetime(
+        market["captured_at"], format="mixed", utc=True, errors="coerce"
+    )
+    before_time_filter = len(market)
+    market = market.dropna(subset=["_start", "_captured"]).copy()
     market = market[market["_captured"] < market["_start"]].copy()
-    post_tip_excluded = before_filter - len(market)
+    post_tip_excluded = before_time_filter - len(market)
+    market["_local_date"] = (
+        market["_start"].dt.tz_convert("America/New_York").dt.strftime("%Y-%m-%d")
+    )
+    market["_home_key"] = market["home_team"].map(_norm_team)
+    market["_away_key"] = market["away_team"].map(_norm_team)
+    market["_event_key"] = (
+        market["_local_date"].fillna("") + "|" + market["_home_key"] + "|" + market["_away_key"]
+    )
+    market.loc[
+        market["_local_date"].isna() | market["_home_key"].eq("") | market["_away_key"].eq(""),
+        "_event_key",
+    ] = ""
+
+    # Shared IDs are the strongest join. If provider IDs differ, use the
+    # canonical event key (ET date + normalized home + normalized away).
+    shared_ids = set(results["game_id"]) & set(market["game_id"])
+    results["_match_key"] = [
+        f"id:{gid}" if gid in shared_ids else f"event:{event}" if event else f"id:{gid}"
+        for gid, event in zip(results["game_id"], results["_event_key"])
+    ]
+    results["_match_basis"] = [
+        "game_id" if gid in shared_ids else "date_home_away" if event else "unmatched"
+        for gid, event in zip(results["game_id"], results["_event_key"])
+    ]
+    market["_match_key"] = [
+        f"id:{gid}" if gid in shared_ids else f"event:{event}" if event else f"id:{gid}"
+        for gid, event in zip(market["game_id"], market["_event_key"])
+    ]
+    market["_match_basis"] = [
+        "game_id" if gid in shared_ids else "date_home_away" if event else "unmatched"
+        for gid, event in zip(market["game_id"], market["_event_key"])
+    ]
+    market = market[market["_match_key"].isin(set(results["_match_key"]))].copy()
+
+    # Exclude ambiguous composite keys rather than silently assigning one
+    # provider event to multiple settled games.
+    ambiguous = set(
+        market.loc[market["_match_basis"] == "date_home_away"]
+        .groupby("_match_key")["game_id"].nunique()
+        .loc[lambda counts: counts > 1].index
+    )
+    if ambiguous:
+        market = market[~market["_match_key"].isin(ambiguous)].copy()
+    results = results[~results["_match_key"].isin(ambiguous)].copy()
+
+    unmatched_model_games = int(
+        (~results["_match_key"].isin(set(market["_match_key"]))).sum()
+    )
+    unmatched_market_games = int(
+        (~market["_match_key"].isin(set(results["_match_key"]))).sum()
+    )
     if market.empty:
         summary = pd.DataFrame([{
             "games": 0, "favorites_won": 0, "favorites_lost": 0,
             "favorite_accuracy_pct": None, "median_books_per_game": None,
-            "status": "NO_VALID_PREGAME_QUOTES",
-            "method": "PAIRED_BOOK_NO_VIG_MEDIAN_HOME_PROBABILITY",
+            "status": "NO_MATCHING_SETTLED_GAMES",
+            "method": "PAIRED_BOOK_NO_VIG_MEDIAN_HOME_PROBABILITY; ID_OR_ET_DATE_HOME_AWAY",
             "post_tip_quotes_excluded": post_tip_excluded,
+            "games_matched_by_game_id": 0, "games_matched_by_date_home_away": 0,
+            "unmatched_model_games": unmatched_model_games,
+            "unmatched_market_games": unmatched_market_games,
+            "missing_book_rows": 0, "invalid_odds_format_rows": 0,
         }], columns=summary_columns)
         return empty_detail, summary
 
+    market["book"] = market["book"].astype("string").str.strip()
+    missing_book_rows = int(market["book"].isna().sum() | market["book"].eq("").sum())
+    market = market[market["book"].notna() & market["book"].ne("")].copy()
     market["odds"] = pd.to_numeric(market["odds"], errors="coerce")
-    market["book"] = market["book"].fillna("UNKNOWN_BOOK").astype(str)
-    market["odds_format"] = market["odds_format"].fillna("american").astype(str).str.lower()
-    market = market.dropna(subset=["odds"])
-    market = market.sort_values("_captured", kind="stable").drop_duplicates(
-        ["game_id", "book", "side"], keep="last"
+    fmt = market["odds_format"].astype("string").str.strip().str.lower()
+    source = market.get("source", pd.Series("", index=market.index)).astype("string").str.lower()
+    missing_fmt = fmt.isna() | fmt.isin(["", "nan", "none", "<na>"])
+    # HoopsAPI's normalize_odds contract emits decimal prices; The Odds API
+    # normalizer emits American prices. Use source only for legacy blank formats.
+    fmt.loc[missing_fmt & source.str.contains("hoopsapi", na=False)] = "decimal"
+    fmt.loc[missing_fmt & source.str.contains("odds api", na=False)] = "american"
+    market["odds_format"] = fmt
+    invalid_odds_format_rows = int(
+        (~market["odds_format"].isin(["american", "decimal"])).sum()
+        + market["odds"].isna().sum()
     )
+    market = market[
+        market["odds"].notna() & market["odds_format"].isin(["american", "decimal"])
+    ].copy()
+    market = market.sort_values("_captured", kind="stable").drop_duplicates(
+        ["_match_key", "book", "side"], keep="last"
+    )
+
     paired = []
-    for (game_id, book), group in market.groupby(["game_id", "book"], sort=False):
+    for (match_key, book), group in market.groupby(["_match_key", "book"], sort=False):
         quotes = {}
         for side in ("home", "away"):
             side_rows = group[group["side"] == side]
@@ -1208,7 +1304,7 @@ def evaluate_market_favorite_accuracy(
                 continue
             row = side_rows.iloc[-1]
             price = float(row["odds"])
-            fmt = row["odds_format"]
+            fmt = str(row["odds_format"]).lower()
             try:
                 if fmt == "american":
                     if price == 0:
@@ -1228,7 +1324,10 @@ def evaluate_market_favorite_accuracy(
             total = quotes["home"][0] + quotes["away"][0]
             if total > 0:
                 paired.append({
-                    "game_id": game_id, "book": book,
+                    "_match_key": match_key,
+                    "book": book,
+                    "market_source_game_id": _first_present_text(group.iloc[-1], "game_id"),
+                    "market_match_basis": _first_present_text(group.iloc[-1], "_match_basis"),
                     "home_probability": quotes["home"][0] / total,
                     "captured": max(quotes["home"][1], quotes["away"][1]),
                 })
@@ -1238,16 +1337,24 @@ def evaluate_market_favorite_accuracy(
             "games": 0, "favorites_won": 0, "favorites_lost": 0,
             "favorite_accuracy_pct": None, "median_books_per_game": None,
             "status": "NO_PAIRED_MONEYLINE_QUOTES",
-            "method": "PAIRED_BOOK_NO_VIG_MEDIAN_HOME_PROBABILITY",
+            "method": "PAIRED_BOOK_NO_VIG_MEDIAN_HOME_PROBABILITY; ID_OR_ET_DATE_HOME_AWAY",
             "post_tip_quotes_excluded": post_tip_excluded,
+            "games_matched_by_game_id": int(market["_match_basis"].eq("game_id").nunique()),
+            "games_matched_by_date_home_away": int(market["_match_basis"].eq("date_home_away").nunique()),
+            "unmatched_model_games": unmatched_model_games,
+            "unmatched_market_games": unmatched_market_games,
+            "missing_book_rows": missing_book_rows,
+            "invalid_odds_format_rows": invalid_odds_format_rows,
         }], columns=summary_columns)
         return empty_detail, summary
 
     paired_frame = pd.DataFrame(paired)
-    result_lookup = results.set_index("game_id", drop=False)
+    result_lookup = results.set_index("_match_key", drop=False)
     details = []
-    for game_id, group in paired_frame.groupby("game_id", sort=False):
-        result = result_lookup.loc[game_id]
+    for match_key, group in paired_frame.groupby("_match_key", sort=False):
+        if match_key not in result_lookup.index:
+            continue
+        result = result_lookup.loc[match_key]
         if isinstance(result, pd.DataFrame):
             result = result.iloc[-1]
         home_probability = float(group["home_probability"].median())
@@ -1258,12 +1365,17 @@ def evaluate_market_favorite_accuracy(
         home_team = _first_present_text(result, "home_team_result", "home_team_pred", "home_team")
         away_team = _first_present_text(result, "away_team_result", "away_team_pred", "away_team")
         date = _first_present_text(result, "date_result", "date_pred", "date")
+        market_source_ids = sorted(set(group["market_source_game_id"].astype(str)))
         details.append({
-            "game_id": game_id, "date": date,
+            "game_id": _first_present_text(result, "game_id"),
+            "market_source_game_id": ";".join(market_source_ids),
+            "market_match_basis": _first_present_text(group.iloc[0], "market_match_basis"),
+            "date": date,
             "matchup": f"{away_team} @ {home_team}",
             "book_count": int(group["book"].nunique()),
             "median_home_no_vig_probability": round(home_probability, 6),
-            "market_favorite": favorite, "actual_winner": actual,
+            "market_favorite": favorite,
+            "actual_winner": actual,
             "favorite_won": int(favorite == actual),
             "latest_pregame_capture_utc": group["captured"].max().isoformat(),
         })
@@ -1272,12 +1384,20 @@ def evaluate_market_favorite_accuracy(
     n = len(detail)
     wins = int(detail["favorite_won"].sum()) if n else 0
     summary = pd.DataFrame([{
-        "games": n, "favorites_won": wins, "favorites_lost": n - wins,
+        "games": n,
+        "favorites_won": wins,
+        "favorites_lost": n - wins,
         "favorite_accuracy_pct": round(100.0 * wins / n, 2) if n else None,
         "median_books_per_game": round(float(detail["book_count"].median()), 2) if n else None,
         "status": "EVALUATION_ONLY" if n >= 100 else "INSUFFICIENT_SAMPLE",
-        "method": "PAIRED_BOOK_NO_VIG_MEDIAN_HOME_PROBABILITY",
+        "method": "PAIRED_BOOK_NO_VIG_MEDIAN_HOME_PROBABILITY; ID_OR_ET_DATE_HOME_AWAY",
         "post_tip_quotes_excluded": post_tip_excluded,
+        "games_matched_by_game_id": int(detail["market_match_basis"].eq("game_id").sum()),
+        "games_matched_by_date_home_away": int(detail["market_match_basis"].eq("date_home_away").sum()),
+        "unmatched_model_games": unmatched_model_games,
+        "unmatched_market_games": unmatched_market_games,
+        "missing_book_rows": missing_book_rows,
+        "invalid_odds_format_rows": invalid_odds_format_rows,
     }], columns=summary_columns)
     return detail, summary
 
