@@ -1937,7 +1937,7 @@ def main():
     selective_winner_diagnostics = build_selective_winner_accuracy_diagnostics(backtest_rows)
     chronological_winner_confidence = build_chronological_winner_confidence_bands(backtest_rows)
     save_csv(REPORTS / "chronological_winner_confidence_bands.csv", chronological_winner_confidence.to_dict("records"))
-    market_history_coverage = build_market_history_coverage(DATA / "odds_history.csv")
+    market_history_coverage = build_market_history_coverage(DATA / "odds_history.csv", DATA / "schedule_history.csv")
     save_csv(REPORTS / "market_history_coverage.csv", market_history_coverage.to_dict("records"))
     market_favorite_results, market_favorite_summary = evaluate_market_favorite_accuracy(
         DATA / "odds_history.csv", backtest_rows
