@@ -1183,7 +1183,9 @@ class BacktestTests(unittest.TestCase):
                 rows.append({
                     "game_id": game_id,
                     "date_result": None if game_index == 0 else day,
-                    "date_pred": day,
+                    "date_pred": (
+                        "12/02/2026" if day == "2026-12-02" and game_index == 0 else day
+                    ),
                     "actual_margin_home": 5 if game_index % 2 == 0 else -4,
                     "projected_margin_home": 2,
                     "v2model_v2_four_factor_matchup_prior_v1_espn_projected_margin_home": (
