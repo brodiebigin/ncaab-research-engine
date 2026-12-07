@@ -1280,7 +1280,7 @@ def evaluate_market_favorite_accuracy(
 
     market["book"] = market["book"].astype("string").str.strip()
     missing_book_rows = int(
-        market["book"].isna().sum() + market["book"].fillna("").eq("").sum()
+        (market["book"].isna() | market["book"].fillna("").eq("")).sum()
     )
     market = market[market["book"].notna() & market["book"].ne("")].copy()
     market["odds"] = pd.to_numeric(market["odds"], errors="coerce")
