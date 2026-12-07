@@ -1724,3 +1724,61 @@ class BacktestTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class HybridMarginTotalBacktestTests(unittest.TestCase):
+    def test_hybrid_components_use_identical_games_and_keep_margin_total_independent(self):
+        from app.backtest import build_hybrid_margin_total_backtest
+
+        rows = pd.DataFrame([
+            {
+                "game_id": f"g{i}",
+                "date_result": f"2026-12-0{(i % 3) + 1}",
+                "actual_margin_home": 6.0,
+                "actual_total": 150.0,
+                "projected_margin_home": 4.0,
+                "projected_total": 148.0,
+                "v2model_four_factor_projected_margin_home": 8.0,
+                "v2model_four_factor_projected_total": 153.0,
+                "v2model_four_factor_model": "four_factor_test",
+            }
+            for i in range(1, 7)
+        ])
+        result = build_hybrid_margin_total_backtest(
+            rows, minimum_sample=5, bootstrap_iterations=100, seed=7
+        )
+        self.assertEqual(len(result), 4)
+        self.assertTrue(result["paired_games"].eq(6).all())
+        self.assertTrue(result["evaluation_dates"].eq(3).all())
+        by_variant = result.set_index("variant")
+        self.assertEqual(by_variant.loc["V1", "margin_mae"], 2.0)
+        self.assertEqual(by_variant.loc["V1", "total_mae"], 2.0)
+        self.assertEqual(by_variant.loc["V2", "margin_mae"], 2.0)
+        self.assertEqual(by_variant.loc["V2", "total_mae"], 3.0)
+        self.assertEqual(by_variant.loc["HYBRID_V2_MARGIN_V1_TOTAL", "margin_mae"], 2.0)
+        self.assertEqual(by_variant.loc["HYBRID_V2_MARGIN_V1_TOTAL", "total_mae"], 2.0)
+        self.assertEqual(by_variant.loc["HYBRID_V1_MARGIN_V2_TOTAL", "margin_mae"], 2.0)
+        self.assertEqual(by_variant.loc["HYBRID_V1_MARGIN_V2_TOTAL", "total_mae"], 3.0)
+        self.assertTrue(result["status"].eq("INSUFFICIENT_SAMPLE").all())
+        self.assertTrue(result["date_block_ci_status"].eq("AVAILABLE").all())
+
+    def test_hybrid_excludes_unpaired_missing_v2_and_deduplicates_game_id(self):
+        from app.backtest import build_hybrid_margin_total_backtest
+
+        rows = pd.DataFrame([
+            {"game_id": "same", "actual_margin_home": 5, "actual_total": 145,
+             "projected_margin_home": 4, "projected_total": 144,
+             "v2_projected_margin_home": 6, "v2_projected_total": 146},
+            {"game_id": "same", "actual_margin_home": 5, "actual_total": 145,
+             "projected_margin_home": 4, "projected_total": 144,
+             "v2_projected_margin_home": 6, "v2_projected_total": 146},
+            {"game_id": "missing-v2", "actual_margin_home": 5, "actual_total": 145,
+             "projected_margin_home": 4, "projected_total": 144,
+             "v2_projected_margin_home": None, "v2_projected_total": None},
+        ])
+        result = build_hybrid_margin_total_backtest(
+            rows, minimum_sample=1, bootstrap_iterations=50
+        )
+        self.assertEqual(len(result), 4)
+        self.assertTrue(result["paired_games"].eq(1).all())
+        self.assertTrue(result["date_block_ci_status"].eq("MISSING_DATES").all())
