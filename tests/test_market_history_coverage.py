@@ -129,10 +129,14 @@ class MarketHistoryCoverageTests(unittest.TestCase):
             result = build_market_history_coverage(history_path, schedule_path)
 
         moneyline = result[result["market"] == "moneyline"].iloc[0]
-        self.assertEqual(int(moneyline["schedule_games_in_period"]), 2)
+        self.assertEqual(int(moneyline["schedule_games_in_period"]), 1)
         self.assertEqual(int(moneyline["schedule_games_with_pregame_snapshot"]), 1)
-        self.assertEqual(int(moneyline["scheduled_games_without_pregame_snapshot"]), 1)
-        self.assertEqual(float(moneyline["schedule_market_coverage_pct"]), 50.0)
+        self.assertEqual(int(moneyline["scheduled_games_without_pregame_snapshot"]), 0)
+        self.assertEqual(float(moneyline["schedule_market_coverage_pct"]), 100.0)
+        self.assertEqual(int(moneyline["archive_window_schedule_games"]), 2)
+        self.assertEqual(int(moneyline["archive_window_schedule_games_with_pregame_snapshot"]), 1)
+        self.assertEqual(int(moneyline["archive_window_scheduled_games_without_pregame_snapshot"]), 1)
+        self.assertEqual(float(moneyline["archive_window_schedule_market_coverage_pct"]), 50.0)
 
 \nif __name__ == "__main__":
     unittest.main()
