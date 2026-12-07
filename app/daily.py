@@ -114,6 +114,42 @@ def non_ncaa_d1_classification(team_name):
     """Return verified non-NCAA-DI classification, or None when unresolved."""
     return NON_NCAA_D1_OPPONENTS.get(_norm_team(team_name))
 
+
+def classify_missing_market_schedule_events(events: pd.DataFrame) -> pd.DataFrame:
+    """Annotate only verified non-DI opponents; leave all other events unresolved."""
+    result = events.copy()
+    classification_columns = [
+        "division_classification_status", "verified_non_d1_teams",
+        "verified_non_d1_classifications", "classification_sources",
+    ]
+    if result.empty:
+        for column in classification_columns:
+            result[column] = pd.Series(dtype="string")
+        return result
+
+    def classify(row):
+        known = []
+        for field in ("home_team", "away_team"):
+            value = row.get(field, "")
+            team = "" if pd.isna(value) else str(value).strip()
+            metadata = non_ncaa_d1_classification(team)
+            if metadata:
+                known.append((team, metadata))
+        return pd.Series({
+            "division_classification_status": (
+                "VERIFIED_NON_NCAA_D1_OPPONENT" if known else "UNRESOLVED"
+            ),
+            "verified_non_d1_teams": "; ".join(team for team, _ in known),
+            "verified_non_d1_classifications": "; ".join(
+                metadata["classification"] for _, metadata in known
+            ),
+            "classification_sources": "; ".join(
+                metadata["source"] for _, metadata in known
+            ),
+        })
+
+    return pd.concat([result, result.apply(classify, axis=1)], axis=1)
+
 def save_json(path: Path, obj):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(obj, indent=2, default=str), encoding="utf-8")
@@ -1950,37 +1986,9 @@ def main():
         period="ft",
         market="moneyline",
     )
-    if not missing_full_game_moneyline.empty:
-        def classify_missing_event(row):
-            known = []
-            for field in ("home_team", "away_team"):
-                team = str(row.get(field, "") or "").strip()
-                classification = non_ncaa_d1_classification(team)
-                if classification:
-                    known.append((team, classification))
-            return pd.Series({
-                "division_classification_status": (
-                    "VERIFIED_NON_NCAA_D1_OPPONENT" if known else "UNRESOLVED"
-                ),
-                "verified_non_d1_teams": "; ".join(team for team, _ in known),
-                "verified_non_d1_classifications": "; ".join(
-                    item["classification"] for _, item in known
-                ),
-                "classification_sources": "; ".join(
-                    item["source"] for _, item in known
-                ),
-            })
-        classification_columns = missing_full_game_moneyline.apply(
-            classify_missing_event, axis=1
-        )
-        missing_full_game_moneyline = pd.concat(
-            [missing_full_game_moneyline, classification_columns], axis=1
-        )
-    else:
-        missing_full_game_moneyline["division_classification_status"] = pd.Series(dtype="string")
-        missing_full_game_moneyline["verified_non_d1_teams"] = pd.Series(dtype="string")
-        missing_full_game_moneyline["verified_non_d1_classifications"] = pd.Series(dtype="string")
-        missing_full_game_moneyline["classification_sources"] = pd.Series(dtype="string")
+    missing_full_game_moneyline = classify_missing_market_schedule_events(
+        missing_full_game_moneyline
+    )
     save_csv(
         REPORTS / "missing_full_game_moneyline_schedule_events.csv",
         missing_full_game_moneyline.to_dict("records"),
