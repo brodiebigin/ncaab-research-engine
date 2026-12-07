@@ -1510,5 +1510,48 @@ class BacktestTests(unittest.TestCase):
         self.assertTrue(walk_detail.empty)
 
 
+    def test_market_result_match_audit_counts_id_fallback_ambiguous_and_unmatched(self):
+        from app.backtest import build_market_result_match_audit
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "model_market_history.csv"
+            quotes = []
+            events = [
+                ("q1", "Alpha", "Beta"),
+                ("q2", "Gamma", "Delta"),
+                ("q3", "Epsilon", "Zeta"),
+                ("q4", "Unknown", "Opponent"),
+            ]
+            for game_id, home, away in events:
+                quotes.append({
+                    "game_id": game_id, "date": "2026-12-05T20:00:00Z",
+                    "home_team": home, "away_team": away, "period": "ft",
+                    "market": "spread", "captured_at": "2026-12-05T19:30:00Z",
+                    "model_version": "v1",
+                })
+            pd.DataFrame(quotes).to_csv(path, index=False)
+            results = pd.DataFrame([
+                {"game_id": "q1", "date_result": "12/05/2026",
+                 "home_team_result": "Alpha", "away_team_result": "Beta",
+                 "home_score": 70, "away_score": 65},
+                {"game_id": "r2", "date_result": "12/05/2026",
+                 "home_team_result": "Gamma", "away_team_result": "Delta",
+                 "home_score": 70, "away_score": 65},
+                {"game_id": "r3a", "date_result": "12/05/2026",
+                 "home_team_result": "Epsilon", "away_team_result": "Zeta",
+                 "home_score": 70, "away_score": 65},
+                {"game_id": "r3b", "date_result": "12/05/2026",
+                 "home_team_result": "Epsilon", "away_team_result": "Zeta",
+                 "home_score": 70, "away_score": 65},
+            ])
+            audit = build_market_result_match_audit(path, results)
+        row = audit.iloc[0]
+        self.assertEqual(int(row["quote_games"]), 4)
+        self.assertEqual(int(row["matched_by_game_id"]), 1)
+        self.assertEqual(int(row["matched_by_event_fallback"]), 1)
+        self.assertEqual(int(row["ambiguous_event_fallback"]), 1)
+        self.assertEqual(int(row["unmatched_quote_games"]), 1)
+        self.assertEqual(row["status"], "MATCH_REVIEW_REQUIRED")
+
+
 if __name__ == "__main__":
     unittest.main()
