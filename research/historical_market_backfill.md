@@ -13,13 +13,13 @@ Historical odds are available only on paid The Odds API usage plans. The histori
 
 ## Cost control
 
-Run `python -m collectors.historical_the_odds_api --start-date YYYY-MM-DD --end-date YYYY-MM-DD --snapshot-hours-et 11,17,21 --max-credits 900` for a dry-run estimate. Dry-run is the default and makes no API calls.
+For a dry-run estimate using the backtest's 60-minute quote-freshness target, run `python -m collectors.historical_the_odds_api --start-date YYYY-MM-DD --end-date YYYY-MM-DD --snapshot-hours-et 10,11,12,13,14,15,16,17,18,19,20,21,22 --max-credits 3900`. Dry-run is the default and makes no API calls.
 
 Add `--execute` only after reviewing the estimated credit total. Execution is refused before any request if the estimated maximum exceeds `--max-credits`. The API key is read only from `THE_ODDS_API_KEY`; it is never written to reports or logs.
 
 The manual GitHub Actions workflow `Historical NCAAB Market Backfill` provides the same controls. Its `execute` input defaults to false. The workflow runs on `main` only and commits the appended quote archive only when execution is explicitly enabled.
 
-With the default three snapshots per date and three featured markets in one region, the estimated maximum is 90 credits per date. A 20-date backfill therefore has an estimated maximum of 1,800 credits. Choose the date range and budget according to the actual provider plan.
+The default schedule takes 13 hourly snapshots per Eastern date, from 10:00 through 22:00. With three featured markets in one region, the conservative maximum is 390 credits per date and 3,900 credits for ten dates. Users can choose fewer snapshot hours to fit a smaller explicit budget, but fewer observations may not satisfy the backtest's 60-minute freshness requirement. Run dry-run first and approve the credit ceiling before enabling execution.
 
 ## Timestamp and matching safeguards
 
