@@ -28,6 +28,10 @@ def build_market_history_coverage(
     is used as a weaker engine-observation timestamp and explicitly counted.
     A row is pregame only when its effective timestamp is strictly before tip.
     This report does not infer opening/closing lines or betting value.
+    When schedule_path is supplied, schedule-level coverage is calculated over
+    the schedule-history events whose local dates overlap this market/period's
+    observed date range. This denominator is distinct from archive-internal
+    coverage and can include non-D-I opponents if the schedule archive does.
     """
     empty = pd.DataFrame(columns=COVERAGE_COLUMNS)
     if not history_path.exists():
