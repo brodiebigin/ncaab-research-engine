@@ -2290,12 +2290,13 @@ def build_bet_selection_backtest(
     bootstrap_iterations: int = 2000,
     seed: int = 20261207,
 ):
-    """Chronologically evaluate one best-priced full-game bet per settled game.
+    """Chronologically evaluate top-N and probability rules within each market.
 
     Uses only the latest pre-tip quote per book, chooses the most widely quoted
     exact line for each model/game/market/side, then the best executable decimal
-    price among books at that line. One selection per game prevents a slate's
-    multiple correlated markets from inflating the apparent hit rate.
+    price among books at that line. Each game contributes at most one selection
+    per market, while spread, total, team-total, and moneyline cohorts are tested
+    independently rather than competing against one another in a shared ranking.
 
     This is an evaluation of the recorded market-history coverage, not a claim
     that the available quote was accessible to a particular bettor. First-half
@@ -2308,7 +2309,7 @@ def build_bet_selection_backtest(
         "date_block_95_low_pct", "date_block_95_high_pct", "date_block_ci_status",
         "uncertainty_method", "net_units", "roi_pct", "average_decimal_odds",
         "minimum_bets_for_interpretation", "minimum_dates_for_interpretation",
-        "status", "price_basis", "max_quote_age_minutes", "one_bet_per_game",
+        "status", "price_basis", "max_quote_age_minutes", "one_bet_per_game_per_market",
     ]
     detail_columns = [
         "model_version", "selection_rule", "rule_value", "date", "game_id",
@@ -2531,8 +2532,8 @@ def build_bet_selection_backtest(
         ("minimum_probability", float(p)) for p in probability_thresholds
     ]
     # Evaluate each market independently. A game's spread must not displace
-    # # its total or moneyline from that market's candidate pool; top-N and
-    # # probability thresholds are calculated within each market and slate date.
+    # its total or moneyline from that market's candidate pool; top-N and
+    # probability thresholds are calculated within each market and slate date.
     for (model_version, market_name), model_group in candidates.groupby(
         ["model_version", "market"], sort=True
     ):
@@ -2592,7 +2593,7 @@ def build_bet_selection_backtest(
                 "status": "INSUFFICIENT_SAMPLE" if bets < minimum_bets or dates < minimum_dates else "EVALUATION_ONLY",
                 "price_basis": "LATEST_PRETIP_PER_BOOK_WITHIN_FRESHNESS_WINDOW; MOST_WIDELY_QUOTED_LINE; BEST_DECIMAL_ODDS",
                 "max_quote_age_minutes": int(max_quote_age_minutes),
-                "one_bet_per_game": True,
+                "one_bet_per_game_per_market": True,
             })
     summary = pd.DataFrame(summary_rows, columns=summary_columns)
     detail = pd.DataFrame(detail_rows, columns=detail_columns)
