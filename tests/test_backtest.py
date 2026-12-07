@@ -1067,5 +1067,6 @@ class BacktestTests(unittest.TestCase):
         self.assertAlmostEqual(float(detail.iloc[0]["model_probability"]), 0.70, places=6)
         self.assertEqual(float(detail.iloc[0]["outcome"]), 1.0)
 
-\nif __name__ == "__main__":
+
+if __name__ == "__main__":
     unittest.main()
