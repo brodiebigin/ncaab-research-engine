@@ -111,6 +111,38 @@ NON_NCAA_D1_OPPONENTS = {
         "classification": "NCAA Division III",
         "source": "https://web3.ncaa.org/directory/orgDetail?id=40",
     },
+    "christendom": {
+        "classification": "USCAA member (not NCAA Division I)",
+        "source": "https://www.christendom.edu/campus-life/christendom-crusaders/",
+    },
+    "york ny": {
+        "classification": "NCAA Division III",
+        "source": "https://ncaaorg.s3.amazonaws.com/governance/d3/ann_rprt/2025-26D3Gov_AnnualReport.pdf#page=57",
+    },
+    "warren wilson": {
+        "classification": "NCAA Division III",
+        "source": "https://ncaaorg.s3.amazonaws.com/governance/d3/ann_rprt/2025-26D3Gov_AnnualReport.pdf#page=57",
+    },
+    "welch": {
+        "classification": "NCCAA Division II (not NCAA Division I)",
+        "source": "https://s3.amazonaws.com/nccaa.sidearmsports.com/documents/2026/2/25/DII_MBB_Power_Ratings_2_25_26.pdf",
+    },
+    "west coast": {
+        "classification": "NCCAA Division II (not NCAA Division I)",
+        "source": "https://s3.amazonaws.com/nccaa.sidearmsports.com/documents/2026/2/25/DII_MBB_Power_Ratings_2_25_26.pdf",
+    },
+    "west coast baptist": {
+        "classification": "NCCAA Division II (not NCAA Division I)",
+        "source": "https://s3.amazonaws.com/nccaa.sidearmsports.com/documents/2026/2/25/DII_MBB_Power_Ratings_2_25_26.pdf",
+    },
+    "southern va": {
+        "classification": "NCAA Division III",
+        "source": "https://news.svu.edu/2016/southern-virginia-university-granted-full-ncaa-diii-membership-status/",
+    },
+    "southern virginia": {
+        "classification": "NCAA Division III",
+        "source": "https://news.svu.edu/2016/southern-virginia-university-granted-full-ncaa-diii-membership-status/",
+    },
 }
 
 
