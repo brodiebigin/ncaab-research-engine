@@ -2682,8 +2682,8 @@ def build_market_result_match_audit(
         "period", "market", "quote_games", "matched_by_game_id",
         "matched_by_event_fallback", "ambiguous_event_fallback",
         "unmatched_quote_games", "settled_games", "settled_games_with_quote",
-        "settled_games_without_quote", "match_rate_pct",
-        "historical_snapshot_rows", "live_observation_rows",
+        "settled_games_without_quote", "settled_results_missing_game_id",
+        "match_rate_pct", "historical_snapshot_rows", "live_observation_rows",
         "invalid_historical_timestamp_rows", "status",
     ]
     empty = pd.DataFrame(columns=columns)
@@ -2712,9 +2712,12 @@ def build_market_result_match_audit(
     results["_home"] = results[home_col].map(_norm_team)
     results["_away"] = results[away_col].map(_norm_team)
     results = results[
-        results["_id"].astype(str).str.strip().ne("")
-        & results["_date"].notna() & results["_home"].ne("") & results["_away"].ne("")
-    ].drop_duplicates("_id", keep="last").copy()
+        results["_date"].notna() & results["_home"].ne("") & results["_away"].ne("")
+    ].copy()
+    valid_result_ids = results["_id"].astype(str).str.strip().ne("")
+    results_with_ids = results[valid_result_ids].drop_duplicates("_id", keep="last")
+    results_without_ids = results[~valid_result_ids]
+    results = pd.concat([results_with_ids, results_without_ids], ignore_index=True)
     results["_event"] = results.apply(
         lambda row: (row["_date"], tuple(sorted([row["_home"], row["_away"]]))), axis=1
     )
@@ -2826,6 +2829,9 @@ def build_market_result_match_audit(
             "settled_games": settled_games,
             "settled_games_with_quote": settled_with_quote,
             "settled_games_without_quote": max(0, settled_games - settled_with_quote),
+            "settled_results_missing_game_id": int(
+                results.loc[results["_id"].astype(str).str.strip().eq(""), "_event"].nunique()
+            ),
             "match_rate_pct": round(100 * (matched_id + matched_fallback) / quote_games, 2) if quote_games else None,
             "historical_snapshot_rows": int(group["_timestamp_basis"].eq("HISTORICAL_SNAPSHOT_AT").sum()),
             "live_observation_rows": int(group["_timestamp_basis"].eq("LIVE_OBSERVED_AT").sum()),
