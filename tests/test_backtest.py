@@ -1333,5 +1333,29 @@ class BacktestTests(unittest.TestCase):
         self.assertTrue(detail.empty)
 
 
+    def test_bet_selection_market_price_slices_separate_market_and_price_band(self):
+        from app.backtest import build_bet_selection_market_price_slices
+        detail = pd.DataFrame([
+            {"model_version": "v1", "selection_rule": "top_n", "rule_value": 5,
+             "date": "2026-12-04", "game_id": "g1", "market": "total", "side": "over",
+             "best_decimal_odds": 1.91, "outcome": 1, "net_units": .91},
+            {"model_version": "v1", "selection_rule": "top_n", "rule_value": 5,
+             "date": "2026-12-05", "game_id": "g2", "market": "total", "side": "over",
+             "best_decimal_odds": 2.10, "outcome": 0, "net_units": -1.0},
+            {"model_version": "v1", "selection_rule": "top_n", "rule_value": 5,
+             "date": "2026-12-05", "game_id": "g3", "market": "spread", "side": "home",
+             "best_decimal_odds": 1.50, "outcome": None, "net_units": 0.0},
+        ])
+        result = build_bet_selection_market_price_slices(detail)
+        total = result[(result["market"] == "total") & (result["price_band"] == "1.75-1.99")].iloc[0]
+        self.assertEqual(int(total["bets"]), 1)
+        self.assertEqual(int(total["wins"]), 1)
+        self.assertEqual(float(total["win_rate_pct"]), 100.0)
+        self.assertEqual(float(total["roi_pct"]), 91.0)
+        spread = result[result["market"] == "spread"].iloc[0]
+        self.assertEqual(int(spread["pushes"]), 1)
+        self.assertTrue(pd.isna(spread["win_rate_pct"]))
+
+
 if __name__ == "__main__":
     unittest.main()

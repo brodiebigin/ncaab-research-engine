@@ -51,6 +51,7 @@ from .backtest import (
     build_chronological_winner_confidence_bands,
     evaluate_market_favorite_accuracy, build_paired_market_winner_comparison,
     build_identical_game_v1_v2_market_comparison, build_bet_selection_backtest,
+    build_bet_selection_market_price_slices,
     append_model_market_history, build_model_comparison, evaluate_v3_hca_neutral_experiment,
 )
 from .calibration import (
@@ -1965,6 +1966,8 @@ def main():
     )
     save_csv(REPORTS / "bet_selection_backtest.csv", bet_selection_summary.to_dict("records"))
     save_csv(REPORTS / "bet_selection_backtest_detail.csv", bet_selection_detail.to_dict("records"))
+    bet_selection_slices = build_bet_selection_market_price_slices(bet_selection_detail)
+    save_csv(REPORTS / "bet_selection_market_price_slices.csv", bet_selection_slices.to_dict("records"))
     selection_status = (
         "NO_SETTLED_MARKET_CANDIDATES" if bet_selection_summary.empty
         else "INSUFFICIENT_HISTORICAL_SAMPLE"
@@ -1983,6 +1986,12 @@ def main():
             "because verified half-time results are not archived. Minimum interpretation threshold: "
             "100 bets across 10 dates. Diagnostic only; not a calibrated betting edge."
         ),
+    })
+    status.append({
+        "feed": "Bet-selection market and price-band diagnostics",
+        "status": "DESCRIPTIVE_ONLY" if not bet_selection_slices.empty else "NO_ELIGIBLE_SELECTIONS",
+        "rows": len(bet_selection_slices),
+        "detail": "Breaks selected outcomes down by market, side, and best recorded decimal-price band. Win-rate intervals exclude pushes; flat-stake ROI includes pushes in the stake denominator. Small slices are descriptive, not proof of an edge.",
     })
     v3_hca_neutral_summary = evaluate_v3_hca_neutral_experiment(backtest_rows)
     save_csv(REPORTS / "v3_hca_neutral_backtest_summary.csv", [v3_hca_neutral_summary])
@@ -2641,7 +2650,7 @@ def main():
     save_csv(REPORTS / "candidate_pool.csv", candidate_pool_rows)
     render_report(REPORTS / "daily_report.md", games, odds_rows, projections, evaluations, split_rows, divergence, movement, status, performance, availability_rows, backtest_summary, legacy_summary, investigative_rows, decision_ledger, market_quality_rows, backtest_diagnostics.to_dict("records"), user_ticket_rows, backtest_outliers.to_dict("records"), market_probability_summary.to_dict("records"), ratings_replay_summary,
                   alternate_paired_market_comparison.to_dict("records"),
-                  analyst_review_queue=analyst_review_queue, candidate_pool=candidate_pool, parlay_candidates=parlay_candidates, recommendation_performance=recommendation_performance, recommendation_detail=recommendation_detail, bet_selection_backtest=bet_selection_summary.to_dict("records"))
+                  analyst_review_queue=analyst_review_queue, candidate_pool=candidate_pool, parlay_candidates=parlay_candidates, recommendation_performance=recommendation_performance, recommendation_detail=recommendation_detail, bet_selection_backtest=bet_selection_summary.to_dict("records"), bet_selection_slices=bet_selection_slices.to_dict("records"))
     print(f"Settled picks this run: {len(settled)}")
     print(f"Generated report: {REPORTS / 'daily_report.md'}")
 

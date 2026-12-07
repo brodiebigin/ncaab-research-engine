@@ -2548,3 +2548,71 @@ def build_bet_selection_backtest(
     summary = pd.DataFrame(summary_rows, columns=summary_columns)
     detail = pd.DataFrame(detail_rows, columns=detail_columns)
     return summary, detail
+
+
+
+def build_bet_selection_market_price_slices(detail: pd.DataFrame):
+    """Summarize selected bets by market, side, and executable decimal-price band.
+
+    These are descriptive slices of the selection backtest, not independent
+    model fits or evidence of a calibrated edge. Pushes remain in stake counts
+    and ROI denominators; win-rate intervals use decided bets only.
+    """
+    columns = [
+        "model_version", "selection_rule", "rule_value", "market", "side",
+        "price_band", "evaluation_dates", "games", "bets", "wins", "losses",
+        "pushes", "win_rate_pct", "wilson_95_low_pct", "wilson_95_high_pct",
+        "net_units", "roi_pct", "average_decimal_odds",
+    ]
+    if detail is None or detail.empty:
+        return pd.DataFrame(columns=columns)
+    required = {
+        "model_version", "selection_rule", "rule_value", "date", "game_id",
+        "market", "side", "best_decimal_odds", "outcome", "net_units",
+    }
+    if not required.issubset(detail.columns):
+        return pd.DataFrame(columns=columns)
+    rows = detail.copy()
+    rows["best_decimal_odds"] = pd.to_numeric(rows["best_decimal_odds"], errors="coerce")
+    rows["net_units"] = pd.to_numeric(rows["net_units"], errors="coerce").fillna(0.0)
+    rows["outcome"] = pd.to_numeric(rows["outcome"], errors="coerce")
+    rows = rows[rows["best_decimal_odds"].gt(1.0)].copy()
+    if rows.empty:
+        return pd.DataFrame(columns=columns)
+    band_edges = [-float("inf"), 1.10, 1.25, 1.50, 1.75, 2.00, 2.50, float("inf")]
+    band_labels = ["<1.10", "1.10-1.24", "1.25-1.49", "1.50-1.74", "1.75-1.99", "2.00-2.49", "2.50+"]
+    rows["price_band"] = pd.cut(
+        rows["best_decimal_odds"], bins=band_edges, labels=band_labels,
+        right=False, include_lowest=True,
+    ).astype(str)
+    group_columns = ["model_version", "selection_rule", "rule_value", "market", "side", "price_band"]
+    output = []
+    for key, group in rows.groupby(group_columns, dropna=False, observed=True, sort=True):
+        wins = int(group["outcome"].eq(1).sum())
+        losses = int(group["outcome"].eq(0).sum())
+        pushes = int(group["outcome"].isna().sum())
+        bets = len(group)
+        decided = wins + losses
+        rate = wins / decided if decided else None
+        if decided:
+            z = 1.959963984540054
+            denom = 1 + z * z / decided
+            center = (rate + z * z / (2 * decided)) / denom
+            radius = z * math.sqrt(rate * (1 - rate) / decided + z * z / (4 * decided * decided)) / denom
+            ci_low, ci_high = 100 * (center - radius), 100 * (center + radius)
+        else:
+            ci_low = ci_high = None
+        net_units = float(group["net_units"].sum())
+        output.append({
+            **dict(zip(group_columns, key)),
+            "evaluation_dates": int(group["date"].nunique()),
+            "games": int(group["game_id"].nunique()),
+            "bets": bets, "wins": wins, "losses": losses, "pushes": pushes,
+            "win_rate_pct": round(100 * rate, 2) if rate is not None else None,
+            "wilson_95_low_pct": round(ci_low, 2) if ci_low is not None else None,
+            "wilson_95_high_pct": round(ci_high, 2) if ci_high is not None else None,
+            "net_units": round(net_units, 3),
+            "roi_pct": round(100 * net_units / bets, 2) if bets else None,
+            "average_decimal_odds": round(float(group["best_decimal_odds"].mean()), 4),
+        })
+    return pd.DataFrame(output, columns=columns)
