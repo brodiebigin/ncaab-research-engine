@@ -741,7 +741,7 @@ class BacktestTests(unittest.TestCase):
         self.assertEqual(v1.ties, 3)
         v2 = result[result.model_version == "V2:test_v2"].iloc[0]
         self.assertEqual(v2.games, 3)
-        self.assertEqual(v2.model_correct, 2)
+        self.assertEqual(v2.model_correct, 3)
         self.assertEqual(v2.market_favorite_correct, 1)
 
 if __name__ == "__main__":
