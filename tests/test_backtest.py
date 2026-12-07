@@ -1745,7 +1745,7 @@ class HybridMarginTotalBacktestTests(unittest.TestCase):
             for i in range(1, 7)
         ])
         result = build_hybrid_margin_total_backtest(
-            rows, minimum_sample=5, bootstrap_iterations=100, seed=7
+            rows, minimum_sample=10, bootstrap_iterations=100, seed=7
         )
         self.assertEqual(len(result), 4)
         self.assertTrue(result["paired_games"].eq(6).all())
