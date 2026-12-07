@@ -1699,91 +1699,144 @@ def build_paired_market_winner_comparison(
     return pd.DataFrame(output, columns=columns)
 
 
-def build_chronological_winner_confidence_bands(rows: pd.DataFrame, minimum_sample: int = 20) -> pd.DataFrame:
-    """Monthly and expanding-to-date winner accuracy by absolute pregame margin band."""
-    columns = ["model_version", "period_type", "period", "confidence_band", "games",
-               "wins", "losses", "winner_accuracy_pct", "wilson_95_low_pct",
-               "wilson_95_high_pct", "coverage_pct", "status", "confidence_basis"]
+def build_chronological_winner_confidence_bands(
+    rows: pd.DataFrame, minimum_sample: int = 30,
+) -> pd.DataFrame:
+    """Score chronological winner-confidence bands using each model's own pre-tip timestamp.
+
+    Rows are ordered by scheduled tip time, not by file order. A model's
+    projection is eligible only when its own persisted timestamp is strictly
+    earlier than tip. This is an evaluation diagnostic, not calibration or ROI.
+    """
+    columns = [
+        "model_version", "period_type", "period", "confidence_band", "games",
+        "wins", "losses", "winner_accuracy_pct", "wilson_95_low_pct",
+        "wilson_95_high_pct", "coverage_pct", "status", "confidence_basis",
+        "projection_timestamp_column", "timestamp_excluded_rows",
+        "period_first_tip_utc", "period_last_tip_utc",
+    ]
     if rows is None or rows.empty or minimum_sample < 1:
         return pd.DataFrame(columns=columns)
     date_col = next((c for c in ("date_result", "date_pred", "date") if c in rows), None)
-    if date_col is None or "actual_margin_home" not in rows:
+    tip_col = next((c for c in ("tip_time_result", "tip_time_pred", "tip_time") if c in rows), None)
+    if date_col is None or tip_col is None or "actual_margin_home" not in rows:
         return pd.DataFrame(columns=columns)
+
     frame = rows.copy()
-    frame["_date"] = pd.to_datetime(frame[date_col], errors="coerce", utc=True)
+    frame["_tip_utc"] = pd.to_datetime(
+        [_pregame_tip_utc(d, t) for d, t in zip(frame[date_col], frame[tip_col])],
+        errors="coerce", utc=True,
+    )
     frame["_actual"] = pd.to_numeric(frame["actual_margin_home"], errors="coerce")
-    frame = frame.dropna(subset=["_date", "_actual"])
+    frame = frame.dropna(subset=["_tip_utc", "_actual"])
     frame = frame[frame["_actual"] != 0].copy()
     if frame.empty:
         return pd.DataFrame(columns=columns)
 
-    model_specs = [("original_baseline_v1", "projected_margin_home")]
+    model_specs = [("original_baseline_v1", "projected_margin_home", "projected_at_utc")]
     namespaced = sorted(
         c for c in frame.columns
         if c.startswith("v2model_") and c.endswith("_projected_margin_home")
     )
     if namespaced:
-        for column in namespaced:
-            prefix = column[:-len("projected_margin_home")]
+        for margin_column in namespaced:
+            prefix = margin_column[:-len("projected_margin_home")]
             model_column = prefix + "model"
+            timestamp_column = prefix + "projected_at_utc"
             label = (
                 str(frame[model_column].dropna().iloc[0])
                 if model_column in frame and frame[model_column].notna().any()
                 else prefix.removeprefix("v2model_").rstrip("_")
             )
-            model_specs.append((f"V2:{label}", column))
+            model_specs.append((f"V2:{label}", margin_column, timestamp_column))
     elif "v2_projected_margin_home" in frame:
         label = (
             str(frame["v2_model"].dropna().iloc[0])
             if "v2_model" in frame and frame["v2_model"].notna().any()
             else "experimental_v2_unversioned"
         )
-        model_specs.append((f"V2:{label}", "v2_projected_margin_home"))
+        model_specs.append((f"V2:{label}", "v2_projected_margin_home", "v2_projected_at_utc"))
 
     output = []
 
-    def append_group(model, period_type, period, group, denominator):
+    def append_group(model, period_type, period, group, denominator,
+                     timestamp_column, excluded_rows):
         for band, band_rows in group.groupby("_band", observed=True, sort=True):
             n = len(band_rows)
             wins = int(band_rows["_correct"].sum())
             p = wins / n
             z = 1.959963984540054
-            denom = 1 + z*z/n
-            center = (p + z*z/(2*n)) / denom
-            half = z * ((p*(1-p)/n + z*z/(4*n*n)) ** 0.5) / denom
+            denom = 1 + z * z / n
+            center = (p + z * z / (2 * n)) / denom
+            half = z * ((p * (1 - p) / n + z * z / (4 * n * n)) ** 0.5) / denom
             output.append({
-                "model_version": model, "period_type": period_type, "period": period,
-                "confidence_band": str(band), "games": n, "wins": wins, "losses": n-wins,
-                "winner_accuracy_pct": round(100*p, 2),
-                "wilson_95_low_pct": round(100*max(0, center-half), 2),
-                "wilson_95_high_pct": round(100*min(1, center+half), 2),
-                "coverage_pct": round(100*n/denominator, 2) if denominator else None,
+                "model_version": model,
+                "period_type": period_type,
+                "period": period,
+                "confidence_band": str(band),
+                "games": n,
+                "wins": wins,
+                "losses": n - wins,
+                "winner_accuracy_pct": round(100 * p, 2),
+                "wilson_95_low_pct": round(100 * max(0, center - half), 2),
+                "wilson_95_high_pct": round(100 * min(1, center + half), 2),
+                "coverage_pct": round(100 * n / denominator, 2) if denominator else None,
                 "status": "REVIEW_ONLY" if n >= minimum_sample else "INSUFFICIENT_SAMPLE",
-                "confidence_basis": "absolute_pregame_projected_margin; Wilson 95% interval",
+                "confidence_basis": (
+                    "model_specific_projection_timestamp_strictly_before_tip; "
+                    "chronological_tip_order; Wilson_95_interval"
+                ),
+                "projection_timestamp_column": timestamp_column,
+                "timestamp_excluded_rows": excluded_rows,
+                "period_first_tip_utc": group["_tip_utc"].min().isoformat(),
+                "period_last_tip_utc": group["_tip_utc"].max().isoformat(),
             })
 
-    for model, margin_column in model_specs:
-        if margin_column not in frame:
+    for model, margin_column, timestamp_column in model_specs:
+        if margin_column not in frame or timestamp_column not in frame:
             continue
         model_rows = frame.copy()
         model_rows["_margin"] = pd.to_numeric(model_rows[margin_column], errors="coerce")
-        model_rows = model_rows.dropna(subset=["_margin"])
+        model_rows["_projection_utc"] = pd.to_datetime(
+            model_rows[timestamp_column], format="mixed", utc=True, errors="coerce"
+        )
+        before_filter = len(model_rows)
+        eligible = (
+            model_rows["_margin"].notna()
+            & model_rows["_projection_utc"].notna()
+            & model_rows["_projection_utc"].lt(model_rows["_tip_utc"])
+        )
+        model_rows = model_rows.loc[eligible].copy()
+        excluded_rows = int(before_filter - len(model_rows))
         if model_rows.empty:
             continue
+        model_rows = model_rows[
+            (model_rows["_margin"] != 0) & (model_rows["_actual"] != 0)
+        ].copy()
+        if model_rows.empty:
+            continue
+        model_rows["_month"] = model_rows["_tip_utc"].dt.strftime("%Y-%m")
         model_rows["_band"] = pd.cut(
             model_rows["_margin"].abs(),
             bins=[-0.001, 3, 5, 7, 10, float("inf")],
-            labels=["0-3", "3-5", "5-7", "7-10", "10+"], right=False,
+            labels=["0-3", "3-5", "5-7", "7-10", "10+"],
+            right=False,
         ).astype("string")
         model_rows["_correct"] = (
             ((model_rows["_margin"] > 0) == (model_rows["_actual"] > 0))
         ).astype(int)
         model_rows = model_rows.sort_values(
-            ["_date", "game_id"] if "game_id" in model_rows else ["_date"], kind="stable"
+            ["_tip_utc", "_projection_utc", "game_id"]
+            if "game_id" in model_rows else ["_tip_utc", "_projection_utc"],
+            kind="stable",
         )
-        for month, group in model_rows.groupby(model_rows["_date"].dt.strftime("%Y-%m"), sort=True):
-            append_group(model, "monthly", month, group, len(group))
-        for month in sorted(model_rows["_date"].dt.strftime("%Y-%m").unique()):
-            expanding = model_rows[model_rows["_date"].dt.strftime("%Y-%m") <= month]
-            append_group(model, "expanding_to_date", month, expanding, len(expanding))
+        months = sorted(model_rows["_month"].unique())
+        for month in months:
+            group = model_rows[model_rows["_month"] == month]
+            append_group(model, "monthly", month, group, len(group),
+                         timestamp_column, excluded_rows)
+        for month in months:
+            expanding = model_rows[model_rows["_month"] <= month]
+            append_group(model, "expanding_to_date", month, expanding, len(expanding),
+                         timestamp_column, excluded_rows)
     return pd.DataFrame(output, columns=columns)
