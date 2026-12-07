@@ -138,5 +138,6 @@ class MarketHistoryCoverageTests(unittest.TestCase):
         self.assertEqual(int(moneyline["archive_window_scheduled_games_without_pregame_snapshot"]), 1)
         self.assertEqual(float(moneyline["archive_window_schedule_market_coverage_pct"]), 50.0)
 
-\nif __name__ == "__main__":
+
+if __name__ == "__main__":
     unittest.main()
