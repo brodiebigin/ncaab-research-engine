@@ -650,7 +650,7 @@ class BacktestTests(unittest.TestCase):
         self.assertIn("band_upper_margin_exclusive", result.columns)
         band = result[(result.model_version == "original_baseline_v1")
                       & (result.diagnostic_type == "margin_band")
-                      & (result.confidence_band == "3-5")].iloc[0]
+                      & (result.confidence_band == "0-3")].iloc[0]
         self.assertEqual(band.games, 1)
         v3_all = result[(result.model_version == "experimental_v3_hca_neutral")
                         & (result.minimum_absolute_projected_margin == 0)].iloc[0]
