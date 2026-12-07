@@ -305,5 +305,6 @@ class CalibrationDiagnosticsTests(unittest.TestCase):
         self.assertEqual(int(result.iloc[0]["paired_oos_games"]), 0)
         self.assertEqual(result.iloc[0]["status"], "NO_PAIRED_OOS_MARKET_GAMES")
 
-\nif __name__ == "__main__":
+
+if __name__ == "__main__":
     unittest.main()
