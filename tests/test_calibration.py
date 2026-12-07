@@ -219,5 +219,53 @@ class CalibrationDiagnosticsTests(unittest.TestCase):
         self.assertFalse(summary["production_map_applied"].any())
 
 
+
+    def test_walk_forward_moneyline_market_comparison_uses_identical_oos_games(self):
+        from app.calibration import build_walk_forward_moneyline_market_comparison
+        walk = pd.DataFrame([
+            {"model_version": "v2", "period": "full_game", "game_id": "g1",
+             "raw_probability": 0.60, "calibrated_probability": 0.65, "outcome": 1},
+            {"model_version": "v2", "period": "full_game", "game_id": "g2",
+             "raw_probability": 0.40, "calibrated_probability": 0.45, "outcome": 0},
+            {"model_version": "v2", "period": "h1", "game_id": "h1",
+             "raw_probability": 0.70, "calibrated_probability": 0.72, "outcome": 1},
+            {"model_version": "v2", "period": "full_game", "game_id": "g3",
+             "raw_probability": 0.80, "calibrated_probability": 0.75, "outcome": 1},
+        ])
+        market = pd.DataFrame([
+            {"game_id": "g1", "median_home_no_vig_probability": 0.62, "actual_home_win": 1},
+            {"game_id": "g2", "median_home_no_vig_probability": 0.42, "actual_home_win": 0},
+            {"game_id": "g3", "median_home_no_vig_probability": 0.55, "actual_home_win": 0},
+            {"game_id": "g4", "median_home_no_vig_probability": 0.90, "actual_home_win": 1},
+        ])
+        result = build_walk_forward_moneyline_market_comparison(
+            walk, market, minimum_sample=2, bootstrap_iterations=200, seed=9
+        )
+        self.assertEqual(len(result), 1)
+        row = result.iloc[0]
+        self.assertEqual(int(row["walk_forward_games"]), 3)
+        self.assertEqual(int(row["market_games"]), 4)
+        self.assertEqual(int(row["paired_oos_games"]), 2)
+        self.assertEqual(int(row["oos_games_without_market"]), 0)
+        self.assertEqual(int(row["market_games_without_oos_model"]), 1)
+        self.assertEqual(int(row["oos_market_outcome_mismatch_games"]), 1)
+        self.assertEqual(row["status"], "OOS_PAIRED_EVALUATION_ONLY")
+        self.assertAlmostEqual(float(row["raw_brier"]), (0.40**2 + 0.40**2) / 2, places=6)
+        self.assertAlmostEqual(float(row["calibrated_brier"]), (0.35**2 + 0.45**2) / 2, places=6)
+
+    def test_walk_forward_moneyline_market_comparison_rejects_outcome_mismatch(self):
+        from app.calibration import build_walk_forward_moneyline_market_comparison
+        walk = pd.DataFrame([
+            {"model_version": "v1", "period": "full_game", "game_id": "g1",
+             "raw_probability": 0.7, "calibrated_probability": 0.7, "outcome": 1},
+        ])
+        market = pd.DataFrame([
+            {"game_id": "g1", "median_home_no_vig_probability": 0.6, "actual_home_win": 0},
+        ])
+        result = build_walk_forward_moneyline_market_comparison(walk, market)
+        self.assertEqual(int(result.iloc[0]["paired_oos_games"]), 0)
+        self.assertEqual(result.iloc[0]["status"], "NO_PAIRED_OOS_MARKET_GAMES")
+
+
 if __name__ == "__main__":
     unittest.main()
