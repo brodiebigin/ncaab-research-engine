@@ -1572,6 +1572,13 @@ class BacktestTests(unittest.TestCase):
                     "market": "spread", "captured_at": "2026-12-05T19:30:00Z",
                     "model_version": "v1",
                 })
+            quotes.append({
+                "game_id": "q5", "date": "2026-12-05T20:00:00Z",
+                "home_team": "Invalid", "away_team": "Snapshot",
+                "period": "ft", "market": "spread",
+                "captured_at": "2026-12-05T19:45:00Z",
+                "historical_snapshot_at": "2026-12-05T19:30:00Z",
+            })
             pd.DataFrame(quotes).to_csv(path, index=False)
             results = pd.DataFrame([
                 {"game_id": "q1", "date_result": "12/05/2026",
@@ -1594,6 +1601,7 @@ class BacktestTests(unittest.TestCase):
         self.assertEqual(int(row["matched_by_event_fallback"]), 1)
         self.assertEqual(int(row["ambiguous_event_fallback"]), 1)
         self.assertEqual(int(row["unmatched_quote_games"]), 1)
+        self.assertEqual(int(row["invalid_historical_timestamp_rows"]), 1)
         self.assertEqual(row["status"], "MATCH_REVIEW_REQUIRED")
 
 
