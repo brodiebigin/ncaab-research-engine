@@ -282,7 +282,8 @@ def build_selective_winner_accuracy_diagnostics(rows: pd.DataFrame) -> pd.DataFr
         "model_version", "diagnostic_type", "confidence_band",
         "minimum_absolute_projected_margin", "band_upper_margin_exclusive", "games",
         "coverage_pct", "winner_correct", "winner_incorrect",
-        "winner_accuracy_pct", "winner_projection_equivalent_to_v1",
+        "winner_accuracy_pct", "winner_accuracy_ci95_low_pct",
+        "winner_accuracy_ci95_high_pct", "winner_projection_equivalent_to_v1",
         "status", "target_accuracy_pct", "target_reached",
     ]
     if rows is None or rows.empty or not {
@@ -334,6 +335,23 @@ def build_selective_winner_accuracy_diagnostics(rows: pd.DataFrame) -> pd.DataFr
             n = len(selected)
             correct = int(((selected["_predicted_margin"] > 0) == (selected["_actual_margin"] > 0)).sum())
             accuracy = 100.0 * correct / n if n else None
+            # Wilson score interval prevents a noisy point estimate from being
+            # treated as proof that the 80% target has been achieved.
+            if n:
+                z = 1.96
+                p_hat = correct / n
+                denominator = 1.0 + z * z / n
+                center = (p_hat + z * z / (2.0 * n)) / denominator
+                radius = (
+                    z * math.sqrt(
+                        p_hat * (1.0 - p_hat) / n
+                        + z * z / (4.0 * n * n)
+                    ) / denominator
+                )
+                accuracy_ci_low = 100.0 * (center - radius)
+                accuracy_ci_high = 100.0 * (center + radius)
+            else:
+                accuracy_ci_low = accuracy_ci_high = None
             output.append({
                 "model_version": version,
                 "diagnostic_type": diagnostic_type,
@@ -345,10 +363,14 @@ def build_selective_winner_accuracy_diagnostics(rows: pd.DataFrame) -> pd.DataFr
                 "winner_correct": correct,
                 "winner_incorrect": n - correct,
                 "winner_accuracy_pct": round(accuracy, 2) if accuracy is not None else None,
+                "winner_accuracy_ci95_low_pct": round(accuracy_ci_low, 2) if accuracy_ci_low is not None else None,
+                "winner_accuracy_ci95_high_pct": round(accuracy_ci_high, 2) if accuracy_ci_high is not None else None,
                 "winner_projection_equivalent_to_v1": equivalent_to_v1,
                 "status": "REVIEW_ONLY" if n >= 100 else "INSUFFICIENT_SAMPLE",
                 "target_accuracy_pct": 80.0,
-                "target_reached": bool(accuracy is not None and accuracy >= 80.0 and n >= 100),
+                "target_reached": bool(
+                    accuracy_ci_low is not None and accuracy_ci_low >= 80.0 and n >= 100
+                ),
             })
     return pd.DataFrame(output, columns=columns)
 
