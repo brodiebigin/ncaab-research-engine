@@ -647,6 +647,11 @@ class BacktestTests(unittest.TestCase):
         self.assertEqual(v2_alpha.status, "INSUFFICIENT_SAMPLE")
         self.assertFalse(bool(v2_alpha.target_reached))
         self.assertIn("coverage_pct", result.columns)
+        self.assertIn("band_upper_margin_exclusive", result.columns)
+        band = result[(result.model_version == "original_baseline_v1")
+                      & (result.diagnostic_type == "margin_band")
+                      & (result.confidence_band == "3-5")].iloc[0]
+        self.assertEqual(band.games, 1)
         v3_all = result[(result.model_version == "experimental_v3_hca_neutral")
                         & (result.minimum_absolute_projected_margin == 0)].iloc[0]
         self.assertEqual(v3_all.winner_accuracy_pct, v1_all.winner_accuracy_pct)
