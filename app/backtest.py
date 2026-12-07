@@ -2680,10 +2680,11 @@ def build_market_result_match_audit(
     """
     columns = [
         "period", "market", "quote_games", "matched_by_game_id",
-        "matched_by_event_fallback", "ambiguous_event_fallback",
-        "unmatched_quote_games", "settled_games", "settled_games_with_quote",
-        "settled_games_without_quote", "settled_results_missing_game_id",
-        "match_rate_pct", "historical_snapshot_rows", "live_observation_rows",
+        "matched_by_event_fallback", "game_id_team_mismatch",
+        "ambiguous_event_fallback", "unmatched_quote_games", "settled_games",
+        "settled_games_with_quote", "settled_games_without_quote",
+        "settled_results_missing_game_id", "match_rate_pct",
+        "historical_snapshot_rows", "live_observation_rows",
         "invalid_historical_timestamp_rows", "status",
     ]
     empty = pd.DataFrame(columns=columns)
@@ -2766,8 +2767,7 @@ def build_market_result_match_audit(
     quotes.loc[observed.notna() & historical.isna(), "_timestamp_basis"] = "LIVE_OBSERVED_AT"
     quotes.loc[historical.notna(), "_timestamp_basis"] = "HISTORICAL_SNAPSHOT_AT"
     quotes = quotes[
-        quotes["_id"].astype(str).str.strip().ne("")
-        & quotes["_tip"].notna() & quotes["_capture"].notna()
+        quotes["_tip"].notna() & quotes["_capture"].notna()
         & quotes["_capture"].lt(quotes["_tip"])
         & ~quotes["_invalid_historical_timestamp"]
     ].copy()
@@ -2777,7 +2777,8 @@ def build_market_result_match_audit(
             {
                 "period": period, "market": market, "quote_games": 0,
                 "matched_by_game_id": 0, "matched_by_event_fallback": 0,
-                "ambiguous_event_fallback": 0, "unmatched_quote_games": 0,
+                "game_id_team_mismatch": 0, "ambiguous_event_fallback": 0,
+                "unmatched_quote_games": 0,
                 "settled_games": len(settled_events), "settled_games_with_quote": 0,
                 "settled_games_without_quote": len(settled_events), "match_rate_pct": None,
                 "historical_snapshot_rows": 0, "live_observation_rows": 0,
@@ -2792,30 +2793,45 @@ def build_market_result_match_audit(
     quotes["_event"] = quotes.apply(
         lambda row: (row["_date"], tuple(sorted([row["_home"], row["_away"]]))), axis=1
     )
+    quotes["_quote_key"] = quotes.apply(
+        lambda row: (
+            f"id:{row['_id']}" if str(row["_id"]).strip()
+            else f"event:{row['_event'][0]}:{row['_event'][1][0]}:{row['_event'][1][1]}"
+        ), axis=1,
+    )
+    result_event_by_id = (
+        results[results["_id"].astype(str).str.strip().ne("")]
+        .drop_duplicates("_id", keep="last").set_index("_id")["_event"].to_dict()
+    )
     output = []
     for (period, market), group in quotes.groupby(
         ["period", "market"], dropna=False, sort=True
     ):
-        games = group.drop_duplicates("_id")
+        games = group.drop_duplicates("_quote_key")
         statuses = {}
-        quote_events = set()
+        matched_quote_events = set()
         for _, quote in games.iterrows():
-            quote_id = quote["_id"]
-            quote_events.add(quote["_event"])
-            if quote_id in by_id:
-                statuses[quote_id] = "GAME_ID"
+            quote_id = str(quote["_id"]).strip()
+            if quote_id and quote_id in result_event_by_id:
+                if quote["_event"] == result_event_by_id[quote_id]:
+                    statuses[quote["_quote_key"]] = "GAME_ID"
+                    matched_quote_events.add(quote["_event"])
+                else:
+                    statuses[quote["_quote_key"]] = "ID_TEAM_MISMATCH"
             else:
                 matches = by_event.get(quote["_event"], [])
                 if len(matches) == 1:
-                    statuses[quote_id] = "EVENT_FALLBACK"
+                    statuses[quote["_quote_key"]] = "EVENT_FALLBACK"
+                    matched_quote_events.add(quote["_event"])
                 elif len(matches) > 1:
-                    statuses[quote_id] = "AMBIGUOUS"
+                    statuses[quote["_quote_key"]] = "AMBIGUOUS"
                 else:
-                    statuses[quote_id] = "UNMATCHED"
+                    statuses[quote["_quote_key"]] = "UNMATCHED"
         settled_events = set(results["_event"])
-        matched_result_events = quote_events & settled_events
+        matched_result_events = matched_quote_events & settled_events
         matched_id = sum(value == "GAME_ID" for value in statuses.values())
         matched_fallback = sum(value == "EVENT_FALLBACK" for value in statuses.values())
+        id_team_mismatch = sum(value == "ID_TEAM_MISMATCH" for value in statuses.values())
         ambiguous = sum(value == "AMBIGUOUS" for value in statuses.values())
         unmatched = sum(value == "UNMATCHED" for value in statuses.values())
         settled_games = len(settled_events)
@@ -2825,6 +2841,7 @@ def build_market_result_match_audit(
             "period": period, "market": market,
             "quote_games": quote_games, "matched_by_game_id": matched_id,
             "matched_by_event_fallback": matched_fallback,
+            "game_id_team_mismatch": id_team_mismatch,
             "ambiguous_event_fallback": ambiguous, "unmatched_quote_games": unmatched,
             "settled_games": settled_games,
             "settled_games_with_quote": settled_with_quote,
@@ -2838,7 +2855,8 @@ def build_market_result_match_audit(
             "invalid_historical_timestamp_rows": int(invalid_historical_counts.get((period, market), 0)),
             "status": (
                 "AUDIT_AVAILABLE"
-                if not ambiguous and not unmatched and not invalid_historical_counts.get((period, market), 0)
+                if not ambiguous and not unmatched and not id_team_mismatch
+                and not invalid_historical_counts.get((period, market), 0)
                 else "MATCH_REVIEW_REQUIRED"
             ),
         })
@@ -2850,7 +2868,8 @@ def build_market_result_match_audit(
         output.append({
             "period": period, "market": market, "quote_games": 0,
             "matched_by_game_id": 0, "matched_by_event_fallback": 0,
-            "ambiguous_event_fallback": 0, "unmatched_quote_games": 0,
+            "game_id_team_mismatch": 0, "ambiguous_event_fallback": 0,
+            "unmatched_quote_games": 0,
             "settled_games": len(settled_events), "settled_games_with_quote": 0,
             "settled_games_without_quote": len(settled_events), "match_rate_pct": None,
             "historical_snapshot_rows": 0, "live_observation_rows": 0,
