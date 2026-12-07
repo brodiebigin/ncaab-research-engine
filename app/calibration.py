@@ -431,13 +431,16 @@ def build_moneyline_market_calibration_comparison(
     authorization to apply a calibration map.
     """
     columns = [
-        "model_version", "paired_games", "model_brier", "market_brier",
-        "model_minus_market_brier", "brier_delta_ci95_low", "brier_delta_ci95_high",
+        "model_version", "paired_games", "evaluation_dates", "date_block_ci_status",
+        "model_brier", "market_brier", "model_minus_market_brier",
+        "brier_delta_ci95_low", "brier_delta_ci95_high",
+        "brier_delta_date_block_ci95_low", "brier_delta_date_block_ci95_high",
         "model_log_loss", "market_log_loss", "model_minus_market_log_loss",
         "log_loss_delta_ci95_low", "log_loss_delta_ci95_high",
+        "log_loss_delta_date_block_ci95_low", "log_loss_delta_date_block_ci95_high",
         "model_mean_home_probability", "market_mean_home_probability",
         "observed_home_win_rate", "model_calibration_bias", "market_calibration_bias",
-        "status", "benchmark_method",
+        "status", "uncertainty_method", "benchmark_method",
     ]
     empty = pd.DataFrame(columns=columns)
     if model_detail is None or market_favorite_detail is None or model_detail.empty or market_favorite_detail.empty:
@@ -448,6 +451,13 @@ def build_moneyline_market_calibration_comparison(
         return empty
 
     model = model_detail[model_detail["market"].astype(str).str.lower().eq("moneyline")].copy()
+    parsed_dates = pd.Series(pd.NaT, index=model.index, dtype="datetime64[ns]")
+    for date_column in ("date", "target_date"):
+        if date_column in model:
+            parsed_dates = parsed_dates.fillna(
+                pd.to_datetime(model[date_column], format="mixed", errors="coerce")
+            )
+    model["_evaluation_date"] = parsed_dates.dt.strftime("%Y-%m-%d")
     model["_game_id"] = model["game_id"].astype("string").str.strip().str.replace(r"\.0+$", "", regex=True)
     model["_model_p"] = pd.to_numeric(model["model_probability"], errors="coerce")
     model["_outcome"] = pd.to_numeric(model["outcome"], errors="coerce")
@@ -509,27 +519,67 @@ def build_moneyline_market_calibration_comparison(
             means.sort()
             return means[int(.025*(len(means)-1))], means[int(.975*(len(means)-1))]
 
+        def date_block_interval(values, dates):
+            if dates.isna().any():
+                return None, None
+            date_frame = pd.DataFrame({
+                "evaluation_date": dates.astype(str).tolist(),
+                "delta": values,
+            })
+            clusters = [
+                block.astype(float).tolist()
+                for _, block in date_frame.groupby("evaluation_date", sort=True)["delta"]
+            ]
+            if len(clusters) < 2 or bootstrap_iterations < 1:
+                return None, None
+            estimates = []
+            for _ in range(bootstrap_iterations):
+                sampled = [clusters[rng.randrange(len(clusters))] for _ in clusters]
+                flattened = [value for block in sampled for value in block]
+                estimates.append(sum(flattened) / len(flattened))
+            estimates.sort()
+            return (
+                estimates[int(.025*(len(estimates)-1))],
+                estimates[int(.975*(len(estimates)-1))],
+            )
+
+        evaluation_dates = int(group["_evaluation_date"].nunique())
+        if group["_evaluation_date"].isna().any():
+            date_block_status = "MISSING_GAME_DATES"
+        elif evaluation_dates < 2:
+            date_block_status = "INSUFFICIENT_DATES"
+        else:
+            date_block_status = "AVAILABLE"
+        b_date_low, b_date_high = date_block_interval(brier_delta, group["_evaluation_date"])
+        l_date_low, l_date_high = date_block_interval(log_delta, group["_evaluation_date"])
         b_low, b_high = interval(brier_delta)
         l_low, l_high = interval(log_delta)
         model_mean, market_mean, observed = sum(model_p)/n, sum(market_p)/n, sum(y)/n
         output.append({
             "model_version": str(version), "paired_games": n,
+            "evaluation_dates": evaluation_dates,
+            "date_block_ci_status": date_block_status,
             "model_brier": round(sum(model_brier_values)/n, 6),
             "market_brier": round(sum(market_brier_values)/n, 6),
             "model_minus_market_brier": round(sum(brier_delta)/n, 6),
             "brier_delta_ci95_low": round(b_low, 6) if b_low is not None else None,
             "brier_delta_ci95_high": round(b_high, 6) if b_high is not None else None,
+            "brier_delta_date_block_ci95_low": round(b_date_low, 6) if b_date_low is not None else None,
+            "brier_delta_date_block_ci95_high": round(b_date_high, 6) if b_date_high is not None else None,
             "model_log_loss": round(sum(model_log_values)/n, 6),
             "market_log_loss": round(sum(market_log_values)/n, 6),
             "model_minus_market_log_loss": round(sum(log_delta)/n, 6),
             "log_loss_delta_ci95_low": round(l_low, 6) if l_low is not None else None,
             "log_loss_delta_ci95_high": round(l_high, 6) if l_high is not None else None,
+            "log_loss_delta_date_block_ci95_low": round(l_date_low, 6) if l_date_low is not None else None,
+            "log_loss_delta_date_block_ci95_high": round(l_date_high, 6) if l_date_high is not None else None,
             "model_mean_home_probability": round(model_mean, 6),
             "market_mean_home_probability": round(market_mean, 6),
             "observed_home_win_rate": round(observed, 6),
             "model_calibration_bias": round(model_mean-observed, 6),
             "market_calibration_bias": round(market_mean-observed, 6),
             "status": "PAIRED_EVALUATION_ONLY" if n >= minimum_sample else "INSUFFICIENT_SAMPLE",
+            "uncertainty_method": "PAIRED_GAME_AND_PAIRED_EVALUATION_DATE_BLOCK_BOOTSTRAP",
             "benchmark_method": "same_game_no_vig_median_of_paired_book_pregame_moneylines",
         })
     return pd.DataFrame(output, columns=columns)
