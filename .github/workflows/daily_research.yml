@@ -102,6 +102,7 @@ jobs:
       - name: Generate daily research
         env:
           HOOPSAPI_API_KEY: ${{ secrets.HOOPSAPI_API_KEY }}
+          THERUNDOWN_API_KEY: ${{ secrets.THERUNDOWN_API_KEY }}
           PLAYBOOK_API_KEY: ${{ secrets.PLAYBOOK_API_KEY }}
           THE_ODDS_API_ALTERNATES_ENABLED: '0'
         run: python -m app.daily
