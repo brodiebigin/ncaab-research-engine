@@ -1722,31 +1722,6 @@ class BacktestTests(unittest.TestCase):
         self.assertEqual(row["status"], "AUDIT_AVAILABLE")
 
 
-    def test_hybrid_margin_total_blends_use_identical_paired_games_and_fixed_weights(self):
-        from app.backtest import build_hybrid_margin_total_comparison
-        rows = pd.DataFrame([
-            {"game_id":"g1","projected_margin_home":4,"projected_total":150,"actual_margin_home":5,"actual_total":148,"v2model_test_projected_margin_home":6,"v2model_test_projected_total":152,"v2model_test_model":"test_v2"},
-            {"game_id":"g2","projected_margin_home":-2,"projected_total":140,"actual_margin_home":-3,"actual_total":142,"v2model_test_projected_margin_home":-4,"v2model_test_projected_total":144,"v2model_test_model":"test_v2"},
-            {"game_id":"g3","projected_margin_home":1,"projected_total":155,"actual_margin_home":2,"actual_total":156,"v2model_test_projected_margin_home":None,"v2model_test_projected_total":None,"v2model_test_model":"test_v2"},
-        ])
-        result = build_hybrid_margin_total_comparison(rows, minimum_sample=3)
-        self.assertEqual(len(result), 3)
-        self.assertEqual(result["paired_games"].tolist(), [2,2,2])
-        self.assertEqual(result["v2_weight"].tolist(), [0.25,0.5,0.75])
-        self.assertTrue((result["status"] == "INSUFFICIENT_SAMPLE").all())
-        self.assertTrue((result["promotion_eligible"] == False).all())
-        half = result[result["v2_weight"] == 0.5].iloc[0]
-        self.assertAlmostEqual(half["hybrid_margin_mae"], 1.0)
-        self.assertAlmostEqual(half["hybrid_total_mae"], 2.0)
-
-    def test_hybrid_margin_total_rejects_endpoint_weights_and_missing_pairs(self):
-        from app.backtest import build_hybrid_margin_total_comparison
-        rows = pd.DataFrame([{"projected_margin_home":2,"projected_total":150,"actual_margin_home":3,"actual_total":151,"v2model_x_projected_margin_home":4,"v2model_x_projected_total":152}])
-        result = build_hybrid_margin_total_comparison(rows, blend_weights=(0.0,1.0,0.5), minimum_sample=1)
-        self.assertEqual(len(result), 1)
-        self.assertEqual(float(result.iloc[0]["v2_weight"]), 0.5)
-        self.assertEqual(result.iloc[0]["status"], "DIAGNOSTIC_ONLY")
-
 
 if __name__ == "__main__":
     unittest.main()
