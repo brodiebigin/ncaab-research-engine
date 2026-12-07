@@ -151,5 +151,41 @@ class CalibrationDiagnosticsTests(unittest.TestCase):
         self.assertTrue(summary["status"].eq("INSUFFICIENT_PRIOR_HISTORY").all())
 
 
-if __name__ == "__main__":
+
+    def test_moneyline_calibration_comparison_uses_identical_games_and_no_vig_market(self):
+        from app.calibration import build_moneyline_market_calibration_comparison
+        model = pd.DataFrame([
+            {"model_version": "v1", "game_id": "g1", "market": "moneyline", "model_probability": 0.70, "outcome": 1},
+            {"model_version": "v1", "game_id": "g2", "market": "moneyline", "model_probability": 0.40, "outcome": 0},
+            {"model_version": "v1", "game_id": "g3", "market": "spread", "model_probability": 0.80, "outcome": 1},
+            {"model_version": "v2", "game_id": "g1", "market": "moneyline", "model_probability": 0.60, "outcome": 1},
+        ])
+        market = pd.DataFrame([
+            {"game_id": "g1", "median_home_no_vig_probability": 0.65, "actual_home_win": 1},
+            {"game_id": "g2", "median_home_no_vig_probability": 0.45, "actual_home_win": 0},
+            {"game_id": "g4", "median_home_no_vig_probability": 0.90, "actual_home_win": 1},
+        ])
+        result = build_moneyline_market_calibration_comparison(
+            model, market, minimum_sample=1, bootstrap_iterations=200, seed=7
+        )
+        v1 = result[result["model_version"] == "v1"].iloc[0]
+        v2 = result[result["model_version"] == "v2"].iloc[0]
+        self.assertEqual(int(v1["paired_games"]), 2)
+        self.assertEqual(int(v2["paired_games"]), 1)
+        self.assertEqual(v1["status"], "PAIRED_EVALUATION_ONLY")
+        self.assertAlmostEqual(float(v1["model_brier"]), (0.30**2 + 0.40**2) / 2, places=6)
+        self.assertAlmostEqual(float(v1["market_brier"]), (0.35**2 + 0.45**2) / 2, places=6)
+
+    def test_moneyline_calibration_comparison_rejects_outcome_mismatch(self):
+        from app.calibration import build_moneyline_market_calibration_comparison
+        model = pd.DataFrame([
+            {"model_version": "v1", "game_id": "g1", "market": "moneyline", "model_probability": 0.7, "outcome": 1},
+        ])
+        market = pd.DataFrame([
+            {"game_id": "g1", "median_home_no_vig_probability": 0.6, "actual_home_win": 0},
+        ])
+        result = build_moneyline_market_calibration_comparison(model, market)
+        self.assertTrue(result.empty)
+
+\nif __name__ == "__main__":
     unittest.main()
