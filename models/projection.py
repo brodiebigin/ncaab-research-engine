@@ -239,6 +239,11 @@ TEAM_ALIASES = {
     "uiw": "incarnate word",
     "southeastern la": "southeastern louisiana",
 
+    # Final schedule abbreviations found in the Dec. 6-7 event reconciliation.
+    "southern ind": "southern indiana",
+    "north ala": "north alabama",
+    "aandm corpus christi": "texas aandm corpus chris",
+
 }
 
 def _norm_team(name: str) -> str:
