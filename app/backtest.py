@@ -1260,6 +1260,102 @@ def evaluate_market_favorite_accuracy(
     return detail, summary
 
 
+def build_paired_market_model_winner_comparison(
+    market_favorite_results: pd.DataFrame, backtest_rows: pd.DataFrame,
+):
+    """Compare each model's winner calls with market favorites on identical games.
+
+    Market favorite outcomes are generated independently from paired pregame
+    no-vig bookmaker moneylines. Every game contributes once per model.
+    """
+    columns = [
+        "model_version", "games", "model_correct", "model_incorrect",
+        "model_accuracy_pct", "market_favorite_correct", "market_favorite_accuracy_pct",
+        "model_vs_market_accuracy_delta_pp", "model_only_wins", "market_only_wins",
+        "ties", "paired_delta_ci95_low_pp", "paired_delta_ci95_high_pp",
+        "status", "method",
+    ]
+    empty = pd.DataFrame(columns=columns)
+    if market_favorite_results is None or market_favorite_results.empty:
+        return empty
+    if backtest_rows is None or backtest_rows.empty or "game_id" not in backtest_rows:
+        return empty
+    market = market_favorite_results.copy()
+    if not {"game_id", "market_favorite", "actual_winner"}.issubset(market.columns):
+        return empty
+    market["game_id"] = market["game_id"].map(_game_key)
+    market = market.drop_duplicates("game_id", keep="last")
+    frame = backtest_rows.copy()
+    frame["game_id"] = frame["game_id"].map(_game_key)
+    frame = frame.merge(
+        market[["game_id", "market_favorite", "actual_winner"]],
+        on="game_id", how="inner", validate="one_to_one",
+    )
+    if frame.empty:
+        return empty
+
+    model_columns = [("V1", "projected_margin_home")]
+    # Include each persisted V2 implementation separately, never pool versions.
+    for margin_column in sorted(
+        c for c in frame.columns
+        if c.startswith("v2model_") and c.endswith("_projected_margin_home")
+    ):
+        prefix = margin_column[:-len("projected_margin_home")]
+        model_column = prefix + "model"
+        label = (
+            str(frame[model_column].dropna().iloc[0])
+            if model_column in frame and frame[model_column].notna().any()
+            else prefix.removeprefix("v2model_").rstrip("_")
+        )
+        model_columns.append((f"V2:{label}", margin_column))
+    # Older snapshots may contain only the legacy V2 fields.
+    if not any(name.startswith("V2:") for name, _ in model_columns):
+        if "v2_projected_margin_home" in frame:
+            labels = frame["v2_model"].dropna() if "v2_model" in frame else pd.Series(dtype=str)
+            model_columns.append((f"V2:{labels.iloc[0] if not labels.empty else 'legacy'}",
+                                  "v2_projected_margin_home"))
+
+    output = []
+    actual = frame["actual_winner"].astype(str).str.lower()
+    market_correct = frame["market_favorite"].astype(str).str.lower().eq(actual)
+    for label, margin_column in model_columns:
+        if margin_column not in frame:
+            continue
+        margin = pd.to_numeric(frame[margin_column], errors="coerce")
+        valid = margin.notna() & margin.ne(0) & actual.isin(["home", "away"])
+        if not valid.any():
+            continue
+        model_correct = np.where(
+            margin.loc[valid] > 0,
+            actual.loc[valid].eq("home"),
+            actual.loc[valid].eq("away"),
+        )
+        market_hits = market_correct.loc[valid].to_numpy(dtype=bool)
+        delta = pd.Series(model_correct.astype(float) - market_hits.astype(float))
+        ci = _paired_bootstrap_mean_ci(delta, seed=20261207)
+        model_wins = int(model_correct.sum())
+        market_wins = int(market_hits.sum())
+        n = int(valid.sum())
+        output.append({
+            "model_version": label,
+            "games": n,
+            "model_correct": model_wins,
+            "model_incorrect": n - model_wins,
+            "model_accuracy_pct": round(100.0 * model_wins / n, 2),
+            "market_favorite_correct": market_wins,
+            "market_favorite_accuracy_pct": round(100.0 * market_wins / n, 2),
+            "model_vs_market_accuracy_delta_pp": round(100.0 * (model_wins - market_wins) / n, 2),
+            "model_only_wins": int((model_correct & ~market_hits).sum()),
+            "market_only_wins": int((~model_correct & market_hits).sum()),
+            "ties": int((model_correct == market_hits).sum()),
+            "paired_delta_ci95_low_pp": round(100.0 * ci["ci_low"], 2) if ci["ci_low"] is not None else None,
+            "paired_delta_ci95_high_pp": round(100.0 * ci["ci_high"], 2) if ci["ci_high"] is not None else None,
+            "status": "EVALUATION_ONLY" if n >= 100 else "INSUFFICIENT_SAMPLE",
+            "method": "IDENTICAL_GAMES_PAIRED_WINNER_ACCURACY_MARKET_FAVORITE",
+        })
+    return pd.DataFrame(output, columns=columns) if output else empty
+
+
 MODEL_MARKET_KEY_FIELDS = (
     "game_id", "date", "model_version", "book", "period", "market",
     "side", "line", "odds", "captured_at",
