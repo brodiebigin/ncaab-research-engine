@@ -186,5 +186,6 @@ class CalibrationDiagnosticsTests(unittest.TestCase):
         ])
         self.assertTrue(build_moneyline_market_calibration_comparison(model, market).empty)
 
-\nif __name__ == "__main__":
+
+if __name__ == "__main__":
     unittest.main()
