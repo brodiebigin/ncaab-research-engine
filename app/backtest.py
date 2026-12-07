@@ -2287,6 +2287,8 @@ def build_bet_selection_backtest(
     minimum_bets: int = 100,
     minimum_dates: int = 10,
     max_quote_age_minutes: int = 60,
+    bootstrap_iterations: int = 2000,
+    seed: int = 20261207,
 ):
     """Chronologically evaluate one best-priced full-game bet per settled game.
 
@@ -2303,7 +2305,8 @@ def build_bet_selection_backtest(
         "model_version", "selection_rule", "rule_value", "evaluation_dates",
         "eligible_game_days", "bets", "wins", "losses", "pushes",
         "win_rate_pct", "wilson_95_low_pct", "wilson_95_high_pct",
-        "net_units", "roi_pct", "average_decimal_odds",
+        "date_block_95_low_pct", "date_block_95_high_pct", "date_block_ci_status",
+        "uncertainty_method", "net_units", "roi_pct", "average_decimal_odds",
         "minimum_bets_for_interpretation", "minimum_dates_for_interpretation",
         "status", "price_basis", "max_quote_age_minutes", "one_bet_per_game",
     ]
@@ -2494,6 +2497,36 @@ def build_bet_selection_backtest(
         return empty_summary, empty_detail
 
     detail_rows, summary_rows = [], []
+    import random
+    rng = random.Random(seed)
+
+    def date_block_interval(selected_rows):
+        # Resample complete slate dates, not individual wagers, so correlated
+        # outcomes within a day's slate do not masquerade as independent bets.
+        blocks = []
+        for _, day in selected_rows.groupby("date", sort=True):
+            wins_day = int((day["outcome"] == 1).sum())
+            decided_day = int(day["outcome"].isin([0, 1]).sum())
+            # Keep push-only dates as blocks: they contribute no decided-bet
+            # denominator, but still determine whether the sample spans one or
+            # multiple independent slate dates.
+            blocks.append((wins_day, decided_day))
+        if len(blocks) < 2 or bootstrap_iterations < 1:
+            return None, None, len(blocks)
+        estimates = []
+        for _ in range(int(bootstrap_iterations)):
+            sampled = [blocks[rng.randrange(len(blocks))] for _ in blocks]
+            wins_sample = sum(item[0] for item in sampled)
+            decided_sample = sum(item[1] for item in sampled)
+            if decided_sample:
+                estimates.append(100.0 * wins_sample / decided_sample)
+        if not estimates:
+            return None, None, len(blocks)
+        estimates.sort()
+        low = estimates[int(.025 * (len(estimates) - 1))]
+        high = estimates[int(.975 * (len(estimates) - 1))]
+        return round(low, 2), round(high, 2), len(blocks)
+
     rules = [("top_n", int(n)) for n in top_n_values] + [
         ("minimum_probability", float(p)) for p in probability_thresholds
     ]
@@ -2528,6 +2561,12 @@ def build_bet_selection_backtest(
             else:
                 ci_low = ci_high = None
             net_units = float(selected["net_units"].sum())
+            block_low, block_high, block_dates = date_block_interval(selected)
+            block_status = (
+                "AVAILABLE" if block_low is not None
+                else "SINGLE_DATE" if block_dates == 1
+                else "UNAVAILABLE"
+            )
             summary_rows.append({
                 "model_version": model_version, "selection_rule": rule, "rule_value": value,
                 "evaluation_dates": dates, "eligible_game_days": int(model_group["date"].nunique()),
@@ -2535,6 +2574,10 @@ def build_bet_selection_backtest(
                 "win_rate_pct": round(100 * p_hat, 2) if p_hat is not None else None,
                 "wilson_95_low_pct": round(100 * ci_low, 2) if ci_low is not None else None,
                 "wilson_95_high_pct": round(100 * ci_high, 2) if ci_high is not None else None,
+                "date_block_95_low_pct": block_low,
+                "date_block_95_high_pct": block_high,
+                "date_block_ci_status": block_status,
+                "uncertainty_method": "DATE_BLOCK_BOOTSTRAP; Wilson interval retained as binomial reference",
                 "net_units": round(net_units, 3),
                 "roi_pct": round(100 * net_units / bets, 2) if bets else None,
                 "average_decimal_odds": round(float(selected["best_decimal_odds"].mean()), 4),

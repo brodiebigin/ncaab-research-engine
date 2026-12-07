@@ -1273,6 +1273,19 @@ class BacktestTests(unittest.TestCase):
         self.assertEqual(int(top_one["evaluation_dates"]), 2)
         self.assertEqual(int(top_one["wins"]), 2)
         self.assertEqual(int(top_one["losses"]), 0)
+        self.assertEqual(top_one["date_block_ci_status"], "AVAILABLE")
+        self.assertEqual(
+            top_one["uncertainty_method"],
+            "DATE_BLOCK_BOOTSTRAP; Wilson interval retained as binomial reference",
+        )
+        self.assertLessEqual(
+            float(top_one["date_block_95_low_pct"]),
+            float(top_one["win_rate_pct"]),
+        )
+        self.assertGreaterEqual(
+            float(top_one["date_block_95_high_pct"]),
+            float(top_one["win_rate_pct"]),
+        )
         selected = detail[detail["selection_rule"] == "top_n"]
         self.assertFalse(((selected["market"] == "moneyline") &
                           (selected["best_decimal_odds"] < 1.10)).any())
@@ -1303,6 +1316,8 @@ class BacktestTests(unittest.TestCase):
         self.assertEqual(int(summary.iloc[0]["pushes"]), 1)
         self.assertEqual(int(summary.iloc[0]["bets"]), 1)
         self.assertEqual(summary.iloc[0]["status"], "INSUFFICIENT_SAMPLE")
+        self.assertEqual(summary.iloc[0]["date_block_ci_status"], "SINGLE_DATE")
+        self.assertTrue(pd.isna(summary.iloc[0]["date_block_95_low_pct"]))
         self.assertEqual(float(detail.iloc[0]["net_units"]), 0.0)
 
     def test_bet_selection_backtest_rejects_blank_game_ids_before_event_fallback(self):
