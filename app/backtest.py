@@ -1605,13 +1605,31 @@ def build_paired_market_winner_comparison(
         return pd.DataFrame(columns=columns)
 
     model_specs = [("original_baseline_v1", "projected_margin_home", None)]
-    if "v2_projected_margin_home" in base.columns:
+    # Prefer the namespaced first-snapshot columns so every persisted V2
+    # implementation is evaluated independently on its own eligible games.
+    versioned_margin_columns = sorted(
+        column for column in base.columns
+        if column.startswith("v2model_") and column.endswith("_projected_margin_home")
+    )
+    if versioned_margin_columns:
+        for margin_column in versioned_margin_columns:
+            prefix = margin_column[:-len("projected_margin_home")]
+            model_column = prefix + "model"
+            label = (
+                str(base[model_column].dropna().iloc[0])
+                if model_column in base and base[model_column].notna().any()
+                else prefix.removeprefix("v2model_").rstrip("_")
+            )
+            model_specs.append((f"V2:{label}", margin_column, None))
+    elif "v2_projected_margin_home" in base.columns:
+        # Backward compatibility for archives created before V2 version
+        # namespacing was introduced.
         if "v2_model" in base.columns:
             labels = base["v2_model"].fillna("UNVERSIONED").astype(str)
             for version in sorted(labels.unique()):
-                model_specs.append((version, "v2_projected_margin_home", labels.eq(version)))
+                model_specs.append((f"V2:{version}", "v2_projected_margin_home", labels.eq(version)))
         else:
-            model_specs.append(("experimental_interaction_v2", "v2_projected_margin_home", None))
+            model_specs.append(("V2:experimental_interaction_v2", "v2_projected_margin_home", None))
 
     output = []
     for version, margin_column, version_mask in model_specs:
