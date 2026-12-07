@@ -1963,7 +1963,7 @@ def main():
     update_projection_history(projection_history, pregame_projections)
     backtest_rows, backtest_summary = evaluate_backtest(DATA / "schedule_history.csv", projection_history)
     market_result_match_audit = build_market_result_match_audit(
-        DATA / "model_market_history.csv", backtest_rows
+        DATA / "odds_history.csv", backtest_rows
     )
     save_csv(
         REPORTS / "market_result_match_audit.csv",
@@ -1980,8 +1980,9 @@ def main():
         "rows": len(market_result_match_audit),
         "detail": (
             "Counts stable game-ID matches, unique date/team fallback matches, ambiguous fallback events, "
-            "unmatched quote games, and settled games without a quote by model/period/market. "
-            "Only strict pre-tip quotes within 60 minutes are included."
+            "unmatched quote games, and settled games without any pre-tip quote by period/market. "
+            "Historical archive snapshot time and live observation time are used when available; "
+            "this is archive coverage, not the 60-minute bet-selection eligibility test."
         ),
     })
     bet_selection_summary, bet_selection_detail = build_bet_selection_backtest(
