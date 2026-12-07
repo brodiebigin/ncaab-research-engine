@@ -59,7 +59,10 @@ from .calibration import (
     build_moneyline_market_calibration_comparison,
     build_walk_forward_moneyline_market_comparison,
 )
-from .market_history_coverage import build_market_history_coverage
+from .market_history_coverage import (
+    build_market_history_coverage,
+    build_missing_market_schedule_events,
+)
 from .clv import update_clv_all
 from .model_market_clv import build_model_market_clv
 from .feature_history import append_team_factor_snapshot
@@ -110,6 +113,42 @@ NON_NCAA_D1_OPPONENTS = {
 def non_ncaa_d1_classification(team_name):
     """Return verified non-NCAA-DI classification, or None when unresolved."""
     return NON_NCAA_D1_OPPONENTS.get(_norm_team(team_name))
+
+
+def classify_missing_market_schedule_events(events: pd.DataFrame) -> pd.DataFrame:
+    """Annotate only verified non-DI opponents; leave all other events unresolved."""
+    result = events.copy()
+    classification_columns = [
+        "division_classification_status", "verified_non_d1_teams",
+        "verified_non_d1_classifications", "classification_sources",
+    ]
+    if result.empty:
+        for column in classification_columns:
+            result[column] = pd.Series(dtype="string")
+        return result
+
+    def classify(row):
+        known = []
+        for field in ("home_team", "away_team"):
+            value = row.get(field, "")
+            team = "" if pd.isna(value) else str(value).strip()
+            metadata = non_ncaa_d1_classification(team)
+            if metadata:
+                known.append((team, metadata))
+        return pd.Series({
+            "division_classification_status": (
+                "VERIFIED_NON_NCAA_D1_OPPONENT" if known else "UNRESOLVED"
+            ),
+            "verified_non_d1_teams": "; ".join(team for team, _ in known),
+            "verified_non_d1_classifications": "; ".join(
+                metadata["classification"] for _, metadata in known
+            ),
+            "classification_sources": "; ".join(
+                metadata["source"] for _, metadata in known
+            ),
+        })
+
+    return pd.concat([result, result.apply(classify, axis=1)], axis=1)
 
 def save_json(path: Path, obj):
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -1941,6 +1980,40 @@ def main():
     save_csv(REPORTS / "chronological_winner_confidence_bands.csv", chronological_winner_confidence.to_dict("records"))
     market_history_coverage = build_market_history_coverage(DATA / "odds_history.csv", DATA / "schedule_history.csv")
     save_csv(REPORTS / "market_history_coverage.csv", market_history_coverage.to_dict("records"))
+    missing_full_game_moneyline = build_missing_market_schedule_events(
+        DATA / "odds_history.csv",
+        DATA / "schedule_history.csv",
+        period="ft",
+        market="moneyline",
+    )
+    missing_full_game_moneyline = classify_missing_market_schedule_events(
+        missing_full_game_moneyline
+    )
+    save_csv(
+        REPORTS / "missing_full_game_moneyline_schedule_events.csv",
+        missing_full_game_moneyline.to_dict("records"),
+    )
+    known_non_d1_missing = int(
+        missing_full_game_moneyline["division_classification_status"]
+        .eq("VERIFIED_NON_NCAA_D1_OPPONENT").sum()
+    )
+    unresolved_missing = int(
+        missing_full_game_moneyline["division_classification_status"].eq("UNRESOLVED").sum()
+    )
+    status.append({
+        "feed": "Missing full-game moneyline schedule-event classification",
+        "status": (
+            "NO_MISSING_SCHEDULE_EVENTS" if missing_full_game_moneyline.empty
+            else "FULLY_CLASSIFIED" if unresolved_missing == 0
+            else "PARTIALLY_CLASSIFIED"
+        ),
+        "rows": int(len(missing_full_game_moneyline)),
+        "detail": (
+            f"{known_non_d1_missing} events have a verified non-NCAA-DI opponent; "
+            f"{unresolved_missing} remain unresolved. Unresolved events are not presumed to be D-I "
+            "market-feed failures. See missing_full_game_moneyline_schedule_events.csv for event-level evidence."
+        ),
+    })
     market_favorite_results, market_favorite_summary = evaluate_market_favorite_accuracy(
         DATA / "odds_history.csv", backtest_rows
     )
@@ -1952,20 +2025,37 @@ def main():
     )
     save_csv(REPORTS / "identical_game_v1_v2_market_comparison.csv",
              identical_game_v1_v2_market.to_dict("records"))
+    identical_game_cohort = (
+        identical_game_v1_v2_market.iloc[0]
+        if not identical_game_v1_v2_market.empty else None
+    )
+    identical_game_detail = (
+        (
+            f"Exact overlap: {int(identical_game_cohort['paired_games'])} games; "
+            f"eligible V1/V2 games: {int(identical_game_cohort['eligible_v1_v2_games'])}; "
+            f"market-favorite games: {int(identical_game_cohort['market_favorite_games'])}; "
+            f"model-to-market match: {identical_game_cohort['model_to_market_match_pct']}%; "
+            f"market-to-model match: {identical_game_cohort['market_to_model_match_pct']}%; "
+            f"model games without market: {int(identical_game_cohort['model_games_without_market'])}; "
+            f"market games without model: {int(identical_game_cohort['market_games_without_models'])}. "
+        )
+        if identical_game_cohort is not None
+        else "No eligible V1/V2 or market-favorite rows are available. "
+    ) + (
+        "V1, primary four-factor V2, and market favorite are compared on the exact same settled games, "
+        "with paired bootstrap confidence intervals and exact McNemar tests. Accuracy diagnostic only."
+    )
     status.append({
         "feed": "Identical-game V1 versus V2 versus market winner comparison",
         "status": (
-            identical_game_v1_v2_market.iloc[0]["status"]
-            if not identical_game_v1_v2_market.empty else "NO_IDENTICAL_GAMES"
+            identical_game_cohort["status"]
+            if identical_game_cohort is not None else "NO_IDENTICAL_GAMES"
         ),
         "rows": (
-            int(identical_game_v1_v2_market.iloc[0]["paired_games"])
-            if not identical_game_v1_v2_market.empty else 0
+            int(identical_game_cohort["paired_games"])
+            if identical_game_cohort is not None else 0
         ),
-        "detail": (
-            "V1, primary four-factor V2, and market favorite are compared on the exact same settled games, "
-            "with paired bootstrap confidence intervals and exact McNemar tests. Accuracy diagnostic only."
-        ),
+        "detail": identical_game_detail,
     })
     backtest_outliers = build_backtest_outliers(backtest_rows, limit_per_group=5)
     probability_results, probability_summary = evaluate_market_probability_history(
