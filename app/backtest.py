@@ -2734,9 +2734,18 @@ def build_market_result_match_audit(
         quotes["_tip"].dropna().dt.tz_convert("America/New_York").dt.strftime("%Y-%m-%d")
     )
     if not quote_local_dates.empty:
-        results = results[
+        quote_ids = set(quotes["_id"].dropna().astype(str).str.strip())
+        quote_ids.discard("")
+        in_window = results[
             results["_date"].between(quote_local_dates.min(), quote_local_dates.max())
-        ].copy()
+        ]
+        # Retain any settled result explicitly referenced by a stable quote ID,
+        # even if provider and result feeds place the same game on adjacent
+        # calendar dates. Other results remain restricted to the archive window.
+        id_referenced = results[results["_id"].astype(str).isin(quote_ids)]
+        results = pd.concat([in_window, id_referenced], ignore_index=True).drop_duplicates(
+            subset=["_id", "_event"], keep="last"
+        )
         by_id = set(results["_id"])
         by_event = {}
         for _, result_row in results.iterrows():
