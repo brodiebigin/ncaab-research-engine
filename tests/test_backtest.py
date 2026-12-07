@@ -1268,7 +1268,12 @@ class BacktestTests(unittest.TestCase):
                 path, results, top_n_values=(1, 5), probability_thresholds=(.80,),
                 minimum_bets=1, minimum_dates=1,
             )
-        top_one = summary[summary["selection_rule"] == "top_n"].set_index("rule_value").loc[1]
+        all_market_summary = summary[
+            summary["selection_scope"].eq("ALL_MARKETS")
+            & summary["market_scope"].eq("ALL")
+            & summary["price_scope"].eq("ALL")
+        ]
+        top_one = all_market_summary[all_market_summary["selection_rule"] == "top_n"].set_index("rule_value").loc[1]
         self.assertEqual(int(top_one["bets"]), 2)
         self.assertEqual(int(top_one["evaluation_dates"]), 2)
         self.assertEqual(int(top_one["wins"]), 2)
@@ -1286,7 +1291,12 @@ class BacktestTests(unittest.TestCase):
             float(top_one["date_block_95_high_pct"]),
             float(top_one["win_rate_pct"]),
         )
-        selected = detail[detail["selection_rule"] == "top_n"]
+        selected = detail[
+            detail["selection_rule"].eq("top_n")
+            & detail["selection_scope"].eq("ALL_MARKETS")
+            & detail["market_scope"].eq("ALL")
+            & detail["price_scope"].eq("ALL")
+        ]
         self.assertFalse(((selected["market"] == "moneyline") &
                           (selected["best_decimal_odds"] < 1.10)).any())
         self.assertEqual(len(selected[selected["rule_value"] == 5]), 3)
@@ -1313,11 +1323,16 @@ class BacktestTests(unittest.TestCase):
                 path, results, top_n_values=(1,), probability_thresholds=(),
                 minimum_bets=100, minimum_dates=10,
             )
-        self.assertEqual(int(summary.iloc[0]["pushes"]), 1)
-        self.assertEqual(int(summary.iloc[0]["bets"]), 1)
-        self.assertEqual(summary.iloc[0]["status"], "INSUFFICIENT_SAMPLE")
-        self.assertEqual(summary.iloc[0]["date_block_ci_status"], "SINGLE_DATE")
-        self.assertTrue(pd.isna(summary.iloc[0]["date_block_95_low_pct"]))
+        all_market = summary[
+            summary["selection_scope"].eq("ALL_MARKETS")
+            & summary["market_scope"].eq("ALL")
+            & summary["price_scope"].eq("ALL")
+        ].iloc[0]
+        self.assertEqual(int(all_market["pushes"]), 1)
+        self.assertEqual(int(all_market["bets"]), 1)
+        self.assertEqual(all_market["status"], "INSUFFICIENT_SAMPLE")
+        self.assertEqual(all_market["date_block_ci_status"], "SINGLE_DATE")
+        self.assertTrue(pd.isna(all_market["date_block_95_low_pct"]))
         self.assertEqual(float(detail.iloc[0]["net_units"]), 0.0)
 
     def test_bet_selection_backtest_rejects_blank_game_ids_before_event_fallback(self):
