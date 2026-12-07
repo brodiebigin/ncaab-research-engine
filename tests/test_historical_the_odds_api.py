@@ -34,6 +34,18 @@ class HistoricalOddsBackfillTests(unittest.TestCase):
             390,
         )
 
+    def test_one_day_default_backfill_dry_run_uses_hourly_credit_budget(self):
+        from collectors.historical_the_odds_api import run_historical_backfill
+        result = run_historical_backfill(
+            api_key="",
+            start_date="2026-12-01",
+            end_date="2026-12-01",
+        )
+        self.assertEqual(result["status"], "DRY_RUN_NO_API_CALLS")
+        self.assertEqual(result["snapshot_requests"], 13)
+        self.assertEqual(result["estimated_max_credits"], 390)
+        self.assertEqual(result["max_credits"], 3900)
+
     def test_snapshot_schedule_rejects_invalid_or_reversed_ranges(self):
         with self.assertRaises(ValueError):
             build_snapshot_schedule("2026-12-02", "2026-12-01")
