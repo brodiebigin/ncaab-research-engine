@@ -713,6 +713,44 @@ class BacktestTests(unittest.TestCase):
             self.assertEqual(int(summary.iloc[0]["post_tip_quotes_excluded"]), 2)
 
 
+    def test_market_favorite_benchmark_matches_cross_provider_ids_by_event_and_infers_legacy_format(self):
+        from app.backtest import evaluate_market_favorite_accuracy
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "odds_history.csv"
+            pd.DataFrame([
+                {"game_id": "hoops-101", "book": "A", "period": "ft", "market": "moneyline",
+                 "side": "home", "odds": 1.50, "odds_format": "", "source": "HoopsAPI",
+                 "date": "2026-12-03T23:00:00Z", "captured_at": "2026-12-03T22:00:00Z",
+                 "home_team": "Indiana", "away_team": "Western Illinois"},
+                {"game_id": "hoops-101", "book": "A", "period": "ft", "market": "moneyline",
+                 "side": "away", "odds": 2.70, "odds_format": "", "source": "HoopsAPI",
+                 "date": "2026-12-03T23:00:00Z", "captured_at": "2026-12-03T22:00:00Z",
+                 "home_team": "Indiana", "away_team": "Western Illinois"},
+                {"game_id": "hoops-101", "book": "", "period": "ft", "market": "moneyline",
+                 "side": "home", "odds": 1.40, "odds_format": "", "source": "HoopsAPI",
+                 "date": "2026-12-03T23:00:00Z", "captured_at": "2026-12-03T22:00:00Z",
+                 "home_team": "Indiana", "away_team": "Western Illinois"},
+                {"game_id": "hoops-101", "book": "", "period": "ft", "market": "moneyline",
+                 "side": "away", "odds": 2.80, "odds_format": "", "source": "HoopsAPI",
+                 "date": "2026-12-03T23:00:00Z", "captured_at": "2026-12-03T22:00:00Z",
+                 "home_team": "Indiana", "away_team": "Western Illinois"},
+            ]).to_csv(path, index=False)
+            results = pd.DataFrame([{
+                "game_id": "espn:game-101", "status": "final",
+                "home_score": 88, "away_score": 57,
+                "home_team_result": "Indiana", "away_team_result": "Western Ill.",
+                "date_result": "12/03/2026",
+            }])
+            detail, summary = evaluate_market_favorite_accuracy(path, results)
+        self.assertEqual(len(detail), 1)
+        self.assertEqual(detail.iloc[0]["game_id"], "espn:game-101")
+        self.assertEqual(detail.iloc[0]["market_source_game_id"], "hoops-101")
+        self.assertEqual(detail.iloc[0]["market_match_basis"], "date_home_away")
+        self.assertEqual(detail.iloc[0]["market_favorite"], "home")
+        self.assertEqual(int(summary.iloc[0]["games_matched_by_date_home_away"]), 1)
+        self.assertEqual(int(summary.iloc[0]["missing_book_rows"]), 2)
+
+
     def test_paired_market_winner_comparison_uses_identical_games_and_reports_discordance(self):
         from app.backtest import build_paired_market_winner_comparison
         rows = pd.DataFrame([
