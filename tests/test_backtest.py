@@ -983,5 +983,33 @@ class BacktestTests(unittest.TestCase):
         self.assertEqual(counts["V2:alpha"], 3)
         self.assertEqual(counts["V2:beta"], 4)
 
-if __name__ == "__main__":
+
+    def test_market_favorite_benchmark_corrects_reversed_provider_home_away_orientation(self):
+        from app.backtest import evaluate_market_favorite_accuracy
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "odds_history.csv"
+            pd.DataFrame([
+                {"game_id": "provider-77", "book": "A", "period": "ft", "market": "moneyline",
+                 "side": "home", "odds": 2.0, "odds_format": "decimal",
+                 "date": "2026-12-05T23:00:00Z", "captured_at": "2026-12-05T22:00:00Z",
+                 "home_team": "Arizona St.", "away_team": "Oklahoma"},
+                {"game_id": "provider-77", "book": "A", "period": "ft", "market": "moneyline",
+                 "side": "away", "odds": 1.5, "odds_format": "decimal",
+                 "date": "2026-12-05T23:00:00Z", "captured_at": "2026-12-05T22:00:00Z",
+                 "home_team": "Arizona St.", "away_team": "Oklahoma"},
+            ]).to_csv(path, index=False)
+            results = pd.DataFrame([{
+                "game_id": "ncaa-77", "status": "final",
+                "home_score": 80, "away_score": 70,
+                "home_team_result": "Oklahoma", "away_team_result": "Arizona State",
+                "date_result": "12/05/2026",
+            }])
+            detail, summary = evaluate_market_favorite_accuracy(path, results)
+        self.assertEqual(len(detail), 1)
+        self.assertTrue(bool(detail.iloc[0]["market_orientation_reversed"]))
+        self.assertEqual(detail.iloc[0]["market_favorite"], "home")
+        self.assertAlmostEqual(float(detail.iloc[0]["median_home_no_vig_probability"]), 0.571429, places=5)
+        self.assertEqual(int(summary.iloc[0]["games_with_reversed_market_orientation"]), 1)
+
+\nif __name__ == "__main__":
     unittest.main()
