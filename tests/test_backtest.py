@@ -672,27 +672,35 @@ class BacktestTests(unittest.TestCase):
             path = Path(tmp) / "odds_history.csv"
             pd.DataFrame([
                 {"game_id": "1", "book": "A", "period": "ft", "market": "moneyline",
+                 "home_team": "Home One", "away_team": "Away One",
                  "side": "home", "odds": -150, "odds_format": "american",
                  "date": "2026-12-01T23:00:00Z", "captured_at": "2026-12-01T22:00:00Z"},
                 {"game_id": "1", "book": "A", "period": "ft", "market": "moneyline",
+                 "home_team": "Home One", "away_team": "Away One",
                  "side": "away", "odds": 130, "odds_format": "american",
                  "date": "2026-12-01T23:00:00Z", "captured_at": "2026-12-01T22:00:00Z"},
                 {"game_id": "1", "book": "B", "period": "ft", "market": "moneyline",
+                 "home_team": "Home One", "away_team": "Away One",
                  "side": "home", "odds": -140, "odds_format": "american",
                  "date": "2026-12-01T23:00:00Z", "captured_at": "2026-12-01T22:05:00Z"},
                 {"game_id": "1", "book": "B", "period": "ft", "market": "moneyline",
+                 "home_team": "Home One", "away_team": "Away One",
                  "side": "away", "odds": 120, "odds_format": "american",
                  "date": "2026-12-01T23:00:00Z", "captured_at": "2026-12-01T22:05:00Z"},
                 {"game_id": "2", "book": "A", "period": "ft", "market": "moneyline",
+                 "home_team": "Home Two", "away_team": "Away Two",
                  "side": "home", "odds": 130, "odds_format": "american",
                  "date": "2026-12-01T23:00:00Z", "captured_at": "2026-12-01T22:00:00Z"},
                 {"game_id": "2", "book": "A", "period": "ft", "market": "moneyline",
+                 "home_team": "Home Two", "away_team": "Away Two",
                  "side": "away", "odds": -150, "odds_format": "american",
                  "date": "2026-12-01T23:00:00Z", "captured_at": "2026-12-01T22:00:00Z"},
                 {"game_id": "3", "book": "A", "period": "ft", "market": "moneyline",
+                 "home_team": "Home Three", "away_team": "Away Three",
                  "side": "home", "odds": -150, "odds_format": "american",
                  "date": "2026-12-01T23:00:00Z", "captured_at": "2026-12-01T23:30:00Z"},
                 {"game_id": "3", "book": "A", "period": "ft", "market": "moneyline",
+                 "home_team": "Home Three", "away_team": "Away Three",
                  "side": "away", "odds": 130, "odds_format": "american",
                  "date": "2026-12-01T23:00:00Z", "captured_at": "2026-12-01T23:30:00Z"},
             ]).to_csv(path, index=False)
@@ -745,7 +753,7 @@ class BacktestTests(unittest.TestCase):
         self.assertEqual(len(detail), 1)
         self.assertEqual(detail.iloc[0]["game_id"], "espn:game-101")
         self.assertEqual(detail.iloc[0]["market_source_game_id"], "hoops-101")
-        self.assertEqual(detail.iloc[0]["market_match_basis"], "date_home_away")
+        self.assertEqual(detail.iloc[0]["market_match_basis"], "date_home_away_unordered")
         self.assertEqual(detail.iloc[0]["market_favorite"], "home")
         self.assertEqual(int(summary.iloc[0]["games_matched_by_date_home_away"]), 1)
         self.assertEqual(int(summary.iloc[0]["missing_book_rows"]), 2)
@@ -770,7 +778,7 @@ class BacktestTests(unittest.TestCase):
         ])
         result = build_paired_market_winner_comparison(rows, market)
         v1 = result[result["model_version"] == "original_baseline_v1"].iloc[0]
-        v2 = result[result["model_version"] == "v2_test"].iloc[0]
+        v2 = result[result["model_version"] == "V2:v2_test"].iloc[0]
         self.assertEqual(int(v1["paired_games"]), 3)
         self.assertEqual(int(v2["paired_games"]), 3)
         self.assertEqual(int(v1["model_wins"]), 1)
@@ -813,7 +821,7 @@ class BacktestTests(unittest.TestCase):
         rows = pd.DataFrame([
             {"game_id": "1", "actual_margin_home": 5, "projected_margin_home": 2},
             {"game_id": "2", "actual_margin_home": -4, "projected_margin_home": 3},
-            {"game_id": "3", "actual_margin_home": 6, "projected_margin_home": -1},
+            {"game_id": "3", "actual_margin_home": 6, "projected_margin_home": 1},
             {"game_id": "4", "actual_margin_home": -2, "projected_margin_home": -3},
         ])
         market = pd.DataFrame([
@@ -896,7 +904,8 @@ class BacktestTests(unittest.TestCase):
              "v2model_alpha_projected_margin_home": 3, "v2model_alpha_model": "alpha"},
         ])
         result = build_chronological_winner_confidence_bands(rows, minimum_sample=1)
-        games = result.groupby("model_version")["games"].sum().to_dict()
+        monthly = result[result["period_type"] == "monthly"]
+        games = monthly.groupby("model_version")["games"].sum().to_dict()
         self.assertEqual(games["original_baseline_v1"], 1)
         self.assertEqual(games["V2:alpha"], 2)
 
@@ -951,11 +960,16 @@ class BacktestTests(unittest.TestCase):
     def test_chronological_confidence_band_edges_and_ties(self):
         from app.backtest import build_chronological_winner_confidence_bands
         rows = [
-            {"game_id": "a", "date_result": "2026-12-01", "projected_margin_home": 3.0, "actual_margin_home": 4.0},
-            {"game_id": "b", "date_result": "2026-12-02", "projected_margin_home": 5.0, "actual_margin_home": 2.0},
-            {"game_id": "c", "date_result": "2026-12-03", "projected_margin_home": 7.0, "actual_margin_home": 2.0},
-            {"game_id": "d", "date_result": "2026-12-04", "projected_margin_home": 10.0, "actual_margin_home": 2.0},
-            {"game_id": "tie", "date_result": "2026-12-05", "projected_margin_home": 4.0, "actual_margin_home": 0.0},
+            {"game_id": "a", "date_result": "2026-12-01", "tip_time_result": "20:00",
+             "projected_at_utc": "2026-12-01T18:00:00Z", "projected_margin_home": 3.0, "actual_margin_home": 4.0},
+            {"game_id": "b", "date_result": "2026-12-02", "tip_time_result": "20:00",
+             "projected_at_utc": "2026-12-02T18:00:00Z", "projected_margin_home": 5.0, "actual_margin_home": 2.0},
+            {"game_id": "c", "date_result": "2026-12-03", "tip_time_result": "20:00",
+             "projected_at_utc": "2026-12-03T18:00:00Z", "projected_margin_home": 7.0, "actual_margin_home": 2.0},
+            {"game_id": "d", "date_result": "2026-12-04", "tip_time_result": "20:00",
+             "projected_at_utc": "2026-12-04T18:00:00Z", "projected_margin_home": 10.0, "actual_margin_home": 2.0},
+            {"game_id": "tie", "date_result": "2026-12-05", "tip_time_result": "20:00",
+             "projected_at_utc": "2026-12-05T18:00:00Z", "projected_margin_home": 4.0, "actual_margin_home": 0.0},
         ]
         result = build_chronological_winner_confidence_bands(pd.DataFrame(rows), minimum_sample=1)
         monthly = result[result["period_type"] == "monthly"]
@@ -969,10 +983,14 @@ class BacktestTests(unittest.TestCase):
         for index in range(4):
             rows.append({
                 "game_id": str(index), "date_result": f"2026-12-0{index+1}",
+                "tip_time_result": "20:00",
+                "projected_at_utc": f"2026-12-0{index+1}T18:00:00Z",
                 "actual_margin_home": 5 if index % 2 == 0 else -5,
                 "projected_margin_home": 4 if index % 2 == 0 else -4,
+                "v2model_alpha_projected_at_utc": f"2026-12-0{index+1}T18:00:00Z",
                 "v2model_alpha_projected_margin_home": 3 if index < 3 else None,
                 "v2model_alpha_model": "alpha",
+                "v2model_beta_projected_at_utc": f"2026-12-0{index+1}T18:00:00Z",
                 "v2model_beta_projected_margin_home": -3 if index < 2 else 3,
                 "v2model_beta_model": "beta",
             })
