@@ -16,7 +16,7 @@ def _number(value, default=0.0):
         return default
 
 
-def render_report(path: Path, games, odds, projections, evaluations, splits, divergence, movement, status, performance, availability=None, backtest_summary=None, legacy_summary=None, investigative_research=None, decision_ledger=None, market_quality=None, backtest_diagnostics=None, user_tickets=None, backtest_outliers=None, market_probability_summary=None, ratings_history_summary=None, alternate_paired_market_comparison=None, analyst_review_queue=None, candidate_pool=None, recommendation_performance=None, recommendation_detail=None, parlay_candidates=None, bet_selection_backtest=None, bet_selection_slices=None, walk_forward_selection=None, market_result_match_audit=None, bet_selection_freshness_sensitivity=None):
+def render_report(path: Path, games, odds, projections, evaluations, splits, divergence, movement, status, performance, availability=None, backtest_summary=None, legacy_summary=None, investigative_research=None, decision_ledger=None, market_quality=None, backtest_diagnostics=None, user_tickets=None, backtest_outliers=None, market_probability_summary=None, ratings_history_summary=None, alternate_paired_market_comparison=None, analyst_review_queue=None, candidate_pool=None, recommendation_performance=None, recommendation_detail=None, parlay_candidates=None, bet_selection_backtest=None, bet_selection_slices=None, walk_forward_selection=None, market_result_match_audit=None, bet_selection_freshness_sensitivity=None, torvik_archive_market_match_audit=None):
     now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     pregame_count = sum(1 for p in projections if str(p.get("pregame_eligible", True)).lower() in ("true", "1", "yes"))
     started_count = len(projections) - pregame_count
@@ -109,6 +109,10 @@ def render_report(path: Path, games, odds, projections, evaluations, splits, div
         "### Archived market quote to settled-result matching audit",
         "Stable game IDs are preferred; date and unordered team names are used only as a unique fallback. Historical snapshot timestamps and live observation timestamps are used as archive observation times. This is coverage, not bet eligibility.",
         _table((market_result_match_audit or [])[:100]),
+        "",
+        "### Historical Torvik archive to market coverage",
+        "This separate audit matches archived market quotes to settled games with valid prior-day Torvik archive predictions. It measures the potential historical model-market reconstruction sample; it does not create model probabilities or betting picks.",
+        _table((torvik_archive_market_match_audit or [])[:100]),
         "",
         "### Chronological walk-forward selection validation",
         "For each held-out slate date, the rule is chosen using only earlier dates. This table reports out-of-sample holdout results; insufficient training or holdout samples are explicitly labeled.",
