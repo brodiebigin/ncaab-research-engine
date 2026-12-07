@@ -532,6 +532,66 @@ def _tip_time_bucket(value) -> str:
     return "OVERNIGHT"
 
 
+
+def evaluate_v3_hca_neutral_experiment(backtest_rows: pd.DataFrame) -> dict:
+    """Paired diagnostic for V1 totals with the full HCA contribution removed.
+
+    V3 keeps the V1 projected margin unchanged and subtracts the V1 home-court
+    addition from non-neutral projected totals. It is an isolated experiment,
+    not a fitted model or an authorization to use raw EV.
+    """
+    empty = {
+        "status": "NO_DATA", "games": 0, "v1_total_mae": None,
+        "v3_total_mae": None, "v3_minus_v1_total_mae": None,
+        "delta_ci95_low": None, "delta_ci95_high": None,
+        "v1_margin_mae": None, "v3_margin_mae": None,
+        "parameter_fitting": False,
+        "method": "V1 projected total minus HOME_COURT_POINTS for confirmed non-neutral games; V1 margin unchanged",
+    }
+    if backtest_rows is None or backtest_rows.empty:
+        return empty
+    neutral_col = next((c for c in ("neutral_site_pred", "neutral_site") if c in backtest_rows.columns), None)
+    if neutral_col is None:
+        return {**empty, "status": "MISSING_NEUTRAL_SITE_DATA"}
+    frame = backtest_rows.copy()
+    flag = frame[neutral_col].astype(str).str.strip().str.lower()
+    known = flag.isin({"true", "false", "1", "0", "yes", "no"})
+    frame = frame.loc[known].copy()
+    flag = frame[neutral_col].astype(str).str.strip().str.lower()
+    neutral = flag.isin({"true", "1", "yes"})
+    for column in ("projected_total", "actual_total", "projected_margin_home", "actual_margin_home"):
+        if column not in frame:
+            return {**empty, "status": "MISSING_REQUIRED_COLUMNS"}
+        frame[column] = pd.to_numeric(frame[column], errors="coerce")
+    frame = frame.dropna(subset=["projected_total", "actual_total", "projected_margin_home", "actual_margin_home"])
+    if frame.empty:
+        return {**empty, "status": "NO_CONFIRMED_NEUTRAL_SITE_GAMES"}
+    neutral = neutral.loc[frame.index]
+    frame["_v3_projected_total"] = frame["projected_total"] - (~neutral).astype(float) * 2.5
+    frame["_v1_total_abs_error"] = (frame["projected_total"] - frame["actual_total"]).abs()
+    frame["_v3_total_abs_error"] = (frame["_v3_projected_total"] - frame["actual_total"]).abs()
+    frame["_margin_abs_error"] = (frame["projected_margin_home"] - frame["actual_margin_home"]).abs()
+    delta = frame["_v3_total_abs_error"] - frame["_v1_total_abs_error"]
+    ci = _paired_bootstrap_mean_ci(delta, seed=20261207)
+    n = len(frame)
+    return {
+        "status": "INSUFFICIENT_SAMPLE" if n < 100 else "EVALUATION_ONLY",
+        "games": n,
+        "v1_total_mae": round(float(frame["_v1_total_abs_error"].mean()), 3),
+        "v3_total_mae": round(float(frame["_v3_total_abs_error"].mean()), 3),
+        "v3_minus_v1_total_mae": round(float(delta.mean()), 3),
+        "delta_ci95_low": ci["ci_low"],
+        "delta_ci95_high": ci["ci_high"],
+        "v1_margin_mae": round(float(frame["_margin_abs_error"].mean()), 3),
+        "v3_margin_mae": round(float(frame["_margin_abs_error"].mean()), 3),
+        "non_neutral_games": int((~neutral).sum()),
+        "neutral_games": int(neutral.sum()),
+        "parameter_fitting": False,
+        "uncertainty_method": "paired_game_bootstrap_percentile_95pct",
+        "method": "V1 projected total minus 2.5 points for confirmed non-neutral games; V1 projected margin unchanged; unknown venue status excluded",
+    }
+
+
 def evaluate_market_probability_history(market_history_path: Path, settled_results: pd.DataFrame, market_variant: str = "main"):
     """Score one latest pre-tip observation per book, then one median market row per game.
 

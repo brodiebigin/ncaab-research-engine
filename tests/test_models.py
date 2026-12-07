@@ -1,5 +1,5 @@
 import unittest
-from models.projection import american_to_implied, ev_per_unit, decimal_to_implied, ev_per_unit_decimal, grade_market_rows, project_game, project_game_v2, build_team_lookup, build_factor_lookup, _norm_team
+from models.projection import american_to_implied, ev_per_unit, decimal_to_implied, ev_per_unit_decimal, grade_market_rows, project_game, project_game_v2, project_game_v3, build_team_lookup, build_factor_lookup, _norm_team
 
 class ModelTests(unittest.TestCase):
     def test_implied_probability(self):
@@ -97,6 +97,22 @@ class ModelTests(unittest.TestCase):
         self.assertAlmostEqual(v2_home["v2_projected_margin_home"] - v2_neutral["v2_projected_margin_home"], 2.5, places=2)
         self.assertAlmostEqual(v2_home["v2_projected_total"], v2_neutral["v2_projected_total"], places=2)
         self.assertAlmostEqual(v2_home["v2_projected_margin_home"] - v2_neutral["v2_projected_margin_home"], 2.5, places=2)
+
+    def test_v3_removes_home_court_from_total_without_changing_margin(self):
+        import pandas as pd
+        lookup = build_team_lookup(pd.DataFrame([
+            {"team":"Home U","adjoe":110,"adjde":95,"adjt":68},
+            {"team":"Away U","adjoe":105,"adjde":100,"adjt":66},
+        ]))
+        v1 = project_game("Home U", "Away U", lookup)
+        v3 = project_game_v3("Home U", "Away U", lookup)
+        self.assertAlmostEqual(v3["v3_projected_margin_home"], v1["projected_margin_home"], places=2)
+        self.assertAlmostEqual(v3["v3_projected_total"], v1["projected_total"] - 2.5, places=2)
+        self.assertAlmostEqual(v3["v3_projected_home"] - v1["projected_home"], -1.25, places=2)
+        self.assertAlmostEqual(v3["v3_projected_away"] - v1["projected_away"], -1.25, places=2)
+        neutral_v1 = project_game("Home U", "Away U", lookup, neutral_site=True)
+        neutral_v3 = project_game_v3("Home U", "Away U", lookup, neutral_site=True)
+        self.assertAlmostEqual(neutral_v3["v3_projected_total"], neutral_v1["projected_total"], places=2)
 
     def test_original_baseline_removes_home_court_at_neutral_site(self):
         import pandas as pd

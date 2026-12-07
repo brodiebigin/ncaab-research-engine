@@ -65,6 +65,26 @@ class BacktestTests(unittest.TestCase):
             self.assertTrue(summary["v2_comparison_is_paired"])
 
 
+    def test_v3_hca_neutral_experiment_is_paired_and_excludes_unknown_venue(self):
+        from app.backtest import evaluate_v3_hca_neutral_experiment
+        rows = pd.DataFrame([
+            {"neutral_site_pred": False, "projected_total": 150.0, "actual_total": 145.0,
+             "projected_margin_home": 4.0, "actual_margin_home": 3.0},
+            {"neutral_site_pred": True, "projected_total": 140.0, "actual_total": 142.0,
+             "projected_margin_home": -2.0, "actual_margin_home": -1.0},
+            {"neutral_site_pred": None, "projected_total": 150.0, "actual_total": 150.0,
+             "projected_margin_home": 0.0, "actual_margin_home": 0.0},
+        ])
+        summary = evaluate_v3_hca_neutral_experiment(rows)
+        self.assertEqual(summary["games"], 2)
+        self.assertEqual(summary["non_neutral_games"], 1)
+        self.assertEqual(summary["neutral_games"], 1)
+        self.assertEqual(summary["v1_total_mae"], 3.5)
+        self.assertEqual(summary["v3_total_mae"], 2.25)
+        self.assertEqual(summary["v3_minus_v1_total_mae"], -1.25)
+        self.assertEqual(summary["v1_margin_mae"], summary["v3_margin_mae"])
+        self.assertEqual(summary["status"], "INSUFFICIENT_SAMPLE")
+
     def test_zero_zero_false_final_is_excluded_from_backtest_metrics(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
