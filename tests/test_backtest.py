@@ -1268,7 +1268,11 @@ class BacktestTests(unittest.TestCase):
                 path, results, top_n_values=(1, 5), probability_thresholds=(.80,),
                 minimum_bets=1, minimum_dates=1,
             )
-        top_one = summary[summary["selection_rule"] == "top_n"].set_index("rule_value").loc[1]
+        top_one = summary[
+            (summary["selection_rule"] == "top_n")
+            & (summary["rule_value"] == 1)
+            & (summary["market"] == "spread")
+        ].iloc[0]
         self.assertEqual(int(top_one["bets"]), 2)
         self.assertEqual(int(top_one["evaluation_dates"]), 2)
         self.assertEqual(int(top_one["wins"]), 2)
@@ -1286,11 +1290,20 @@ class BacktestTests(unittest.TestCase):
             float(top_one["date_block_95_high_pct"]),
             float(top_one["win_rate_pct"]),
         )
+        total_top_one = summary[
+            (summary["selection_rule"] == "top_n")
+            & (summary["rule_value"] == 1)
+            & (summary["market"] == "total")
+        ].iloc[0]
+        self.assertEqual(int(total_top_one["bets"]), 1)
+        self.assertEqual(int(total_top_one["wins"]), 1)
         selected = detail[detail["selection_rule"] == "top_n"]
         self.assertFalse(((selected["market"] == "moneyline") &
                           (selected["best_decimal_odds"] < 1.10)).any())
-        self.assertEqual(len(selected[selected["rule_value"] == 5]), 3)
-        self.assertTrue(selected.groupby(["selection_rule", "rule_value", "date", "game_id"]).size().max() == 1)
+        self.assertEqual(len(selected[selected["rule_value"] == 5]), 4)
+        self.assertTrue(selected.groupby(
+            ["selection_rule", "rule_value", "date", "game_id", "market"]
+        ).size().max() == 1)
 
     def test_bet_selection_backtest_retains_pushes_and_marks_small_samples(self):
         from app.backtest import build_bet_selection_backtest
