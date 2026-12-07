@@ -3245,3 +3245,181 @@ def build_chronological_selection_validation(
         pd.DataFrame(summary_rows, columns=summary_columns),
         pd.DataFrame(detail_rows, columns=detail_columns),
     )
+
+
+def build_hybrid_margin_total_backtest(
+    backtest_rows: pd.DataFrame,
+    minimum_sample: int = 100,
+    bootstrap_iterations: int = 2000,
+    seed: int = 20261207,
+) -> pd.DataFrame:
+    """Compare V1, V2 and cross-component hybrids on each exact paired cohort.
+
+    Input must be the settled output of evaluate_backtest, which has already
+    enforced strict pregame eligibility independently for V1 and every V2
+    version. The hybrids are diagnostic combinations only: V2 margin + V1
+    total, and V1 margin + V2 total. No parameters are fitted or promoted.
+    """
+    columns = [
+        "model_version", "variant", "paired_games", "evaluation_dates",
+        "margin_mae", "margin_rmse", "margin_bias", "winner_accuracy_pct",
+        "total_mae", "total_rmse", "total_bias",
+        "margin_mae_delta_vs_v1", "margin_game_ci95_low", "margin_game_ci95_high",
+        "margin_date_block_ci95_low", "margin_date_block_ci95_high",
+        "total_mae_delta_vs_v1", "total_game_ci95_low", "total_game_ci95_high",
+        "total_date_block_ci95_low", "total_date_block_ci95_high",
+        "date_block_ci_status", "status",
+    ]
+    empty = pd.DataFrame(columns=columns)
+    required = {
+        "game_id", "actual_margin_home", "actual_total",
+        "projected_margin_home", "projected_total",
+    }
+    if not isinstance(backtest_rows, pd.DataFrame) or backtest_rows.empty:
+        return empty
+    if not required.issubset(backtest_rows.columns):
+        return empty
+
+    # Prefer immutable, versioned V2 snapshots. Use the legacy V2 pair only
+    # when no versioned pair exists, so the same experiment is never double-counted.
+    v2_pairs = []
+    for margin_column in sorted(
+        c for c in backtest_rows.columns
+        if c.startswith("v2model_") and c.endswith("_projected_margin_home")
+    ):
+        prefix = margin_column[:-len("projected_margin_home")]
+        total_column = prefix + "projected_total"
+        if total_column in backtest_rows.columns:
+            model_column = prefix.removesuffix("_projected_") + "_model"
+            label = (
+                str(backtest_rows[model_column].dropna().iloc[0])
+                if model_column in backtest_rows and backtest_rows[model_column].notna().any()
+                else prefix.removeprefix("v2model_").removesuffix("_projected_").rstrip("_")
+            )
+            v2_pairs.append((label, margin_column, total_column))
+    if not v2_pairs and {"v2_projected_margin_home", "v2_projected_total"}.issubset(backtest_rows.columns):
+        labels = (
+            backtest_rows["v2_model"].dropna().astype(str).unique().tolist()
+            if "v2_model" in backtest_rows else []
+        )
+        v2_pairs.append((labels[0] if labels else "legacy_v2", "v2_projected_margin_home", "v2_projected_total"))
+    if not v2_pairs:
+        return empty
+
+    frame = backtest_rows.copy()
+    for column in (
+        "actual_margin_home", "actual_total", "projected_margin_home", "projected_total",
+    ):
+        frame[column] = pd.to_numeric(frame[column], errors="coerce")
+    frame["_game_key"] = frame["game_id"].map(_game_key)
+    date_column = next((c for c in ("date_result", "date_pred", "date") if c in frame), None)
+    if date_column:
+        frame["_evaluation_date"] = pd.to_datetime(
+            frame[date_column], format="mixed", errors="coerce"
+        ).dt.strftime("%Y-%m-%d")
+    else:
+        frame["_evaluation_date"] = None
+
+    import random
+
+    def date_block_ci(values: pd.Series, dates: pd.Series, local_seed: int):
+        valid = pd.DataFrame({"delta": values, "date": dates}).dropna()
+        groups = [
+            group["delta"].astype(float).tolist()
+            for _, group in valid.groupby("date", sort=True)
+        ]
+        if len(groups) < 2 or bootstrap_iterations < 1:
+            return None, None
+        rng = random.Random(local_seed)
+        estimates = []
+        for _ in range(int(bootstrap_iterations)):
+            sampled = [groups[rng.randrange(len(groups))] for _ in groups]
+            flattened = [value for group in sampled for value in group]
+            if flattened:
+                estimates.append(sum(flattened) / len(flattened))
+        estimates.sort()
+        return (
+            round(estimates[int(.025 * (len(estimates) - 1))], 4),
+            round(estimates[int(.975 * (len(estimates) - 1))], 4),
+        )
+
+    output = []
+    for version_index, (version, margin_column, total_column) in enumerate(v2_pairs):
+        paired = frame.dropna(subset=[
+            "_game_key", "actual_margin_home", "actual_total",
+            "projected_margin_home", "projected_total", margin_column, total_column,
+        ]).copy()
+        paired = paired[paired["_game_key"].astype(str).str.strip().ne("")]
+        paired = paired.drop_duplicates("_game_key", keep="last")
+        if paired.empty:
+            continue
+
+        actual_margin = paired["actual_margin_home"].astype(float)
+        actual_total = paired["actual_total"].astype(float)
+        v1_margin = paired["projected_margin_home"].astype(float)
+        v1_total = paired["projected_total"].astype(float)
+        v2_margin = pd.to_numeric(paired[margin_column], errors="coerce").astype(float)
+        v2_total = pd.to_numeric(paired[total_column], errors="coerce").astype(float)
+        variants = {
+            "V1": (v1_margin, v1_total),
+            "V2": (v2_margin, v2_total),
+            "HYBRID_V2_MARGIN_V1_TOTAL": (v2_margin, v1_total),
+            "HYBRID_V1_MARGIN_V2_TOTAL": (v1_margin, v2_total),
+        }
+        v1_margin_abs = (v1_margin - actual_margin).abs()
+        v1_total_abs = (v1_total - actual_total).abs()
+        dates = paired["_evaluation_date"]
+        evaluation_dates = int(dates.dropna().nunique())
+        for variant_index, (variant, (margin_prediction, total_prediction)) in enumerate(variants.items()):
+            margin_error = margin_prediction - actual_margin
+            total_error = total_prediction - actual_total
+            margin_abs = margin_error.abs()
+            total_abs = total_error.abs()
+            margin_delta = margin_abs - v1_margin_abs
+            total_delta = total_abs - v1_total_abs
+            margin_game_ci = _paired_bootstrap_mean_ci(
+                margin_delta, iterations=bootstrap_iterations,
+                seed=seed + version_index * 17 + variant_index,
+            )
+            total_game_ci = _paired_bootstrap_mean_ci(
+                total_delta, iterations=bootstrap_iterations,
+                seed=seed + version_index * 17 + variant_index + 1000,
+            )
+            margin_date_ci = date_block_ci(
+                margin_delta, dates, seed + version_index * 31 + variant_index
+            )
+            total_date_ci = date_block_ci(
+                total_delta, dates, seed + version_index * 31 + variant_index + 1000
+            )
+            direction = _directional_accuracy(margin_prediction, actual_margin)
+            output.append({
+                "model_version": version,
+                "variant": variant,
+                "paired_games": int(len(paired)),
+                "evaluation_dates": evaluation_dates,
+                "margin_mae": round(float(margin_abs.mean()), 4),
+                "margin_rmse": round(float((margin_error ** 2).mean() ** .5), 4),
+                "margin_bias": round(float(margin_error.mean()), 4),
+                "winner_accuracy_pct": direction["accuracy_pct"],
+                "total_mae": round(float(total_abs.mean()), 4),
+                "total_rmse": round(float((total_error ** 2).mean() ** .5), 4),
+                "total_bias": round(float(total_error.mean()), 4),
+                "margin_mae_delta_vs_v1": round(float(margin_delta.mean()), 4),
+                "margin_game_ci95_low": margin_game_ci.get("ci_low"),
+                "margin_game_ci95_high": margin_game_ci.get("ci_high"),
+                "margin_date_block_ci95_low": margin_date_ci[0],
+                "margin_date_block_ci95_high": margin_date_ci[1],
+                "total_mae_delta_vs_v1": round(float(total_delta.mean()), 4),
+                "total_game_ci95_low": total_game_ci.get("ci_low"),
+                "total_game_ci95_high": total_game_ci.get("ci_high"),
+                "total_date_block_ci95_low": total_date_ci[0],
+                "total_date_block_ci95_high": total_date_ci[1],
+                "date_block_ci_status": (
+                    "AVAILABLE" if evaluation_dates >= 2 and dates.notna().all()
+                    else "MISSING_DATES" if dates.isna().any()
+                    else "INSUFFICIENT_DATES"
+                ),
+                "status": "INSUFFICIENT_SAMPLE" if len(paired) < int(minimum_sample) else "EVALUATION_ONLY",
+            })
+    return pd.DataFrame(output, columns=columns)
+

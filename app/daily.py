@@ -55,6 +55,7 @@ from .backtest import (
     build_bet_selection_market_price_slices, build_chronological_selection_validation,
     build_market_result_match_audit, build_torvik_archive_settled_results,
     append_model_market_history, build_model_comparison, evaluate_v3_hca_neutral_experiment,
+    build_hybrid_margin_total_backtest,
 )
 from .calibration import (
     build_calibration_diagnostics,
@@ -2230,6 +2231,28 @@ def main():
         "status": "DESCRIPTIVE_ONLY" if not bet_selection_slices.empty else "NO_ELIGIBLE_SELECTIONS",
         "rows": len(bet_selection_slices),
         "detail": "Shows both the selection pool (all markets, one market, or one market/price band) and the actual selected market, side, and decimal-price band. Win-rate intervals exclude pushes; flat-stake ROI includes pushes in the stake denominator. Small slices are descriptive, not proof of an edge.",
+    })
+    hybrid_margin_total_backtest = build_hybrid_margin_total_backtest(backtest_rows)
+    save_csv(
+        REPORTS / "hybrid_margin_total_backtest.csv",
+        hybrid_margin_total_backtest.to_dict("records"),
+    )
+    hybrid_status = (
+        "NO_PAIRED_V2_COMPONENTS" if hybrid_margin_total_backtest.empty
+        else "INSUFFICIENT_SAMPLE"
+        if hybrid_margin_total_backtest["status"].eq("INSUFFICIENT_SAMPLE").all()
+        else "EVALUATION_ONLY"
+    )
+    status.append({
+        "feed": "Paired V1/V2 margin-total component and hybrid experiment",
+        "status": hybrid_status,
+        "rows": int(len(hybrid_margin_total_backtest)),
+        "detail": (
+            "V1, each immutable V2 version, V2-margin/V1-total and V1-margin/V2-total are "
+            "scored on each exact paired settled-game cohort. Reports MAE/RMSE/bias, winner "
+            "direction, paired game-bootstrap and tip-date-block intervals. Diagnostic only; "
+            "no fitted weights, model promotion, probability or ROI claim."
+        ),
     })
     v3_hca_neutral_summary = evaluate_v3_hca_neutral_experiment(backtest_rows)
     save_csv(REPORTS / "v3_hca_neutral_backtest_summary.csv", [v3_hca_neutral_summary])
