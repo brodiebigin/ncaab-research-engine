@@ -269,6 +269,72 @@ def _enforce_pregame_only(joined: pd.DataFrame):
     }
 
 
+
+def build_selective_winner_accuracy_diagnostics(rows: pd.DataFrame) -> pd.DataFrame:
+    """Measure winner accuracy at increasingly selective margin-confidence cutoffs.
+
+    This is a descriptive diagnostic, not a probability calibration or betting
+    edge test. Each model version is evaluated separately on the same eligible
+    settled rows. V3 HCA-neutral intentionally preserves V1 margin, so it is
+    not a distinct winner model and is not duplicated here.
+    """
+    columns = [
+        "model_version", "minimum_absolute_projected_margin", "games",
+        "coverage_pct", "winner_correct", "winner_incorrect",
+        "winner_accuracy_pct", "status", "target_accuracy_pct",
+        "target_reached",
+    ]
+    if rows is None or rows.empty or not {
+        "actual_margin_home", "projected_margin_home"
+    }.issubset(rows.columns):
+        return pd.DataFrame(columns=columns)
+
+    models = [("original_baseline_v1", "projected_margin_home")]
+    if "v2_projected_margin_home" in rows.columns:
+        if "v2_model" in rows.columns:
+            labels = rows["v2_model"].fillna("UNVERSIONED").astype(str)
+            for version in sorted(labels.unique()):
+                slug_mask = labels.eq(version)
+                models.append((version, "v2_projected_margin_home", slug_mask))
+        else:
+            models.append(("experimental_interaction_v2", "v2_projected_margin_home"))
+
+    thresholds = (0.0, 3.0, 5.0, 7.0, 10.0, 12.0, 15.0, 18.0)
+    output = []
+    for model in models:
+        version, margin_col = model[0], model[1]
+        subset = rows.copy()
+        if len(model) == 3:
+            subset = subset.loc[model[2]].copy()
+        if margin_col not in subset:
+            continue
+        subset["_predicted_margin"] = pd.to_numeric(subset[margin_col], errors="coerce")
+        subset["_actual_margin"] = pd.to_numeric(subset["actual_margin_home"], errors="coerce")
+        subset = subset.dropna(subset=["_predicted_margin", "_actual_margin"])
+        subset = subset[(subset["_predicted_margin"] != 0) & (subset["_actual_margin"] != 0)]
+        if subset.empty:
+            continue
+        coverage_base = len(subset)
+        for threshold in thresholds:
+            selected = subset[subset["_predicted_margin"].abs() >= threshold]
+            n = len(selected)
+            correct = int(((selected["_predicted_margin"] > 0) == (selected["_actual_margin"] > 0)).sum())
+            accuracy = 100.0 * correct / n if n else None
+            output.append({
+                "model_version": version,
+                "minimum_absolute_projected_margin": threshold,
+                "games": n,
+                "coverage_pct": round(100.0 * n / coverage_base, 2),
+                "winner_correct": correct,
+                "winner_incorrect": n - correct,
+                "winner_accuracy_pct": round(accuracy, 2) if accuracy is not None else None,
+                "status": "REVIEW_ONLY" if n >= 100 else "INSUFFICIENT_SAMPLE",
+                "target_accuracy_pct": 80.0,
+                "target_reached": bool(accuracy is not None and accuracy >= 80.0 and n >= 100),
+            })
+    return pd.DataFrame(output, columns=columns)
+
+
 def evaluate_backtest(schedule_path: Path, projection_path: Path):
     empty = pd.DataFrame()
     if not schedule_path.exists() or not projection_path.exists():
