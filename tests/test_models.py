@@ -109,7 +109,7 @@ class ModelTests(unittest.TestCase):
         self.assertAlmostEqual(v3["v3_projected_margin_home"], v1["projected_margin_home"], places=2)
         self.assertAlmostEqual(v3["v3_projected_total"], v1["projected_total"] - 2.5, places=2)
         self.assertAlmostEqual(v3["v3_projected_home"] - v1["projected_home"], -1.25, places=2)
-        self.assertAlmostEqual(v3["v3_projected_away"] - v1["projected_away"], 1.25, places=2)
+        self.assertAlmostEqual(v3["v3_projected_away"] - v1["projected_away"], -1.25, places=2)
         neutral_v1 = project_game("Home U", "Away U", lookup, neutral_site=True)
         neutral_v3 = project_game_v3("Home U", "Away U", lookup, neutral_site=True)
         self.assertAlmostEqual(neutral_v3["v3_projected_total"], neutral_v1["projected_total"], places=2)
