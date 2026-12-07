@@ -21,11 +21,6 @@ on:
         required: true
         default: "3900"
         type: string
-      execute:
-        description: "Actually retrieve paid historical odds (unchecked = cost estimate only)"
-        required: true
-        default: false
-        type: boolean
 
 permissions:
   contents: read
@@ -74,12 +69,10 @@ jobs:
           pip install -r requirements.txt
       - name: Plan or retrieve historical snapshots
         env:
-          THE_ODDS_API_KEY: ${{ secrets.THE_ODDS_API_KEY }}
           START_DATE: ${{ inputs.start_date }}
           END_DATE: ${{ inputs.end_date }}
           SNAPSHOT_HOURS_ET: ${{ inputs.snapshot_hours_et }}
           MAX_CREDITS: ${{ inputs.max_credits }}
-          EXECUTE_BACKFILL: ${{ inputs.execute }}
         run: |
           mkdir -p reports/generated
           args=(
@@ -89,19 +82,8 @@ jobs:
             --max-credits "$MAX_CREDITS"
             --output data/odds_history.csv
           )
-          if [ "$EXECUTE_BACKFILL" = "true" ]; then
-            args+=(--execute)
-          fi
           python -m collectors.historical_the_odds_api "${args[@]}" | tee reports/generated/historical_market_backfill_manifest.json
-      - name: Commit retrieved historical quotes
-        if: ${{ inputs.execute == true }}
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/odds_history.csv reports/generated/historical_market_backfill_manifest.json
-          git diff --cached --quiet || git commit -m "Backfill historical NCAAB market snapshots"
-          git push
-      - name: Publish backfill manifest
+      - name: Publish free dry-run manifest
         if: always()
         uses: actions/upload-artifact@v4
         with:
