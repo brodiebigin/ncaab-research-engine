@@ -51,7 +51,8 @@ from .backtest import (
     build_chronological_winner_confidence_bands,
     evaluate_market_favorite_accuracy, build_paired_market_winner_comparison,
     build_identical_game_v1_v2_market_comparison, build_bet_selection_backtest,
-    build_bet_selection_market_price_slices, build_chronological_selection_validation,\n    build_market_result_match_audit,
+    build_bet_selection_market_price_slices, build_chronological_selection_validation,
+    build_market_result_match_audit,
     append_model_market_history, build_model_comparison, evaluate_v3_hca_neutral_experiment,
 )
 from .calibration import (
