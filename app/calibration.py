@@ -491,6 +491,7 @@ def build_walk_forward_moneyline_market_comparison(
     columns = [
         "model_version", "period", "walk_forward_games", "market_games",
         "paired_oos_games", "oos_games_without_market", "market_games_without_oos_model",
+        "oos_market_outcome_mismatch_games",
         "raw_brier", "calibrated_brier", "market_brier",
         "calibrated_minus_raw_brier", "calibrated_minus_raw_brier_ci95_low",
         "calibrated_minus_raw_brier_ci95_high",
@@ -575,12 +576,13 @@ def build_walk_forward_moneyline_market_comparison(
 
     for (version, period), group in walk.groupby(["model_version", "period"], sort=True):
         walk_ids = set(group["_game_id"])
-        paired = group.merge(
+        joined = group.merge(
             market[["_game_id", "_market_p", "_outcome"]],
             on="_game_id", how="inner", suffixes=("_walk", "_market"),
             validate="one_to_one",
         )
-        paired = paired[paired["_outcome_walk"].eq(paired["_outcome_market"])].copy()
+        outcome_mismatches = int((~joined["_outcome_walk"].eq(joined["_outcome_market"])).sum())
+        paired = joined[joined["_outcome_walk"].eq(joined["_outcome_market"])].copy()
         n = len(paired)
         base = {
             "model_version": str(version),
@@ -590,6 +592,7 @@ def build_walk_forward_moneyline_market_comparison(
             "paired_oos_games": n,
             "oos_games_without_market": len(walk_ids - market_ids),
             "market_games_without_oos_model": len(market_ids - walk_ids),
+            "oos_market_outcome_mismatch_games": outcome_mismatches,
             "status": "NO_PAIRED_OOS_MARKET_GAMES" if n == 0 else (
                 "OOS_PAIRED_EVALUATION_ONLY" if n >= minimum_sample else "INSUFFICIENT_SAMPLE"
             ),
