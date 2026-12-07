@@ -220,6 +220,8 @@ def build_period_aware_walk_forward_calibration_evaluation(
 def build_walk_forward_calibration_evaluation(
     detail: pd.DataFrame,
     minimum_training_observations: int = 100,
+    bootstrap_iterations: int = 2000,
+    seed: int = 20261207,
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Evaluate a calibration overlay using strictly earlier settled dates only.
 
@@ -242,6 +244,11 @@ def build_walk_forward_calibration_evaluation(
         "brier_improvement", "raw_log_loss", "calibrated_log_loss",
         "log_loss_improvement", "minimum_training_observations", "status",
         "training_fit_performed", "production_map_applied",
+        "evaluation_dates", "evaluation_start_date", "evaluation_end_date",
+        "brier_improvement_ci95_low", "brier_improvement_ci95_high",
+        "log_loss_improvement_ci95_low", "log_loss_improvement_ci95_high",
+        "brier_improvement_evidence", "log_loss_improvement_evidence",
+        "uncertainty_method",
     ]
     empty_detail = pd.DataFrame(columns=detail_columns)
     empty_summary = pd.DataFrame(columns=summary_columns)
@@ -268,6 +275,34 @@ def build_walk_forward_calibration_evaluation(
     ].copy()
     if frame.empty:
         return empty_detail, empty_summary
+
+    import random
+    rng = random.Random(seed)
+
+    def date_block_interval(scored: pd.DataFrame, metric: str):
+        """Paired cluster bootstrap, resampling whole target dates rather than games."""
+        date_groups = [
+            values.astype(float).tolist()
+            for _, values in scored.groupby("target_date", sort=True)[metric]
+        ]
+        if len(date_groups) < 2 or bootstrap_iterations < 1:
+            return None, None
+        estimates = []
+        for _ in range(bootstrap_iterations):
+            sampled_dates = [date_groups[rng.randrange(len(date_groups))] for _ in date_groups]
+            flattened = [value for day in sampled_dates for value in day]
+            estimates.append(sum(flattened) / len(flattened))
+        estimates.sort()
+        return estimates[int(.025 * (len(estimates) - 1))], estimates[int(.975 * (len(estimates) - 1))]
+
+    def evidence(low, high):
+        if low is None or high is None:
+            return "INSUFFICIENT_EVALUATION_DATES"
+        if low > 0:
+            return "CALIBRATED_BETTER"
+        if high < 0:
+            return "RAW_BETTER"
+        return "INCONCLUSIVE"
 
     output = []
     summaries = []
@@ -319,6 +354,14 @@ def build_walk_forward_calibration_evaluation(
             cal_brier = float(((cal - y) ** 2).mean())
             raw_log = float((-(y * raw.map(math.log) + (1-y) * (1-raw).map(math.log))).mean())
             cal_log = float((-(y * cal.map(math.log) + (1-y) * (1-cal).map(math.log))).mean())
+            scored["_brier_improvement"] = (raw - y) ** 2 - (cal - y) ** 2
+            scored["_log_loss_improvement"] = (
+                -(y * raw.map(math.log) + (1-y) * (1-raw).map(math.log))
+                + y * cal.map(math.log) + (1-y) * (1-cal).map(math.log)
+            )
+            b_low, b_high = date_block_interval(scored, "_brier_improvement")
+            l_low, l_high = date_block_interval(scored, "_log_loss_improvement")
+            evaluation_dates = sorted(scored["target_date"].astype(str).unique())
             summaries.append({
                 "period": str(period),
                 "model_version": str(model),
@@ -335,6 +378,16 @@ def build_walk_forward_calibration_evaluation(
                 "status": "WALK_FORWARD_EVALUATION_ONLY",
                 "training_fit_performed": True,
                 "production_map_applied": False,
+                "evaluation_dates": len(evaluation_dates),
+                "evaluation_start_date": evaluation_dates[0],
+                "evaluation_end_date": evaluation_dates[-1],
+                "brier_improvement_ci95_low": round(b_low, 6) if b_low is not None else None,
+                "brier_improvement_ci95_high": round(b_high, 6) if b_high is not None else None,
+                "log_loss_improvement_ci95_low": round(l_low, 6) if l_low is not None else None,
+                "log_loss_improvement_ci95_high": round(l_high, 6) if l_high is not None else None,
+                "brier_improvement_evidence": evidence(b_low, b_high),
+                "log_loss_improvement_evidence": evidence(l_low, l_high),
+                "uncertainty_method": "PAIRED_TARGET_DATE_BLOCK_BOOTSTRAP",
             })
         else:
             summaries.append({
@@ -347,6 +400,16 @@ def build_walk_forward_calibration_evaluation(
                 "status": "INSUFFICIENT_PRIOR_HISTORY",
                 "training_fit_performed": False,
                 "production_map_applied": False,
+                "evaluation_dates": 0,
+                "evaluation_start_date": None,
+                "evaluation_end_date": None,
+                "brier_improvement_ci95_low": None,
+                "brier_improvement_ci95_high": None,
+                "log_loss_improvement_ci95_low": None,
+                "log_loss_improvement_ci95_high": None,
+                "brier_improvement_evidence": "INSUFFICIENT_EVALUATION_DATES",
+                "log_loss_improvement_evidence": "INSUFFICIENT_EVALUATION_DATES",
+                "uncertainty_method": "PAIRED_TARGET_DATE_BLOCK_BOOTSTRAP",
             })
     return (
         pd.DataFrame(output, columns=detail_columns),
