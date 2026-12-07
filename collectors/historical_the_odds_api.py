@@ -29,7 +29,7 @@ def parse_snapshot_hours(value):
     return tuple(sorted(hours))
 
 
-def build_snapshot_schedule(start_date, end_date, snapshot_hours_et=(11, 15, 19),
+def build_snapshot_schedule(start_date, end_date, snapshot_hours_et=(10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22),
                             timezone_name="America/New_York"):
     """Build fixed local-time snapshot requests over an inclusive date range."""
     start = date.fromisoformat(str(start_date)) if not isinstance(start_date, date) else start_date
@@ -157,7 +157,7 @@ def append_historical_rows(path, rows):
     }
 
 
-def run_historical_backfill(api_key, start_date, end_date, snapshot_hours_et=(11, 15, 19),
+def run_historical_backfill(api_key, start_date, end_date, snapshot_hours_et=(10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22),
                             max_credits=300, execute=False, output_path=None,
                             markets=MARKETS, regions="us"):
     """Plan or execute a historical snapshot backfill under an explicit credit ceiling."""
@@ -220,10 +220,10 @@ def main():
     parser = argparse.ArgumentParser(description="Cost-capped The Odds API historical NCAAB snapshot backfill")
     parser.add_argument("--start-date", required=True, help="Inclusive Eastern slate date, YYYY-MM-DD")
     parser.add_argument("--end-date", required=True, help="Inclusive Eastern slate date, YYYY-MM-DD")
-    parser.add_argument("--snapshot-hours-et", default="11,15,19",
-                        help="Comma-separated Eastern local hours; default: 10 through 22 hourly (13 snapshots/day)")
-    parser.add_argument("--max-credits", type=int, default=300,
-                        help="Hard maximum estimated provider credits; default: 300")
+    parser.add_argument("--snapshot-hours-et", default="10,11,12,13,14,15,16,17,18,19,20,21,22",
+                        help="Comma-separated Eastern local hours; default: 11,15,19")
+    parser.add_argument("--max-credits", type=int, default=3900,
+                        help="Hard maximum estimated provider credits; default: 3900 (10 dates x 13 snapshots x 3 markets)")
     parser.add_argument("--markets", default="h2h,spreads,totals",
                         help="Featured markets only: h2h,spreads,totals")
     parser.add_argument("--regions", default="us")
