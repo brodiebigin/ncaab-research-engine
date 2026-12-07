@@ -1993,6 +1993,34 @@ def main():
     bet_selection_summary, bet_selection_detail = build_bet_selection_backtest(
         DATA / "model_market_history.csv", backtest_rows
     )
+    freshness_sensitivity_frames = []
+    if not bet_selection_summary.empty:
+        primary_freshness = bet_selection_summary.copy()
+        primary_freshness["freshness_window_role"] = "PRIMARY_60_MINUTES"
+        freshness_sensitivity_frames.append(primary_freshness)
+    for freshness_window in (120, 180):
+        sensitivity_summary, _ = build_bet_selection_backtest(
+            DATA / "model_market_history.csv",
+            backtest_rows,
+            max_quote_age_minutes=freshness_window,
+            bootstrap_iterations=0,
+        )
+        if not sensitivity_summary.empty:
+            sensitivity_summary = sensitivity_summary.copy()
+            sensitivity_summary["freshness_window_role"] = "SENSITIVITY_ONLY"
+            sensitivity_summary["date_block_ci_status"] = "NOT_COMPUTED_FOR_SENSITIVITY"
+            sensitivity_summary["uncertainty_method"] = (
+                "WILSON_BINOMIAL_REFERENCE_ONLY; DATE_BLOCK_BOOTSTRAP_SKIPPED_FOR_SENSITIVITY"
+            )
+            freshness_sensitivity_frames.append(sensitivity_summary)
+    bet_selection_freshness_sensitivity = (
+        pd.concat(freshness_sensitivity_frames, ignore_index=True, sort=False)
+        if freshness_sensitivity_frames else pd.DataFrame()
+    )
+    save_csv(
+        REPORTS / "bet_selection_freshness_sensitivity.csv",
+        bet_selection_freshness_sensitivity.to_dict("records"),
+    )
     save_csv(REPORTS / "bet_selection_backtest.csv", bet_selection_summary.to_dict("records"))
     save_csv(REPORTS / "bet_selection_backtest_detail.csv", bet_selection_detail.to_dict("records"))
     bet_selection_slices = build_bet_selection_market_price_slices(bet_selection_detail)
@@ -2014,6 +2042,16 @@ def main():
         if bet_selection_summary["status"].eq("INSUFFICIENT_SAMPLE").all()
         else "EVALUATION_ONLY"
     )
+    status.append({
+        "feed": "Bet-selection quote-freshness sensitivity",
+        "status": "DESCRIPTIVE_ONLY" if not bet_selection_freshness_sensitivity.empty else "NO_ELIGIBLE_SELECTIONS",
+        "rows": len(bet_selection_freshness_sensitivity),
+        "detail": (
+            "Compares the strict 60-minute primary selection pool with 120- and 180-minute diagnostic windows. "
+            "Wider windows are sensitivity checks only; they do not replace the primary freshness rule or "
+            "authorize stale quotes as executable prices."
+        ),
+    })
     status.append({
         "feed": "Market-specific bet selection backtest",
         "status": selection_status,
@@ -2705,7 +2743,7 @@ def main():
     save_csv(REPORTS / "candidate_pool.csv", candidate_pool_rows)
     render_report(REPORTS / "daily_report.md", games, odds_rows, projections, evaluations, split_rows, divergence, movement, status, performance, availability_rows, backtest_summary, legacy_summary, investigative_rows, decision_ledger, market_quality_rows, backtest_diagnostics.to_dict("records"), user_ticket_rows, backtest_outliers.to_dict("records"), market_probability_summary.to_dict("records"), ratings_replay_summary,
                   alternate_paired_market_comparison.to_dict("records"),
-                  analyst_review_queue=analyst_review_queue, candidate_pool=candidate_pool, parlay_candidates=parlay_candidates, recommendation_performance=recommendation_performance, recommendation_detail=recommendation_detail, bet_selection_backtest=bet_selection_summary.to_dict("records"), bet_selection_slices=bet_selection_slices.to_dict("records"), walk_forward_selection=walk_forward_selection_summary.to_dict("records"), market_result_match_audit=market_result_match_audit.to_dict("records"))
+                  analyst_review_queue=analyst_review_queue, candidate_pool=candidate_pool, parlay_candidates=parlay_candidates, recommendation_performance=recommendation_performance, recommendation_detail=recommendation_detail, bet_selection_backtest=bet_selection_summary.to_dict("records"), bet_selection_slices=bet_selection_slices.to_dict("records"), walk_forward_selection=walk_forward_selection_summary.to_dict("records"), market_result_match_audit=market_result_match_audit.to_dict("records"), bet_selection_freshness_sensitivity=bet_selection_freshness_sensitivity.to_dict("records"))
     print(f"Settled picks this run: {len(settled)}")
     print(f"Generated report: {REPORTS / 'daily_report.md'}")
 

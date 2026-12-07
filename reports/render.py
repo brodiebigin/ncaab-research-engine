@@ -16,7 +16,7 @@ def _number(value, default=0.0):
         return default
 
 
-def render_report(path: Path, games, odds, projections, evaluations, splits, divergence, movement, status, performance, availability=None, backtest_summary=None, legacy_summary=None, investigative_research=None, decision_ledger=None, market_quality=None, backtest_diagnostics=None, user_tickets=None, backtest_outliers=None, market_probability_summary=None, ratings_history_summary=None, alternate_paired_market_comparison=None, analyst_review_queue=None, candidate_pool=None, recommendation_performance=None, recommendation_detail=None, parlay_candidates=None, bet_selection_backtest=None, bet_selection_slices=None, walk_forward_selection=None, market_result_match_audit=None):
+def render_report(path: Path, games, odds, projections, evaluations, splits, divergence, movement, status, performance, availability=None, backtest_summary=None, legacy_summary=None, investigative_research=None, decision_ledger=None, market_quality=None, backtest_diagnostics=None, user_tickets=None, backtest_outliers=None, market_probability_summary=None, ratings_history_summary=None, alternate_paired_market_comparison=None, analyst_review_queue=None, candidate_pool=None, recommendation_performance=None, recommendation_detail=None, parlay_candidates=None, bet_selection_backtest=None, bet_selection_slices=None, walk_forward_selection=None, market_result_match_audit=None, bet_selection_freshness_sensitivity=None):
     now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     pregame_count = sum(1 for p in projections if str(p.get("pregame_eligible", True)).lower() in ("true", "1", "yes"))
     started_count = len(projections) - pregame_count
@@ -97,6 +97,10 @@ def render_report(path: Path, games, odds, projections, evaluations, splits, div
         "## Historical bet-selection backtest — full-game markets",
         "This tests the selection process rather than game-winner accuracy. It evaluates an all-market pool, each market independently, and each market/decimal-price-band pool. Top-5/10/20-per-slate and probability-threshold rules are applied separately inside each pool, with at most one selection per game in that pool. Each line uses quotes captured within 60 minutes of tip, the most widely quoted exact line, and the best recorded decimal price across books. Extreme-price moneylines below 1.10 decimal are excluded; first-half markets are excluded because verified half-time results are unavailable. Win rate and flat-stake ROI are separate. A separate walk-forward report chooses each rule using only earlier dates and scores the next date. Results remain diagnostic until sample and date requirements are met.",
         _table((bet_selection_backtest or [])[:100]),
+        "",
+        "### Quote-freshness sensitivity",
+        "The 60-minute window is the primary executable-quote rule. The 120- and 180-minute windows are diagnostics to quantify how much coverage and selection results change when the freshness filter is relaxed; they are not promoted to the primary rule.",
+        _table((bet_selection_freshness_sensitivity or [])[:150]),
         "",
         "### Market-by-market and executable-price-band diagnostics",
         "These descriptive slices separate spreads, game totals, home/away team totals, and moneylines by side and best recorded decimal price. They report win-rate intervals and flat-stake ROI separately. Small samples are not evidence of a repeatable edge.",
