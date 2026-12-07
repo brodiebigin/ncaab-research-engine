@@ -768,5 +768,48 @@ class BacktestTests(unittest.TestCase):
         self.assertFalse(bool(row.target_reached))
 
 
+    def test_paired_market_winner_comparison_reports_paired_uncertainty(self):
+        from app.backtest import build_paired_market_winner_comparison
+
+        # Model wins 3/4; market wins 2/4. Two games are discordant.
+        rows = pd.DataFrame([
+            {"game_id": "1", "actual_margin_home": 5, "projected_margin_home": 2},
+            {"game_id": "2", "actual_margin_home": -4, "projected_margin_home": 3},
+            {"game_id": "3", "actual_margin_home": 6, "projected_margin_home": -1},
+            {"game_id": "4", "actual_margin_home": -2, "projected_margin_home": -3},
+        ])
+        market = pd.DataFrame([
+            {"game_id": "1", "favorite_won": 1, "market_favorite": "home"},
+            {"game_id": "2", "favorite_won": 0, "market_favorite": "home"},
+            {"game_id": "3", "favorite_won": 1, "market_favorite": "away"},
+            {"game_id": "4", "favorite_won": 0, "market_favorite": "away"},
+        ])
+        result = build_paired_market_winner_comparison(rows, market)
+        row = result.iloc[0]
+        self.assertEqual(int(row["paired_games"]), 4)
+        self.assertEqual(int(row["model_only_correct"]), 1)
+        self.assertEqual(int(row["market_only_correct"]), 0)
+        self.assertEqual(float(row["model_minus_market_accuracy_pp"]), 25.0)
+        self.assertLessEqual(float(row["paired_accuracy_delta_ci95_low_pp"]), 25.0)
+        self.assertGreaterEqual(float(row["paired_accuracy_delta_ci95_high_pp"]), 25.0)
+        self.assertEqual(float(row["mcnemar_exact_p_value"]), 1.0)
+
+    def test_paired_market_winner_comparison_no_discordance_has_neutral_exact_p(self):
+        from app.backtest import build_paired_market_winner_comparison
+
+        rows = pd.DataFrame([
+            {"game_id": str(i), "actual_margin_home": 4, "projected_margin_home": 2}
+            for i in range(3)
+        ])
+        market = pd.DataFrame([
+            {"game_id": str(i), "favorite_won": 1, "market_favorite": "home"}
+            for i in range(3)
+        ])
+        result = build_paired_market_winner_comparison(rows, market)
+        self.assertEqual(float(result.iloc[0]["mcnemar_exact_p_value"]), 1.0)
+        self.assertEqual(float(result.iloc[0]["paired_accuracy_delta_ci95_low_pp"]), 0.0)
+        self.assertEqual(float(result.iloc[0]["paired_accuracy_delta_ci95_high_pp"]), 0.0)
+
+
 if __name__ == "__main__":
     unittest.main()
