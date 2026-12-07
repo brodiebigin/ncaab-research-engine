@@ -116,6 +116,13 @@ def build_market_history_coverage(
     frame["_minutes_before_tip"] = (
         (frame["_start"] - frame["_capture"]).dt.total_seconds() / 60.0
     )
+    # Use the complete observed history window across all markets. Deriving
+    # the window separately per market hides dates where that market had zero
+    # snapshots but another market did have observations.
+    history_dates = frame["_local_date"].dropna()
+    history_start = history_dates.min() if not history_dates.empty else None
+    history_end = history_dates.max() if not history_dates.empty else None
+
     rows = []
     for (period, market), group in frame.groupby(["period", "market"], sort=True):
         pregame = group[group["_pregame"]]
@@ -147,18 +154,16 @@ def build_market_history_coverage(
 
         lags = pregame["_minutes_before_tip"].dropna()
         schedule_games = schedule_with_snapshot = scheduled_missing = market_not_scheduled = None
-        if not schedule.empty:
-            dates = group["_local_date"].dropna()
-            if not dates.empty:
-                period_schedule = schedule[
-                    schedule["_local_date"].between(dates.min(), dates.max())
-                ]
-                schedule_keys = set(period_schedule["_event_key"])
-                market_keys = set(pregame.loc[pregame["_event_key"].ne(""), "_event_key"])
-                schedule_games = len(schedule_keys)
-                schedule_with_snapshot = len(schedule_keys & market_keys)
-                scheduled_missing = len(schedule_keys - market_keys)
-                market_not_scheduled = len(market_keys - schedule_keys)
+        if not schedule.empty and history_start is not None and history_end is not None:
+            period_schedule = schedule[
+                schedule["_local_date"].between(history_start, history_end)
+            ]
+            schedule_keys = set(period_schedule["_event_key"])
+            market_keys = set(pregame.loc[pregame["_event_key"].ne(""), "_event_key"])
+            schedule_games = len(schedule_keys)
+            schedule_with_snapshot = len(schedule_keys & market_keys)
+            scheduled_missing = len(schedule_keys - market_keys)
+            market_not_scheduled = len(market_keys - schedule_keys)
         provider_rows = int(group["_timestamp_basis"].eq("PROVIDER_CAPTURED_AT").sum())
         observation_rows = int(group["_timestamp_basis"].eq("ENGINE_OBSERVED_AT").sum())
         rows.append({
