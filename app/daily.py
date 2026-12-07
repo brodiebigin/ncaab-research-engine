@@ -2211,6 +2211,46 @@ def main():
     walk_forward_calibration_summary.to_csv(
         REPORTS / "walk_forward_calibration_summary.csv", index=False
     )
+    # Dedicated moneyline report: same chronological walk-forward rules, but
+    # isolated from spread/total markets so probability calibration can be
+    # reviewed without cross-market aggregation or accidental pooling.
+    moneyline_full_game = probability_results[
+        probability_results["market"].astype(str).str.lower().eq("moneyline")
+    ].copy() if "market" in probability_results.columns else probability_results.iloc[0:0].copy()
+    moneyline_first_half = first_half_probability_results[
+        first_half_probability_results["market"].astype(str).str.lower().eq("moneyline")
+    ].copy() if "market" in first_half_probability_results.columns else first_half_probability_results.iloc[0:0].copy()
+    moneyline_walk_forward_detail, moneyline_walk_forward_summary = (
+        build_period_aware_walk_forward_calibration_evaluation(
+            moneyline_full_game,
+            moneyline_first_half,
+            minimum_training_observations=100,
+        )
+    )
+    moneyline_walk_forward_detail.to_csv(
+        REPORTS / "moneyline_walk_forward_calibration_results.csv", index=False
+    )
+    moneyline_walk_forward_summary.to_csv(
+        REPORTS / "moneyline_walk_forward_calibration_summary.csv", index=False
+    )
+    moneyline_walk_forward_status = (
+        "NO_SETTLED_MONEYLINE_PROBABILITIES" if moneyline_walk_forward_summary.empty
+        else "WALK_FORWARD_EVALUATION_ONLY"
+        if moneyline_walk_forward_summary["status"].eq("WALK_FORWARD_EVALUATION_ONLY").any()
+        else "INSUFFICIENT_PRIOR_HISTORY"
+    )
+    status.append({
+        "feed": "Moneyline chronological out-of-sample calibration",
+        "status": moneyline_walk_forward_status,
+        "rows": int(moneyline_walk_forward_summary["calibrated_observations"].sum())
+        if not moneyline_walk_forward_summary.empty else 0,
+        "detail": (
+            "Moneyline-only reliability overlay: each target date is scored using a map fitted only on "
+            "strictly earlier settled moneyline observations from the same model version and period. "
+            "At least 100 prior observations and both outcome classes are required. "
+            "Evaluation only; no map is applied to production probabilities or betting selections."
+        ),
+    })
     walk_forward_status = (
         "NO_SETTLED_PROBABILITIES" if walk_forward_calibration_summary.empty
         else "WALK_FORWARD_EVALUATION_ONLY"
