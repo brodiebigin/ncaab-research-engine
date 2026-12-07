@@ -1171,5 +1171,6 @@ class BacktestTests(unittest.TestCase):
         self.assertIsNone(result.iloc[0]["date_block_95_low_pct"])
         self.assertEqual(int(result.iloc[0]["evaluation_dates"]), 1)
 
-\nif __name__ == "__main__":
+
+if __name__ == "__main__":
     unittest.main()
