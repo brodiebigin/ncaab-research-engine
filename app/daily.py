@@ -1954,6 +1954,24 @@ def main():
     )
     save_csv(REPORTS / "moneyline_market_calibration_comparison.csv",
              moneyline_market_calibration.to_dict("records"))
+    moneyline_calibration_status = (
+        "NO_PAIRED_MONEYLINE_GAMES" if moneyline_market_calibration.empty
+        else "PAIRED_EVALUATION_ONLY"
+        if moneyline_market_calibration["status"].eq("PAIRED_EVALUATION_ONLY").any()
+        else "INSUFFICIENT_SAMPLE"
+    )
+    status.append({
+        "feed": "Paired moneyline calibration versus no-vig market",
+        "status": moneyline_calibration_status,
+        "rows": int(moneyline_market_calibration["paired_games"].sum())
+        if not moneyline_market_calibration.empty else 0,
+        "detail": (
+            "Model home-win probabilities are compared with the median no-vig probability "
+            "from paired same-book home/away moneyline quotes on identical game IDs and outcomes. "
+            "Brier/log-loss deltas and paired bootstrap intervals are reported; this is a "
+            "pregame-probability benchmark, not betting ROI or authorization to apply a calibration map."
+        ),
+    })
     alternate_probability_results, alternate_probability_summary = evaluate_market_probability_history(
         DATA / "model_market_history.csv", backtest_rows, market_variant="alternate"
     )
