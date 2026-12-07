@@ -1988,6 +1988,30 @@ def main():
     bet_selection_summary, bet_selection_detail = build_bet_selection_backtest(
         DATA / "model_market_history.csv", backtest_rows
     )
+    freshness_sensitivity_frames = []
+    if not bet_selection_summary.empty:
+        primary_freshness = bet_selection_summary.copy()
+        primary_freshness["freshness_window_role"] = "PRIMARY_60_MINUTES"
+        freshness_sensitivity_frames.append(primary_freshness)
+    for freshness_window in (120, 180):
+        sensitivity_summary, _ = build_bet_selection_backtest(
+            DATA / "model_market_history.csv",
+            backtest_rows,
+            max_quote_age_minutes=freshness_window,
+            bootstrap_iterations=0,
+        )
+        if not sensitivity_summary.empty:
+            sensitivity_summary = sensitivity_summary.copy()
+            sensitivity_summary["freshness_window_role"] = "SENSITIVITY_ONLY"
+            freshness_sensitivity_frames.append(sensitivity_summary)
+    bet_selection_freshness_sensitivity = (
+        pd.concat(freshness_sensitivity_frames, ignore_index=True, sort=False)
+        if freshness_sensitivity_frames else pd.DataFrame()
+    )
+    save_csv(
+        REPORTS / "bet_selection_freshness_sensitivity.csv",
+        bet_selection_freshness_sensitivity.to_dict("records"),
+    )
     save_csv(REPORTS / "bet_selection_backtest.csv", bet_selection_summary.to_dict("records"))
     save_csv(REPORTS / "bet_selection_backtest_detail.csv", bet_selection_detail.to_dict("records"))
     bet_selection_slices = build_bet_selection_market_price_slices(bet_selection_detail)
@@ -2009,6 +2033,16 @@ def main():
         if bet_selection_summary["status"].eq("INSUFFICIENT_SAMPLE").all()
         else "EVALUATION_ONLY"
     )
+    status.append({
+        "feed": "Bet-selection quote-freshness sensitivity",
+        "status": "DESCRIPTIVE_ONLY" if not bet_selection_freshness_sensitivity.empty else "NO_ELIGIBLE_SELECTIONS",
+        "rows": len(bet_selection_freshness_sensitivity),
+        "detail": (
+            "Compares the strict 60-minute primary selection pool with 120- and 180-minute diagnostic windows. "
+            "Wider windows are sensitivity checks only; they do not replace the primary freshness rule or "
+            "authorize stale quotes as executable prices."
+        ),
+    })
     status.append({
         "feed": "Market-specific bet selection backtest",
         "status": selection_status,
