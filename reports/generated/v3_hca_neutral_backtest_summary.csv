@@ -1,0 +1,2 @@
+status,games,v1_total_mae,v3_total_mae,v3_minus_v1_total_mae,delta_ci95_low,delta_ci95_high,v1_margin_mae,v3_margin_mae,parameter_fitting,method
+NO_CONFIRMED_NEUTRAL_SITE_GAMES,0,,,,,,,,False,V1 projected total minus HOME_COURT_POINTS for confirmed non-neutral games; V1 margin unchanged
