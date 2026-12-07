@@ -837,5 +837,21 @@ class BacktestTests(unittest.TestCase):
         self.assertTrue(result.empty)
         self.assertIn("wilson_95_low_pct", result.columns)
 
+
+    def test_chronological_confidence_band_edges_and_ties(self):
+        from app.backtest import build_chronological_winner_confidence_bands
+        rows = [
+            {"game_id": "a", "date_result": "2026-12-01", "projected_margin_home": 3.0, "actual_margin_home": 4.0},
+            {"game_id": "b", "date_result": "2026-12-02", "projected_margin_home": 5.0, "actual_margin_home": 2.0},
+            {"game_id": "c", "date_result": "2026-12-03", "projected_margin_home": 7.0, "actual_margin_home": 2.0},
+            {"game_id": "d", "date_result": "2026-12-04", "projected_margin_home": 10.0, "actual_margin_home": 2.0},
+            {"game_id": "tie", "date_result": "2026-12-05", "projected_margin_home": 4.0, "actual_margin_home": 0.0},
+        ]
+        result = build_chronological_winner_confidence_bands(pd.DataFrame(rows), minimum_sample=1)
+        monthly = result[result["period_type"] == "monthly"]
+        self.assertEqual(int(monthly["games"].sum()), 4)
+        bands = dict(zip(monthly["confidence_band"], monthly["games"]))
+        self.assertEqual(bands, {"3-5": 1, "5-7": 1, "7-10": 1, "10+": 1})
+
 if __name__ == "__main__":
     unittest.main()
