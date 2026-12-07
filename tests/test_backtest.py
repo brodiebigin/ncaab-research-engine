@@ -712,5 +712,35 @@ class BacktestTests(unittest.TestCase):
             self.assertEqual(float(summary.iloc[0]["favorite_accuracy_pct"]), 100.0)
             self.assertEqual(int(summary.iloc[0]["post_tip_quotes_excluded"]), 2)
 
+
+    def test_paired_market_winner_comparison_uses_identical_games_and_reports_discordance(self):
+        from app.backtest import build_paired_market_winner_comparison
+        rows = pd.DataFrame([
+            {"game_id": "1", "actual_margin_home": 8, "projected_margin_home": 5,
+             "v2_projected_margin_home": 3, "v2_model": "v2_test"},
+            {"game_id": "2", "actual_margin_home": -4, "projected_margin_home": 2,
+             "v2_projected_margin_home": -2, "v2_model": "v2_test"},
+            {"game_id": "3", "actual_margin_home": 6, "projected_margin_home": -1,
+             "v2_projected_margin_home": 4, "v2_model": "v2_test"},
+            {"game_id": "4", "actual_margin_home": 3, "projected_margin_home": 2,
+             "v2_projected_margin_home": 2, "v2_model": "v2_test"},
+        ])
+        market = pd.DataFrame([
+            {"game_id": "1", "favorite_won": 1, "market_favorite": "home"},
+            {"game_id": "2", "favorite_won": 1, "market_favorite": "away"},
+            {"game_id": "3", "favorite_won": 0, "market_favorite": "away"},
+        ])
+        result = build_paired_market_winner_comparison(rows, market)
+        v1 = result[result["model_version"] == "original_baseline_v1"].iloc[0]
+        v2 = result[result["model_version"] == "v2_test"].iloc[0]
+        self.assertEqual(int(v1["paired_games"]), 3)
+        self.assertEqual(int(v2["paired_games"]), 3)
+        self.assertEqual(int(v1["model_wins"]), 1)
+        self.assertEqual(int(v1["market_favorite_wins"]), 2)
+        self.assertEqual(int(v1["model_only_correct"]), 0)
+        self.assertEqual(int(v1["market_only_correct"]), 1)
+        self.assertEqual(int(v2["model_wins"]), 3)
+        self.assertEqual(int(v2["market_favorite_wins"]), 2)
+
 if __name__ == "__main__":
     unittest.main()
