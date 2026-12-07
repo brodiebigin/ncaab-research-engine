@@ -62,6 +62,7 @@ from .calibration import (
 from .market_history_coverage import (
     build_market_history_coverage,
     build_missing_market_schedule_events,
+    build_pregame_market_snapshot_depth,
 )
 from .clv import update_clv_all
 from .model_market_clv import build_model_market_clv
@@ -1980,6 +1981,17 @@ def main():
     save_csv(REPORTS / "chronological_winner_confidence_bands.csv", chronological_winner_confidence.to_dict("records"))
     market_history_coverage = build_market_history_coverage(DATA / "odds_history.csv", DATA / "schedule_history.csv")
     save_csv(REPORTS / "market_history_coverage.csv", market_history_coverage.to_dict("records"))
+    market_snapshot_depth = build_pregame_market_snapshot_depth(DATA / "odds_history.csv")
+    save_csv(REPORTS / "market_snapshot_depth.csv", market_snapshot_depth.to_dict("records"))
+    status.append({
+        "feed": "Per-game pregame market snapshot depth",
+        "status": "NO_SNAPSHOT_DEPTH_ROWS" if market_snapshot_depth.empty else "AUDIT_AVAILABLE",
+        "rows": int(len(market_snapshot_depth)),
+        "detail": (
+            "One row per provider game/period/market. Counts strict pre-tip quote rows, distinct capture runs, "
+            "books, sides, timestamp provenance, and same-book moneyline pairing/skew."
+        ),
+    })
     missing_full_game_moneyline = build_missing_market_schedule_events(
         DATA / "odds_history.csv",
         DATA / "schedule_history.csv",
