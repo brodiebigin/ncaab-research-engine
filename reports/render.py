@@ -16,7 +16,7 @@ def _number(value, default=0.0):
         return default
 
 
-def render_report(path: Path, games, odds, projections, evaluations, splits, divergence, movement, status, performance, availability=None, backtest_summary=None, legacy_summary=None, investigative_research=None, decision_ledger=None, market_quality=None, backtest_diagnostics=None, user_tickets=None, backtest_outliers=None, market_probability_summary=None, ratings_history_summary=None, alternate_paired_market_comparison=None, analyst_review_queue=None, candidate_pool=None, recommendation_performance=None, recommendation_detail=None, parlay_candidates=None, bet_selection_backtest=None, bet_selection_slices=None):
+def render_report(path: Path, games, odds, projections, evaluations, splits, divergence, movement, status, performance, availability=None, backtest_summary=None, legacy_summary=None, investigative_research=None, decision_ledger=None, market_quality=None, backtest_diagnostics=None, user_tickets=None, backtest_outliers=None, market_probability_summary=None, ratings_history_summary=None, alternate_paired_market_comparison=None, analyst_review_queue=None, candidate_pool=None, recommendation_performance=None, recommendation_detail=None, parlay_candidates=None, bet_selection_backtest=None, bet_selection_slices=None, walk_forward_selection=None):
     now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     pregame_count = sum(1 for p in projections if str(p.get("pregame_eligible", True)).lower() in ("true", "1", "yes"))
     started_count = len(projections) - pregame_count
@@ -101,6 +101,10 @@ def render_report(path: Path, games, odds, projections, evaluations, splits, div
         "### Market-by-market and executable-price-band diagnostics",
         "These descriptive slices separate spreads, game totals, home/away team totals, and moneylines by side and best recorded decimal price. They report win-rate intervals and flat-stake ROI separately. Small samples are not evidence of a repeatable edge.",
         _table((bet_selection_slices or [])[:200]),
+        "",
+        "### Chronological walk-forward selection validation",
+        "For each held-out slate date, the rule is chosen using only earlier dates. This table reports out-of-sample holdout results; insufficient training or holdout samples are explicitly labeled.",
+        _table((walk_forward_selection or [])[:100]),
         "",
         "## Price-aware betting candidate rankings (not approved bets)",
         "The primary betting-candidate list ranks priced spread, total, and moneyline selections by estimated win probability, then raw EV. Model probabilities are uncalibrated and raw EV is not a verified edge. Moneylines shorter than 1.10 decimal odds (approximately -1000 or more expensive) remain visible in the likely-winner and full-market data, but are separated from straight-bet candidates so an extreme favorite is not mistaken for a worthwhile wager. This is a transparent reporting rule, not a claim that all prices above the threshold are good bets.",
