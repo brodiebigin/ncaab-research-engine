@@ -1929,7 +1929,7 @@ def build_identical_game_v1_v2_market_comparison(
     for date_col in ("date_result", "date_pred", "date"):
         if date_col in base:
             parsed_dates = parsed_dates.fillna(
-                pd.to_datetime(base[date_col], errors="coerce")
+                pd.to_datetime(base[date_col], format="mixed", errors="coerce")
             )
     base["_evaluation_date"] = parsed_dates.dt.strftime("%Y-%m-%d")
     base["game_id"] = base["game_id"].map(_game_key)
