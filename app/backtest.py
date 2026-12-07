@@ -2070,8 +2070,11 @@ def build_chronological_winner_confidence_bands(
         [_pregame_tip_utc(d, t) for d, t in zip(frame[date_col], frame[tip_col])],
         errors="coerce", utc=True,
     )
+    frame["_tip_date"] = (
+        frame["_tip_utc"].dt.tz_convert("America/New_York").dt.strftime("%Y-%m-%d")
+    )
     frame["_actual"] = pd.to_numeric(frame["actual_margin_home"], errors="coerce")
-    frame = frame.dropna(subset=["_tip_utc", "_actual"])
+    frame = frame.dropna(subset=["_tip_utc", "_tip_date", "_actual"])
     frame = frame[frame["_actual"] != 0].copy()
     if frame.empty:
         return pd.DataFrame(columns=columns)
@@ -2107,9 +2110,7 @@ def build_chronological_winner_confidence_bands(
     def date_block_interval(band_rows):
         date_groups = [
             values.astype(int).tolist()
-            for _, values in band_rows.assign(
-                _tip_date=band_rows["_tip_utc"].dt.strftime("%Y-%m-%d")
-            ).groupby("_tip_date", sort=True)["_correct"]
+            for _, values in band_rows.groupby("_tip_date", sort=True)["_correct"]
         ]
         if len(date_groups) < 2 or bootstrap_iterations < 1:
             return None, None, len(date_groups)

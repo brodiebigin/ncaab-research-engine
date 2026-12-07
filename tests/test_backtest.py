@@ -1138,8 +1138,10 @@ class BacktestTests(unittest.TestCase):
                 rows.append({
                     "game_id": f"{day_index}-{game_index}",
                     "date_result": day,
-                    "tip_time_result": "20:00",
-                    "projected_at_utc": f"{day}T18:00:00Z",
+                    "tip_time_result": "13:00" if game_index % 2 == 0 else "20:00",
+                    "projected_at_utc": (
+                        f"{day}T17:00:00Z" if game_index % 2 == 0 else f"{day}T18:00:00Z"
+                    ),
                     "projected_margin_home": 4.0 if correct else -4.0,
                     "actual_margin_home": 3.0 if correct else 2.0,
                 })
