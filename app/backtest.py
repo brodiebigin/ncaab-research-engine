@@ -299,13 +299,16 @@ def build_selective_winner_accuracy_diagnostics(rows: pd.DataFrame) -> pd.DataFr
         else:
             models.append(("experimental_interaction_v2", "v2_projected_margin_home", None, False))
 
-    if "v3_projected_margin_home" in rows.columns:\n        models.append(("experimental_v3_hca_neutral", "v3_projected_margin_home", None, True))\n\n    thresholds = (0.0, 3.0, 5.0, 7.0, 10.0, 12.0, 15.0, 18.0)
+    if "v3_projected_margin_home" in rows.columns:
+        models.append(("experimental_v3_hca_neutral", "v3_projected_margin_home", None, True))
+
+    thresholds = (0.0, 3.0, 5.0, 7.0, 10.0, 12.0, 15.0, 18.0)
     output = []
     for model in models:
-        version, margin_col = model[0], model[1]
+        version, margin_col, version_mask, equivalent_to_v1 = model
         subset = rows.copy()
-        if len(model) == 3:
-            subset = subset.loc[model[2]].copy()
+        if version_mask is not None:
+            subset = subset.loc[version_mask].copy()
         if margin_col not in subset:
             continue
         subset["_predicted_margin"] = pd.to_numeric(subset[margin_col], errors="coerce")
@@ -328,6 +331,7 @@ def build_selective_winner_accuracy_diagnostics(rows: pd.DataFrame) -> pd.DataFr
                 "winner_correct": correct,
                 "winner_incorrect": n - correct,
                 "winner_accuracy_pct": round(accuracy, 2) if accuracy is not None else None,
+                "winner_projection_equivalent_to_v1": equivalent_to_v1,
                 "status": "REVIEW_ONLY" if n >= 100 else "INSUFFICIENT_SAMPLE",
                 "target_accuracy_pct": 80.0,
                 "target_reached": bool(accuracy is not None and accuracy >= 80.0 and n >= 100),
