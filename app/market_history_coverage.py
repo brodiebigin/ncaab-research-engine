@@ -352,3 +352,152 @@ def build_missing_market_schedule_events(
     return pd.DataFrame(output, columns=MISSING_MARKET_EVENT_COLUMNS)
 
 
+
+
+SNAPSHOT_DEPTH_COLUMNS = [
+    "game_id", "event_date_eastern", "home_team", "away_team", "period", "market",
+    "tip_utc", "quote_rows", "pregame_quote_rows", "post_tip_quote_rows",
+    "missing_timestamp_rows", "provider_timestamp_rows",
+    "engine_observation_timestamp_rows", "distinct_pregame_capture_timestamps",
+    "distinct_pregame_books", "pregame_sides_seen", "paired_moneyline_books",
+    "median_home_away_capture_skew_minutes", "first_pregame_capture_utc",
+    "last_pregame_capture_utc", "first_capture_minutes_before_tip",
+    "last_capture_minutes_before_tip", "status",
+]
+
+
+def build_pregame_market_snapshot_depth(history_path: Path) -> pd.DataFrame:
+    """Return one strict pregame snapshot-depth row per game/period/market.
+
+    Provider captured_at is preferred; observed_at is a labeled fallback.
+    Quotes at or after tip are never counted as pregame. Capture runs count
+    distinct effective timestamps, not quote rows or sportsbook count.
+    """
+    empty = pd.DataFrame(columns=SNAPSHOT_DEPTH_COLUMNS)
+    if not history_path.exists():
+        return empty
+    try:
+        frame = pd.read_csv(history_path, dtype={"game_id": "string"})
+    except Exception:
+        return empty
+    required = {"game_id", "date", "period", "market"}
+    if frame.empty or not required.issubset(frame.columns):
+        return empty
+
+    frame = frame.copy()
+    frame["game_id"] = frame["game_id"].astype("string").str.strip()
+    frame["period"] = frame["period"].astype("string").str.lower().str.strip()
+    frame["market"] = frame["market"].astype("string").str.lower().str.strip()
+    frame["_tip"] = pd.to_datetime(frame["date"], format="mixed", utc=True, errors="coerce")
+    provider_raw = (
+        frame["captured_at"] if "captured_at" in frame
+        else pd.Series(pd.NA, index=frame.index)
+    )
+    observed_raw = (
+        frame["observed_at"] if "observed_at" in frame
+        else pd.Series(pd.NA, index=frame.index)
+    )
+    provider_time = pd.to_datetime(provider_raw, format="mixed", utc=True, errors="coerce")
+    observed_time = pd.to_datetime(observed_raw, format="mixed", utc=True, errors="coerce")
+    frame["_capture"] = provider_time.where(provider_time.notna(), observed_time)
+    frame["_basis"] = "MISSING"
+    frame.loc[provider_time.notna(), "_basis"] = "PROVIDER_CAPTURED_AT"
+    frame.loc[provider_time.isna() & observed_time.notna(), "_basis"] = "ENGINE_OBSERVED_AT"
+    valid = (
+        frame["game_id"].notna() & frame["game_id"].ne("")
+        & frame["period"].notna() & frame["market"].notna()
+    )
+    frame = frame.loc[valid].copy()
+    if frame.empty:
+        return empty
+
+    frame["_pregame"] = (
+        frame["_tip"].notna() & frame["_capture"].notna()
+        & frame["_capture"].lt(frame["_tip"])
+    )
+    frame["_post_tip"] = (
+        frame["_tip"].notna() & frame["_capture"].notna()
+        & frame["_capture"].ge(frame["_tip"])
+    )
+    frame["_missing"] = frame["_tip"].isna() | frame["_capture"].isna()
+    frame["_lead_minutes"] = (
+        (frame["_tip"] - frame["_capture"]).dt.total_seconds() / 60.0
+    )
+    frame["_local_date"] = (
+        frame["_tip"].dt.tz_convert("America/New_York").dt.strftime("%Y-%m-%d")
+    )
+
+    output = []
+    for (game_id, period, market), group in frame.groupby(
+        ["game_id", "period", "market"], sort=True
+    ):
+        pregame = group[group["_pregame"]].copy()
+        captures = pregame["_capture"].dropna().drop_duplicates().sort_values()
+        books = (
+            pregame["book"].astype("string").str.strip()
+            if "book" in pregame else pd.Series(dtype="string")
+        )
+        distinct_books = sorted(
+            value for value in books.dropna().unique().tolist() if value
+        )
+        sides = (
+            pregame["side"].astype("string").str.lower().str.strip()
+            if "side" in pregame else pd.Series(dtype="string")
+        )
+        sides_seen = sorted(value for value in sides.dropna().unique().tolist() if value)
+        paired_skews = []
+        paired_books = 0
+        if market == "moneyline" and {"book", "side"}.issubset(pregame.columns):
+            quote_rows = pregame.copy()
+            quote_rows["book"] = quote_rows["book"].astype("string").str.strip()
+            quote_rows["side"] = quote_rows["side"].astype("string").str.lower().str.strip()
+            quote_rows = quote_rows[
+                quote_rows["book"].notna() & quote_rows["book"].ne("")
+                & quote_rows["side"].isin(["home", "away"])
+            ].sort_values("_capture", kind="stable").drop_duplicates(
+                ["book", "side"], keep="last"
+            )
+            for _, book_rows in quote_rows.groupby("book", sort=False):
+                side_times = book_rows.set_index("side")["_capture"]
+                if "home" in side_times.index and "away" in side_times.index:
+                    paired_books += 1
+                    paired_skews.append(
+                        abs((side_times["home"] - side_times["away"]).total_seconds()) / 60.0
+                    )
+        leads = pregame["_lead_minutes"].dropna()
+        tip = group["_tip"].dropna()
+        output.append({
+            "game_id": str(game_id),
+            "event_date_eastern": str(group["_local_date"].dropna().iloc[0])
+            if group["_local_date"].notna().any() else None,
+            "home_team": str(group["home_team"].dropna().iloc[0])
+            if "home_team" in group and group["home_team"].notna().any() else None,
+            "away_team": str(group["away_team"].dropna().iloc[0])
+            if "away_team" in group and group["away_team"].notna().any() else None,
+            "period": str(period),
+            "market": str(market),
+            "tip_utc": tip.iloc[0].isoformat() if not tip.empty else None,
+            "quote_rows": int(len(group)),
+            "pregame_quote_rows": int(group["_pregame"].sum()),
+            "post_tip_quote_rows": int(group["_post_tip"].sum()),
+            "missing_timestamp_rows": int(group["_missing"].sum()),
+            "provider_timestamp_rows": int(group["_basis"].eq("PROVIDER_CAPTURED_AT").sum()),
+            "engine_observation_timestamp_rows": int(group["_basis"].eq("ENGINE_OBSERVED_AT").sum()),
+            "distinct_pregame_capture_timestamps": int(captures.nunique()),
+            "distinct_pregame_books": len(distinct_books),
+            "pregame_sides_seen": "|".join(sides_seen),
+            "paired_moneyline_books": paired_books if market == "moneyline" else None,
+            "median_home_away_capture_skew_minutes": (
+                round(float(pd.Series(paired_skews).median()), 2) if paired_skews else None
+            ),
+            "first_pregame_capture_utc": captures.iloc[0].isoformat() if not captures.empty else None,
+            "last_pregame_capture_utc": captures.iloc[-1].isoformat() if not captures.empty else None,
+            "first_capture_minutes_before_tip": round(float(leads.max()), 2) if not leads.empty else None,
+            "last_capture_minutes_before_tip": round(float(leads.min()), 2) if not leads.empty else None,
+            "status": (
+                "STRICT_PREGAME_SNAPSHOTS" if not pregame.empty
+                else "NO_VALID_PREGAME_SNAPSHOT"
+            ),
+        })
+    return pd.DataFrame(output, columns=SNAPSHOT_DEPTH_COLUMNS)
+
