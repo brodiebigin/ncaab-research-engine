@@ -1784,7 +1784,7 @@ def main():
                 evaluations, projections, investigative_rows, max_candidates=20
             )
             try:
-                max_alt_events = max(1, min(20, int(os.getenv("THE_ODDS_API_ALTERNATES_MAX_EVENTS", "8"))))
+                max_alt_events = max(1, min(20, int(os.getenv("THE_ODDS_API_ALTERNATES_MAX_EVENTS", "20"))))
             except ValueError:
                 max_alt_events = 8
             shortlist = ranked[:max_alt_events]
