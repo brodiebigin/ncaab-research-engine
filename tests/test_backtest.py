@@ -1011,7 +1011,6 @@ class BacktestTests(unittest.TestCase):
         self.assertAlmostEqual(float(detail.iloc[0]["median_home_no_vig_probability"]), 0.571429, places=5)
         self.assertEqual(int(summary.iloc[0]["games_with_reversed_market_orientation"]), 1)
 
-\n
     def test_identical_game_v1_v2_market_comparison_uses_one_common_cohort(self):
         from app.backtest import build_identical_game_v1_v2_market_comparison
         rows = pd.DataFrame([
