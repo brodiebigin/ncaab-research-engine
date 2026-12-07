@@ -29,8 +29,8 @@ The market-to-result audit uses the full settled schedule history, not only game
 
 V2/V3 or calibration changes remain experimental until they demonstrate a genuine out-of-sample improvement over V1 and the market on identical settled games. A change must improve the relevant prediction or betting metric with adequate sample size and chronological/date-block uncertainty; a small-sample accuracy spike or an in-sample improvement is not sufficient.
 
-## Historical archive expansion
+## Historical archive expansion and free-only constraint
 
-The manual Historical NCAAB Market Backfill workflow defaults to dry-run. Its hourly 10:00-22:00 Eastern schedule is designed to increase the chance of obtaining fresh pregame snapshots. The estimated maximum is 390 credits per date for three featured markets in one region, or 3,900 credits for ten dates. The user must explicitly enable execution and approve the credit ceiling.
+The project is operated under a strict $0 incremental-spend policy. The historical market backfill workflow is dry-run only; do not enable paid execution, request paid historical odds, or use a credit ceiling. TheRundown is used only as a free current/pre-match fallback and is not treated as a historical archive. Free daily snapshots can expand the sample prospectively as the season progresses, subject to provider quotas and capture coverage.
 
-Backfilled odds expand market-only coverage and market benchmarks. They do not create historical V1/V2/V3 predictions. Model-based historical selections must use genuinely archived pregame model probabilities or a separately validated chronological reconstruction; odds-only rows must never be counted as model picks.
+Backfilled or newly captured odds expand market-only coverage and market benchmarks. They do not create historical V1/V2/V3 predictions. Model-based historical selections must use genuinely archived pregame model probabilities or a separately validated chronological reconstruction; odds-only rows must never be counted as model picks. Never label reconstructed prices or post-tip quotes as executable pregame prices.
