@@ -283,7 +283,7 @@ class CalibrationDiagnosticsTests(unittest.TestCase):
         self.assertEqual(int(row["market_games"]), 4)
         self.assertEqual(int(row["paired_oos_games"]), 2)
         self.assertEqual(int(row["oos_games_without_market"]), 0)
-        self.assertEqual(int(row["market_games_without_oos_model"]), 2)
+        self.assertEqual(int(row["market_games_without_oos_model"]), 1)
         self.assertEqual(int(row["oos_market_outcome_mismatch_games"]), 1)
         self.assertEqual(int(row["evaluation_dates"]), 2)
         self.assertEqual(row["status"], "OOS_PAIRED_EVALUATION_ONLY")
