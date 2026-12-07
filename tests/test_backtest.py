@@ -1631,5 +1631,51 @@ class BacktestTests(unittest.TestCase):
         self.assertEqual(row["status"], "MATCH_REVIEW_REQUIRED")
 
 
+    def test_market_result_match_audit_falls_back_when_quote_game_id_is_missing(self):
+        from app.backtest import build_market_result_match_audit
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "odds_history.csv"
+            pd.DataFrame([{
+                "game_id": "", "date": "2026-12-05T20:00:00Z",
+                "home_team": "Alpha", "away_team": "Beta",
+                "period": "ft", "market": "spread",
+                "captured_at": "2026-12-05T19:30:00Z",
+            }]).to_csv(path, index=False)
+            results = pd.DataFrame([{
+                "game_id": "settled-1", "date_result": "12/05/2026",
+                "home_team_result": "Alpha", "away_team_result": "Beta",
+                "home_score": 70, "away_score": 65,
+            }])
+            audit = build_market_result_match_audit(path, results)
+        row = audit.iloc[0]
+        self.assertEqual(int(row["matched_by_game_id"]), 0)
+        self.assertEqual(int(row["matched_by_event_fallback"]), 1)
+        self.assertEqual(int(row["settled_games_with_quote"]), 1)
+        self.assertEqual(int(row["settled_games_without_quote"]), 0)
+
+    def test_market_result_match_audit_rejects_stable_id_with_wrong_teams(self):
+        from app.backtest import build_market_result_match_audit
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "odds_history.csv"
+            pd.DataFrame([{
+                "game_id": "same-id", "date": "2026-12-05T20:00:00Z",
+                "home_team": "Alpha", "away_team": "Beta",
+                "period": "ft", "market": "spread",
+                "captured_at": "2026-12-05T19:30:00Z",
+            }]).to_csv(path, index=False)
+            results = pd.DataFrame([{
+                "game_id": "same-id", "date_result": "12/05/2026",
+                "home_team_result": "Gamma", "away_team_result": "Delta",
+                "home_score": 70, "away_score": 65,
+            }])
+            audit = build_market_result_match_audit(path, results)
+        row = audit.iloc[0]
+        self.assertEqual(int(row["matched_by_game_id"]), 0)
+        self.assertEqual(int(row["game_id_team_mismatch"]), 1)
+        self.assertEqual(int(row["settled_games_with_quote"]), 0)
+        self.assertEqual(int(row["settled_games_without_quote"]), 1)
+        self.assertEqual(row["status"], "MATCH_REVIEW_REQUIRED")
+
+
 if __name__ == "__main__":
     unittest.main()
