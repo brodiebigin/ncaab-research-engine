@@ -2003,6 +2003,10 @@ def main():
         if not sensitivity_summary.empty:
             sensitivity_summary = sensitivity_summary.copy()
             sensitivity_summary["freshness_window_role"] = "SENSITIVITY_ONLY"
+            sensitivity_summary["date_block_ci_status"] = "NOT_COMPUTED_FOR_SENSITIVITY"
+            sensitivity_summary["uncertainty_method"] = (
+                "WILSON_BINOMIAL_REFERENCE_ONLY; DATE_BLOCK_BOOTSTRAP_SKIPPED_FOR_SENSITIVITY"
+            )
             freshness_sensitivity_frames.append(sensitivity_summary)
     bet_selection_freshness_sensitivity = (
         pd.concat(freshness_sensitivity_frames, ignore_index=True, sort=False)
