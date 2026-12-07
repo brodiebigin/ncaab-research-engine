@@ -2676,7 +2676,7 @@ def main():
     save_csv(REPORTS / "candidate_pool.csv", candidate_pool_rows)
     render_report(REPORTS / "daily_report.md", games, odds_rows, projections, evaluations, split_rows, divergence, movement, status, performance, availability_rows, backtest_summary, legacy_summary, investigative_rows, decision_ledger, market_quality_rows, backtest_diagnostics.to_dict("records"), user_ticket_rows, backtest_outliers.to_dict("records"), market_probability_summary.to_dict("records"), ratings_replay_summary,
                   alternate_paired_market_comparison.to_dict("records"),
-                  analyst_review_queue=analyst_review_queue, candidate_pool=candidate_pool, parlay_candidates=parlay_candidates, recommendation_performance=recommendation_performance, recommendation_detail=recommendation_detail, bet_selection_backtest=bet_selection_summary.to_dict("records"), bet_selection_slices=bet_selection_slices.to_dict("records"))
+                  analyst_review_queue=analyst_review_queue, candidate_pool=candidate_pool, parlay_candidates=parlay_candidates, recommendation_performance=recommendation_performance, recommendation_detail=recommendation_detail, bet_selection_backtest=bet_selection_summary.to_dict("records"), bet_selection_slices=bet_selection_slices.to_dict("records"), walk_forward_selection=walk_forward_selection_summary.to_dict("records"))
     print(f"Settled picks this run: {len(settled)}")
     print(f"Generated report: {REPORTS / 'daily_report.md'}")
 
