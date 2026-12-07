@@ -2286,6 +2286,7 @@ def build_bet_selection_backtest(
     probability_thresholds=(0.70, 0.75, 0.80),
     minimum_bets: int = 100,
     minimum_dates: int = 10,
+    max_quote_age_minutes: int = 60,
 ):
     """Chronologically evaluate one best-priced full-game bet per settled game.
 
@@ -2304,13 +2305,13 @@ def build_bet_selection_backtest(
         "win_rate_pct", "wilson_95_low_pct", "wilson_95_high_pct",
         "net_units", "roi_pct", "average_decimal_odds",
         "minimum_bets_for_interpretation", "minimum_dates_for_interpretation",
-        "status", "price_basis", "one_bet_per_game",
+        "status", "price_basis", "max_quote_age_minutes", "one_bet_per_game",
     ]
     detail_columns = [
         "model_version", "selection_rule", "rule_value", "date", "game_id",
         "matchup", "market", "side", "line", "selection", "model_probability",
         "best_decimal_odds", "best_book", "books_at_line", "raw_ev_per_unit",
-        "outcome", "net_units", "snapshot_at",
+        "outcome", "net_units", "snapshot_at", "quote_age_minutes",
     ]
     empty_summary = pd.DataFrame(columns=summary_columns)
     empty_detail = pd.DataFrame(columns=detail_columns)
@@ -2325,7 +2326,7 @@ def build_bet_selection_backtest(
         "market", "captured_at", "side", "line", "odds", "odds_format",
         "model_probability", "model_version",
     }
-    required_results = {"home_score", "away_score"}
+    required_results = {"game_id", "home_score", "away_score"}
     if market.empty or not required_market.issubset(market.columns) or not required_results.issubset(settled_results.columns):
         return empty_summary, empty_detail
 
@@ -2353,6 +2354,10 @@ def build_bet_selection_backtest(
     market["_captured_utc"] = pd.to_datetime(market["captured_at"], format="mixed", utc=True, errors="coerce")
     market = market.dropna(subset=["_game_start_utc", "_captured_utc"]).copy()
     market = market[market["_captured_utc"] < market["_game_start_utc"]].copy()
+    market["_quote_age_minutes"] = (
+        market["_game_start_utc"] - market["_captured_utc"]
+    ).dt.total_seconds() / 60.0
+    market = market[market["_quote_age_minutes"] <= max(1, int(max_quote_age_minutes))].copy()
     market = market[market["period"].astype(str).str.lower().eq("ft")].copy()
     market["_local_date"] = market["_game_start_utc"].dt.tz_convert("America/New_York").dt.strftime("%Y-%m-%d")
     market["_id_key"] = market["game_id"].map(_game_key)
@@ -2419,6 +2424,7 @@ def build_bet_selection_backtest(
             "model_probability": float(probability), "odds": float(odds),
             "book": str(quote["book"]), "captured_at": quote["_captured_utc"],
             "outcome": outcome,
+            "quote_age_minutes": float(quote["_quote_age_minutes"]),
         })
     if not joined_rows:
         return empty_summary, empty_detail
@@ -2460,6 +2466,7 @@ def build_bet_selection_backtest(
             "best_book": best["book"], "books_at_line": int(selected["book"].nunique()),
             "raw_ev_per_unit": probability * (odds - 1.0) - (1.0 - probability),
             "outcome": outcome, "snapshot_at": best["captured_at"].isoformat(),
+            "quote_age_minutes": float(best["quote_age_minutes"]),
         })
     candidates = pd.DataFrame(candidate_rows)
     # Extreme-priced moneylines remain valid winner observations but are not
@@ -2522,7 +2529,8 @@ def build_bet_selection_backtest(
                 "minimum_bets_for_interpretation": int(minimum_bets),
                 "minimum_dates_for_interpretation": int(minimum_dates),
                 "status": "INSUFFICIENT_SAMPLE" if bets < minimum_bets or dates < minimum_dates else "EVALUATION_ONLY",
-                "price_basis": "LATEST_PRETIP_PER_BOOK; MOST_WIDELY_QUOTED_LINE; BEST_DECIMAL_ODDS",
+                "price_basis": "LATEST_PRETIP_PER_BOOK_WITHIN_FRESHNESS_WINDOW; MOST_WIDELY_QUOTED_LINE; BEST_DECIMAL_ODDS",
+                "max_quote_age_minutes": int(max_quote_age_minutes),
                 "one_bet_per_game": True,
             })
     summary = pd.DataFrame(summary_rows, columns=summary_columns)

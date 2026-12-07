@@ -1234,7 +1234,7 @@ class BacktestTests(unittest.TestCase):
                     "game_id": game_id, "date": date,
                     "home_team": home, "away_team": away, "book": book,
                     "period": "ft", "market": market,
-                    "captured_at": date.replace("23:00:00Z", "21:00:00Z"),
+                    "captured_at": date.replace("23:00:00Z", "22:30:00Z"),
                     "side": side, "line": line, "selection_line": line,
                     "odds": odds, "odds_format": "decimal",
                     "model_probability": probability, "model_version": "original_baseline_v1",
@@ -1286,7 +1286,7 @@ class BacktestTests(unittest.TestCase):
             pd.DataFrame([{
                 "game_id": "push", "date": "2026-12-04T23:00:00Z",
                 "home_team": "Alpha", "away_team": "Beta", "book": "A",
-                "period": "ft", "market": "total", "captured_at": "2026-12-04T21:00:00Z",
+                "period": "ft", "market": "total", "captured_at": "2026-12-04T22:30:00Z",
                 "side": "over", "line": 140.0, "selection_line": 140.0,
                 "odds": 1.91, "odds_format": "decimal", "model_probability": .72,
                 "model_version": "original_baseline_v1", "selection": "over 140",
