@@ -1223,5 +1223,87 @@ class BacktestTests(unittest.TestCase):
         self.assertIsNone(result.iloc[0]["v2_minus_v1_date_block_ci95_low_pp"])
 
 
+
+    def test_bet_selection_backtest_ranks_priced_lines_and_excludes_extreme_moneylines(self):
+        from app.backtest import build_bet_selection_backtest
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "model_market_history.csv"
+            rows = []
+            def add(game_id, date, home, away, market, side, line, probability, odds, book="A"):
+                rows.append({
+                    "game_id": game_id, "date": date,
+                    "home_team": home, "away_team": away, "book": book,
+                    "period": "ft", "market": market,
+                    "captured_at": date.replace("23:00:00Z", "21:00:00Z"),
+                    "side": side, "line": line, "selection_line": line,
+                    "odds": odds, "odds_format": "decimal",
+                    "model_probability": probability, "model_version": "original_baseline_v1",
+                    "selection": f"{side} {market}",
+                })
+            d1 = "2026-12-04T23:00:00Z"
+            # G1: away +3.5 wins; home spread loses. The 1.01 moneyline is
+            # a likely outcome only and must not outrank useful spread/total bets.
+            add("g1", d1, "Alpha", "Beta", "spread", "home", -3.5, .18, 1.91)
+            add("g1", d1, "Alpha", "Beta", "spread", "away", 3.5, .82, 1.95, "B")
+            add("g1", d1, "Alpha", "Beta", "moneyline", "home", None, .99, 1.01)
+            add("g1", d1, "Alpha", "Beta", "total", "under", 138.5, .75, 1.91)
+            # G2: home -5.5 wins with the highest eligible probability.
+            add("g2", d1, "Gamma", "Delta", "spread", "home", -5.5, .88, 1.90)
+            add("g2", d1, "Gamma", "Delta", "spread", "away", 5.5, .12, 1.90)
+            d2 = "2026-12-05T23:00:00Z"
+            add("g3", d2, "Epsilon", "Zeta", "spread", "home", -2.5, .81, 1.91)
+            pd.DataFrame(rows).to_csv(path, index=False)
+            results = pd.DataFrame([
+                {"game_id": "g1", "date_result": "12/04/2026",
+                 "home_team_result": "Alpha", "away_team_result": "Beta",
+                 "home_score": 68, "away_score": 70},
+                {"game_id": "g2", "date_result": "12/04/2026",
+                 "home_team_result": "Gamma", "away_team_result": "Delta",
+                 "home_score": 80, "away_score": 65},
+                {"game_id": "g3", "date_result": "12/05/2026",
+                 "home_team_result": "Epsilon", "away_team_result": "Zeta",
+                 "home_score": 70, "away_score": 65},
+            ])
+            summary, detail = build_bet_selection_backtest(
+                path, results, top_n_values=(1, 5), probability_thresholds=(.80,),
+                minimum_bets=1, minimum_dates=1,
+            )
+        top_one = summary[summary["selection_rule"] == "top_n"].set_index("rule_value").loc[1]
+        self.assertEqual(int(top_one["bets"]), 2)
+        self.assertEqual(int(top_one["evaluation_dates"]), 2)
+        self.assertEqual(int(top_one["wins"]), 2)
+        self.assertEqual(int(top_one["losses"]), 0)
+        selected = detail[detail["selection_rule"] == "top_n"]
+        self.assertFalse(((selected["market"] == "moneyline") &
+                          (selected["best_decimal_odds"] < 1.10)).any())
+        self.assertEqual(len(selected[selected["rule_value"] == 5]), 3)
+        self.assertTrue(selected.groupby(["selection_rule", "rule_value", "date", "game_id"]).size().max() == 1)
+
+    def test_bet_selection_backtest_retains_pushes_and_marks_small_samples(self):
+        from app.backtest import build_bet_selection_backtest
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "model_market_history.csv"
+            pd.DataFrame([{
+                "game_id": "push", "date": "2026-12-04T23:00:00Z",
+                "home_team": "Alpha", "away_team": "Beta", "book": "A",
+                "period": "ft", "market": "total", "captured_at": "2026-12-04T21:00:00Z",
+                "side": "over", "line": 140.0, "selection_line": 140.0,
+                "odds": 1.91, "odds_format": "decimal", "model_probability": .72,
+                "model_version": "original_baseline_v1", "selection": "over 140",
+            }]).to_csv(path, index=False)
+            results = pd.DataFrame([{
+                "game_id": "push", "date_result": "12/04/2026",
+                "home_team_result": "Alpha", "away_team_result": "Beta",
+                "home_score": 70, "away_score": 70,
+            }])
+            summary, detail = build_bet_selection_backtest(
+                path, results, top_n_values=(1,), probability_thresholds=(),
+                minimum_bets=100, minimum_dates=10,
+            )
+        self.assertEqual(int(summary.iloc[0]["pushes"]), 1)
+        self.assertEqual(int(summary.iloc[0]["bets"]), 1)
+        self.assertEqual(summary.iloc[0]["status"], "INSUFFICIENT_SAMPLE")
+        self.assertEqual(float(detail.iloc[0]["net_units"]), 0.0)
+
 if __name__ == "__main__":
     unittest.main()

@@ -16,7 +16,7 @@ def _number(value, default=0.0):
         return default
 
 
-def render_report(path: Path, games, odds, projections, evaluations, splits, divergence, movement, status, performance, availability=None, backtest_summary=None, legacy_summary=None, investigative_research=None, decision_ledger=None, market_quality=None, backtest_diagnostics=None, user_tickets=None, backtest_outliers=None, market_probability_summary=None, ratings_history_summary=None, alternate_paired_market_comparison=None, analyst_review_queue=None, candidate_pool=None, recommendation_performance=None, recommendation_detail=None, parlay_candidates=None):
+def render_report(path: Path, games, odds, projections, evaluations, splits, divergence, movement, status, performance, availability=None, backtest_summary=None, legacy_summary=None, investigative_research=None, decision_ledger=None, market_quality=None, backtest_diagnostics=None, user_tickets=None, backtest_outliers=None, market_probability_summary=None, ratings_history_summary=None, alternate_paired_market_comparison=None, analyst_review_queue=None, candidate_pool=None, recommendation_performance=None, recommendation_detail=None, parlay_candidates=None, bet_selection_backtest=None):
     now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     pregame_count = sum(1 for p in projections if str(p.get("pregame_eligible", True)).lower() in ("true", "1", "yes"))
     started_count = len(projections) - pregame_count
@@ -94,6 +94,10 @@ def render_report(path: Path, games, odds, projections, evaluations, splits, div
         "- Before official approval, complete the matchup thesis, availability/rotation assessment, tactical interaction, strongest countercase, invalidation conditions, exact executable market/price, playable limit, confidence, decision, and source URLs/timestamps.",
         _table((analyst_review_queue or [])[:30]),
         "## Required qualitative handicapping protocol", "Complete the source-backed injury, travel, tip-time, comparable-matchup, coaching/tactical, schedule, and market review for every game using research/qualitative_research_protocol.md. A projection or positive EV row alone does not mean a game is fully handicapped.", "",
+        "## Historical bet-selection backtest — full-game markets",
+        "This tests the selection process rather than game-winner accuracy. It allows one bet per game, ranks priced selections by model probability then raw expected value, and reports top-5/10/20-per-slate plus probability-threshold rules. Each line uses the most widely quoted exact line and best recorded decimal price across books. Extreme-price moneylines below 1.10 decimal are excluded; first-half markets are excluded because verified half-time results are unavailable. Win rate and flat-stake ROI are separate. Results remain diagnostic until at least 100 bets across 10 dates.",
+        _table((bet_selection_backtest or [])[:100]),
+        "",
         "## Price-aware betting candidate rankings (not approved bets)",
         "The primary betting-candidate list ranks priced spread, total, and moneyline selections by estimated win probability, then raw EV. Model probabilities are uncalibrated and raw EV is not a verified edge. Moneylines shorter than 1.10 decimal odds (approximately -1000 or more expensive) remain visible in the likely-winner and full-market data, but are separated from straight-bet candidates so an extreme favorite is not mistaken for a worthwhile wager. This is a transparent reporting rule, not a claim that all prices above the threshold are good bets.",
         "### Ranked priced betting candidates — win probability first",

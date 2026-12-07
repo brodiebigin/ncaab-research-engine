@@ -2277,3 +2277,254 @@ def build_chronological_winner_confidence_bands(
             append_group(model, "expanding_to_date", month, expanding, len(expanding),
                          timestamp_column, excluded_rows)
     return pd.DataFrame(output, columns=columns)
+
+
+def build_bet_selection_backtest(
+    market_history_path: Path,
+    settled_results: pd.DataFrame,
+    top_n_values=(5, 10, 20),
+    probability_thresholds=(0.70, 0.75, 0.80),
+    minimum_bets: int = 100,
+    minimum_dates: int = 10,
+):
+    """Chronologically evaluate one best-priced full-game bet per settled game.
+
+    Uses only the latest pre-tip quote per book, chooses the most widely quoted
+    exact line for each model/game/market/side, then the best executable decimal
+    price among books at that line. One selection per game prevents a slate's
+    multiple correlated markets from inflating the apparent hit rate.
+
+    This is an evaluation of the recorded market-history coverage, not a claim
+    that the available quote was accessible to a particular bettor. First-half
+    markets are excluded because the settled archive has no half-time scores.
+    """
+    summary_columns = [
+        "model_version", "selection_rule", "rule_value", "evaluation_dates",
+        "eligible_game_days", "bets", "wins", "losses", "pushes",
+        "win_rate_pct", "wilson_95_low_pct", "wilson_95_high_pct",
+        "net_units", "roi_pct", "average_decimal_odds",
+        "minimum_bets_for_interpretation", "minimum_dates_for_interpretation",
+        "status", "price_basis", "one_bet_per_game",
+    ]
+    detail_columns = [
+        "model_version", "selection_rule", "rule_value", "date", "game_id",
+        "matchup", "market", "side", "line", "selection", "model_probability",
+        "best_decimal_odds", "best_book", "books_at_line", "raw_ev_per_unit",
+        "outcome", "net_units", "snapshot_at",
+    ]
+    empty_summary = pd.DataFrame(columns=summary_columns)
+    empty_detail = pd.DataFrame(columns=detail_columns)
+    if not market_history_path.exists() or settled_results is None or settled_results.empty:
+        return empty_summary, empty_detail
+    try:
+        market = pd.read_csv(market_history_path)
+    except Exception:
+        return empty_summary, empty_detail
+    required_market = {
+        "game_id", "date", "home_team", "away_team", "book", "period",
+        "market", "captured_at", "side", "line", "odds", "odds_format",
+        "model_probability", "model_version",
+    }
+    required_results = {"home_score", "away_score"}
+    if market.empty or not required_market.issubset(market.columns) or not required_results.issubset(settled_results.columns):
+        return empty_summary, empty_detail
+
+    results = settled_results.copy()
+    results["home_score"] = pd.to_numeric(results["home_score"], errors="coerce")
+    results["away_score"] = pd.to_numeric(results["away_score"], errors="coerce")
+    results = results.dropna(subset=["home_score", "away_score"])
+    results = results[(results["home_score"] > 0) & (results["away_score"] > 0)].copy()
+    date_col = next((c for c in ("date_result", "date_pred", "date") if c in results), None)
+    home_col = next((c for c in ("home_team_result", "home_team_pred", "home_team") if c in results), None)
+    away_col = next((c for c in ("away_team_result", "away_team_pred", "away_team") if c in results), None)
+    if date_col is None or home_col is None or away_col is None:
+        return empty_summary, empty_detail
+    results["_date_key"] = pd.to_datetime(results[date_col], errors="coerce").dt.strftime("%Y-%m-%d")
+    results["_home_key"] = results[home_col].map(_norm_team)
+    results["_away_key"] = results[away_col].map(_norm_team)
+    results["_id_key"] = results["game_id"].map(_game_key) if "game_id" in results else ""
+    results = results.dropna(subset=["_date_key"]).drop_duplicates("_id_key", keep="last")
+    by_id = {row["_id_key"]: row for _, row in results.iterrows() if row["_id_key"]}
+    by_event = {}
+    for _, row in results.iterrows():
+        event = (row["_date_key"], tuple(sorted([row["_home_key"], row["_away_key"]])))
+        by_event.setdefault(event, []).append(row)
+    market["_game_start_utc"] = pd.to_datetime(market["date"], format="mixed", utc=True, errors="coerce")
+    market["_captured_utc"] = pd.to_datetime(market["captured_at"], format="mixed", utc=True, errors="coerce")
+    market = market.dropna(subset=["_game_start_utc", "_captured_utc"]).copy()
+    market = market[market["_captured_utc"] < market["_game_start_utc"]].copy()
+    market = market[market["period"].astype(str).str.lower().eq("ft")].copy()
+    market["_local_date"] = market["_game_start_utc"].dt.tz_convert("America/New_York").dt.strftime("%Y-%m-%d")
+    market["_id_key"] = market["game_id"].map(_game_key)
+    market["_home_key"] = market["home_team"].map(_norm_team)
+    market["_away_key"] = market["away_team"].map(_norm_team)
+
+    joined_rows = []
+    for _, quote in market.iterrows():
+        result = by_id.get(quote["_id_key"])
+        if result is None:
+            event = (quote["_local_date"], tuple(sorted([quote["_home_key"], quote["_away_key"]])))
+            matches = by_event.get(event, [])
+            if len(matches) != 1:
+                continue
+            result = matches[0]
+        same_order = (
+            quote["_home_key"] == result["_home_key"]
+            and quote["_away_key"] == result["_away_key"]
+        )
+        reverse_order = (
+            quote["_home_key"] == result["_away_key"]
+            and quote["_away_key"] == result["_home_key"]
+        )
+        if not (same_order or reverse_order):
+            continue
+        row_home_score = float(result["home_score"] if same_order else result["away_score"])
+        row_away_score = float(result["away_score"] if same_order else result["home_score"])
+        market_name = str(quote["market"]).strip().lower()
+        side = str(quote["side"]).strip().lower()
+        line = pd.to_numeric(pd.Series([quote.get("selection_line", quote.get("line"))]), errors="coerce").iloc[0]
+        if pd.isna(line) and market_name != "moneyline":
+            line = pd.to_numeric(pd.Series([quote.get("line")]), errors="coerce").iloc[0]
+        probability = pd.to_numeric(pd.Series([quote["model_probability"]]), errors="coerce").iloc[0]
+        odds = pd.to_numeric(pd.Series([quote["odds"]]), errors="coerce").iloc[0]
+        if pd.isna(probability) or not 0 < float(probability) < 1 or pd.isna(odds) or float(odds) <= 1:
+            continue
+        if str(quote["odds_format"]).lower() != "decimal":
+            continue
+        margin = row_home_score - row_away_score
+        total = row_home_score + row_away_score
+        if market_name == "moneyline":
+            difference = margin if side == "home" else -margin if side == "away" else None
+        elif market_name == "spread" and pd.notna(line):
+            difference = (margin if side == "home" else -margin if side == "away" else None)
+            if difference is not None:
+                difference += float(line)
+        elif market_name == "total" and pd.notna(line):
+            difference = (total - float(line)) if side == "over" else (float(line) - total) if side == "under" else None
+        elif market_name in ("team_total_home", "team_total_away") and pd.notna(line):
+            team_score = row_home_score if market_name == "team_total_home" else row_away_score
+            difference = (team_score - float(line)) if side == "over" else (float(line) - team_score) if side == "under" else None
+        else:
+            continue
+        if difference is None:
+            continue
+        outcome = None if abs(difference) < 1e-9 else 1 if difference > 0 else 0
+        joined_rows.append({
+            "model_version": str(quote["model_version"]),
+            "date": quote["_local_date"],
+            "game_id": quote["_id_key"],
+            "matchup": f"{quote['away_team']} @ {quote['home_team']}",
+            "market": market_name, "side": side, "line": None if pd.isna(line) else float(line),
+            "selection": str(quote.get("selection") or f"{side} {market_name}"),
+            "model_probability": float(probability), "odds": float(odds),
+            "book": str(quote["book"]), "captured_at": quote["_captured_utc"],
+            "outcome": outcome,
+        })
+    if not joined_rows:
+        return empty_summary, empty_detail
+    quotes = pd.DataFrame(joined_rows)
+    quotes["_line_key"] = quotes["line"].map(lambda x: "ML" if pd.isna(x) else f"{float(x):.4f}")
+    # Latest pre-tip quote from each book for each exact selection/line.
+    quotes = quotes.sort_values("captured_at", kind="stable").drop_duplicates(
+        ["model_version", "game_id", "market", "side", "_line_key", "book"], keep="last"
+    )
+    # Choose the most widely quoted line; ties go to the line closest to the
+    # median of available lines. For that line, use median model probability
+    # and the best available book price.
+    candidate_rows = []
+    group_keys = ["model_version", "game_id", "market", "side"]
+    for key, group in quotes.groupby(group_keys, dropna=False, sort=False):
+        counts = group.groupby("_line_key")["book"].nunique()
+        max_books = int(counts.max())
+        line_keys = list(counts[counts == max_books].index)
+        numeric_lines = group[group["_line_key"] != "ML"]["line"].dropna()
+        median_line = float(numeric_lines.median()) if not numeric_lines.empty else None
+        if median_line is None:
+            selected_key = "ML"
+        else:
+            selected_key = min(
+                line_keys,
+                key=lambda item: (abs(float(item) - median_line) if item != "ML" else float("inf"), item),
+            )
+        selected = group[group["_line_key"] == selected_key].copy()
+        best_idx = selected["odds"].astype(float).idxmax()
+        best = selected.loc[best_idx]
+        probability = float(selected["model_probability"].median())
+        odds = float(best["odds"])
+        outcome = best["outcome"]
+        candidate_rows.append({
+            "model_version": key[0], "game_id": key[1], "date": best["date"],
+            "matchup": best["matchup"], "market": key[2], "side": key[3],
+            "line": best["line"], "selection": best["selection"],
+            "model_probability": probability, "best_decimal_odds": odds,
+            "best_book": best["book"], "books_at_line": int(selected["book"].nunique()),
+            "raw_ev_per_unit": probability * (odds - 1.0) - (1.0 - probability),
+            "outcome": outcome, "snapshot_at": best["captured_at"].isoformat(),
+        })
+    candidates = pd.DataFrame(candidate_rows)
+    # Extreme-priced moneylines remain valid winner observations but are not
+    # treated as useful straight-bet candidates in this selection experiment.
+    candidates = candidates[
+        ~((candidates["market"] == "moneyline") & (candidates["best_decimal_odds"] < 1.10))
+    ].copy()
+    candidates = candidates.sort_values(
+        ["model_version", "date", "model_probability", "raw_ev_per_unit"],
+        ascending=[True, True, False, False], kind="stable",
+    ).drop_duplicates(["model_version", "date", "game_id"], keep="first")
+    if candidates.empty:
+        return empty_summary, empty_detail
+
+    detail_rows, summary_rows = [], []
+    rules = [("top_n", int(n)) for n in top_n_values] + [
+        ("minimum_probability", float(p)) for p in probability_thresholds
+    ]
+    for model_version, model_group in candidates.groupby("model_version", sort=True):
+        for rule, value in rules:
+            if rule == "top_n":
+                selected = model_group.groupby("date", sort=True, group_keys=False).head(int(value)).copy()
+            else:
+                selected = model_group[model_group["model_probability"] >= float(value)].copy()
+            if selected.empty:
+                continue
+            selected["selection_rule"] = rule
+            selected["rule_value"] = value
+            selected["net_units"] = selected.apply(
+                lambda row: float(row["best_decimal_odds"] - 1.0) if row["outcome"] == 1
+                else -1.0 if row["outcome"] == 0 else 0.0, axis=1
+            )
+            detail_rows.extend(selected.to_dict("records"))
+            wins = int((selected["outcome"] == 1).sum())
+            losses = int((selected["outcome"] == 0).sum())
+            pushes = int(selected["outcome"].isna().sum())
+            bets = wins + losses + pushes
+            decided = wins + losses
+            dates = int(selected["date"].nunique())
+            p_hat = wins / decided if decided else None
+            if decided:
+                z = 1.959963984540054
+                denom = 1 + z * z / decided
+                center = (p_hat + z * z / (2 * decided)) / denom
+                radius = z * ((p_hat * (1 - p_hat) / decided + z * z / (4 * decided * decided)) ** 0.5) / denom
+                ci_low, ci_high = 100 * (center - radius), 100 * (center + radius)
+            else:
+                ci_low = ci_high = None
+            net_units = float(selected["net_units"].sum())
+            summary_rows.append({
+                "model_version": model_version, "selection_rule": rule, "rule_value": value,
+                "evaluation_dates": dates, "eligible_game_days": int(model_group["date"].nunique()),
+                "bets": bets, "wins": wins, "losses": losses, "pushes": pushes,
+                "win_rate_pct": round(100 * p_hat, 2) if p_hat is not None else None,
+                "wilson_95_low_pct": round(100 * ci_low, 2) if ci_low is not None else None,
+                "wilson_95_high_pct": round(100 * ci_high, 2) if ci_high is not None else None,
+                "net_units": round(net_units, 3),
+                "roi_pct": round(100 * net_units / bets, 2) if bets else None,
+                "average_decimal_odds": round(float(selected["best_decimal_odds"].mean()), 4),
+                "minimum_bets_for_interpretation": int(minimum_bets),
+                "minimum_dates_for_interpretation": int(minimum_dates),
+                "status": "INSUFFICIENT_SAMPLE" if bets < minimum_bets or dates < minimum_dates else "EVALUATION_ONLY",
+                "price_basis": "LATEST_PRETIP_PER_BOOK; MOST_WIDELY_QUOTED_LINE; BEST_DECIMAL_ODDS",
+                "one_bet_per_game": True,
+            })
+    summary = pd.DataFrame(summary_rows, columns=summary_columns)
+    detail = pd.DataFrame(detail_rows, columns=detail_columns)
+    return summary, detail
