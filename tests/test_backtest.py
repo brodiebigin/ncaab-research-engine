@@ -1279,6 +1279,18 @@ class BacktestTests(unittest.TestCase):
         self.assertEqual(int(top_one["wins"]), 2)
         self.assertEqual(int(top_one["losses"]), 0)
         self.assertEqual(top_one["date_block_ci_status"], "AVAILABLE")
+        # Wilson bounds are percentages (0-100), not fractions multiplied by
+        # 100 a second time.
+        self.assertGreaterEqual(float(top_one["wilson_95_low_pct"]), 0.0)
+        self.assertLessEqual(float(top_one["wilson_95_high_pct"]), 100.0)
+        self.assertLessEqual(
+            float(top_one["wilson_95_low_pct"]),
+            float(top_one["win_rate_pct"]),
+        )
+        self.assertGreaterEqual(
+            float(top_one["wilson_95_high_pct"]),
+            float(top_one["win_rate_pct"]),
+        )
         self.assertEqual(
             top_one["uncertainty_method"],
             "DATE_BLOCK_BOOTSTRAP; Wilson interval retained as binomial reference",
