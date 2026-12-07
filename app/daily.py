@@ -55,6 +55,7 @@ from .backtest import (
 from .calibration import (
     build_calibration_diagnostics,
     build_period_aware_walk_forward_calibration_evaluation,
+    build_moneyline_market_calibration_comparison,
 )
 from .market_history_coverage import build_market_history_coverage
 from .clv import update_clv_all
@@ -1941,6 +1942,11 @@ def main():
     market_favorite_results, market_favorite_summary = evaluate_market_favorite_accuracy(
         DATA / "odds_history.csv", backtest_rows
     )
+    moneyline_market_calibration = build_moneyline_market_calibration_comparison(
+        probability_results, market_favorite_results, minimum_sample=100
+    )
+    save_csv(REPORTS / "moneyline_market_calibration_comparison.csv",
+             moneyline_market_calibration.to_dict("records"))
     paired_market_winner_comparison = build_paired_market_winner_comparison(
         backtest_rows, market_favorite_results
     )
