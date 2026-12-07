@@ -240,3 +240,4 @@ event_id,date,home_team_id,away_team_id,home_team,away_team,home_first_half_scor
 401906855,2026-12-07T00:00Z,2633,152,Tennessee,NC State,41,35,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-07T12:50:23.421621+00:00
 401918059,2026-12-07T01:00Z,25,238,California,Vanderbilt,33,38,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-07T12:50:23.421621+00:00
 401925868,2026-12-07T00:00Z,2623,202,Missouri St,Tulsa,15,23,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-07T12:50:23.421621+00:00
+401926209,2026-12-07T16:00Z,2717,2896,W Carolina,S Virginia,51,24,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-07T17:59:29.791054+00:00
