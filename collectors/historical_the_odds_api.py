@@ -221,7 +221,7 @@ def main():
     parser.add_argument("--start-date", required=True, help="Inclusive Eastern slate date, YYYY-MM-DD")
     parser.add_argument("--end-date", required=True, help="Inclusive Eastern slate date, YYYY-MM-DD")
     parser.add_argument("--snapshot-hours-et", default="11,15,19",
-                        help="Comma-separated Eastern local hours; default: 11,15,19")
+                        help="Comma-separated Eastern local hours; default: 10 through 22 hourly (13 snapshots/day)")
     parser.add_argument("--max-credits", type=int, default=300,
                         help="Hard maximum estimated provider credits; default: 300")
     parser.add_argument("--markets", default="h2h,spreads,totals",
