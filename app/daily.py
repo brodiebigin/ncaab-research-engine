@@ -51,7 +51,7 @@ from .backtest import (
     build_chronological_winner_confidence_bands,
     evaluate_market_favorite_accuracy, build_paired_market_winner_comparison,
     build_identical_game_v1_v2_market_comparison, build_bet_selection_backtest,
-    build_bet_selection_market_price_slices,
+    build_bet_selection_market_price_slices, build_chronological_selection_validation,
     append_model_market_history, build_model_comparison, evaluate_v3_hca_neutral_experiment,
 )
 from .calibration import (
@@ -1968,6 +1968,17 @@ def main():
     save_csv(REPORTS / "bet_selection_backtest_detail.csv", bet_selection_detail.to_dict("records"))
     bet_selection_slices = build_bet_selection_market_price_slices(bet_selection_detail)
     save_csv(REPORTS / "bet_selection_market_price_slices.csv", bet_selection_slices.to_dict("records"))
+    walk_forward_selection_summary, walk_forward_selection_detail = build_chronological_selection_validation(
+        bet_selection_detail
+    )
+    save_csv(
+        REPORTS / "chronological_bet_selection_validation.csv",
+        walk_forward_selection_summary.to_dict("records"),
+    )
+    save_csv(
+        REPORTS / "chronological_bet_selection_validation_detail.csv",
+        walk_forward_selection_detail.to_dict("records"),
+    )
     selection_status = (
         "NO_SETTLED_MARKET_CANDIDATES" if bet_selection_summary.empty
         else "INSUFFICIENT_HISTORICAL_SAMPLE"
@@ -1975,23 +1986,38 @@ def main():
         else "EVALUATION_ONLY"
     )
     status.append({
-        "feed": "Chronological all-market bet selection backtest",
+        "feed": "Market-specific bet selection backtest",
         "status": selection_status,
         "rows": len(bet_selection_detail),
         "detail": (
-            "At most one best-priced selection per game within each full-game market; "
-            "latest pre-tip quote per book within 60 minutes of tip, most widely quoted exact line, best available decimal price; "
-            "top-5/10/20 and probability-threshold rules are evaluated independently within each market and slate date. Extreme-price moneylines "
-            "below 1.10 decimal are excluded from straight-bet selection. First-half markets are excluded "
-            "because verified half-time results are not archived. Minimum interpretation threshold: "
-            "100 bets across 10 dates. Diagnostic only; not a calibrated betting edge."
+            "Top-5/10/20 and probability-threshold rules are evaluated independently in the all-market pool, "
+            "each full-game market, and each market/decimal-price band. One best-priced selection per game "
+            "within each pool; latest pre-tip quote per book within 60 minutes, most widely quoted exact line, "
+            "best available decimal price. Moneylines below 1.10 decimal remain excluded from straight-bet pools. "
+            "Minimum interpretation threshold: 100 bets across 10 dates. Diagnostic only; not a calibrated betting edge."
+        ),
+    })
+    walk_forward_status = (
+        "NO_ELIGIBLE_SELECTIONS" if walk_forward_selection_summary.empty
+        else "WALK_FORWARD_EVALUATION_ONLY"
+        if walk_forward_selection_summary["status"].eq("WALK_FORWARD_EVALUATION_ONLY").any()
+        else "INSUFFICIENT_HISTORICAL_SAMPLE"
+    )
+    status.append({
+        "feed": "Chronological walk-forward selection validation",
+        "status": walk_forward_status,
+        "rows": len(walk_forward_selection_detail),
+        "detail": (
+            "For each held-out slate date, the selection rule is chosen using only earlier dates, then applied "
+            "to that date. Reports training/holdout bets, win rate, ROI, Wilson intervals and date-block uncertainty. "
+            "Small holdout cohorts remain explicitly insufficient; no threshold is promoted from in-sample performance."
         ),
     })
     status.append({
         "feed": "Bet-selection market and price-band diagnostics",
         "status": "DESCRIPTIVE_ONLY" if not bet_selection_slices.empty else "NO_ELIGIBLE_SELECTIONS",
         "rows": len(bet_selection_slices),
-        "detail": "Breaks selected outcomes down by market, side, and best recorded decimal-price band. Win-rate intervals exclude pushes; flat-stake ROI includes pushes in the stake denominator. Small slices are descriptive, not proof of an edge.",
+        "detail": "Shows both the selection pool (all markets, one market, or one market/price band) and the actual selected market, side, and decimal-price band. Win-rate intervals exclude pushes; flat-stake ROI includes pushes in the stake denominator. Small slices are descriptive, not proof of an edge.",
     })
     v3_hca_neutral_summary = evaluate_v3_hca_neutral_experiment(backtest_rows)
     save_csv(REPORTS / "v3_hca_neutral_backtest_summary.csv", [v3_hca_neutral_summary])
