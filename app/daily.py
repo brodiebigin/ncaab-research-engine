@@ -55,6 +55,7 @@ from .calibration import (
     build_calibration_diagnostics,
     build_period_aware_walk_forward_calibration_evaluation,
 )
+from .market_history_coverage import build_market_history_coverage
 from .clv import update_clv_all
 from .model_market_clv import build_model_market_clv
 from .feature_history import append_team_factor_snapshot
@@ -1932,6 +1933,8 @@ def main():
     })
     backtest_diagnostics = build_backtest_diagnostics(backtest_rows)
     selective_winner_diagnostics = build_selective_winner_accuracy_diagnostics(backtest_rows)
+    market_history_coverage = build_market_history_coverage(DATA / "odds_history.csv")
+    save_csv(REPORTS / "market_history_coverage.csv", market_history_coverage.to_dict("records"))
     market_favorite_results, market_favorite_summary = evaluate_market_favorite_accuracy(
         DATA / "odds_history.csv", backtest_rows
     )
