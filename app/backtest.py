@@ -1842,6 +1842,131 @@ def build_paired_market_winner_comparison(
     return pd.DataFrame(output, columns=columns)
 
 
+
+def build_identical_game_v1_v2_market_comparison(
+    backtest_rows: pd.DataFrame,
+    market_favorite_detail: pd.DataFrame,
+    minimum_sample: int = 100,
+    bootstrap_iterations: int = 3000,
+    seed: int = 20261207,
+) -> pd.DataFrame:
+    """Compare V1, the primary four-factor V2, and market favorite on one exact cohort.
+
+    Every reported accuracy and pairwise difference uses the same settled game IDs.
+    This is a winner-direction diagnostic, not a betting ROI or probability-calibration
+    result. The V2 margin column is explicitly versioned to prevent mixing experiments.
+    """
+    columns = [
+        "comparison_cohort", "v1_model_version", "v2_model_version", "paired_games",
+        "v1_wins", "v1_accuracy_pct", "v2_wins", "v2_accuracy_pct",
+        "market_favorite_wins", "market_favorite_accuracy_pct",
+        "v2_minus_v1_accuracy_pp", "v2_minus_v1_ci95_low_pp",
+        "v2_minus_v1_ci95_high_pp", "v2_vs_v1_mcnemar_p",
+        "v1_minus_market_accuracy_pp", "v1_minus_market_ci95_low_pp",
+        "v1_minus_market_ci95_high_pp", "v1_vs_market_mcnemar_p",
+        "v2_minus_market_accuracy_pp", "v2_minus_market_ci95_low_pp",
+        "v2_minus_market_ci95_high_pp", "v2_vs_market_mcnemar_p",
+        "status", "interpretation",
+    ]
+    empty = pd.DataFrame(columns=columns)
+    if backtest_rows is None or market_favorite_detail is None:
+        return empty
+    if backtest_rows.empty or market_favorite_detail.empty or minimum_sample < 1:
+        return empty
+
+    v2_column = "v2model_v2_four_factor_matchup_prior_v1_espn_projected_margin_home"
+    if v2_column not in backtest_rows.columns and "v2_projected_margin_home" in backtest_rows.columns:
+        v2_column = "v2_projected_margin_home"
+    required = {"game_id", "actual_margin_home", "projected_margin_home", v2_column}
+    if not required.issubset(backtest_rows.columns):
+        return empty
+    if not {"game_id", "favorite_won"}.issubset(market_favorite_detail.columns):
+        return empty
+
+    base = backtest_rows.copy()
+    base["game_id"] = base["game_id"].map(_game_key)
+    for column in ("actual_margin_home", "projected_margin_home", v2_column):
+        base[column] = pd.to_numeric(base[column], errors="coerce")
+    base = base.dropna(subset=["game_id", "actual_margin_home", "projected_margin_home", v2_column])
+    base = base[
+        base["game_id"].ne("") & base["actual_margin_home"].ne(0)
+        & base["projected_margin_home"].ne(0) & base[v2_column].ne(0)
+    ].copy()
+    base = base.drop_duplicates("game_id", keep="last")
+
+    market = market_favorite_detail[["game_id", "favorite_won"]].copy()
+    market["game_id"] = market["game_id"].map(_game_key)
+    market["favorite_won"] = pd.to_numeric(market["favorite_won"], errors="coerce")
+    market = market.dropna(subset=["game_id", "favorite_won"])
+    market = market[
+        market["game_id"].ne("") & market["favorite_won"].isin([0, 1])
+    ].drop_duplicates("game_id", keep="last")
+    paired = base[
+        ["game_id", "actual_margin_home", "projected_margin_home", v2_column]
+    ].merge(market, on="game_id", how="inner", validate="one_to_one")
+    if paired.empty:
+        return empty
+
+    actual = paired["actual_margin_home"] > 0
+    v1_correct = (paired["projected_margin_home"] > 0).eq(actual)
+    v2_correct = (paired[v2_column] > 0).eq(actual)
+    market_correct = paired["favorite_won"].astype(int).eq(1)
+    n = len(paired)
+
+    def compare(left, right):
+        delta = (left.astype(int) - right.astype(int)).tolist()
+        ci = _paired_bootstrap_mean_ci(delta, iterations=bootstrap_iterations, seed=seed)
+        low = round(100 * ci["ci_low"], 2) if ci.get("ci_low") is not None else None
+        high = round(100 * ci["ci_high"], 2) if ci.get("ci_high") is not None else None
+        left_only = int((left & ~right).sum())
+        right_only = int((~left & right).sum())
+        discordant = left_only + right_only
+        if discordant == 0:
+            p_value = 1.0
+        else:
+            tail = sum(math.comb(discordant, k) for k in range(min(left_only, right_only) + 1))
+            p_value = min(1.0, 2.0 * tail / (2 ** discordant))
+        return round(100 * sum(delta) / n, 2), low, high, round(p_value, 6)
+
+    v2_v1 = compare(v2_correct, v1_correct)
+    v1_market = compare(v1_correct, market_correct)
+    v2_market = compare(v2_correct, market_correct)
+    v1_wins, v2_wins, market_wins = int(v1_correct.sum()), int(v2_correct.sum()), int(market_correct.sum())
+    return pd.DataFrame([{
+        "comparison_cohort": "same_settled_games_with_pregame_v1_v2_and_market_favorite",
+        "v1_model_version": "original_baseline_v1",
+        "v2_model_version": (
+            "v2_four_factor_matchup_prior_v1_espn"
+            if v2_column.startswith("v2model_v2_four_factor")
+            else "v2_legacy_fallback"
+        ),
+        "paired_games": n,
+        "v1_wins": v1_wins,
+        "v1_accuracy_pct": round(100 * v1_wins / n, 2),
+        "v2_wins": v2_wins,
+        "v2_accuracy_pct": round(100 * v2_wins / n, 2),
+        "market_favorite_wins": market_wins,
+        "market_favorite_accuracy_pct": round(100 * market_wins / n, 2),
+        "v2_minus_v1_accuracy_pp": v2_v1[0],
+        "v2_minus_v1_ci95_low_pp": v2_v1[1],
+        "v2_minus_v1_ci95_high_pp": v2_v1[2],
+        "v2_vs_v1_mcnemar_p": v2_v1[3],
+        "v1_minus_market_accuracy_pp": v1_market[0],
+        "v1_minus_market_ci95_low_pp": v1_market[1],
+        "v1_minus_market_ci95_high_pp": v1_market[2],
+        "v1_vs_market_mcnemar_p": v1_market[3],
+        "v2_minus_market_accuracy_pp": v2_market[0],
+        "v2_minus_market_ci95_low_pp": v2_market[1],
+        "v2_minus_market_ci95_high_pp": v2_market[2],
+        "v2_vs_market_mcnemar_p": v2_market[3],
+        "status": "PAIRED_EVALUATION_ONLY" if n >= minimum_sample else "INSUFFICIENT_SAMPLE",
+        "interpretation": (
+            "V1, primary four-factor V2, and market favorite are scored on the exact same settled games; "
+            "paired bootstrap intervals and exact McNemar tests quantify uncertainty; not ROI or betting value"
+        ),
+    }], columns=columns)
+
+
 def build_chronological_winner_confidence_bands(
     rows: pd.DataFrame, minimum_sample: int = 30,
 ) -> pd.DataFrame:

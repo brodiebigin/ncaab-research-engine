@@ -50,6 +50,7 @@ from .backtest import (
     build_backtest_diagnostics, build_backtest_outliers, build_selective_winner_accuracy_diagnostics,
     build_chronological_winner_confidence_bands,
     evaluate_market_favorite_accuracy, build_paired_market_winner_comparison,
+    build_identical_game_v1_v2_market_comparison,
     append_model_market_history, build_model_comparison, evaluate_v3_hca_neutral_experiment,
 )
 from .calibration import (
@@ -1945,6 +1946,26 @@ def main():
     paired_market_winner_comparison = build_paired_market_winner_comparison(
         backtest_rows, market_favorite_results
     )
+    identical_game_v1_v2_market = build_identical_game_v1_v2_market_comparison(
+        backtest_rows, market_favorite_results, minimum_sample=100
+    )
+    save_csv(REPORTS / "identical_game_v1_v2_market_comparison.csv",
+             identical_game_v1_v2_market.to_dict("records"))
+    status.append({
+        "feed": "Identical-game V1 versus V2 versus market winner comparison",
+        "status": (
+            identical_game_v1_v2_market.iloc[0]["status"]
+            if not identical_game_v1_v2_market.empty else "NO_IDENTICAL_GAMES"
+        ),
+        "rows": (
+            int(identical_game_v1_v2_market.iloc[0]["paired_games"])
+            if not identical_game_v1_v2_market.empty else 0
+        ),
+        "detail": (
+            "V1, primary four-factor V2, and market favorite are compared on the exact same settled games, "
+            "with paired bootstrap confidence intervals and exact McNemar tests. Accuracy diagnostic only."
+        ),
+    })
     backtest_outliers = build_backtest_outliers(backtest_rows, limit_per_group=5)
     probability_results, probability_summary = evaluate_market_probability_history(
         DATA / "model_market_history.csv", backtest_rows, market_variant="main"
