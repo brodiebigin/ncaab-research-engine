@@ -878,5 +878,41 @@ class BacktestTests(unittest.TestCase):
         self.assertEqual(int(beta.paired_games), 4)
 
 
+
+    def test_chronological_confidence_band_edges_and_ties(self):
+        from app.backtest import build_chronological_winner_confidence_bands
+        rows = [
+            {"game_id": "a", "date_result": "2026-12-01", "projected_margin_home": 3.0, "actual_margin_home": 4.0},
+            {"game_id": "b", "date_result": "2026-12-02", "projected_margin_home": 5.0, "actual_margin_home": 2.0},
+            {"game_id": "c", "date_result": "2026-12-03", "projected_margin_home": 7.0, "actual_margin_home": 2.0},
+            {"game_id": "d", "date_result": "2026-12-04", "projected_margin_home": 10.0, "actual_margin_home": 2.0},
+            {"game_id": "tie", "date_result": "2026-12-05", "projected_margin_home": 4.0, "actual_margin_home": 0.0},
+        ]
+        result = build_chronological_winner_confidence_bands(pd.DataFrame(rows), minimum_sample=1)
+        monthly = result[result["period_type"] == "monthly"]
+        self.assertEqual(int(monthly["games"].sum()), 4)
+        bands = dict(zip(monthly["confidence_band"], monthly["games"]))
+        self.assertEqual(bands, {"3-5": 1, "5-7": 1, "7-10": 1, "10+": 1})
+
+    def test_chronological_confidence_bands_keep_v2_versions_separate(self):
+        from app.backtest import build_chronological_winner_confidence_bands
+        rows = []
+        for index in range(4):
+            rows.append({
+                "game_id": str(index), "date_result": f"2026-12-0{index+1}",
+                "actual_margin_home": 5 if index % 2 == 0 else -5,
+                "projected_margin_home": 4 if index % 2 == 0 else -4,
+                "v2model_alpha_projected_margin_home": 3 if index < 3 else None,
+                "v2model_alpha_model": "alpha",
+                "v2model_beta_projected_margin_home": -3 if index < 2 else 3,
+                "v2model_beta_model": "beta",
+            })
+        result = build_chronological_winner_confidence_bands(pd.DataFrame(rows), minimum_sample=1)
+        monthly = result[result["period_type"] == "monthly"]
+        counts = monthly.groupby("model_version")["games"].sum().to_dict()
+        self.assertEqual(counts["original_baseline_v1"], 4)
+        self.assertEqual(counts["V2:alpha"], 3)
+        self.assertEqual(counts["V2:beta"], 4)
+
 if __name__ == "__main__":
     unittest.main()
