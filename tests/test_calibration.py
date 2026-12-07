@@ -175,6 +175,44 @@ class CalibrationDiagnosticsTests(unittest.TestCase):
         self.assertEqual(v1["status"], "PAIRED_EVALUATION_ONLY")
         self.assertAlmostEqual(float(v1["model_brier"]), (0.30**2 + 0.40**2) / 2, places=6)
         self.assertAlmostEqual(float(v1["market_brier"]), (0.35**2 + 0.45**2) / 2, places=6)
+        self.assertEqual(v1["date_block_ci_status"], "MISSING_GAME_DATES")
+        self.assertIsNone(v1["brier_delta_date_block_ci95_low"])
+
+    def test_moneyline_market_comparison_reports_date_block_intervals(self):
+        from app.calibration import build_moneyline_market_calibration_comparison
+        model = []
+        market = []
+        for date_index, day in enumerate(["2026-12-01", "2026-12-02", "2026-12-03"]):
+            for game_index in range(4):
+                game_id = f"{date_index}-{game_index}"
+                home_won = int((date_index + game_index) % 2 == 0)
+                model.append({
+                    "model_version": "v1", "game_id": game_id, "date": day,
+                    "market": "moneyline",
+                    "model_probability": 0.65 if home_won else 0.35,
+                    "outcome": home_won,
+                })
+                market.append({
+                    "game_id": game_id,
+                    "median_home_no_vig_probability": 0.55 if home_won else 0.45,
+                    "actual_home_win": home_won,
+                })
+        result = build_moneyline_market_calibration_comparison(
+            pd.DataFrame(model), pd.DataFrame(market),
+            minimum_sample=1, bootstrap_iterations=200, seed=23,
+        )
+        row = result.iloc[0]
+        self.assertEqual(int(row["paired_games"]), 12)
+        self.assertEqual(int(row["evaluation_dates"]), 3)
+        self.assertEqual(row["date_block_ci_status"], "AVAILABLE")
+        self.assertIsNotNone(row["brier_delta_date_block_ci95_low"])
+        self.assertIsNotNone(row["brier_delta_date_block_ci95_high"])
+        self.assertIsNotNone(row["log_loss_delta_date_block_ci95_low"])
+        self.assertIsNotNone(row["log_loss_delta_date_block_ci95_high"])
+        self.assertEqual(
+            row["uncertainty_method"],
+            "PAIRED_GAME_AND_PAIRED_EVALUATION_DATE_BLOCK_BOOTSTRAP",
+        )
 
     def test_moneyline_calibration_comparison_rejects_outcome_mismatch(self):
         from app.calibration import build_moneyline_market_calibration_comparison
