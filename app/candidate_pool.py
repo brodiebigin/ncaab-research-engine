@@ -92,6 +92,7 @@ def build_candidate_pool(evaluations):
     """Return independent ranked lists; no EV, odds, or price threshold deletes candidates."""
     groups = {
         "likely_winners": [], "parlay_legs": [], "straight_bets": [],
+        "betting_candidates": [], "extreme_price_moneylines": [],
         "underdogs": [], "totals": [], "first_half": [], "all_markets": [],
     }
     seen = set()
@@ -105,6 +106,8 @@ def build_candidate_pool(evaluations):
         ev = _number(row.get("expected_value_per_unit"))
         market = str(row.get("market") or "").lower()
         period = str(row.get("period") or "").lower()
+        decimal_price = _decimal_price(row.get("odds"), row.get("odds_format", "american"))
+        extreme_price_moneyline = market == "moneyline" and decimal_price is not None and decimal_price < 1.10
         candidate = {
             "game_id": row.get("game_id"), "date": row.get("date"),
             "matchup": f"{row.get('away_team', '')} at {row.get('home_team', '')}",
@@ -119,11 +122,25 @@ def build_candidate_pool(evaluations):
             "probability_status": "UNCALIBRATED" if probability is not None else "NOT_AVAILABLE",
             "break_even_probability": _number(row.get("break_even_probability")),
             "raw_ev_per_unit": ev, "classification": row.get("classification"),
+            "decimal_price": decimal_price,
+            "price_value_status": ("POSITIVE_RAW_EV_UNVERIFIED" if ev is not None and ev > 0 else "NONPOSITIVE_RAW_EV" if ev is not None else "EV_UNAVAILABLE"),
+            "extreme_price_moneyline": extreme_price_moneyline,
             "price_freshness": row.get("price_freshness") or "NOT_ESTABLISHED_HERE",
             "is_alternate_line": bool(row.get("is_alternate_line")),
             "not_a_bet_instruction": True,
         }
         groups["all_markets"].append(candidate)
+        if probability is not None and decimal_price is not None:
+            if extreme_price_moneyline:
+                groups["extreme_price_moneylines"].append(dict(
+                    candidate, candidate_purpose="likely_winner_not_straight_bet",
+                    exclusion_reason="Moneyline price is shorter than 1.10 decimal; retain as a likely outcome, but keep it out of the straight-bet candidate ranking.",
+                ))
+            else:
+                groups["betting_candidates"].append(dict(
+                    candidate, candidate_purpose="priced_betting_candidate",
+                    ranking_basis="model_win_probability_descending_then_raw_ev; uncalibrated screening only",
+                ))
         if market == "moneyline" and probability is not None:
             winner = dict(candidate, candidate_purpose="likely_winner",
                           ranking_basis="raw_model_win_probability_descending")
@@ -170,6 +187,17 @@ def build_candidate_pool(evaluations):
             key=lambda x: (x["raw_ev_per_unit"] is not None, x["raw_ev_per_unit"] if x["raw_ev_per_unit"] is not None else -float("inf")),
             reverse=True,
         )
+    groups["betting_candidates"].sort(
+        key=lambda x: (
+            x["model_probability"] is not None,
+            x["model_probability"] if x["model_probability"] is not None else -1,
+            x["raw_ev_per_unit"] if x["raw_ev_per_unit"] is not None else -float("inf"),
+        ), reverse=True,
+    )
+    groups["extreme_price_moneylines"].sort(
+        key=lambda x: x["model_probability"] if x["model_probability"] is not None else -1,
+        reverse=True,
+    )
     groups["all_markets"].sort(
         key=lambda x: (x["raw_ev_per_unit"] is not None, x["raw_ev_per_unit"] if x["raw_ev_per_unit"] is not None else -float("inf")),
         reverse=True,

@@ -28,6 +28,39 @@ class CandidatePoolTests(unittest.TestCase):
         self.assertEqual(pool["parlay_legs"][0]["odds"], "-500")
         self.assertEqual(pool["parlay_legs"][0]["probability_status"], "UNCALIBRATED")
 
+    def test_extreme_moneyline_remains_winner_but_not_straight_bet_candidate(self):
+        extreme = dict(
+            self.rows[0], odds="-5000", model_probability=0.99,
+            expected_value_per_unit=-0.01,
+        )
+        borderline = dict(
+            self.rows[0], game_id="borderline", odds="-1000",
+            model_probability=0.90, expected_value_per_unit=0.01,
+        )
+        pool = build_candidate_pool([extreme, borderline])
+        self.assertEqual(len(pool["likely_winners"]), 2)
+        self.assertEqual(len(pool["extreme_price_moneylines"]), 1)
+        self.assertEqual(pool["extreme_price_moneylines"][0]["odds"], "-5000")
+        self.assertEqual(len(pool["betting_candidates"]), 1)
+        self.assertEqual(pool["betting_candidates"][0]["odds"], "-1000")
+        self.assertEqual(
+            pool["extreme_price_moneylines"][0]["candidate_purpose"],
+            "likely_winner_not_straight_bet",
+        )
+
+    def test_betting_candidates_keep_negative_ev_and_rank_by_win_probability(self):
+        low_probability = dict(
+            self.rows[2], game_id="low", model_probability=0.54,
+            expected_value_per_unit=0.20,
+        )
+        high_probability = dict(
+            self.rows[2], game_id="high", model_probability=0.72,
+            expected_value_per_unit=-0.05,
+        )
+        pool = build_candidate_pool([low_probability, high_probability])
+        self.assertEqual([x["game_id"] for x in pool["betting_candidates"]], ["high", "low"])
+        self.assertEqual(pool["betting_candidates"][0]["price_value_status"], "NONPOSITIVE_RAW_EV")
+
     def test_negative_ev_does_not_remove_winner_or_parlay_candidate(self):
         pool = build_candidate_pool(self.rows)
         self.assertEqual(len(pool["likely_winners"]), 2)
