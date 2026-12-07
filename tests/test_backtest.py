@@ -1128,5 +1128,49 @@ class BacktestTests(unittest.TestCase):
         self.assertEqual(float(result.iloc[0]["model_to_market_match_pct"]), 0.0)
 
 
+
+    def test_chronological_winner_confidence_bands_add_date_block_intervals(self):
+        from app.backtest import build_chronological_winner_confidence_bands
+        rows = []
+        for day_index, day in enumerate(["2026-12-01", "2026-12-02", "2026-12-03"]):
+            for game_index in range(8):
+                correct = (game_index + day_index) % 2 == 0
+                rows.append({
+                    "game_id": f"{day_index}-{game_index}",
+                    "date_result": day,
+                    "tip_time_result": "20:00",
+                    "projected_at_utc": f"{day}T18:00:00Z",
+                    "projected_margin_home": 4.0 if correct else -4.0,
+                    "actual_margin_home": 3.0 if correct else 2.0,
+                })
+        result = build_chronological_winner_confidence_bands(
+            pd.DataFrame(rows), minimum_sample=10, bootstrap_iterations=250, seed=7
+        )
+        monthly = result[result["period_type"] == "monthly"]
+        self.assertEqual(len(monthly), 1)
+        row = monthly.iloc[0]
+        self.assertEqual(int(row["games"]), 24)
+        self.assertEqual(int(row["evaluation_dates"]), 3)
+        self.assertEqual(row["date_block_ci_status"], "AVAILABLE")
+        self.assertLessEqual(float(row["date_block_95_low_pct"]), float(row["winner_accuracy_pct"]))
+        self.assertGreaterEqual(float(row["date_block_95_high_pct"]), float(row["winner_accuracy_pct"]))
+        self.assertEqual(row["uncertainty_method"],
+                         "DATE_BLOCK_BOOTSTRAP; Wilson interval retained as binomial reference")
+
+    def test_chronological_winner_confidence_bands_flag_single_date_uncertainty(self):
+        from app.backtest import build_chronological_winner_confidence_bands
+        rows = pd.DataFrame([{
+            "game_id": str(i), "date_result": "2026-12-01", "tip_time_result": "20:00",
+            "projected_at_utc": "2026-12-01T18:00:00Z",
+            "projected_margin_home": 4.0, "actual_margin_home": 3.0,
+        } for i in range(12)])
+        result = build_chronological_winner_confidence_bands(
+            rows, minimum_sample=10, bootstrap_iterations=100
+        )
+        self.assertEqual(result.iloc[0]["date_block_ci_status"], "INSUFFICIENT_DATES")
+        self.assertIsNone(result.iloc[0]["date_block_95_low_pct"])
+        self.assertEqual(int(result.iloc[0]["evaluation_dates"]), 1)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -2041,6 +2041,7 @@ def build_identical_game_v1_v2_market_comparison(
 
 def build_chronological_winner_confidence_bands(
     rows: pd.DataFrame, minimum_sample: int = 30,
+    bootstrap_iterations: int = 2000, seed: int = 20261207,
 ) -> pd.DataFrame:
     """Score chronological winner-confidence bands using each model's own pre-tip timestamp.
 
@@ -2051,7 +2052,9 @@ def build_chronological_winner_confidence_bands(
     columns = [
         "model_version", "period_type", "period", "confidence_band", "games",
         "wins", "losses", "winner_accuracy_pct", "wilson_95_low_pct",
-        "wilson_95_high_pct", "coverage_pct", "status", "confidence_basis",
+        "wilson_95_high_pct", "date_block_95_low_pct", "date_block_95_high_pct",
+        "evaluation_dates", "date_block_ci_status", "uncertainty_method",
+        "coverage_pct", "status", "confidence_basis",
         "projection_timestamp_column", "timestamp_excluded_rows",
         "period_first_tip_utc", "period_last_tip_utc",
     ]
@@ -2098,6 +2101,27 @@ def build_chronological_winner_confidence_bands(
         model_specs.append((f"V2:{label}", "v2_projected_margin_home", "v2_projected_at_utc"))
 
     output = []
+    import random
+    rng = random.Random(seed)
+
+    def date_block_interval(band_rows):
+        date_groups = [
+            values.astype(int).tolist()
+            for _, values in band_rows.assign(
+                _tip_date=band_rows["_tip_utc"].dt.strftime("%Y-%m-%d")
+            ).groupby("_tip_date", sort=True)["_correct"]
+        ]
+        if len(date_groups) < 2 or bootstrap_iterations < 1:
+            return None, None, len(date_groups)
+        estimates = []
+        for _ in range(bootstrap_iterations):
+            sampled = [date_groups[rng.randrange(len(date_groups))] for _ in date_groups]
+            flattened = [value for day in sampled for value in day]
+            estimates.append(100 * sum(flattened) / len(flattened))
+        estimates.sort()
+        low = estimates[int(.025 * (len(estimates) - 1))]
+        high = estimates[int(.975 * (len(estimates) - 1))]
+        return round(low, 2), round(high, 2), len(date_groups)
 
     def append_group(model, period_type, period, group, denominator,
                      timestamp_column, excluded_rows):
@@ -2105,6 +2129,7 @@ def build_chronological_winner_confidence_bands(
             n = len(band_rows)
             wins = int(band_rows["_correct"].sum())
             p = wins / n
+            block_low, block_high, evaluation_dates = date_block_interval(band_rows)
             z = 1.959963984540054
             denom = 1 + z * z / n
             center = (p + z * z / (2 * n)) / denom
@@ -2120,6 +2145,13 @@ def build_chronological_winner_confidence_bands(
                 "winner_accuracy_pct": round(100 * p, 2),
                 "wilson_95_low_pct": round(100 * max(0, center - half), 2),
                 "wilson_95_high_pct": round(100 * min(1, center + half), 2),
+                "date_block_95_low_pct": block_low,
+                "date_block_95_high_pct": block_high,
+                "evaluation_dates": evaluation_dates,
+                "date_block_ci_status": (
+                    "AVAILABLE" if block_low is not None else "INSUFFICIENT_DATES"
+                ),
+                "uncertainty_method": "DATE_BLOCK_BOOTSTRAP; Wilson interval retained as binomial reference",
                 "coverage_pct": round(100 * n / denominator, 2) if denominator else None,
                 "status": "REVIEW_ONLY" if n >= minimum_sample else "INSUFFICIENT_SAMPLE",
                 "confidence_basis": (
