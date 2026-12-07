@@ -186,6 +186,12 @@ class DailyScheduleTests(unittest.TestCase):
         self.assertEqual(non_ncaa_d1_classification("Jarvis Christian")["classification"], "NAIA")
         self.assertIn("Division III", non_ncaa_d1_classification("Wartburg")["classification"])
         self.assertIn("Division III", non_ncaa_d1_classification("Augustana (IL)")["classification"])
+        self.assertIn("USCAA", non_ncaa_d1_classification("Christendom")["classification"])
+        self.assertIn("Division III", non_ncaa_d1_classification("York (NY)")["classification"])
+        self.assertIn("Division III", non_ncaa_d1_classification("Warren Wilson")["classification"])
+        self.assertIn("NCCAA", non_ncaa_d1_classification("Welch")["classification"])
+        self.assertIn("NCCAA", non_ncaa_d1_classification("West Coast Baptist")["classification"])
+        self.assertIn("Division III", non_ncaa_d1_classification("Southern Va.")["classification"])
         self.assertIsNone(non_ncaa_d1_classification("Unrecognized College"))
 
     def test_started_games_are_excluded_from_pregame_samples(self):
