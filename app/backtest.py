@@ -2667,23 +2667,23 @@ def build_bet_selection_backtest(
 def build_market_result_match_audit(
     market_history_path: Path,
     settled_results: pd.DataFrame,
-    max_quote_age_minutes: int = 60,
 ):
-    """Audit market-quote to settled-result joins before betting-rule filtering.
+    """Audit archived market snapshots against settled results before selection.
 
-    Counts stable-ID matches, unique date/team fallback matches, ambiguous
-    fallback events, unmatched quote games, and settled games without a quote
-    in each model/period/market cohort. Only strictly pre-tip quotes within the
-    stated freshness window are included. This is a coverage audit, not a
-    selection-performance calculation.
+    Uses historical_snapshot_at for historical archive rows, observed_at for
+    live archive observations, and captured_at only as a final fallback. The
+    audit counts stable-ID matches, unique date/team fallback matches,
+    ambiguous fallbacks, unmatched quote games, and settled games without any
+    pre-tip quote in each period/market cohort. It does not impose the
+    60-minute selection freshness rule: this is archive coverage, not bet
+    eligibility.
     """
     columns = [
-        "model_version", "period", "market", "quote_games",
-        "matched_by_game_id", "matched_by_event_fallback",
-        "ambiguous_event_fallback", "unmatched_quote_games",
-        "settled_games", "settled_games_with_quote",
+        "period", "market", "quote_games", "matched_by_game_id",
+        "matched_by_event_fallback", "ambiguous_event_fallback",
+        "unmatched_quote_games", "settled_games", "settled_games_with_quote",
         "settled_games_without_quote", "match_rate_pct",
-        "max_quote_age_minutes", "status",
+        "historical_snapshot_rows", "live_observation_rows", "status",
     ]
     empty = pd.DataFrame(columns=columns)
     if not market_history_path.exists() or settled_results is None or settled_results.empty:
@@ -2692,7 +2692,7 @@ def build_market_result_match_audit(
         quotes = pd.read_csv(market_history_path, dtype={"game_id": "string"})
     except Exception:
         return empty
-    required_q = {"game_id", "date", "home_team", "away_team", "period", "market", "captured_at", "model_version"}
+    required_q = {"game_id", "date", "home_team", "away_team", "period", "market"}
     required_r = {"game_id", "home_score", "away_score"}
     if quotes.empty or not required_q.issubset(quotes.columns) or not required_r.issubset(settled_results.columns):
         return empty
@@ -2725,14 +2725,30 @@ def build_market_result_match_audit(
     quotes = quotes.copy()
     quotes["_id"] = quotes["game_id"].map(_game_key)
     quotes["_tip"] = pd.to_datetime(quotes["date"], format="mixed", utc=True, errors="coerce")
-    quotes["_capture"] = pd.to_datetime(quotes["captured_at"], format="mixed", utc=True, errors="coerce")
+    historical = pd.to_datetime(
+        quotes["historical_snapshot_at"] if "historical_snapshot_at" in quotes
+        else pd.Series(pd.NA, index=quotes.index),
+        format="mixed", utc=True, errors="coerce",
+    )
+    observed = pd.to_datetime(
+        quotes["observed_at"] if "observed_at" in quotes
+        else pd.Series(pd.NA, index=quotes.index),
+        format="mixed", utc=True, errors="coerce",
+    )
+    provider = pd.to_datetime(
+        quotes["captured_at"] if "captured_at" in quotes
+        else pd.Series(pd.NA, index=quotes.index),
+        format="mixed", utc=True, errors="coerce",
+    )
+    quotes["_capture"] = historical.where(historical.notna(), observed.where(observed.notna(), provider))
+    quotes["_timestamp_basis"] = "CAPTURED_AT_FALLBACK"
+    quotes.loc[observed.notna() & historical.isna(), "_timestamp_basis"] = "LIVE_OBSERVED_AT"
+    quotes.loc[historical.notna(), "_timestamp_basis"] = "HISTORICAL_SNAPSHOT_AT"
     quotes = quotes[
         quotes["_id"].astype(str).str.strip().ne("")
         & quotes["_tip"].notna() & quotes["_capture"].notna()
         & quotes["_capture"].lt(quotes["_tip"])
     ].copy()
-    quotes["_age"] = (quotes["_tip"] - quotes["_capture"]).dt.total_seconds() / 60.0
-    quotes = quotes[quotes["_age"].between(0, max(1, int(max_quote_age_minutes)))].copy()
     if quotes.empty:
         return empty
     quotes["period"] = quotes["period"].astype(str).str.lower().str.strip()
@@ -2744,8 +2760,8 @@ def build_market_result_match_audit(
         lambda row: (row["_date"], tuple(sorted([row["_home"], row["_away"]]))), axis=1
     )
     output = []
-    for (version, period, market), group in quotes.groupby(
-        ["model_version", "period", "market"], dropna=False, sort=True
+    for (period, market), group in quotes.groupby(
+        ["period", "market"], dropna=False, sort=True
     ):
         games = group.drop_duplicates("_id")
         statuses = {}
@@ -2773,7 +2789,7 @@ def build_market_result_match_audit(
         settled_with_quote = len(matched_result_events)
         quote_games = len(games)
         output.append({
-            "model_version": version, "period": period, "market": market,
+            "period": period, "market": market,
             "quote_games": quote_games, "matched_by_game_id": matched_id,
             "matched_by_event_fallback": matched_fallback,
             "ambiguous_event_fallback": ambiguous, "unmatched_quote_games": unmatched,
@@ -2781,11 +2797,11 @@ def build_market_result_match_audit(
             "settled_games_with_quote": settled_with_quote,
             "settled_games_without_quote": max(0, settled_games - settled_with_quote),
             "match_rate_pct": round(100 * (matched_id + matched_fallback) / quote_games, 2) if quote_games else None,
-            "max_quote_age_minutes": int(max_quote_age_minutes),
+            "historical_snapshot_rows": int(group["_timestamp_basis"].eq("HISTORICAL_SNAPSHOT_AT").sum()),
+            "live_observation_rows": int(group["_timestamp_basis"].eq("LIVE_OBSERVED_AT").sum()),
             "status": "AUDIT_AVAILABLE" if not ambiguous and not unmatched else "MATCH_REVIEW_REQUIRED",
         })
     return pd.DataFrame(output, columns=columns)
-
 
 
 def build_bet_selection_market_price_slices(detail: pd.DataFrame):
