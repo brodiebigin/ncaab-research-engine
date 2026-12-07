@@ -148,7 +148,12 @@ class MarketHistoryCoverageTests(unittest.TestCase):
             pd.DataFrame([
                 {"game_id": "g1", "date": "2026-12-08T20:00:00Z",
                  "captured_at": "2026-12-08T19:00:00Z", "period": "ft",
-                 "market": "moneyline", "home_team": "Duke", "away_team": "North Carolina"},
+                 "market": "moneyline", "book": "A", "side": "home",
+                 "home_team": "Duke", "away_team": "North Carolina"},
+                {"game_id": "g1", "date": "2026-12-08T20:00:00Z",
+                 "captured_at": "2026-12-08T19:00:00Z", "period": "ft",
+                 "market": "moneyline", "book": "A", "side": "away",
+                 "home_team": "Duke", "away_team": "North Carolina"},
                 {"game_id": "g2", "date": "2026-12-09T20:00:00Z",
                  "captured_at": "2026-12-09T19:00:00Z", "period": "ft",
                  "market": "spread", "home_team": "Kansas", "away_team": "Baylor"},
@@ -169,7 +174,7 @@ class MarketHistoryCoverageTests(unittest.TestCase):
             )
         self.assertEqual(len(result), 2)
         self.assertEqual(set(result["schedule_game_id"]), {"s2", "s3"})
-        self.assertTrue(result["coverage_status"].eq("MISSING_STRICT_PREGAME_SNAPSHOT").all())
+        self.assertTrue(result["coverage_status"].eq("MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE").all())
 
 
 if __name__ == "__main__":
