@@ -265,7 +265,7 @@ def project_game_v3(home: str, away: str, lookup: dict, neutral_site: bool = Fal
         return None
     hca = 0.0 if neutral_site else HOME_COURT_POINTS
     home_pts = float(baseline["projected_home"]) - hca / 2.0
-    away_pts = float(baseline["projected_away"]) + hca / 2.0
+    away_pts = float(baseline["projected_away"]) - hca / 2.0
     return {
         "v3_projected_home": round(home_pts, 2),
         "v3_projected_away": round(away_pts, 2),
