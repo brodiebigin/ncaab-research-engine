@@ -91,6 +91,8 @@ def fetch_historical_snapshot(api_key, requested_at, markets=MARKETS, regions="u
     snapshot_at = _parse_utc(payload.get("timestamp"))
     if snapshot_at is None:
         raise ValueError("The Odds API historical response omitted a valid snapshot timestamp")
+    if snapshot_at > requested:
+        raise ValueError("The Odds API returned a snapshot later than the requested historical timestamp")
     normalized = normalize_events(payload["data"])
     retained = []
     post_tip = missing_timestamps = 0
@@ -101,7 +103,7 @@ def fetch_historical_snapshot(api_key, requested_at, markets=MARKETS, regions="u
             missing_timestamps += 1
             continue
         # A provider quote and its archived snapshot must both precede tip-off.
-        if snapshot_at >= tip or captured >= tip:
+        if snapshot_at >= tip or captured >= tip or captured > snapshot_at:
             post_tip += 1
             continue
         row["source"] = "The Odds API historical"
