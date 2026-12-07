@@ -55,6 +55,7 @@ from .backtest import (
 from .calibration import (
     build_calibration_diagnostics,
     build_period_aware_walk_forward_calibration_evaluation,
+    build_moneyline_market_calibration_comparison,
 )
 from .market_history_coverage import build_market_history_coverage
 from .clv import update_clv_all
@@ -1948,6 +1949,29 @@ def main():
     probability_results, probability_summary = evaluate_market_probability_history(
         DATA / "model_market_history.csv", backtest_rows, market_variant="main"
     )
+    moneyline_market_calibration = build_moneyline_market_calibration_comparison(
+        probability_results, market_favorite_results, minimum_sample=100
+    )
+    save_csv(REPORTS / "moneyline_market_calibration_comparison.csv",
+             moneyline_market_calibration.to_dict("records"))
+    moneyline_calibration_status = (
+        "NO_PAIRED_MONEYLINE_GAMES" if moneyline_market_calibration.empty
+        else "PAIRED_EVALUATION_ONLY"
+        if moneyline_market_calibration["status"].eq("PAIRED_EVALUATION_ONLY").any()
+        else "INSUFFICIENT_SAMPLE"
+    )
+    status.append({
+        "feed": "Paired moneyline calibration versus no-vig market",
+        "status": moneyline_calibration_status,
+        "rows": int(moneyline_market_calibration["paired_games"].sum())
+        if not moneyline_market_calibration.empty else 0,
+        "detail": (
+            "Model home-win probabilities are compared with median no-vig probabilities "
+            "from paired same-book home/away quotes on identical game IDs and outcomes. "
+            "Brier/log-loss deltas and paired bootstrap intervals are reported; this is "
+            "not betting ROI or authorization to apply a calibration map."
+        ),
+    })
     alternate_probability_results, alternate_probability_summary = evaluate_market_probability_history(
         DATA / "model_market_history.csv", backtest_rows, market_variant="alternate"
     )
