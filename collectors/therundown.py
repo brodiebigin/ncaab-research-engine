@@ -116,7 +116,7 @@ def fetch_odds(api_key, target_date, timezone_name="America/New_York"):
         return [], {"status": "MISSING_KEY", "source": "TheRundown"}
     zone = ZoneInfo(timezone_name)
     local_midday = datetime.combine(target_date, time(12, 0), tzinfo=zone)
-    offset_minutes = int(local_midday.utcoffset().total_seconds() / 60)
+    offset_minutes = -int(local_midday.utcoffset().total_seconds() / 60)
     try:
         payload = get_json(
             f"{BASE}/sports/{SPORT_ID}/events/{target_date.isoformat()}",
@@ -125,6 +125,7 @@ def fetch_odds(api_key, target_date, timezone_name="America/New_York"):
                 "market_ids": ",".join(str(value) for value in MARKET_IDS),
                 "affiliate_ids": ",".join(AFFILIATES),
                 "main_line": "true",
+                "hide_closed": "true",
             },
             headers={"X-TheRundown-Key": api_key},
         )
