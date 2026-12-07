@@ -5,7 +5,7 @@ import tempfile
 from pathlib import Path
 import pandas as pd
 from datetime import datetime, timezone
-from app.daily import save_csv, merge_schedule_sources, merge_schedule_history, is_pregame_game, align_odds_rows_to_game, filter_split_rows_to_date, non_ncaa_d1_classification, enrich_schedule_context, load_player_stats_cache, add_odds_observation_timestamps, filter_cached_odds_to_slate, has_fresh_provider_quotes, build_odds_matchup_summary, canonicalize_odds_rows_to_schedule
+from app.daily import save_csv, merge_schedule_sources, merge_schedule_history, is_pregame_game, align_odds_rows_to_game, filter_split_rows_to_date, non_ncaa_d1_classification, classify_missing_market_schedule_events, enrich_schedule_context, load_player_stats_cache, add_odds_observation_timestamps, filter_cached_odds_to_slate, has_fresh_provider_quotes, build_odds_matchup_summary, canonicalize_odds_rows_to_schedule
 
 
 
@@ -160,6 +160,22 @@ class DailyScheduleTests(unittest.TestCase):
         ]
         filtered = filter_split_rows_to_date(rows, __import__("datetime").date(2026, 12, 3))
         self.assertEqual([r["game_id"] for r in filtered], ["today-late-utc"])
+
+
+    def test_missing_market_event_classification_only_marks_verified_non_d1(self):
+        events = pd.DataFrame([
+            {"home_team": "Virginia-Lynchburg", "away_team": "Duke"},
+            {"home_team": "Mystery College", "away_team": "Kansas"},
+        ])
+        result = classify_missing_market_schedule_events(events)
+        self.assertEqual(
+            result.iloc[0]["division_classification_status"],
+            "VERIFIED_NON_NCAA_D1_OPPONENT",
+        )
+        self.assertIn("Virginia-Lynchburg", result.iloc[0]["verified_non_d1_teams"])
+        self.assertTrue(result.iloc[0]["classification_sources"])
+        self.assertEqual(result.iloc[1]["division_classification_status"], "UNRESOLVED")
+        self.assertEqual(result.iloc[1]["verified_non_d1_teams"], "")
 
     def test_verified_non_ncaa_d1_opponents_are_classified_not_mislabelled_missing(self):
         self.assertIn("NCCAA", non_ncaa_d1_classification("Virginia-Lynchburg")["classification"])
