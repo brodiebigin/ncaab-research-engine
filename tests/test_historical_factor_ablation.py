@@ -8,6 +8,7 @@ from app.historical_factor_ablation import (
     _date_block_bootstrap_mean_ci,
     _v5_output_cohort_diagnostics,
     _v6_output_cohort_diagnostics,
+    _v6_output_cohort_diagnostics,
     evaluate_historical_four_factor_ablation,
 )
 
@@ -102,6 +103,31 @@ class HistoricalFactorAblationTests(unittest.TestCase):
         self.assertEqual(result["v6_margin_mae_delta_vs_v5_fixed_alpha"], -1.0)
         self.assertEqual(result["v6_total_mae_delta_vs_v5_fixed_alpha"], -2.0)
         self.assertEqual(result["v6_selected_margin_alpha_median"], 25.0)
+
+    def test_v6_vs_v5_uses_intersection_of_applied_cohorts(self):
+        rows = pd.DataFrame({
+            "date": ["2026-12-01", "2026-12-02", "2026-12-03"],
+            "v6_margin_status": ["APPLIED", "APPLIED", "APPLIED"],
+            "v6_total_status": ["APPLIED", "APPLIED", "APPLIED"],
+            "v5_margin_status": ["APPLIED", "INSUFFICIENT_PRIOR_GAMES", "APPLIED"],
+            "v5_total_status": ["APPLIED", "APPLIED", "INVALID_CURRENT_FEATURES"],
+            "v6_status": ["APPLIED", "APPLIED", "APPLIED"],
+            "v6_margin_abs_error": [1.0, 1.0, 1.0],
+            "v5_margin_abs_error": [2.0, 99.0, 4.0],
+            "base_v2_margin_abs_error": [3.0, 3.0, 3.0],
+            "v6_total_abs_error": [1.0, 1.0, 1.0],
+            "v5_total_abs_error": [2.0, 3.0, 99.0],
+            "base_v2_total_abs_error": [3.0, 3.0, 3.0],
+            "v6_margin_alpha": [25.0, 25.0, 25.0],
+            "v6_total_alpha": [25.0, 25.0, 25.0],
+        })
+        result = _v6_output_cohort_diagnostics(rows)
+        self.assertEqual(result["v6_margin_evaluation_games"], 3)
+        self.assertEqual(result["v6_total_evaluation_games"], 3)
+        self.assertEqual(result["v6_margin_v5_comparable_games"], 2)
+        self.assertEqual(result["v6_total_v5_comparable_games"], 2)
+        self.assertEqual(result["v6_margin_mae_delta_vs_v5_fixed_alpha"], -2.0)
+        self.assertEqual(result["v6_total_mae_delta_vs_v5_fixed_alpha"], -1.5)
 
     def test_four_factor_adjustment_uses_only_box_scores_before_tip(self):
         prior = [
