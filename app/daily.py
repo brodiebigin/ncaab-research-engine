@@ -2585,9 +2585,11 @@ def main():
             f"{historical_factor_summary.get('v5_margin_fixed_weights_delta_ci95_high')}); "
             f"total delta vs fixed weights: {historical_factor_summary.get('v5_total_mae_delta_vs_v2_four_factor_fixed_weights')} "
             f"(95% CI {historical_factor_summary.get('v5_total_fixed_weights_delta_ci95_low')} to "
-            f"{historical_factor_summary.get('v5_total_fixed_weights_delta_ci95_high')}). "
-            "Applies pre-tip ESPN Four Factors and learns residual weights from earlier same-season games only; "
-            "V5 is shadow-only and cannot affect production picks."
+            f"{historical_factor_summary.get('v5_total_fixed_weights_delta_ci95_high')}); "
+            f"V6 adaptive margin/total deltas vs V5 fixed alpha: {historical_factor_summary.get('v6_margin_mae_delta_vs_v5_fixed_alpha')} / "
+            f"{historical_factor_summary.get('v6_total_mae_delta_vs_v5_fixed_alpha')}. "
+            "Applies pre-tip ESPN Four Factors; V5 fixed-alpha and V6 adaptive-alpha residual learners use earlier same-season games only; "
+            "both remain shadow-only and cannot affect production picks."
         ),
     })
     try:
