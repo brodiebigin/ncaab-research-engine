@@ -106,6 +106,64 @@ def _v5_output_cohort_diagnostics(results: pd.DataFrame) -> dict:
         "v5_uncertainty_method": "paired target-Eastern-date cluster bootstrap; resample dates with all eligible games retained within each sampled date",
     }
 
+
+
+def _v6_output_cohort_diagnostics(results: pd.DataFrame) -> dict:
+    """Score V6 on independent cohorts; compare V6/V5 only where both applied."""
+    margin_rows = results[results["v6_margin_status"].eq("APPLIED")]
+    total_rows = results[results["v6_total_status"].eq("APPLIED")]
+    margin_base_delta = margin_rows["v6_margin_abs_error"] - margin_rows["base_v2_margin_abs_error"]
+    total_base_delta = total_rows["v6_total_abs_error"] - total_rows["base_v2_total_abs_error"]
+
+    # Head-to-head comparisons must use identical games with valid predictions
+    # from both learners. Do not treat V5 fallback/base predictions as V5 output.
+    margin_v5_rows = results[
+        results["v6_margin_status"].eq("APPLIED")
+        & results["v5_margin_status"].eq("APPLIED")
+    ]
+    total_v5_rows = results[
+        results["v6_total_status"].eq("APPLIED")
+        & results["v5_total_status"].eq("APPLIED")
+    ]
+    margin_v5_delta = margin_v5_rows["v6_margin_abs_error"] - margin_v5_rows["v5_margin_abs_error"]
+    total_v5_delta = total_v5_rows["v6_total_abs_error"] - total_v5_rows["v5_total_abs_error"]
+
+    margin_base_ci = _date_block_bootstrap_mean_ci(margin_base_delta, margin_rows["date"], seed=20261231)
+    total_base_ci = _date_block_bootstrap_mean_ci(total_base_delta, total_rows["date"], seed=20270101)
+    margin_v5_ci = _date_block_bootstrap_mean_ci(margin_v5_delta, margin_v5_rows["date"], seed=20270102)
+    total_v5_ci = _date_block_bootstrap_mean_ci(total_v5_delta, total_v5_rows["date"], seed=20270103)
+    return {
+        "v6_margin_evaluation_games": int(len(margin_rows)),
+        "v6_total_evaluation_games": int(len(total_rows)),
+        "v6_margin_applied_games": int(len(margin_rows)),
+        "v6_total_applied_games": int(len(total_rows)),
+        "v6_partial_applied_games": int(results["v6_status"].eq("PARTIAL").sum()),
+        "v6_margin_mae": round(float(margin_rows["v6_margin_abs_error"].mean()), 3) if len(margin_rows) else None,
+        "v6_total_mae": round(float(total_rows["v6_total_abs_error"].mean()), 3) if len(total_rows) else None,
+        "v6_margin_mae_delta_vs_v2_base": round(float(margin_base_delta.mean()), 3) if len(margin_rows) else None,
+        "v6_total_mae_delta_vs_v2_base": round(float(total_base_delta.mean()), 3) if len(total_rows) else None,
+        "v6_margin_base_delta_ci95_low": margin_base_ci["ci_low"],
+        "v6_margin_base_delta_ci95_high": margin_base_ci["ci_high"],
+        "v6_total_base_delta_ci95_low": total_base_ci["ci_low"],
+        "v6_total_base_delta_ci95_high": total_base_ci["ci_high"],
+        "v6_margin_v5_comparable_games": int(len(margin_v5_rows)),
+        "v6_total_v5_comparable_games": int(len(total_v5_rows)),
+        "v6_margin_mae_delta_vs_v5_fixed_alpha": round(float(margin_v5_delta.mean()), 3) if len(margin_v5_rows) else None,
+        "v6_total_mae_delta_vs_v5_fixed_alpha": round(float(total_v5_delta.mean()), 3) if len(total_v5_rows) else None,
+        "v6_margin_v5_delta_ci95_low": margin_v5_ci["ci_low"],
+        "v6_margin_v5_delta_ci95_high": margin_v5_ci["ci_high"],
+        "v6_total_v5_delta_ci95_low": total_v5_ci["ci_low"],
+        "v6_total_v5_delta_ci95_high": total_v5_ci["ci_high"],
+        "v6_margin_bootstrap_dates": margin_base_ci["dates"],
+        "v6_total_bootstrap_dates": total_base_ci["dates"],
+        "v6_margin_v5_bootstrap_dates": margin_v5_ci["dates"],
+        "v6_total_v5_bootstrap_dates": total_v5_ci["dates"],
+        "v6_uncertainty_method": "paired target-Eastern-date cluster bootstrap; V6/V5 head-to-head uses intersection of both APPLIED cohorts",
+        "v6_selected_margin_alpha_median": round(float(margin_rows["v6_margin_alpha"].median()), 3) if len(margin_rows) else None,
+        "v6_selected_total_alpha_median": round(float(total_rows["v6_total_alpha"].median()), 3) if len(total_rows) else None,
+    }
+
+
 def evaluate_historical_four_factor_ablation(
     backtest_rows: pd.DataFrame,
     team_box_path: Path,
@@ -247,8 +305,13 @@ def evaluate_historical_four_factor_ablation(
     results = pd.DataFrame(rows)
     if not results.empty:
         from models.learned_factors import apply_walk_forward_learned_four_factors
+        from models.adaptive_learned_factors import apply_walk_forward_adaptive_four_factors
         results = apply_walk_forward_learned_four_factors(
             results, minimum_prior_games=150, alpha=25.0
+        )
+        results = apply_walk_forward_adaptive_four_factors(
+            results, minimum_prior_games=150, minimum_tuning_training_games=100,
+            minimum_validation_dates=3,
         )
     games = len(results)
     if games:
@@ -269,6 +332,7 @@ def evaluate_historical_four_factor_ablation(
         v1_margin_ci = _paired_bootstrap_mean_ci(v2ff_margin_delta_v1, seed=20261209)
         v1_total_ci = _paired_bootstrap_mean_ci(v2ff_total_delta_v1, seed=20261210)
         v5_diagnostics = _v5_output_cohort_diagnostics(results)
+        v6_diagnostics = _v6_output_cohort_diagnostics(results)
         summary = {
             "status": "INSUFFICIENT_SAMPLE" if games < 100 else "EVALUATION_ONLY",
             "games": games,
@@ -308,7 +372,9 @@ def evaluate_historical_four_factor_ablation(
             "v5_parameter_fitting": True,
             "v5_training_policy": "expanding same-season prior dates only; same-day outcomes excluded",
             **v5_diagnostics,
+            **v6_diagnostics,
             "v5_status": "SHADOW_ONLY; learned residual weights; same-season prior dates only; 150-game minimum; ridge alpha 25",
+            "v6_status": "SHADOW_ONLY; adaptive ridge alpha selected on trailing chronological validation dates; no production use",
             "betting_roi_claimed": False,
         }
     else:
