@@ -3,46 +3,42 @@ import unittest
 import numpy as np
 import pandas as pd
 
-from models.learned_factors import apply_walk_forward_learned_four_factors
+from models.learned_factors import apply_walk_forward_learned_four_factors, MARGIN_FEATURES, TOTAL_FEATURES
 
 
 class LearnedFourFactorTests(unittest.TestCase):
     def _frame(self):
         rows = []
         for i in range(180):
-            efg = float((i % 13) - 6)
-            turnover = float((i % 9) - 4)
-            rebound = float((i % 7) - 3)
-            free_throw = float((i % 5) - 2) / 10.0
+            margin_features = [float((i % 13) - 6), float((i % 9) - 4), float((i % 7) - 3), float((i % 5) - 2) / 10.0]
+            total_features = [float((i % 11) - 5), float((i % 8) - 3), float((i % 6) - 2), float((i % 4) - 1) / 10.0]
             base_margin = float((i % 17) - 8)
             base_total = 140.0 + float(i % 11)
-            margin_residual = 0.65 * efg + 0.35 * turnover - 0.2 * rebound + 0.8 * free_throw
-            total_residual = -0.15 * efg + 0.25 * turnover + 0.45 * rebound + 0.6 * free_throw
-            rows.append({
+            margin_residual = 0.65 * margin_features[0] + 0.35 * margin_features[1] - 0.2 * margin_features[2] + 0.8 * margin_features[3]
+            total_residual = -0.15 * total_features[0] + 0.25 * total_features[1] + 0.45 * total_features[2] + 0.6 * total_features[3]
+            row = {
                 "date": (pd.Timestamp("2026-10-01") + pd.Timedelta(days=i)).date().isoformat(),
                 "season": 2027,
-                "ff_efg_advantage": efg,
-                "ff_turnover_advantage": turnover,
-                "ff_rebound_advantage": rebound,
-                "ff_free_throw_advantage": free_throw,
                 "base_v2_projected_margin": base_margin,
                 "base_v2_projected_total": base_total,
                 "actual_margin_home": base_margin + margin_residual,
                 "actual_total": base_total + total_residual,
-            })
+            }
+            row.update(dict(zip(MARGIN_FEATURES, margin_features)))
+            row.update(dict(zip(TOTAL_FEATURES, total_features)))
+            rows.append(row)
         for j in range(2):
-            rows.append({
+            row = {
                 "date": "2027-05-01",
                 "season": 2027,
-                "ff_efg_advantage": 4.0 + j,
-                "ff_turnover_advantage": 2.0,
-                "ff_rebound_advantage": -1.0,
-                "ff_free_throw_advantage": 0.2,
                 "base_v2_projected_margin": 3.0 + j,
                 "base_v2_projected_total": 145.0 + j,
                 "actual_margin_home": 500.0 + j,
                 "actual_total": 10.0 + j,
-            })
+            }
+            row.update(dict(zip(MARGIN_FEATURES, [4.0 + j, 2.0, -1.0, 0.2])))
+            row.update(dict(zip(TOTAL_FEATURES, [2.0 + j, 1.0, -0.5, 0.1])))
+            rows.append(row)
         return pd.DataFrame(rows)
 
     def test_learns_only_from_prior_same_season_dates(self):
