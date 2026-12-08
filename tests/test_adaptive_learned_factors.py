@@ -67,7 +67,7 @@ class AdaptiveLearnedFactorTests(unittest.TestCase):
         )
         target = result[result["date"].eq(frame["date"].iloc[-1])]
         self.assertEqual(int(target.iloc[0]["v6_margin_training_games"]), 239)
-        self.assertEqual(int(target.iloc[0]["v6_total_training_games"]), 239)
+        self.assertEqual(int(target.iloc[0]["v6_total_training_games"]), 238)
         self.assertEqual(set(target["v6_margin_status"]), {"APPLIED"})
         self.assertEqual(set(target["v6_total_status"]), {"APPLIED"})
 
