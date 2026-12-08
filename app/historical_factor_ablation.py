@@ -31,8 +31,42 @@ def _metrics(frame: pd.DataFrame, predicted: str, actual: str) -> dict:
 
 
 
+def _date_block_bootstrap_mean_ci(values, dates, confidence=0.95, iterations=5000, seed=20261220):
+    """Bootstrap paired error deltas by target date, retaining same-day game clusters."""
+    frame = pd.DataFrame({
+        "value": pd.to_numeric(pd.Series(values), errors="coerce"),
+        "date": pd.Series(dates).astype("string"),
+    }).replace([np.inf, -np.inf], np.nan).dropna()
+    frame = frame[frame["date"].str.strip().ne("")]
+    if frame.empty:
+        return {"games": 0, "dates": 0, "mean": None, "ci_low": None, "ci_high": None}
+    groups = [
+        group["value"].to_numpy(dtype=float)
+        for _, group in frame.groupby("date", sort=True)
+    ]
+    n_dates = len(groups)
+    mean = float(frame["value"].mean())
+    if n_dates < 2:
+        return {
+            "games": int(len(frame)), "dates": n_dates, "mean": round(mean, 6),
+            "ci_low": None, "ci_high": None,
+        }
+    rng = np.random.default_rng(seed)
+    estimates = np.empty(max(100, int(iterations)), dtype=float)
+    for i in range(len(estimates)):
+        sampled = rng.integers(0, n_dates, size=n_dates)
+        block_values = [groups[index] for index in sampled]
+        estimates[i] = np.concatenate(block_values).mean()
+    alpha = (1.0 - confidence) / 2.0
+    low, high = np.quantile(estimates, [alpha, 1.0 - alpha])
+    return {
+        "games": int(len(frame)), "dates": n_dates, "mean": round(mean, 6),
+        "ci_low": round(float(low), 6), "ci_high": round(float(high), 6),
+    }
+
+
 def _v5_output_cohort_diagnostics(results: pd.DataFrame) -> dict:
-    """Score V5 margin and total on their independent eligible cohorts."""
+    """Score V5 on independent output cohorts with target-date-clustered uncertainty."""
     margin_rows = results[results["v5_margin_status"].eq("APPLIED")]
     total_rows = results[results["v5_total_status"].eq("APPLIED")]
     paired_rows = results[results["v5_status"].eq("APPLIED")]
@@ -40,10 +74,10 @@ def _v5_output_cohort_diagnostics(results: pd.DataFrame) -> dict:
     total_base_delta = total_rows["v5_total_abs_error"] - total_rows["base_v2_total_abs_error"]
     margin_fixed_delta = margin_rows["v5_margin_abs_error"] - margin_rows["v2_four_factor_margin_abs_error"]
     total_fixed_delta = total_rows["v5_total_abs_error"] - total_rows["v2_four_factor_total_abs_error"]
-    margin_ci = _paired_bootstrap_mean_ci(margin_base_delta, seed=20261221) if len(margin_rows) else {"ci_low": None, "ci_high": None}
-    total_ci = _paired_bootstrap_mean_ci(total_base_delta, seed=20261222) if len(total_rows) else {"ci_low": None, "ci_high": None}
-    margin_fixed_ci = _paired_bootstrap_mean_ci(margin_fixed_delta, seed=20261223) if len(margin_rows) else {"ci_low": None, "ci_high": None}
-    total_fixed_ci = _paired_bootstrap_mean_ci(total_fixed_delta, seed=20261224) if len(total_rows) else {"ci_low": None, "ci_high": None}
+    margin_ci = _date_block_bootstrap_mean_ci(margin_base_delta, margin_rows["date"], seed=20261221)
+    total_ci = _date_block_bootstrap_mean_ci(total_base_delta, total_rows["date"], seed=20261222)
+    margin_fixed_ci = _date_block_bootstrap_mean_ci(margin_fixed_delta, margin_rows["date"], seed=20261223)
+    total_fixed_ci = _date_block_bootstrap_mean_ci(total_fixed_delta, total_rows["date"], seed=20261224)
     return {
         "v5_learned_four_factor_applied_games": int(len(paired_rows)),
         "v5_margin_evaluation_games": int(len(margin_rows)),
@@ -65,6 +99,11 @@ def _v5_output_cohort_diagnostics(results: pd.DataFrame) -> dict:
         "v5_margin_delta_ci95_high": margin_ci["ci_high"],
         "v5_total_delta_ci95_low": total_ci["ci_low"],
         "v5_total_delta_ci95_high": total_ci["ci_high"],
+        "v5_margin_bootstrap_dates": margin_ci["dates"],
+        "v5_total_bootstrap_dates": total_ci["dates"],
+        "v5_margin_fixed_weights_bootstrap_dates": margin_fixed_ci["dates"],
+        "v5_total_fixed_weights_bootstrap_dates": total_fixed_ci["dates"],
+        "v5_uncertainty_method": "paired target-Eastern-date cluster bootstrap; resample dates with all eligible games retained within each sampled date",
     }
 
 def evaluate_historical_four_factor_ablation(
