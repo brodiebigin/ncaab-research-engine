@@ -1,4 +1,22 @@
-# Release Readiness — December 4, 2026
+# Release Readiness — December 8, 2026
+
+## Current release decision — December 8, 2026
+
+**User-facing model tracks: V1 Production and one consolidated V2 Challenger.** V1 remains the protected production baseline. V2 is shadow-only. Interaction-only, Four-Factor, V5 learned residuals, V6 adaptive alpha, venue and calibration are internal component experiments; they are not separate model families and are not automatically layered together.
+
+The components for margin and total are assessed independently. Head-to-head V6/V5 comparisons require the intersection of rows where both components applied. Fixed-factor ablations use paired target-Eastern-date cluster bootstrap intervals; one-date samples do not receive confidence intervals.
+
+### Evidence available before the latest research merges
+
+The latest available production report (#2458, generated Dec. 8 before PR #240 and #241 merged) reported:
+- V1: 180 settled games; margin MAE 10.586, total MAE 13.112, winner accuracy 66.67%.
+- V2 Four-Factor: 155 settled games; margin MAE 10.541, total MAE 13.470, winner accuracy 67.74%.
+- The eligible sets differ; do not compare these raw totals as if they were paired. The paired margin improvement was only 0.045 points and its uncertainty interval crossed zero. Total error was worse.
+- A separate 41-game Four-Factor ablation showed a promising margin-only result versus interaction-only V2 (delta -0.711 MAE points; paired date-clustered 95% interval -1.220 to -0.220), but the total delta was +0.058 with an interval spanning zero. This is preliminary, small-sample evidence—not a release decision.
+
+PR #240 added fair adaptive V6 comparisons: V6 is scored independently on its applied margin and total cohorts, and V6-vs-V5 head-to-head uses only the intersection where both versions applied. PR #241 unified fixed-factor uncertainty with target-date cluster bootstrap. Both merged after full Python 3.11/3.12 test gates passed.
+
+**No post-merge historical replay of V5/V6 has yet been verified.** The scheduled data-collection run available during these merges began on the prior code revision. Do not claim adaptive-alpha improvement, promote any component, or treat it as a betting edge until a fresh run produces matched cohort metrics, eligible target-date counts and uncertainty intervals.
 
 ## Current mainline validation snapshot — December 4, 2026
 
