@@ -618,6 +618,20 @@ def build_walk_forward_moneyline_market_comparison(
         "calibrated_minus_raw_log_loss_ci95_high",
         "calibrated_minus_market_log_loss", "calibrated_minus_market_log_loss_ci95_low",
         "calibrated_minus_market_log_loss_ci95_high",
+        "market_blend_model_weight", "raw_market_blend_brier",
+        "calibrated_market_blend_brier", "raw_market_blend_log_loss",
+        "calibrated_market_blend_log_loss",
+        "raw_blend_minus_market_brier", "raw_blend_minus_market_brier_ci95_low",
+        "raw_blend_minus_market_brier_ci95_high",
+        "calibrated_blend_minus_market_brier",
+        "calibrated_blend_minus_market_brier_ci95_low",
+        "calibrated_blend_minus_market_brier_ci95_high",
+        "raw_blend_minus_market_log_loss",
+        "raw_blend_minus_market_log_loss_ci95_low",
+        "raw_blend_minus_market_log_loss_ci95_high",
+        "calibrated_blend_minus_market_log_loss",
+        "calibrated_blend_minus_market_log_loss_ci95_low",
+        "calibrated_blend_minus_market_log_loss_ci95_high",
         "status", "uncertainty_method", "benchmark_method",
     ]
     empty = pd.DataFrame(columns=columns)
@@ -759,6 +773,22 @@ def build_walk_forward_moneyline_market_comparison(
         raw_brier, raw_log = score(raw_p, outcomes)
         cal_brier, cal_log = score(cal_p, outcomes)
         market_brier, market_log = score(market_p, outcomes)
+
+        # A predeclared conservative blend is evaluated as a benchmark only.
+        # The 20% model / 80% no-vig market weight is fixed in advance; it is
+        # never optimized on the evaluation outcomes and is not used in production.
+        model_weight = 0.20
+        raw_blend_p = [
+            model_weight * model_value + (1.0 - model_weight) * market_value
+            for model_value, market_value in zip(raw_p, market_p)
+        ]
+        cal_blend_p = [
+            model_weight * model_value + (1.0 - model_weight) * market_value
+            for model_value, market_value in zip(cal_p, market_p)
+        ]
+        raw_blend_brier, raw_blend_log = score(raw_blend_p, outcomes)
+        cal_blend_brier, cal_blend_log = score(cal_blend_p, outcomes)
+
         def row_scores(probabilities, kind):
             clipped = [min(1-1e-15, max(1e-15, float(p))) for p in probabilities]
             if kind == "brier":
@@ -777,6 +807,18 @@ def build_walk_forward_moneyline_market_comparison(
             ],
             "cal_market_log": [
                 a-b for a,b in zip(row_scores(cal_p, "log"), row_scores(market_p, "log"))
+            ],
+            "raw_blend_market_brier": [
+                a-b for a,b in zip(row_scores(raw_blend_p, "brier"), row_scores(market_p, "brier"))
+            ],
+            "cal_blend_market_brier": [
+                a-b for a,b in zip(row_scores(cal_blend_p, "brier"), row_scores(market_p, "brier"))
+            ],
+            "raw_blend_market_log": [
+                a-b for a,b in zip(row_scores(raw_blend_p, "log"), row_scores(market_p, "log"))
+            ],
+            "cal_blend_market_log": [
+                a-b for a,b in zip(row_scores(cal_blend_p, "log"), row_scores(market_p, "log"))
             ],
         }
         intervals = {name: date_block_interval(paired.assign(**{name: values}), name)
@@ -800,6 +842,23 @@ def build_walk_forward_moneyline_market_comparison(
             "calibrated_minus_market_log_loss": round(sum(deltas["cal_market_log"])/n, 6),
             "calibrated_minus_market_log_loss_ci95_low": round(intervals["cal_market_log"][0], 6) if intervals["cal_market_log"][0] is not None else None,
             "calibrated_minus_market_log_loss_ci95_high": round(intervals["cal_market_log"][1], 6) if intervals["cal_market_log"][1] is not None else None,
+            "market_blend_model_weight": model_weight,
+            "raw_market_blend_brier": round(raw_blend_brier, 6),
+            "calibrated_market_blend_brier": round(cal_blend_brier, 6),
+            "raw_market_blend_log_loss": round(raw_blend_log, 6),
+            "calibrated_market_blend_log_loss": round(cal_blend_log, 6),
+            "raw_blend_minus_market_brier": round(sum(deltas["raw_blend_market_brier"])/n, 6),
+            "raw_blend_minus_market_brier_ci95_low": round(intervals["raw_blend_market_brier"][0], 6) if intervals["raw_blend_market_brier"][0] is not None else None,
+            "raw_blend_minus_market_brier_ci95_high": round(intervals["raw_blend_market_brier"][1], 6) if intervals["raw_blend_market_brier"][1] is not None else None,
+            "calibrated_blend_minus_market_brier": round(sum(deltas["cal_blend_market_brier"])/n, 6),
+            "calibrated_blend_minus_market_brier_ci95_low": round(intervals["cal_blend_market_brier"][0], 6) if intervals["cal_blend_market_brier"][0] is not None else None,
+            "calibrated_blend_minus_market_brier_ci95_high": round(intervals["cal_blend_market_brier"][1], 6) if intervals["cal_blend_market_brier"][1] is not None else None,
+            "raw_blend_minus_market_log_loss": round(sum(deltas["raw_blend_market_log"])/n, 6),
+            "raw_blend_minus_market_log_loss_ci95_low": round(intervals["raw_blend_market_log"][0], 6) if intervals["raw_blend_market_log"][0] is not None else None,
+            "raw_blend_minus_market_log_loss_ci95_high": round(intervals["raw_blend_market_log"][1], 6) if intervals["raw_blend_market_log"][1] is not None else None,
+            "calibrated_blend_minus_market_log_loss": round(sum(deltas["cal_blend_market_log"])/n, 6),
+            "calibrated_blend_minus_market_log_loss_ci95_low": round(intervals["cal_blend_market_log"][0], 6) if intervals["cal_blend_market_log"][0] is not None else None,
+            "calibrated_blend_minus_market_log_loss_ci95_high": round(intervals["cal_blend_market_log"][1], 6) if intervals["cal_blend_market_log"][1] is not None else None,
         })
         output.append(base)
     return pd.DataFrame(output, columns=columns)
