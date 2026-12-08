@@ -135,5 +135,31 @@ class TorvikDailyArchiveTests(unittest.TestCase):
             self.assertAlmostEqual(summary["v2_interaction_margin_mae"], rows.iloc[0]["v2_margin_abs_error"])
 
 
+    def test_date_block_bootstrap_reports_target_dates_and_fails_closed_single_date(self):
+        from app.ratings_history import _date_block_bootstrap_mean_ci
+
+        paired = _date_block_bootstrap_mean_ci(
+            pd.Series([1.0, 1.0, 9.0, 9.0]),
+            pd.Series(["2026-12-01", "2026-12-01", "2026-12-02", "2026-12-02"]),
+            iterations=500,
+            seed=7,
+        )
+        self.assertEqual(paired["games"], 4)
+        self.assertEqual(paired["dates"], 2)
+        self.assertEqual(paired["mean"], 5.0)
+        self.assertIsNotNone(paired["ci_low"])
+        self.assertIsNotNone(paired["ci_high"])
+
+        single = _date_block_bootstrap_mean_ci(
+            pd.Series([1.0, 2.0, 3.0]),
+            pd.Series(["2026-12-01"] * 3),
+            iterations=500,
+            seed=7,
+        )
+        self.assertEqual(single["dates"], 1)
+        self.assertIsNone(single["ci_low"])
+        self.assertIsNone(single["ci_high"])
+
+
 if __name__ == "__main__":
     unittest.main()
