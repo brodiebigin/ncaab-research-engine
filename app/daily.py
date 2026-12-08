@@ -2579,7 +2579,7 @@ def main():
             f"{historical_factor_summary.get('v5_margin_delta_ci95_high')}); "
             f"V5 total MAE delta vs V2 base: {historical_factor_summary.get('v5_total_mae_delta_vs_v2_base')} "
             f"(95% CI {historical_factor_summary.get('v5_total_delta_ci95_low')} to "
-            f"{historical_factor_summary.get('v5_total_delta_ci95_high')}. "
+            f"{historical_factor_summary.get('v5_total_delta_ci95_high')}). "
             "Applies pre-tip ESPN Four Factors and learns residual weights from earlier same-season games only; "
             "V5 is shadow-only and cannot affect production picks."
         ),
