@@ -62,6 +62,28 @@ class WalkForwardRidgeTests(unittest.TestCase):
             altered.loc[altered["date"].eq("2027-05-01"), cols].reset_index(drop=True),
         )
 
+    def test_ridge_can_calibrate_v2_challenger_columns_without_overwriting_inputs(self):
+        frame = self._frame()
+        frame["v2_margin"] = frame["projected_margin_home"] * 1.15 + 1.25
+        frame["v2_total"] = frame["projected_total"] + 3.5
+        result = apply_walk_forward_ridge_calibration(
+            frame,
+            minimum_prior_games=150,
+            margin_column="v2_margin",
+            total_column="v2_total",
+        )
+        target = result[result["date"].eq("2027-05-01")]
+        self.assertEqual(set(target["v4_ridge_status"]), {"APPLIED"})
+        self.assertEqual(set(target["v4_ridge_training_games"]), {181})
+        self.assertTrue(np.isfinite(target["v4_ridge_margin"]).all())
+        self.assertTrue(np.isfinite(target["v4_ridge_total"]).all())
+        np.testing.assert_allclose(result["v2_margin"], frame["v2_margin"])
+        np.testing.assert_allclose(result["v2_total"], frame["v2_total"])
+        self.assertFalse(np.allclose(
+            target["v4_ridge_margin"].to_numpy(),
+            target["projected_margin_home"].to_numpy(),
+        ))
+
     def test_seasons_are_never_mixed(self):
         frame = self._frame()
         other = frame.iloc[:10].copy()
