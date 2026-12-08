@@ -197,6 +197,10 @@ def evaluate_historical_four_factor_ablation(
         v5_total_delta = v5_rows["v5_total_abs_error"] - v5_rows["base_v2_total_abs_error"]
         v5_margin_ci = _paired_bootstrap_mean_ci(v5_margin_delta, seed=20261221)
         v5_total_ci = _paired_bootstrap_mean_ci(v5_total_delta, seed=20261222)
+        v5_margin_fixed_delta = v5_rows["v5_margin_abs_error"] - v5_rows["v2_four_factor_margin_abs_error"]
+        v5_total_fixed_delta = v5_rows["v5_total_abs_error"] - v5_rows["v2_four_factor_total_abs_error"]
+        v5_margin_fixed_ci = _paired_bootstrap_mean_ci(v5_margin_fixed_delta, seed=20261223)
+        v5_total_fixed_ci = _paired_bootstrap_mean_ci(v5_total_fixed_delta, seed=20261224)
         summary = {
             "status": "INSUFFICIENT_SAMPLE" if games < 100 else "EVALUATION_ONLY",
             "games": games,
@@ -241,7 +245,11 @@ def evaluate_historical_four_factor_ablation(
             "v5_learned_margin_mae": round(float(v5_rows["v5_margin_abs_error"].mean()), 3) if len(v5_rows) else None,
             "v5_learned_total_mae": round(float(v5_rows["v5_total_abs_error"].mean()), 3) if len(v5_rows) else None,
             "v5_margin_mae_delta_vs_v2_four_factor_fixed_weights": round(float((v5_rows["v5_margin_abs_error"] - v5_rows["v2_four_factor_margin_abs_error"]).mean()), 3) if len(v5_rows) else None,
-            "v5_total_mae_delta_vs_v2_four_factor_fixed_weights": round(float((v5_rows["v5_total_abs_error"] - v5_rows["v2_four_factor_total_abs_error"]).mean()), 3) if len(v5_rows) else None,
+            "v5_total_mae_delta_vs_v2_four_factor_fixed_weights": round(float(v5_total_fixed_delta.mean()), 3) if len(v5_rows) else None,
+            "v5_margin_fixed_weights_delta_ci95_low": v5_margin_fixed_ci["ci_low"],
+            "v5_margin_fixed_weights_delta_ci95_high": v5_margin_fixed_ci["ci_high"],
+            "v5_total_fixed_weights_delta_ci95_low": v5_total_fixed_ci["ci_low"],
+            "v5_total_fixed_weights_delta_ci95_high": v5_total_fixed_ci["ci_high"],
             "v5_margin_mae_delta_vs_v2_base": round(float(v5_margin_delta.mean()), 3) if len(v5_rows) else None,
             "v5_total_mae_delta_vs_v2_base": round(float(v5_total_delta.mean()), 3) if len(v5_rows) else None,
             "v5_margin_delta_ci95_low": v5_margin_ci["ci_low"],
