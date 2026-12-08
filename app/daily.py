@@ -144,6 +144,34 @@ NON_NCAA_D1_OPPONENTS = {
         "classification": "NCAA Division III",
         "source": "https://news.svu.edu/2016/southern-virginia-university-granted-full-ncaa-diii-membership-status/",
     },
+    "point u": {
+        "classification": "NAIA",
+        "source": "https://www.naia.org/wp-content/uploads/2026/11/2026-Fall-Scholar-Athletes_Institution.pdf",
+    },
+    "evergreen st": {
+        "classification": "NAIA",
+        "source": "https://www.naia.org/news/uncategorized/evergreen-state-wash-alauna-carstens-is-naia-womens-cross-country-runner-of-the-week/",
+    },
+    "jwu providence": {
+        "classification": "NCAA Division III",
+        "source": "https://web3.ncaa.org/directory/orgDetail?id=22626",
+    },
+    "bry and strat alb": {
+        "classification": "USCAA member (not NCAA Division I)",
+        "source": "https://www.bryantstratton.edu/student-experience/athletics/",
+    },
+    "defiance": {
+        "classification": "NAIA",
+        "source": "https://www.naia.org/news/womens-wrestling/2026-27-naia-womens-wrestling-conference-ratings-nov-10/",
+    },
+    "st ambrose": {
+        "classification": "NAIA",
+        "source": "https://www.naia.org/news/womens-wrestling/2026-27-naia-womens-wrestling-conference-ratings-nov-10/",
+    },
+    "bob jones": {
+        "classification": "NCCAA Division II (not NCAA Division I)",
+        "source": "https://s3.amazonaws.com/nccaa.sidearmsports.com/documents/2026/2/18/DII_MBB_Power_Ratings_2_18_26.pdf",
+    },
 }
 
 
