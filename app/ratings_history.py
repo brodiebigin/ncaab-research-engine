@@ -570,6 +570,7 @@ def evaluate_torvik_daily_archive_backtest(
         rows.append({
             "game_id": game.get("game_id"),
             "date": game.get("date"),
+            "season": int(season),
             "snapshot_date": snapshot_date.isoformat(),
             "home_team": game["home_team"],
             "away_team": game["away_team"],
@@ -581,6 +582,7 @@ def evaluate_torvik_daily_archive_backtest(
             "team_orientation_source": game.get("team_orientation_source"),
             "actual_margin_home": actual_margin,
             "projected_margin_home": v1["projected_margin_home"],
+            "projected_pace": v1["projected_pace"],
             "margin_abs_error": abs(v1["projected_margin_home"] - actual_margin),
             "actual_total": actual_total,
             "projected_total": v1["projected_total"],
@@ -608,6 +610,8 @@ def evaluate_torvik_daily_archive_backtest(
         results = _apply_walk_forward_linear_margin_calibration(
             results, "v2_projected_margin_home", "v2_margin_calibration"
         )
+        from models.walk_forward import apply_walk_forward_ridge_calibration
+        results = apply_walk_forward_ridge_calibration(results)
     games = len(results)
     if games:
         from app.backtest import _paired_bootstrap_mean_ci
@@ -740,6 +744,14 @@ def evaluate_torvik_daily_archive_backtest(
         "walk_forward_v2_margin_calibration_mean_slope": round(float(results["v2_margin_calibration_calibration_slope"].mean()), 3) if games else None,
         "walk_forward_v2_margin_calibration_mean_intercept": round(float(results["v2_margin_calibration_calibration_intercept"].mean()), 3) if games else None,
         "walk_forward_v2_margin_calibration_mean_adjustment_points": round(float(results["v2_margin_calibration_calibration_adjustment_points"].mean()), 3) if games else None,
+        "v4_ridge_applied_games": int(results["v4_ridge_status"].eq("APPLIED").sum()) if games else 0,
+        "v4_ridge_minimum_prior_games": 150,
+        "v4_ridge_alpha": 25.0,
+        "v4_ridge_margin_mae": round(float(results.loc[results["v4_ridge_status"].eq("APPLIED"), "v4_ridge_margin_abs_error"].mean()), 3) if games and results["v4_ridge_status"].eq("APPLIED").any() else None,
+        "v4_ridge_total_mae": round(float(results.loc[results["v4_ridge_status"].eq("APPLIED"), "v4_ridge_total_abs_error"].mean()), 3) if games and results["v4_ridge_status"].eq("APPLIED").any() else None,
+        "v4_ridge_margin_mae_delta_vs_v1_same_games": round(float((results.loc[results["v4_ridge_status"].eq("APPLIED"), "v4_ridge_margin_abs_error"] - results.loc[results["v4_ridge_status"].eq("APPLIED"), "margin_abs_error"]).mean()), 3) if games and results["v4_ridge_status"].eq("APPLIED").any() else None,
+        "v4_ridge_total_mae_delta_vs_v1_same_games": round(float((results.loc[results["v4_ridge_status"].eq("APPLIED"), "v4_ridge_total_abs_error"] - results.loc[results["v4_ridge_status"].eq("APPLIED"), "total_abs_error"]).mean()), 3) if games and results["v4_ridge_status"].eq("APPLIED").any() else None,
+        "v4_ridge_status": "SHADOW_ONLY; expanding same-season training; prior dates only; 150-game minimum; ridge alpha 25; no production or wager use",
         "walk_forward_margin_calibration_shrinkage": 0.5,
         "walk_forward_margin_calibration_minimum_prior_games": 100,
         "walk_forward_margin_calibration_max_adjustment_points": 5.0,
