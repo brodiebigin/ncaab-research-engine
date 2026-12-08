@@ -651,6 +651,20 @@ def evaluate_torvik_daily_archive_backtest(
         )
         from models.walk_forward import apply_walk_forward_ridge_calibration
         results = apply_walk_forward_ridge_calibration(results)
+        # Refit the same walk-forward calibrator using V2's own projections.
+        # This is a distinct challenger candidate, not V1-trained calibration
+        # applied to V2. It uses the identical date/season eligibility policy.
+        v2_ridge = apply_walk_forward_ridge_calibration(
+            results,
+            margin_column="v2_projected_margin_home",
+            total_column="v2_projected_total",
+        )
+        results["v2_ridge_training_games"] = v2_ridge["v4_ridge_training_games"]
+        results["v2_ridge_status"] = v2_ridge["v4_ridge_status"]
+        results["v2_ridge_margin"] = v2_ridge["v4_ridge_margin"]
+        results["v2_ridge_total"] = v2_ridge["v4_ridge_total"]
+        results["v2_ridge_margin_abs_error"] = v2_ridge["v4_ridge_margin_abs_error"]
+        results["v2_ridge_total_abs_error"] = v2_ridge["v4_ridge_total_abs_error"]
     games = len(results)
     if games:
         margin_delta = results["v2_margin_abs_error"] - results["margin_abs_error"]
@@ -725,6 +739,21 @@ def evaluate_torvik_daily_archive_backtest(
         v4_actual_winner = v4_rows["actual_margin_home"].apply(
             lambda value: 1 if value > 0 else -1 if value < 0 else 0
         )
+        v2_ridge_rows = results[results["v2_ridge_status"].eq("APPLIED")].copy()
+        v2_ridge_margin_delta = (
+            v2_ridge_rows["v2_ridge_margin_abs_error"]
+            - v2_ridge_rows["v2_margin_abs_error"]
+        )
+        v2_ridge_total_delta = (
+            v2_ridge_rows["v2_ridge_total_abs_error"]
+            - v2_ridge_rows["v2_total_abs_error"]
+        )
+        v2_ridge_margin_ci = _date_block_bootstrap_mean_ci(
+            v2_ridge_margin_delta, v2_ridge_rows["date"], seed=20261221
+        )
+        v2_ridge_total_ci = _date_block_bootstrap_mean_ci(
+            v2_ridge_total_delta, v2_ridge_rows["date"], seed=20261222
+        )
         actual_winner = results["actual_margin_home"].apply(lambda value: 1 if value > 0 else -1 if value < 0 else 0)
         v1_winner = results["projected_margin_home"].apply(lambda value: 1 if value > 0 else -1 if value < 0 else 0)
         v2_winner = results["v2_projected_margin_home"].apply(lambda value: 1 if value > 0 else -1 if value < 0 else 0)
@@ -741,6 +770,9 @@ def evaluate_torvik_daily_archive_backtest(
         v4_margin_delta = v4_total_delta = v4_margin_delta_vs_linear = v4_total_delta_vs_hca_neutral = pd.Series(dtype=float)
         v4_margin_ci = v4_total_ci = v4_margin_linear_ci = v4_total_hca_ci = {"ci_low": None, "ci_high": None}
         v4_winner = v4_actual_winner = pd.Series(dtype=float)
+        v2_ridge_rows = pd.DataFrame()
+        v2_ridge_margin_delta = v2_ridge_total_delta = pd.Series(dtype=float)
+        v2_ridge_margin_ci = v2_ridge_total_ci = {"ci_low": None, "ci_high": None}
 
     summary = {
         "status": "INSUFFICIENT_SAMPLE" if games < 100 else "EVALUATION_ONLY",
@@ -822,7 +854,20 @@ def evaluate_torvik_daily_archive_backtest(
         "v4_ridge_total_mae_delta_vs_hca_neutral_v1_ci95_low": v4_total_hca_ci["ci_low"],
         "v4_ridge_total_mae_delta_vs_hca_neutral_v1_ci95_high": v4_total_hca_ci["ci_high"],
         "v4_ridge_margin_winner_accuracy_pct": round(float((v4_winner == v4_actual_winner).mean() * 100), 1) if len(v4_rows) else None,
-        "v4_ridge_status": "SHADOW_ONLY; expanding same-season training; prior dates only; 150-game minimum; ridge alpha 25; no production or wager use",
+        "v4_ridge_status": "SHADOW_ONLY; expanding same-season training; prior dates only; 150-game minimum; ridge alpha 25; V1-input calibration candidate only; no production or wager use",
+        "v2_ridge_applied_games": int(len(v2_ridge_rows)),
+        "v2_ridge_evaluation_dates": int(v2_ridge_rows["date"].astype("string").nunique()) if len(v2_ridge_rows) else 0,
+        "v2_ridge_minimum_prior_games": 150,
+        "v2_ridge_alpha": 25.0,
+        "v2_ridge_margin_mae": round(float(v2_ridge_rows["v2_ridge_margin_abs_error"].mean()), 3) if len(v2_ridge_rows) else None,
+        "v2_ridge_total_mae": round(float(v2_ridge_rows["v2_ridge_total_abs_error"].mean()), 3) if len(v2_ridge_rows) else None,
+        "v2_ridge_margin_mae_delta_vs_v2_same_games": round(float(v2_ridge_margin_delta.mean()), 3) if len(v2_ridge_rows) else None,
+        "v2_ridge_margin_mae_delta_ci95_low": v2_ridge_margin_ci["ci_low"],
+        "v2_ridge_margin_mae_delta_ci95_high": v2_ridge_margin_ci["ci_high"],
+        "v2_ridge_total_mae_delta_vs_v2_same_games": round(float(v2_ridge_total_delta.mean()), 3) if len(v2_ridge_rows) else None,
+        "v2_ridge_total_mae_delta_ci95_low": v2_ridge_total_ci["ci_low"],
+        "v2_ridge_total_mae_delta_ci95_high": v2_ridge_total_ci["ci_high"],
+        "v2_ridge_status": "SHADOW_ONLY; calibrator trained on V2 projections; expanding same-season prior dates only; 150-game minimum; alpha 25; independent margin/total evaluation",
         "walk_forward_margin_calibration_shrinkage": 0.5,
         "walk_forward_margin_calibration_minimum_prior_games": 100,
         "walk_forward_margin_calibration_max_adjustment_points": 5.0,
