@@ -668,6 +668,26 @@ def evaluate_torvik_daily_archive_backtest(
         )
         v1_total_error = results["projected_total"] - results["actual_total"]
         v2_total_error = results["v2_projected_total"] - results["actual_total"]
+        v4_rows = results[results["v4_ridge_status"].eq("APPLIED")].copy()
+        v4_margin_delta = v4_rows["v4_ridge_margin_abs_error"] - v4_rows["margin_abs_error"]
+        v4_total_delta = v4_rows["v4_ridge_total_abs_error"] - v4_rows["total_abs_error"]
+        v4_margin_ci = _paired_bootstrap_mean_ci(v4_margin_delta, seed=20261217)
+        v4_total_ci = _paired_bootstrap_mean_ci(v4_total_delta, seed=20261218)
+        v4_margin_delta_vs_linear = (
+            v4_rows["v4_ridge_margin_abs_error"]
+            - v4_rows["v1_margin_calibration_calibrated_margin_abs_error"]
+        )
+        v4_total_delta_vs_hca_neutral = (
+            v4_rows["v4_ridge_total_abs_error"] - v4_rows["v1_hca_neutral_total_abs_error"]
+        )
+        v4_margin_linear_ci = _paired_bootstrap_mean_ci(v4_margin_delta_vs_linear, seed=20261219)
+        v4_total_hca_ci = _paired_bootstrap_mean_ci(v4_total_delta_vs_hca_neutral, seed=20261220)
+        v4_winner = v4_rows["v4_ridge_margin"].apply(
+            lambda value: 1 if value > 0 else -1 if value < 0 else 0
+        )
+        v4_actual_winner = v4_rows["actual_margin_home"].apply(
+            lambda value: 1 if value > 0 else -1 if value < 0 else 0
+        )
         actual_winner = results["actual_margin_home"].apply(lambda value: 1 if value > 0 else -1 if value < 0 else 0)
         v1_winner = results["projected_margin_home"].apply(lambda value: 1 if value > 0 else -1 if value < 0 else 0)
         v2_winner = results["v2_projected_margin_home"].apply(lambda value: 1 if value > 0 else -1 if value < 0 else 0)
@@ -750,7 +770,17 @@ def evaluate_torvik_daily_archive_backtest(
         "v4_ridge_margin_mae": round(float(results.loc[results["v4_ridge_status"].eq("APPLIED"), "v4_ridge_margin_abs_error"].mean()), 3) if games and results["v4_ridge_status"].eq("APPLIED").any() else None,
         "v4_ridge_total_mae": round(float(results.loc[results["v4_ridge_status"].eq("APPLIED"), "v4_ridge_total_abs_error"].mean()), 3) if games and results["v4_ridge_status"].eq("APPLIED").any() else None,
         "v4_ridge_margin_mae_delta_vs_v1_same_games": round(float((results.loc[results["v4_ridge_status"].eq("APPLIED"), "v4_ridge_margin_abs_error"] - results.loc[results["v4_ridge_status"].eq("APPLIED"), "margin_abs_error"]).mean()), 3) if games and results["v4_ridge_status"].eq("APPLIED").any() else None,
-        "v4_ridge_total_mae_delta_vs_v1_same_games": round(float((results.loc[results["v4_ridge_status"].eq("APPLIED"), "v4_ridge_total_abs_error"] - results.loc[results["v4_ridge_status"].eq("APPLIED"), "total_abs_error"]).mean()), 3) if games and results["v4_ridge_status"].eq("APPLIED").any() else None,
+        "v4_ridge_total_mae_delta_vs_v1_same_games": round(float(v4_total_delta.mean()), 3) if len(v4_rows) else None,
+        "v4_ridge_margin_mae_delta_ci95_low": v4_margin_ci["ci_low"],
+        "v4_ridge_margin_mae_delta_ci95_high": v4_margin_ci["ci_high"],
+        "v4_ridge_total_mae_delta_ci95_low": v4_total_ci["ci_low"],
+        "v4_ridge_total_mae_delta_ci95_high": v4_total_ci["ci_high"],
+        "v4_ridge_margin_mae_delta_vs_linear_calibration": round(float(v4_margin_delta_vs_linear.mean()), 3) if len(v4_rows) else None,
+        "v4_ridge_margin_mae_delta_vs_linear_calibration_ci95_low": v4_margin_linear_ci["ci_low"],
+        "v4_ridge_margin_mae_delta_vs_linear_calibration_ci95_high": v4_margin_linear_ci["ci_high"],
+        "v4_ridge_total_mae_delta_vs_hca_neutral_v1_ci95_low": v4_total_hca_ci["ci_low"],
+        "v4_ridge_total_mae_delta_vs_hca_neutral_v1_ci95_high": v4_total_hca_ci["ci_high"],
+        "v4_ridge_margin_winner_accuracy_pct": round(float((v4_winner == v4_actual_winner).mean() * 100), 1) if len(v4_rows) else None,
         "v4_ridge_status": "SHADOW_ONLY; expanding same-season training; prior dates only; 150-game minimum; ridge alpha 25; no production or wager use",
         "walk_forward_margin_calibration_shrinkage": 0.5,
         "walk_forward_margin_calibration_minimum_prior_games": 100,
