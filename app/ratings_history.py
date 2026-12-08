@@ -6,6 +6,43 @@ import pandas as pd
 from models.projection import _norm_team
 
 
+def _date_block_bootstrap_mean_ci(
+    values, dates, confidence=0.95, iterations=5000, seed=20261225
+) -> dict:
+    """Paired bootstrap by target date, preserving all same-date game clusters."""
+    import numpy as np
+
+    frame = pd.DataFrame({
+        "value": pd.to_numeric(pd.Series(values), errors="coerce"),
+        "date": pd.Series(dates).astype("string"),
+    }).replace([float("inf"), float("-inf")], pd.NA).dropna()
+    frame = frame[frame["date"].str.strip().ne("")]
+    if frame.empty:
+        return {"games": 0, "dates": 0, "mean": None, "ci_low": None, "ci_high": None}
+    groups = [
+        group["value"].to_numpy(dtype=float)
+        for _, group in frame.groupby("date", sort=True)
+    ]
+    n_dates = len(groups)
+    mean = float(frame["value"].mean())
+    if n_dates < 2:
+        return {
+            "games": int(len(frame)), "dates": n_dates, "mean": round(mean, 6),
+            "ci_low": None, "ci_high": None,
+        }
+    rng = np.random.default_rng(seed)
+    estimates = np.empty(max(100, int(iterations)), dtype=float)
+    for index in range(len(estimates)):
+        sampled = rng.integers(0, n_dates, size=n_dates)
+        estimates[index] = np.concatenate([groups[item] for item in sampled]).mean()
+    alpha = (1.0 - confidence) / 2.0
+    low, high = np.quantile(estimates, [alpha, 1.0 - alpha])
+    return {
+        "games": int(len(frame)), "dates": n_dates, "mean": round(mean, 6),
+        "ci_low": round(float(low), 6), "ci_high": round(float(high), 6),
+    }
+
+
 IDENTITY_COLUMNS = {"season", "team", "observed_at_utc"}
 
 
@@ -614,8 +651,6 @@ def evaluate_torvik_daily_archive_backtest(
         results = apply_walk_forward_ridge_calibration(results)
     games = len(results)
     if games:
-        from app.backtest import _paired_bootstrap_mean_ci
-
         margin_delta = results["v2_margin_abs_error"] - results["margin_abs_error"]
         total_delta = results["v2_total_abs_error"] - results["total_abs_error"]
         hca_neutral_total_delta = (
@@ -624,11 +659,11 @@ def evaluate_torvik_daily_archive_backtest(
         hca_adjusted_margin_delta = (
             results["hca_adjusted_margin_abs_error"] - results["margin_abs_error"]
         )
-        hca_ci = _paired_bootstrap_mean_ci(hca_adjusted_margin_delta, seed=20261214)
-        margin_ci = _paired_bootstrap_mean_ci(margin_delta, seed=20261211)
-        total_ci = _paired_bootstrap_mean_ci(total_delta, seed=20261212)
-        hca_neutral_total_ci = _paired_bootstrap_mean_ci(
-            hca_neutral_total_delta, seed=20261213
+        hca_ci = _date_block_bootstrap_mean_ci(hca_adjusted_margin_delta, results["date"], seed=20261214)
+        margin_ci = _date_block_bootstrap_mean_ci(margin_delta, results["date"], seed=20261211)
+        total_ci = _date_block_bootstrap_mean_ci(total_delta, results["date"], seed=20261212)
+        hca_neutral_total_ci = _date_block_bootstrap_mean_ci(
+            hca_neutral_total_delta, results["date"], seed=20261213
         )
         v1_margin_calibration_delta = (
             results["v1_margin_calibration_calibrated_margin_abs_error"]
@@ -638,11 +673,11 @@ def evaluate_torvik_daily_archive_backtest(
             results["v2_margin_calibration_calibrated_margin_abs_error"]
             - results["v2_margin_abs_error"]
         )
-        v1_margin_calibration_ci = _paired_bootstrap_mean_ci(
-            v1_margin_calibration_delta, seed=20261215
+        v1_margin_calibration_ci = _date_block_bootstrap_mean_ci(
+            v1_margin_calibration_delta, results["date"], seed=20261215
         )
-        v2_margin_calibration_ci = _paired_bootstrap_mean_ci(
-            v2_margin_calibration_delta, seed=20261216
+        v2_margin_calibration_ci = _date_block_bootstrap_mean_ci(
+            v2_margin_calibration_delta, results["date"], seed=20261216
         )
         v1_margin_error = results["projected_margin_home"] - results["actual_margin_home"]
         v2_margin_error = results["v2_projected_margin_home"] - results["actual_margin_home"]
@@ -671,8 +706,8 @@ def evaluate_torvik_daily_archive_backtest(
         v4_rows = results[results["v4_ridge_status"].eq("APPLIED")].copy()
         v4_margin_delta = v4_rows["v4_ridge_margin_abs_error"] - v4_rows["margin_abs_error"]
         v4_total_delta = v4_rows["v4_ridge_total_abs_error"] - v4_rows["total_abs_error"]
-        v4_margin_ci = _paired_bootstrap_mean_ci(v4_margin_delta, seed=20261217)
-        v4_total_ci = _paired_bootstrap_mean_ci(v4_total_delta, seed=20261218)
+        v4_margin_ci = _date_block_bootstrap_mean_ci(v4_margin_delta, v4_rows["date"], seed=20261217)
+        v4_total_ci = _date_block_bootstrap_mean_ci(v4_total_delta, v4_rows["date"], seed=20261218)
         v4_margin_delta_vs_linear = (
             v4_rows["v4_ridge_margin_abs_error"]
             - v4_rows["v1_margin_calibration_calibrated_margin_abs_error"]
@@ -680,8 +715,8 @@ def evaluate_torvik_daily_archive_backtest(
         v4_total_delta_vs_hca_neutral = (
             v4_rows["v4_ridge_total_abs_error"] - v4_rows["v1_hca_neutral_total_abs_error"]
         )
-        v4_margin_linear_ci = _paired_bootstrap_mean_ci(v4_margin_delta_vs_linear, seed=20261219)
-        v4_total_hca_ci = _paired_bootstrap_mean_ci(v4_total_delta_vs_hca_neutral, seed=20261220)
+        v4_margin_linear_ci = _date_block_bootstrap_mean_ci(v4_margin_delta_vs_linear, v4_rows["date"], seed=20261219)
+        v4_total_hca_ci = _date_block_bootstrap_mean_ci(v4_total_delta_vs_hca_neutral, v4_rows["date"], seed=20261220)
         v4_winner = v4_rows["v4_ridge_margin"].apply(
             lambda value: 1 if value > 0 else -1 if value < 0 else 0
         )
@@ -796,7 +831,9 @@ def evaluate_torvik_daily_archive_backtest(
         "walk_forward_hca_adjustment_median_non_neutral": round(float(results.loc[~results["neutral_site"], "hca_adjustment_points"].median()), 3) if games and (~results["neutral_site"]).any() else 0.0,
         "walk_forward_hca_adjustment_max_points": 5.0,
         "walk_forward_hca_method": "prior_date_median_home_residual_minus_neutral_residual; shrink n_home/(n_home+100)*n_neutral/(n_neutral+40); cap +/-5; apply non-neutral only",
-        "paired_uncertainty_method": "paired_game_bootstrap_percentile_95pct",
+        "paired_uncertainty_method": "paired_target_date_block_bootstrap_percentile_95pct",
+        "evaluation_dates": int(results["date"].astype("string").nunique()) if games else 0,
+        "v4_ridge_evaluation_dates": int(v4_rows["date"].astype("string").nunique()) if len(v4_rows) else 0,
         "v2_margin_better_games": int((margin_delta < 0).sum()) if games else 0,
         "v2_total_better_games": int((total_delta < 0).sum()) if games else 0,
         "neutral_site_status_required": True,
