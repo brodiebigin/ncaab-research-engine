@@ -15,7 +15,9 @@ def _date_block_bootstrap_mean_ci(
     frame = pd.DataFrame({
         "value": pd.to_numeric(pd.Series(values), errors="coerce"),
         "date": pd.Series(dates).astype("string"),
-    }).replace([float("inf"), float("-inf")], pd.NA).dropna()
+    })
+    frame["value"] = frame["value"].replace([np.inf, -np.inf], np.nan)
+    frame = frame.dropna()
     frame = frame[frame["date"].str.strip().ne("")]
     if frame.empty:
         return {"games": 0, "dates": 0, "mean": None, "ci_low": None, "ci_high": None}
