@@ -85,6 +85,8 @@ class HistoricalFactorAblationTests(unittest.TestCase):
             "v6_margin_status": ["APPLIED", "APPLIED", "APPLIED"],
             "v6_total_status": ["APPLIED", "INVALID_CURRENT_FEATURES", "APPLIED"],
             "v6_status": ["APPLIED", "PARTIAL", "APPLIED"],
+            "v5_margin_status": ["APPLIED", "APPLIED", "APPLIED"],
+            "v5_total_status": ["APPLIED", "INVALID_CURRENT_FEATURES", "APPLIED"],
             "v6_margin_abs_error": [1.0, 3.0, 5.0],
             "v5_margin_abs_error": [2.0, 4.0, 6.0],
             "base_v2_margin_abs_error": [3.0, 5.0, 7.0],
