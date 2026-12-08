@@ -193,14 +193,19 @@ def evaluate_historical_four_factor_ablation(
         v1_margin_ci = _paired_bootstrap_mean_ci(v2ff_margin_delta_v1, seed=20261209)
         v1_total_ci = _paired_bootstrap_mean_ci(v2ff_total_delta_v1, seed=20261210)
         v5_rows = results[results["v5_status"].eq("APPLIED")].copy()
-        v5_margin_delta = v5_rows["v5_margin_abs_error"] - v5_rows["base_v2_margin_abs_error"]
-        v5_total_delta = v5_rows["v5_total_abs_error"] - v5_rows["base_v2_total_abs_error"]
-        v5_margin_ci = _paired_bootstrap_mean_ci(v5_margin_delta, seed=20261221)
-        v5_total_ci = _paired_bootstrap_mean_ci(v5_total_delta, seed=20261222)
-        v5_margin_fixed_delta = v5_rows["v5_margin_abs_error"] - v5_rows["v2_four_factor_margin_abs_error"]
-        v5_total_fixed_delta = v5_rows["v5_total_abs_error"] - v5_rows["v2_four_factor_total_abs_error"]
-        v5_margin_fixed_ci = _paired_bootstrap_mean_ci(v5_margin_fixed_delta, seed=20261223)
-        v5_total_fixed_ci = _paired_bootstrap_mean_ci(v5_total_fixed_delta, seed=20261224)
+        v5_margin_rows = results[results["v5_margin_status"].eq("APPLIED")].copy()
+        v5_total_rows = results[results["v5_total_status"].eq("APPLIED")].copy()
+
+        # Score each learned output on its own eligible cohort. The paired cohort
+        # remains available separately for a strict both-output comparison.
+        v5_margin_delta = v5_margin_rows["v5_margin_abs_error"] - v5_margin_rows["base_v2_margin_abs_error"]
+        v5_total_delta = v5_total_rows["v5_total_abs_error"] - v5_total_rows["base_v2_total_abs_error"]
+        v5_margin_fixed_delta = v5_margin_rows["v5_margin_abs_error"] - v5_margin_rows["v2_four_factor_margin_abs_error"]
+        v5_total_fixed_delta = v5_total_rows["v5_total_abs_error"] - v5_total_rows["v2_four_factor_total_abs_error"]
+        v5_margin_ci = _paired_bootstrap_mean_ci(v5_margin_delta, seed=20261221) if len(v5_margin_delta) else {"ci_low": None, "ci_high": None}
+        v5_total_ci = _paired_bootstrap_mean_ci(v5_total_delta, seed=20261222) if len(v5_total_delta) else {"ci_low": None, "ci_high": None}
+        v5_margin_fixed_ci = _paired_bootstrap_mean_ci(v5_margin_fixed_delta, seed=20261223) if len(v5_margin_fixed_delta) else {"ci_low": None, "ci_high": None}
+        v5_total_fixed_ci = _paired_bootstrap_mean_ci(v5_total_fixed_delta, seed=20261224) if len(v5_total_fixed_delta) else {"ci_low": None, "ci_high": None}
         summary = {
             "status": "INSUFFICIENT_SAMPLE" if games < 100 else "EVALUATION_ONLY",
             "games": games,
@@ -240,21 +245,23 @@ def evaluate_historical_four_factor_ablation(
             "v5_parameter_fitting": True,
             "v5_training_policy": "expanding same-season prior dates only; same-day outcomes excluded",
             "v5_learned_four_factor_applied_games": int(len(v5_rows)),
+            "v5_margin_evaluation_games": int(len(v5_margin_rows)),
+            "v5_total_evaluation_games": int(len(v5_total_rows)),
             "v5_margin_applied_games": int(results["v5_margin_status"].eq("APPLIED").sum()),
             "v5_total_applied_games": int(results["v5_total_status"].eq("APPLIED").sum()),
             "v5_partial_applied_games": int(results["v5_status"].eq("PARTIAL").sum()),
             "v5_minimum_prior_games": 150,
             "v5_ridge_alpha": 25.0,
-            "v5_learned_margin_mae": round(float(v5_rows["v5_margin_abs_error"].mean()), 3) if len(v5_rows) else None,
-            "v5_learned_total_mae": round(float(v5_rows["v5_total_abs_error"].mean()), 3) if len(v5_rows) else None,
-            "v5_margin_mae_delta_vs_v2_four_factor_fixed_weights": round(float((v5_rows["v5_margin_abs_error"] - v5_rows["v2_four_factor_margin_abs_error"]).mean()), 3) if len(v5_rows) else None,
-            "v5_total_mae_delta_vs_v2_four_factor_fixed_weights": round(float(v5_total_fixed_delta.mean()), 3) if len(v5_rows) else None,
+            "v5_learned_margin_mae": round(float(v5_margin_rows["v5_margin_abs_error"].mean()), 3) if len(v5_margin_rows) else None,
+            "v5_learned_total_mae": round(float(v5_total_rows["v5_total_abs_error"].mean()), 3) if len(v5_total_rows) else None,
+            "v5_margin_mae_delta_vs_v2_four_factor_fixed_weights": round(float(v5_margin_fixed_delta.mean()), 3) if len(v5_margin_rows) else None,
+            "v5_total_mae_delta_vs_v2_four_factor_fixed_weights": round(float(v5_total_fixed_delta.mean()), 3) if len(v5_total_rows) else None,
             "v5_margin_fixed_weights_delta_ci95_low": v5_margin_fixed_ci["ci_low"],
             "v5_margin_fixed_weights_delta_ci95_high": v5_margin_fixed_ci["ci_high"],
             "v5_total_fixed_weights_delta_ci95_low": v5_total_fixed_ci["ci_low"],
             "v5_total_fixed_weights_delta_ci95_high": v5_total_fixed_ci["ci_high"],
-            "v5_margin_mae_delta_vs_v2_base": round(float(v5_margin_delta.mean()), 3) if len(v5_rows) else None,
-            "v5_total_mae_delta_vs_v2_base": round(float(v5_total_delta.mean()), 3) if len(v5_rows) else None,
+            "v5_margin_mae_delta_vs_v2_base": round(float(v5_margin_delta.mean()), 3) if len(v5_margin_rows) else None,
+            "v5_total_mae_delta_vs_v2_base": round(float(v5_total_delta.mean()), 3) if len(v5_total_rows) else None,
             "v5_margin_delta_ci95_low": v5_margin_ci["ci_low"],
             "v5_margin_delta_ci95_high": v5_margin_ci["ci_high"],
             "v5_total_delta_ci95_low": v5_total_ci["ci_low"],
