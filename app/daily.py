@@ -172,6 +172,26 @@ NON_NCAA_D1_OPPONENTS = {
         "classification": "NCCAA Division II (not NCAA Division I)",
         "source": "https://s3.amazonaws.com/nccaa.sidearmsports.com/documents/2026/2/18/DII_MBB_Power_Ratings_2_18_26.pdf",
     },
+    "northwest wa": {
+        "classification": "NAIA",
+        "source": "https://www.northwestu.edu/assets/documents/athletics/visitorsguide.pdf#page=2",
+    },
+    "grace ca": {
+        "classification": "USCAA member (not NCAA Division I)",
+        "source": "https://www.graceuathletics.com/trending-now",
+    },
+    "suny canton": {
+        "classification": "NCAA Division III",
+        "source": "https://web3.ncaa.org/directory/orgDetail?id=30165",
+    },
+    "unt dallas": {
+        "classification": "NAIA",
+        "source": "https://untdathletics.com/",
+    },
+    "st xavier": {
+        "classification": "NAIA",
+        "source": "https://sxucougars.com/sports/2023/3/23/5608_133240724885567448.aspx",
+    },
 }
 
 
