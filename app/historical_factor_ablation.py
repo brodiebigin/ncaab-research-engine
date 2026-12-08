@@ -120,10 +120,18 @@ def evaluate_historical_four_factor_ablation(
         away_delta = pace * away_adjustment / 100.0
         adjusted_margin = base_margin + home_delta - away_delta
         adjusted_total = base_total + home_delta + away_delta
-        home_efg = (float(home_factor["efg_pct"]) + float(away_factor["efg_pct_def"])) / 2.0
-        home_to = (float(home_factor["to_pct"]) + float(away_factor["to_pct_def"])) / 2.0
-        home_or = (float(home_factor["or_pct"]) + (100.0 - float(away_factor["dr_pct"]))) / 2.0
-        home_ftr = (float(home_factor["ftr"]) + float(away_factor["ftr_def"])) / 2.0
+        home_features = {
+            "efg": (float(home_factor["efg_pct"]) + float(away_factor["efg_pct_def"])) / 2.0 - 50.0,
+            "turnover": 18.0 - (float(home_factor["to_pct"]) + float(away_factor["to_pct_def"])) / 2.0,
+            "rebound": (float(home_factor["or_pct"]) + (100.0 - float(away_factor["dr_pct"]))) / 2.0 - 30.0,
+            "free_throw": (float(home_factor["ftr"]) + float(away_factor["ftr_def"])) / 2.0 - 0.30,
+        }
+        away_features = {
+            "efg": (float(away_factor["efg_pct"]) + float(home_factor["efg_pct_def"])) / 2.0 - 50.0,
+            "turnover": 18.0 - (float(away_factor["to_pct"]) + float(home_factor["to_pct_def"])) / 2.0,
+            "rebound": (float(away_factor["or_pct"]) + (100.0 - float(home_factor["dr_pct"]))) / 2.0 - 30.0,
+            "free_throw": (float(away_factor["ftr"]) + float(home_factor["ftr_def"])) / 2.0 - 0.30,
+        }
         rows.append({
             "game_id": game.get("game_id"),
             "date": game.get("date_result"),
@@ -136,10 +144,14 @@ def evaluate_historical_four_factor_ablation(
             "away_factor_games": away_factor.get("games_played"),
             "home_factor_adjustment_per100": round(float(home_adjustment), 4),
             "away_factor_adjustment_per100": round(float(away_adjustment), 4),
-            "ff_efg_advantage": home_efg - 50.0,
-            "ff_turnover_advantage": 18.0 - home_to,
-            "ff_rebound_advantage": home_or - 30.0,
-            "ff_free_throw_advantage": home_ftr - 0.30,
+            "ff_efg_margin_advantage": home_features["efg"] - away_features["efg"],
+            "ff_turnover_margin_advantage": home_features["turnover"] - away_features["turnover"],
+            "ff_rebound_margin_advantage": home_features["rebound"] - away_features["rebound"],
+            "ff_free_throw_margin_advantage": home_features["free_throw"] - away_features["free_throw"],
+            "ff_efg_total_opportunity": home_features["efg"] + away_features["efg"],
+            "ff_turnover_total_opportunity": home_features["turnover"] + away_features["turnover"],
+            "ff_rebound_total_opportunity": home_features["rebound"] + away_features["rebound"],
+            "ff_free_throw_total_opportunity": home_features["free_throw"] + away_features["free_throw"],
             "v1_projected_margin_home": float(game["projected_margin_home"]),
             "v1_projected_total": float(game["projected_total"]),
             "base_v2_projected_margin": base_margin,
