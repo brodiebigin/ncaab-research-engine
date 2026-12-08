@@ -1,21 +1,21 @@
 espn_event_id,date,tip_time,home_team,away_team,home_team_espn_id,away_team_espn_id,home_score,away_score,status,neutral_site,venue,venue_id,venue_city,venue_state,venue_country,source
-401926204,2026-12-07,6:00 PM ET,VMI,Christendom,2678,111180,48,33,STATUS_HALFTIME,False,Cameron Hall,1970,Lexington,VA,,ESPN public scoreboard
-401912235,2026-12-07,6:00 PM ET,Army,York (NY),349,122196,48,20,STATUS_HALFTIME,False,Christl Arena,2186,West Point,NY,,ESPN public scoreboard
+401921882,2026-12-07,7:00 PM ET,Iowa,Indiana,2294,84,33,47,STATUS_HALFTIME,False,Carver-Hawkeye Arena,363,Iowa City,IA,,ESPN public scoreboard
+401921188,2026-12-07,7:00 PM ET,Lafayette,Penn,322,219,45,45,STATUS_IN_PROGRESS,False,Kirby Sports Center,2132,Easton,PA,,ESPN public scoreboard
+401920986,2026-12-07,7:00 PM ET,Lamar,East Texas A&M,2320,2837,43,32,STATUS_HALFTIME,False,Montagne Center,1896,Beaumont,TX,,ESPN public scoreboard
+401920871,2026-12-07,7:00 PM ET,Seton Hall,NJIT,2550,2885,31,18,STATUS_HALFTIME,False,Prudential Center,1826,Newark,NJ,,ESPN public scoreboard
+401920821,2026-12-07,7:00 PM ET,SE Louisiana,Hou Christian,2545,2277,48,38,STATUS_IN_PROGRESS,False,University Center,2040,Hammond,LA,,ESPN public scoreboard
+401920204,2026-12-07,7:00 PM ET,VCU,NC Central,2670,2428,46,31,STATUS_HALFTIME,False,Siegel Center,2051,Richmond,VA,,ESPN public scoreboard
+401919832,2026-12-07,7:00 PM ET,Coppin St,Mercyhurst,2154,2385,36,33,STATUS_IN_PROGRESS,False,Physical Education Complex,2164,Baltimore,MD,,ESPN public scoreboard
+401911384,2026-12-07,7:00 PM ET,Charleston So,Warren Wilson,2127,2684,65,44,STATUS_IN_PROGRESS,False,Buccaneer Fieldhouse,2187,Charleston,SC,,ESPN public scoreboard
+401911205,2026-12-07,7:00 PM ET,Fordham,FDU,2230,161,38,35,STATUS_HALFTIME,False,Rose Hill Gym,2007,Bronx,NY,,ESPN public scoreboard
+401906796,2026-12-07,7:00 PM ET,Mississippi St,Alabama A&M,344,2010,40,29,STATUS_IN_PROGRESS,False,Humphrey Coliseum,2095,Starkville,MS,,ESPN public scoreboard
+401926220,2026-12-07,7:30 PM ET,Tennessee Tech,Welch,2635,111922,40,26,STATUS_IN_PROGRESS,False,Hooper Eblen Center,2152,Cookeville,TN,,ESPN public scoreboard
+401925052,2026-12-07,7:30 PM ET,LSU N Orleans,Texas A&M-CC,2443,357,24,23,STATUS_IN_PROGRESS,False,Lakefront Arena,1926,New Orleans,LA,,ESPN public scoreboard
+401924994,2026-12-07,7:30 PM ET,McNeese,Incarnate Word,2377,2916,18,23,STATUS_IN_PROGRESS,False,Townsley Law Arena,6007,Lake Charles,LA,,ESPN public scoreboard
+401917562,2026-12-07,7:30 PM ET,LMU,FGCU,2351,526,23,13,STATUS_IN_PROGRESS,False,Gersten Pavilion,2173,Los Angeles,CA,,ESPN public scoreboard
 401926209,2026-12-07,11:00 AM ET,W Carolina,S Virginia,2717,2896,87,45,STATUS_FINAL,False,Ramsey Center,245,Cullowhee,NC,,ESPN public scoreboard
-401921882,2026-12-07,7:00 PM ET,Iowa,Indiana,2294,84,0,0,STATUS_SCHEDULED,False,Carver-Hawkeye Arena,363,Iowa City,IA,,ESPN public scoreboard
-401921188,2026-12-07,7:00 PM ET,Lafayette,Penn,322,219,0,0,STATUS_SCHEDULED,False,Kirby Sports Center,2132,Easton,PA,,ESPN public scoreboard
-401920986,2026-12-07,7:00 PM ET,Lamar,East Texas A&M,2320,2837,0,0,STATUS_SCHEDULED,False,Montagne Center,1896,Beaumont,TX,,ESPN public scoreboard
-401920871,2026-12-07,7:00 PM ET,Seton Hall,NJIT,2550,2885,0,0,STATUS_SCHEDULED,False,Prudential Center,1826,Newark,NJ,,ESPN public scoreboard
-401920821,2026-12-07,7:00 PM ET,SE Louisiana,Hou Christian,2545,2277,0,0,STATUS_SCHEDULED,False,University Center,2040,Hammond,LA,,ESPN public scoreboard
-401920204,2026-12-07,7:00 PM ET,VCU,NC Central,2670,2428,0,0,STATUS_SCHEDULED,False,Siegel Center,2051,Richmond,VA,,ESPN public scoreboard
-401919832,2026-12-07,7:00 PM ET,Coppin St,Mercyhurst,2154,2385,0,0,STATUS_SCHEDULED,False,Physical Education Complex,2164,Baltimore,MD,,ESPN public scoreboard
-401911384,2026-12-07,7:00 PM ET,Charleston So,Warren Wilson,2127,2684,0,0,STATUS_SCHEDULED,False,Buccaneer Fieldhouse,2187,Charleston,SC,,ESPN public scoreboard
-401911205,2026-12-07,7:00 PM ET,Fordham,FDU,2230,161,0,0,STATUS_SCHEDULED,False,Rose Hill Gym,2007,Bronx,NY,,ESPN public scoreboard
-401906796,2026-12-07,7:00 PM ET,Mississippi St,Alabama A&M,344,2010,0,0,STATUS_SCHEDULED,False,Humphrey Coliseum,2095,Starkville,MS,,ESPN public scoreboard
-401926220,2026-12-07,7:30 PM ET,Tennessee Tech,Welch,2635,111922,0,0,STATUS_SCHEDULED,False,Hooper Eblen Center,2152,Cookeville,TN,,ESPN public scoreboard
-401925052,2026-12-07,7:30 PM ET,LSU N Orleans,Texas A&M-CC,2443,357,0,0,STATUS_SCHEDULED,False,Lakefront Arena,1926,New Orleans,LA,,ESPN public scoreboard
-401924994,2026-12-07,7:30 PM ET,McNeese,Incarnate Word,2377,2916,0,0,STATUS_SCHEDULED,False,Townsley Law Arena,6007,Lake Charles,LA,,ESPN public scoreboard
-401917562,2026-12-07,7:30 PM ET,LMU,FGCU,2351,526,0,0,STATUS_SCHEDULED,False,Gersten Pavilion,2173,Los Angeles,CA,,ESPN public scoreboard
-401918458,2026-12-07,8:00 PM ET,Ole Miss,William & Mary,145,2729,0,0,STATUS_SCHEDULED,False,The Sandy and John Black Pavilion at Ole Miss,5168,Oxford,MS,,ESPN public scoreboard
+401926204,2026-12-07,6:00 PM ET,VMI,Christendom,2678,111180,90,41,STATUS_FINAL,False,Cameron Hall,1970,Lexington,VA,,ESPN public scoreboard
+401912235,2026-12-07,6:00 PM ET,Army,York (NY),349,122196,88,36,STATUS_FINAL,False,Christl Arena,2186,West Point,NY,,ESPN public scoreboard
+401918458,2026-12-07,8:00 PM ET,Ole Miss,William & Mary,145,2729,0,0,STATUS_IN_PROGRESS,False,The Sandy and John Black Pavilion at Ole Miss,5168,Oxford,MS,,ESPN public scoreboard
 401925882,2026-12-07,9:00 PM ET,Montana St,West Coast,147,110418,0,0,STATUS_SCHEDULED,False,Worthington Arena,2065,Bozeman,MT,,ESPN public scoreboard
 401906810,2026-12-07,9:00 PM ET,Oklahoma,Alabama St,201,2011,0,0,STATUS_SCHEDULED,False,Lloyd Noble Center,1991,Norman,OK,,ESPN public scoreboard
