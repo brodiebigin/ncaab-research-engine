@@ -1,1 +1,2 @@
-
+date,normalized_team_pair,provider_game_ids,provider_event_id_count,provider_event_rows,provider_orientations,status
+2026-12-08,bucknell @ maryland baltimore county,1641713722;1641912237,2,106,MD Baltimore County @ Bucknell | UMBC @ Bucknell,DUPLICATE_PROVIDER_EVENT_IDS_SAME_MATCHUP

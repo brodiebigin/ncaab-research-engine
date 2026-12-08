@@ -1,5 +1,5 @@
 schedule_game_id,home_team,away_team,odds_game_found,odds_game_id,odds_game_ids,provider_event_id_count,status
-6653120,UMBC,Bucknell,True,1641713722,1641713722,1,MATCHED
+6653120,UMBC,Bucknell,True,1641713722,1641713722;1641912237,2,MATCHED
 6651424,Houston,Alabama,True,1641842895,1641842895,1,MATCHED
 6652651,St. John's (NY),Wagner,False,,,0,NO_ODDS_GAME_MATCH
 6655767,Kansas City,Denver,True,1641718197,1641718197,1,MATCHED
