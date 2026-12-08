@@ -182,6 +182,12 @@ class HistoricalFactorAblationTests(unittest.TestCase):
         self.assertFalse(summary["v2_fixed_parameter_fitting"])
         self.assertTrue(summary["v5_parameter_fitting"])
         self.assertEqual(summary["v5_learned_four_factor_applied_games"], 0)
+        # One target date cannot support a date-cluster confidence interval.
+        self.assertEqual(summary["four_factor_margin_bootstrap_dates"], 1)
+        self.assertIsNone(summary["four_factor_margin_delta_ci95_low"])
+        self.assertEqual(summary["v2_four_factor_margin_vs_v1_bootstrap_dates"], 1)
+        self.assertIsNone(summary["v2_four_factor_margin_delta_vs_v1_ci95_low"])
+        self.assertIn("date cluster bootstrap", summary["base_factor_uncertainty_method"])
         self.assertFalse(summary["betting_roi_claimed"])
 
     def test_empty_backtest_fails_closed(self):
