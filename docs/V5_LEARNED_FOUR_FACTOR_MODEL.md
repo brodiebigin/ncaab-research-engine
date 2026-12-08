@@ -27,7 +27,7 @@ This separation prevents the total model from treating home-side efficiency alon
 
 ## Reporting
 
-V5 is compared with the V2 base and the fixed-weight Four-Factor adjustment on the exact same applied games. The replay reports applied sample size, margin/total MAE, paired error deltas and 95% paired bootstrap intervals. V5 results are diagnostic only; lower MAE alone does not establish betting edge or positive ROI.
+V5 is compared with the V2 base and the fixed-weight Four-Factor adjustment on the exact same applied games. The replay reports applied sample size, margin/total MAE, paired error deltas and 95% paired target-date cluster-bootstrap intervals. The bootstrap resamples Eastern target dates and retains all eligible games within each sampled date, avoiding an independence assumption for same-day games. If fewer than two eligible dates exist, the interval is withheld. V5 results are diagnostic only; lower MAE alone does not establish betting edge or positive ROI.
 
 ## Promotion criteria
 
