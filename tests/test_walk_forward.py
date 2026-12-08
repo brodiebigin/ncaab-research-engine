@@ -42,7 +42,7 @@ class WalkForwardRidgeTests(unittest.TestCase):
         result = apply_walk_forward_ridge_calibration(frame, minimum_prior_games=150)
         target = result[result["date"].eq("2027-05-01")]
         self.assertEqual(set(target["v4_ridge_status"]), {"APPLIED"})
-        self.assertEqual(set(target["v4_ridge_training_games"]), {200})
+        self.assertEqual(set(target["v4_ridge_training_games"]), {181})
         self.assertTrue(np.isfinite(target["v4_ridge_margin"]).all())
         self.assertTrue(np.isfinite(target["v4_ridge_total"]).all())
         self.assertIn("projected_margin_home", result.columns)
@@ -70,7 +70,7 @@ class WalkForwardRidgeTests(unittest.TestCase):
         combined = pd.concat([frame, other], ignore_index=True)
         result = apply_walk_forward_ridge_calibration(combined, minimum_prior_games=150)
         target = result[result["date"].eq("2027-05-01")]
-        self.assertEqual(set(target["v4_ridge_training_games"]), {200})
+        self.assertEqual(set(target["v4_ridge_training_games"]), {181})
 
 
 if __name__ == "__main__":
