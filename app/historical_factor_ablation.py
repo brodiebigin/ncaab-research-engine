@@ -109,17 +109,29 @@ def _v5_output_cohort_diagnostics(results: pd.DataFrame) -> dict:
 
 
 def _v6_output_cohort_diagnostics(results: pd.DataFrame) -> dict:
-    """Score adaptive V6 on independent margin/total cohorts against V2 and V5."""
+    """Score V6 on independent cohorts; compare V6/V5 only where both applied."""
     margin_rows = results[results["v6_margin_status"].eq("APPLIED")]
     total_rows = results[results["v6_total_status"].eq("APPLIED")]
     margin_base_delta = margin_rows["v6_margin_abs_error"] - margin_rows["base_v2_margin_abs_error"]
     total_base_delta = total_rows["v6_total_abs_error"] - total_rows["base_v2_total_abs_error"]
-    margin_v5_delta = margin_rows["v6_margin_abs_error"] - margin_rows["v5_margin_abs_error"]
-    total_v5_delta = total_rows["v6_total_abs_error"] - total_rows["v5_total_abs_error"]
+
+    # Head-to-head comparisons must use identical games with valid predictions
+    # from both learners. Do not treat V5 fallback/base predictions as V5 output.
+    margin_v5_rows = results[
+        results["v6_margin_status"].eq("APPLIED")
+        & results["v5_margin_status"].eq("APPLIED")
+    ]
+    total_v5_rows = results[
+        results["v6_total_status"].eq("APPLIED")
+        & results["v5_total_status"].eq("APPLIED")
+    ]
+    margin_v5_delta = margin_v5_rows["v6_margin_abs_error"] - margin_v5_rows["v5_margin_abs_error"]
+    total_v5_delta = total_v5_rows["v6_total_abs_error"] - total_v5_rows["v5_total_abs_error"]
+
     margin_base_ci = _date_block_bootstrap_mean_ci(margin_base_delta, margin_rows["date"], seed=20261231)
     total_base_ci = _date_block_bootstrap_mean_ci(total_base_delta, total_rows["date"], seed=20270101)
-    margin_v5_ci = _date_block_bootstrap_mean_ci(margin_v5_delta, margin_rows["date"], seed=20270102)
-    total_v5_ci = _date_block_bootstrap_mean_ci(total_v5_delta, total_rows["date"], seed=20270103)
+    margin_v5_ci = _date_block_bootstrap_mean_ci(margin_v5_delta, margin_v5_rows["date"], seed=20270102)
+    total_v5_ci = _date_block_bootstrap_mean_ci(total_v5_delta, total_v5_rows["date"], seed=20270103)
     return {
         "v6_margin_evaluation_games": int(len(margin_rows)),
         "v6_total_evaluation_games": int(len(total_rows)),
@@ -134,15 +146,19 @@ def _v6_output_cohort_diagnostics(results: pd.DataFrame) -> dict:
         "v6_margin_base_delta_ci95_high": margin_base_ci["ci_high"],
         "v6_total_base_delta_ci95_low": total_base_ci["ci_low"],
         "v6_total_base_delta_ci95_high": total_base_ci["ci_high"],
-        "v6_margin_mae_delta_vs_v5_fixed_alpha": round(float(margin_v5_delta.mean()), 3) if len(margin_rows) else None,
-        "v6_total_mae_delta_vs_v5_fixed_alpha": round(float(total_v5_delta.mean()), 3) if len(total_rows) else None,
+        "v6_margin_v5_comparable_games": int(len(margin_v5_rows)),
+        "v6_total_v5_comparable_games": int(len(total_v5_rows)),
+        "v6_margin_mae_delta_vs_v5_fixed_alpha": round(float(margin_v5_delta.mean()), 3) if len(margin_v5_rows) else None,
+        "v6_total_mae_delta_vs_v5_fixed_alpha": round(float(total_v5_delta.mean()), 3) if len(total_v5_rows) else None,
         "v6_margin_v5_delta_ci95_low": margin_v5_ci["ci_low"],
         "v6_margin_v5_delta_ci95_high": margin_v5_ci["ci_high"],
         "v6_total_v5_delta_ci95_low": total_v5_ci["ci_low"],
         "v6_total_v5_delta_ci95_high": total_v5_ci["ci_high"],
         "v6_margin_bootstrap_dates": margin_base_ci["dates"],
         "v6_total_bootstrap_dates": total_base_ci["dates"],
-        "v6_uncertainty_method": "paired target-Eastern-date cluster bootstrap; independent margin and total cohorts",
+        "v6_margin_v5_bootstrap_dates": margin_v5_ci["dates"],
+        "v6_total_v5_bootstrap_dates": total_v5_ci["dates"],
+        "v6_uncertainty_method": "paired target-Eastern-date cluster bootstrap; V6/V5 head-to-head uses intersection of both APPLIED cohorts",
         "v6_selected_margin_alpha_median": round(float(margin_rows["v6_margin_alpha"].median()), 3) if len(margin_rows) else None,
         "v6_selected_total_alpha_median": round(float(total_rows["v6_total_alpha"].median()), 3) if len(total_rows) else None,
     }
