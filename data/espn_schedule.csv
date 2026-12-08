@@ -1,7 +1,7 @@
 espn_event_id,date,tip_time,home_team,away_team,home_team_espn_id,away_team_espn_id,home_score,away_score,status,neutral_site,venue,venue_id,venue_city,venue_state,venue_country,source
+401926204,2026-12-07,6:00 PM ET,VMI,Christendom,2678,111180,48,33,STATUS_HALFTIME,False,Cameron Hall,1970,Lexington,VA,,ESPN public scoreboard
+401912235,2026-12-07,6:00 PM ET,Army,York (NY),349,122196,48,20,STATUS_HALFTIME,False,Christl Arena,2186,West Point,NY,,ESPN public scoreboard
 401926209,2026-12-07,11:00 AM ET,W Carolina,S Virginia,2717,2896,87,45,STATUS_FINAL,False,Ramsey Center,245,Cullowhee,NC,,ESPN public scoreboard
-401926204,2026-12-07,6:00 PM ET,VMI,Christendom,2678,111180,0,0,STATUS_SCHEDULED,False,Cameron Hall,1970,Lexington,VA,,ESPN public scoreboard
-401912235,2026-12-07,6:00 PM ET,Army,York (NY),349,122196,0,0,STATUS_SCHEDULED,False,Christl Arena,2186,West Point,NY,,ESPN public scoreboard
 401921882,2026-12-07,7:00 PM ET,Iowa,Indiana,2294,84,0,0,STATUS_SCHEDULED,False,Carver-Hawkeye Arena,363,Iowa City,IA,,ESPN public scoreboard
 401921188,2026-12-07,7:00 PM ET,Lafayette,Penn,322,219,0,0,STATUS_SCHEDULED,False,Kirby Sports Center,2132,Easton,PA,,ESPN public scoreboard
 401920986,2026-12-07,7:00 PM ET,Lamar,East Texas A&M,2320,2837,0,0,STATUS_SCHEDULED,False,Montagne Center,1896,Beaumont,TX,,ESPN public scoreboard

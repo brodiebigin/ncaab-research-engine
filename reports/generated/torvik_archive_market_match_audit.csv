@@ -1,10 +1,10 @@
 period,market,quote_games,matched_by_game_id,matched_by_event_fallback,game_id_team_mismatch,ambiguous_event_fallback,unmatched_quote_games,settled_games,settled_games_with_quote,settled_games_without_quote,settled_results_missing_game_id,match_rate_pct,historical_snapshot_rows,live_observation_rows,invalid_historical_timestamp_rows,status
-ft,moneyline,204,0,175,0,0,29,174,174,0,0,85.78,0,2758,0,MATCH_REVIEW_REQUIRED
+ft,moneyline,204,0,175,0,0,29,174,174,0,0,85.78,0,2760,0,MATCH_REVIEW_REQUIRED
 ft,spread,204,0,175,0,0,29,174,174,0,0,85.78,0,2998,0,MATCH_REVIEW_REQUIRED
 ft,team_total_away,204,0,175,0,0,29,174,174,0,0,85.78,0,2456,0,MATCH_REVIEW_REQUIRED
 ft,team_total_home,204,0,175,0,0,29,174,174,0,0,85.78,0,2458,0,MATCH_REVIEW_REQUIRED
 ft,total,204,0,175,0,0,29,174,174,0,0,85.78,0,2990,0,MATCH_REVIEW_REQUIRED
-h1,moneyline,201,0,172,0,0,29,174,172,2,0,85.57,0,1278,0,MATCH_REVIEW_REQUIRED
+h1,moneyline,201,0,172,0,0,29,174,172,2,0,85.57,0,1282,0,MATCH_REVIEW_REQUIRED
 h1,spread,204,0,175,0,0,29,174,174,0,0,85.78,0,2204,0,MATCH_REVIEW_REQUIRED
 h1,team_total_away,201,0,173,0,0,28,174,172,2,0,86.07,0,1346,0,MATCH_REVIEW_REQUIRED
 h1,team_total_home,201,0,173,0,0,28,174,172,2,0,86.07,0,1346,0,MATCH_REVIEW_REQUIRED

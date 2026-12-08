@@ -1,7 +1,7 @@
 game_id,date,tip_time,home_team,away_team,venue,neutral_site,status,home_score,away_score,source,venue_metadata_source,venue_id,venue_city,venue_state,home_team_espn_id,away_team_espn_id
 6649550,12/07/2026,11:00 AM ET,Western Caro.,Southern Va.,,,final,87,45,NCAA.com scoreboard via ncaa-api.henrygd.me,NOT_AVAILABLE,,,,,
-6654097,12/07/2026,6:00 PM ET,VMI,Christendom,Cameron Hall,False,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,ESPN public scoreboard cross-check,1970,Lexington,VA,2678,111180
-6654342,12/07/2026,6:00 PM ET,Army West Point,York (NY),Christl Arena,False,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,ESPN public scoreboard cross-check,2186,West Point,NY,349,122196
+6654097,12/07/2026,6:00 PM ET,VMI,Christendom,Cameron Hall,False,live,48,33,NCAA.com scoreboard via ncaa-api.henrygd.me,ESPN public scoreboard cross-check,1970,Lexington,VA,2678,111180
+6654342,12/07/2026,6:00 PM ET,Army West Point,York (NY),Christl Arena,False,live,48,20,NCAA.com scoreboard via ncaa-api.henrygd.me,ESPN public scoreboard cross-check,2186,West Point,NY,349,122196
 6649065,12/07/2026,7:00 PM ET,Coppin St.,Mercyhurst,Physical Education Complex,False,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,ESPN public scoreboard cross-check,2164,Baltimore,MD,2154,2385
 6649230,12/07/2026,7:00 PM ET,Mississippi St.,Alabama A&M,Humphrey Coliseum,False,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,ESPN public scoreboard cross-check,2095,Starkville,MS,344,2010
 6650404,12/07/2026,7:00 PM ET,Southeastern La.,Houston Christian,University Center,False,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,ESPN public scoreboard cross-check,2040,Hammond,LA,2545,2277
