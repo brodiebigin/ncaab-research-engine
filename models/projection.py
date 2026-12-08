@@ -397,13 +397,17 @@ def _four_factor_efficiency_adjustment(offense: dict, opponent: dict):
         + 0.35 * (expected_or - 30.0)
         + 35.0 * (expected_ftr - 0.30)
     )
-    # Raw team-box factors are noisy early in the season. Shrink the matchup
-    # signal toward zero using the smaller sample of the two opponents.
+    # The sample-size shrinkage is part of this feature's safety contract.
+    # Never apply an unshrunk factor adjustment when either team's game count
+    # is absent, invalid, or non-positive.
     own_games = _factor_value(offense, "games_played")
     opponent_games = _factor_value(opponent, "games_played")
-    if own_games is not None and opponent_games is not None:
-        paired_games = max(0.0, min(own_games, opponent_games))
-        adjustment *= paired_games / (paired_games + 3.0)
+    if own_games is None or opponent_games is None:
+        return None
+    if own_games <= 0 or opponent_games <= 0:
+        return None
+    paired_games = min(own_games, opponent_games)
+    adjustment *= paired_games / (paired_games + 3.0)
     return max(-4.0, min(4.0, adjustment))
 
 
@@ -475,8 +479,8 @@ def project_game_v2(
         "v2_home_factor_games": h_factor_games,
         "v2_away_factor_games": a_factor_games,
         "v2_model": (
-            f"v2_four_factor_matchup_prior_v1_{factor_source.lower()}"
-            if factor_status == "APPLIED" else "v2_interaction_fallback_v1"
+            f"v2_four_factor_matchup_prior_v2_{factor_source.lower()}"
+            if factor_status == "APPLIED" else "v2_interaction_fallback_v2"
         ),
     }
 
