@@ -32,17 +32,21 @@ def apply_walk_forward_ridge_calibration(
     results: pd.DataFrame,
     minimum_prior_games: int = 150,
     alpha: float = 25.0,
+    margin_column: str = "projected_margin_home",
+    total_column: str = "projected_total",
 ) -> pd.DataFrame:
     """Evaluate V4 margin/total ridge calibration using only earlier same-season dates.
 
-    The small, fixed feature set is the V1 projection, projected pace, and venue
-    indicator. Training is expanding-window and season-specific. Same-day and
-    future outcomes are never used. The output is diagnostic only.
+    The small, fixed feature set is the selected baseline margin/total projection,
+    projected pace, and venue indicator. The input columns may be V1 or V2
+    Challenger projections, allowing a fair same-cohort comparison. Training is
+    expanding-window and season-specific. Same-day and future outcomes are never
+    used. The output is diagnostic only.
     """
     if results is None or results.empty:
         return results.copy() if isinstance(results, pd.DataFrame) else pd.DataFrame()
     required = {
-        "date", "season", "projected_margin_home", "projected_total",
+        "date", "season", margin_column, total_column,
         "projected_pace", "neutral_site", "actual_margin_home", "actual_total",
     }
     missing = required - set(results.columns)
@@ -55,8 +59,8 @@ def apply_walk_forward_ridge_calibration(
     frame["_v4_date"] = pd.to_datetime(frame["date"], errors="coerce")
     frame["_v4_season"] = pd.to_numeric(frame["season"], errors="coerce")
     frame["v4_ridge_training_games"] = 0
-    frame["v4_ridge_margin"] = pd.to_numeric(frame["projected_margin_home"], errors="coerce")
-    frame["v4_ridge_total"] = pd.to_numeric(frame["projected_total"], errors="coerce")
+    frame["v4_ridge_margin"] = pd.to_numeric(frame[margin_column], errors="coerce")
+    frame["v4_ridge_total"] = pd.to_numeric(frame[total_column], errors="coerce")
     frame["v4_ridge_status"] = "INSUFFICIENT_PRIOR_GAMES"
 
     for season in sorted(frame["_v4_season"].dropna().unique()):
@@ -66,7 +70,7 @@ def apply_walk_forward_ridge_calibration(
             current_idx = frame.index[
                 frame["_v4_season"].eq(season) & frame["_v4_date"].eq(game_date)
             ]
-            feature_columns = ["projected_margin_home", "projected_pace", "neutral_site"]
+            feature_columns = [margin_column, "projected_pace", "neutral_site"]
             x_prior = prior[feature_columns].apply(pd.to_numeric, errors="coerce")
             y_margin = pd.to_numeric(prior["actual_margin_home"], errors="coerce")
             y_total = pd.to_numeric(prior["actual_total"], errors="coerce")
@@ -93,11 +97,11 @@ def apply_walk_forward_ridge_calibration(
             # baseline total; this keeps the two target models independently fit.
             x_total_prior = x_prior.copy()
             x_total_prior[:, 0] = pd.to_numeric(
-                prior["projected_total"], errors="coerce"
+                prior[total_column], errors="coerce"
             ).to_numpy(dtype=float)
             x_total_current = test_x.copy()
             x_total_current[:, 0] = pd.to_numeric(
-                frame.loc[current_idx[valid_current], "projected_total"], errors="coerce"
+                frame.loc[current_idx[valid_current], total_column], errors="coerce"
             ).to_numpy(dtype=float)
             total_predictions = _ridge_predict(
                 x_total_prior, y_total, x_total_current, alpha=alpha
