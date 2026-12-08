@@ -13,7 +13,7 @@ REQUIRED = {
     "team", "efg_pct", "efg_pct_def", "ftr", "ftr_def",
     "or_pct", "dr_pct", "to_pct", "to_pct_def",
 }
-NUMERIC = sorted(REQUIRED - {"team"}) + [
+NUMERIC = sorted(REQUIRED - {"team"}) + ["games_played",
     "fg3_pct", "fg3_pct_def", "fg2_pct", "fg2_pct_def",
     "ft_pct", "ft_pct_def", "fg3_rate", "fg3_rate_def",
     "ast_rate", "ast_rate_def",
@@ -33,6 +33,7 @@ def validate_team_factors(frame: pd.DataFrame, minimum_rows: int = 300) -> pd.Da
         "dr_pct": ("dr_pct", "drb_pct", "dreb_pct"),
         "to_pct": ("to_pct", "tov_pct", "off_to", "tor"),
         "to_pct_def": ("to_pct_def", "tov_pct_def", "def_to", "tord"),
+        "games_played": ("games_played", "games", "gp", "g"),
     }
     for target, choices in aliases.items():
         if target not in clean:

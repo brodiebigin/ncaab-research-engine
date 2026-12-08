@@ -275,12 +275,12 @@ class ModelTests(unittest.TestCase):
             _norm_team("Home U"): {
                 "efg_pct": 52.0, "efg_pct_def": 48.0, "ftr": .34,
                 "ftr_def": .28, "or_pct": 34.0, "dr_pct": 72.0,
-                "to_pct": 15.0, "to_pct_def": 21.0,
+                "to_pct": 15.0, "to_pct_def": 21.0, "games_played": 3,
             },
             _norm_team("Away U"): {
                 "efg_pct": 50.0, "efg_pct_def": 50.0, "ftr": .30,
                 "ftr_def": .30, "or_pct": 30.0, "dr_pct": 70.0,
-                "to_pct": 18.0, "to_pct_def": 18.0,
+                "to_pct": 18.0, "to_pct_def": 18.0, "games_played": 3,
             },
         }
         without = project_game_v2("Home U", "Away U", lookup)
@@ -301,7 +301,7 @@ class ModelTests(unittest.TestCase):
         )
         self.assertAlmostEqual(
             shrunk["v2_home_four_factor_adjustment_per100"],
-            with_factors["v2_home_four_factor_adjustment_per100"] * 0.4,
+            with_factors["v2_home_four_factor_adjustment_per100"] * 0.8,
             places=4,
         )
 
@@ -359,10 +359,11 @@ class ModelTests(unittest.TestCase):
         adjustment = __import__("models.projection", fromlist=["_four_factor_efficiency_adjustment"])._four_factor_efficiency_adjustment
         valid = {
             "efg_pct": 52.0, "to_pct": 18.0, "or_pct": 30.0, "ftr": .30,
+            "games_played": 3,
         }
         opponent = {
             "efg_pct_def": 50.0, "to_pct_def": 18.0,
-            "dr_pct": 70.0, "ftr_def": .30,
+            "dr_pct": 70.0, "ftr_def": .30, "games_played": 3,
         }
         self.assertIsNotNone(adjustment(valid, opponent))
         invalid = {**valid, "ftr": 30.0}
