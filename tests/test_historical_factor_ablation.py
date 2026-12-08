@@ -7,6 +7,7 @@ import pandas as pd
 from app.historical_factor_ablation import (
     _date_block_bootstrap_mean_ci,
     _v5_output_cohort_diagnostics,
+    _v6_output_cohort_diagnostics,
     evaluate_historical_four_factor_ablation,
 )
 
