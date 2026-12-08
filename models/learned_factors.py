@@ -2,11 +2,17 @@
 import numpy as np
 import pandas as pd
 
-FEATURES = [
-    "ff_efg_advantage",
-    "ff_turnover_advantage",
-    "ff_rebound_advantage",
-    "ff_free_throw_advantage",
+MARGIN_FEATURES = [
+    "ff_efg_margin_advantage",
+    "ff_turnover_margin_advantage",
+    "ff_rebound_margin_advantage",
+    "ff_free_throw_margin_advantage",
+]
+TOTAL_FEATURES = [
+    "ff_efg_total_opportunity",
+    "ff_turnover_total_opportunity",
+    "ff_rebound_total_opportunity",
+    "ff_free_throw_total_opportunity",
 ]
 
 
@@ -31,16 +37,18 @@ def apply_walk_forward_learned_four_factors(
 ) -> pd.DataFrame:
     """Learn separate margin/total residual corrections from prior same-season games.
 
-    Model inputs are four pre-tip opponent-adjusted Four-Factor matchup features.
-    Targets are residuals from the base interaction-only V2 projection. Training
-    uses an expanding window of strictly earlier Eastern dates; all games on a
-    target date are scored together. No same-day or future result enters training.
+    Margin features are home-minus-away Four-Factor matchup advantages. Total
+    features are home-plus-away opportunities. The two targets are residuals
+    from the base interaction-only V2 projection. Training uses an expanding
+    window of strictly earlier Eastern dates; all target-date games are scored
+    together. No same-day or future result enters training.
     """
     if frame is None or frame.empty:
         return frame.copy() if isinstance(frame, pd.DataFrame) else pd.DataFrame()
     required = {
-        "date", "season", *FEATURES, "base_v2_projected_margin",
-        "base_v2_projected_total", "actual_margin_home", "actual_total",
+        "date", "season", *MARGIN_FEATURES, *TOTAL_FEATURES,
+        "base_v2_projected_margin", "base_v2_projected_total",
+        "actual_margin_home", "actual_total",
     }
     missing = required - set(frame.columns)
     if missing:
@@ -65,32 +73,40 @@ def apply_walk_forward_learned_four_factors(
             current_mask = season_mask & out["_v5_date"].eq(target_date)
             prior_mask = season_mask & out["_v5_date"].lt(target_date)
             prior = out.loc[prior_mask]
-            prior_x = prior[FEATURES].apply(pd.to_numeric, errors="coerce")
+            margin_x = prior[MARGIN_FEATURES].apply(pd.to_numeric, errors="coerce")
+            total_x = prior[TOTAL_FEATURES].apply(pd.to_numeric, errors="coerce")
             base_margin = pd.to_numeric(prior["base_v2_projected_margin"], errors="coerce")
             base_total = pd.to_numeric(prior["base_v2_projected_total"], errors="coerce")
             actual_margin = pd.to_numeric(prior["actual_margin_home"], errors="coerce")
             actual_total = pd.to_numeric(prior["actual_total"], errors="coerce")
             valid = (
-                prior_x.notna().all(axis=1)
+                margin_x.notna().all(axis=1) & total_x.notna().all(axis=1)
                 & base_margin.notna() & base_total.notna()
                 & actual_margin.notna() & actual_total.notna()
             )
-            prior_x = prior_x.loc[valid].to_numpy(dtype=float)
+            margin_x = margin_x.loc[valid].to_numpy(dtype=float)
+            total_x = total_x.loc[valid].to_numpy(dtype=float)
             margin_residual = (actual_margin.loc[valid] - base_margin.loc[valid]).to_numpy(dtype=float)
             total_residual = (actual_total.loc[valid] - base_total.loc[valid]).to_numpy(dtype=float)
-            n = len(prior_x)
+            n = len(margin_x)
             out.loc[current_mask, "v5_training_games"] = n
             if n < minimum_prior_games:
                 continue
-            current_x = out.loc[current_mask, FEATURES].apply(pd.to_numeric, errors="coerce")
-            valid_current = current_x.notna().all(axis=1)
+            current_margin_x = out.loc[current_mask, MARGIN_FEATURES].apply(pd.to_numeric, errors="coerce")
+            current_total_x = out.loc[current_mask, TOTAL_FEATURES].apply(pd.to_numeric, errors="coerce")
+            valid_current = current_margin_x.notna().all(axis=1) & current_total_x.notna().all(axis=1)
             if not valid_current.any():
                 out.loc[current_mask, "v5_status"] = "INVALID_CURRENT_FEATURES"
                 continue
-            x_test = current_x.loc[valid_current].to_numpy(dtype=float)
-            margin_correction = _ridge_residual(prior_x, margin_residual, x_test, alpha)
-            total_correction = _ridge_residual(prior_x, total_residual, x_test, alpha)
-            idx = current_x.index[valid_current]
+            idx = current_margin_x.index[valid_current]
+            margin_correction = _ridge_residual(
+                margin_x, margin_residual,
+                current_margin_x.loc[valid_current].to_numpy(dtype=float), alpha,
+            )
+            total_correction = _ridge_residual(
+                total_x, total_residual,
+                current_total_x.loc[valid_current].to_numpy(dtype=float), alpha,
+            )
             out.loc[idx, "v5_margin_correction"] = margin_correction
             out.loc[idx, "v5_total_correction"] = total_correction
             out.loc[idx, "v5_learned_margin"] = (
