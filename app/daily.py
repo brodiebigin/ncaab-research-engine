@@ -25,7 +25,7 @@ from .alternate_candidates import rank_alternate_candidates
 from .candidate_pool import build_candidate_pool
 from .parlay_analysis import build_two_leg_parlay_candidates
 from .analyst_review import build_analyst_review_queue, merge_analyst_review_queue, build_review_recommendation_events
-from .recommendation_ledger import append_recommendation_events
+from .recommendation_ledger import append_recommendation_events, build_legacy_recommendation_migration_audit
 from .recommendation_performance import build_recommendation_performance
 from collectors.hoopsapi import fetch_games, normalize_odds, filter_odds_rows_to_date
 from collectors.therundown import fetch_odds as fetch_therundown_odds
@@ -2927,6 +2927,32 @@ def main():
             "later settlements/corrections/withdrawals are applied chronologically. "
             "Win rate and recorded-unit ROI are separate; incomplete stake/profit data leaves ROI blank. "
             "User-placed tickets remain in their separate ticket-level tracker."
+        ),
+    })
+    legacy_recommendation_audit = build_legacy_recommendation_migration_audit(TRACKER)
+    save_csv(
+        REPORTS / "legacy_recommendation_migration_audit.csv",
+        legacy_recommendation_audit.to_dict("records"),
+    )
+    legacy_ready = int(
+        legacy_recommendation_audit["migration_status"].eq("READY_FOR_REVIEW").sum()
+    ) if not legacy_recommendation_audit.empty else 0
+    legacy_blocked = int(
+        legacy_recommendation_audit["migration_status"].str.startswith("BLOCKED").sum()
+    ) if not legacy_recommendation_audit.empty else 0
+    status.append({
+        "feed": "Legacy recommendation ledger migration audit",
+        "status": (
+            "NO_LEGACY_RECOMMENDATIONS" if legacy_recommendation_audit.empty
+            else "READY_FOR_REVIEW" if legacy_blocked == 0
+            else "BLOCKED_MISSING_PROVENANCE"
+        ),
+        "rows": int(len(legacy_recommendation_audit)),
+        "detail": (
+            f"{legacy_ready} legacy official/B-tier row(s) have complete validated provenance; "
+            f"{legacy_blocked} row(s) are blocked. Missing quote timestamps or recommendation "
+            "record times are never reconstructed from closing-line snapshots or free-text notes. "
+            "User-placed tickets are intentionally excluded and remain separate."
         ),
     })
     candidate_pool_rows = [

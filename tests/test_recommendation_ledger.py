@@ -91,5 +91,65 @@ class RecommendationLedgerTests(unittest.TestCase):
             self.assertEqual(set(saved["purpose"]), {"parlay_leg", "straight_bet"})
 
 
+
+
+class LegacyRecommendationMigrationAuditTests(unittest.TestCase):
+    def test_legacy_rows_missing_original_quote_and_record_times_are_blocked(self):
+        from app.recommendation_ledger import build_legacy_recommendation_migration_audit
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            pd.DataFrame([{
+                "date": "2026-12-04", "game_id": "game-1",
+                "away_team": "Away U", "home_team": "Home U",
+                "market": "spread", "period": "ft", "side": "home",
+                "line": "-2.5", "book": "Book A", "odds": "-110",
+                "odds_format": "american", "closing_snapshot_at": "2026-12-04T18:00:00Z",
+                "notes": "Original quote time not recorded",
+            }]).to_csv(root / "b_tier_picks.csv", index=False)
+            audit = build_legacy_recommendation_migration_audit(root)
+
+        self.assertEqual(len(audit), 1)
+        row = audit.iloc[0]
+        self.assertEqual(row["migration_status"], "BLOCKED_MISSING_PROVENANCE")
+        self.assertIn("quote_timestamp_utc", row["missing_fields"])
+        self.assertIn("recorded_at_utc", row["missing_fields"])
+        self.assertIn("purpose", row["missing_fields"])
+
+    def test_complete_legacy_provenance_is_only_marked_ready_for_review(self):
+        from app.recommendation_ledger import build_legacy_recommendation_migration_audit
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            pd.DataFrame([{
+                "date": "2026-12-04", "game_id": "game-2",
+                "away_team": "Away U", "home_team": "Home U",
+                "market": "spread", "period": "ft", "side": "home",
+                "line": "-2.5", "book": "Book A", "odds": "-110",
+                "odds_format": "american", "purpose": "straight_bet",
+                "recorded_at_utc": "2026-12-04T17:00:00Z",
+                "quote_timestamp_utc": "2026-12-04T16:59:00Z",
+            }]).to_csv(root / "official_picks.csv", index=False)
+            audit = build_legacy_recommendation_migration_audit(root)
+
+        self.assertEqual(len(audit), 1)
+        self.assertEqual(audit.iloc[0]["migration_status"], "READY_FOR_REVIEW")
+        self.assertEqual(audit.iloc[0]["missing_fields"], "")
+        # The audit is intentionally read-only; it does not create the event ledger.
+        self.assertFalse((root / "recommendation_events.csv").exists())
+
+    def test_user_placed_ticket_file_is_not_imported_as_assistant_recommendation(self):
+        from app.recommendation_ledger import build_legacy_recommendation_migration_audit
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            pd.DataFrame([{"date": "2026-12-04", "game_id": "user-ticket"}]).to_csv(
+                root / "user_placed_tickets.csv", index=False
+            )
+            audit = build_legacy_recommendation_migration_audit(root)
+
+        self.assertTrue(audit.empty)
+
+
 if __name__ == "__main__":
     unittest.main()
