@@ -55,6 +55,7 @@ class HistoricalFactorAblationTests(unittest.TestCase):
 
     def test_v5_margin_and_total_metrics_use_independent_cohorts(self):
         rows = pd.DataFrame({
+            "date": ["2026-12-01", "2026-12-01", "2026-12-02"],
             "v5_margin_status": ["APPLIED", "APPLIED", "APPLIED"],
             "v5_total_status": ["APPLIED", "APPLIED", "INVALID_CURRENT_FEATURES"],
             "v5_status": ["APPLIED", "APPLIED", "PARTIAL"],
