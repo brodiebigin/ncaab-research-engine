@@ -4,7 +4,6 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from app.backtest import _paired_bootstrap_mean_ci
 from app.ratings_history import _game_tip_utc
 from collectors.espn_player_box import build_team_four_factors
 from models.projection import _four_factor_efficiency_adjustment, _norm_team
@@ -323,14 +322,23 @@ def evaluate_historical_four_factor_ablation(
             results["v2_four_factor_total_abs_error"]
             - results["base_v2_total_abs_error"]
         )
-        margin_ci = _paired_bootstrap_mean_ci(margin_delta, seed=20261207)
-        total_ci = _paired_bootstrap_mean_ci(total_delta, seed=20261208)
+        # Same-date games are correlated; resample target Eastern dates as clusters.
+        margin_ci = _date_block_bootstrap_mean_ci(
+            margin_delta, results["date"], seed=20261207
+        )
+        total_ci = _date_block_bootstrap_mean_ci(
+            total_delta, results["date"], seed=20261208
+        )
         v1_margin_mae = float(results["v1_margin_abs_error"].mean())
         v1_total_mae = float(results["v1_total_abs_error"].mean())
         v2ff_margin_delta_v1 = results["v2_four_factor_margin_abs_error"] - results["v1_margin_abs_error"]
         v2ff_total_delta_v1 = results["v2_four_factor_total_abs_error"] - results["v1_total_abs_error"]
-        v1_margin_ci = _paired_bootstrap_mean_ci(v2ff_margin_delta_v1, seed=20261209)
-        v1_total_ci = _paired_bootstrap_mean_ci(v2ff_total_delta_v1, seed=20261210)
+        v1_margin_ci = _date_block_bootstrap_mean_ci(
+            v2ff_margin_delta_v1, results["date"], seed=20261209
+        )
+        v1_total_ci = _date_block_bootstrap_mean_ci(
+            v2ff_total_delta_v1, results["date"], seed=20261210
+        )
         v5_diagnostics = _v5_output_cohort_diagnostics(results)
         v6_diagnostics = _v6_output_cohort_diagnostics(results)
         summary = {
@@ -351,14 +359,19 @@ def evaluate_historical_four_factor_ablation(
             "four_factor_total_mae_delta_vs_interaction": round(float(total_delta.mean()), 3),
             "four_factor_margin_delta_ci95_low": margin_ci["ci_low"],
             "four_factor_margin_delta_ci95_high": margin_ci["ci_high"],
+            "four_factor_margin_bootstrap_dates": margin_ci["dates"],
             "four_factor_total_delta_ci95_low": total_ci["ci_low"],
             "four_factor_total_delta_ci95_high": total_ci["ci_high"],
+            "four_factor_total_bootstrap_dates": total_ci["dates"],
             "v2_four_factor_margin_mae_delta_vs_v1": round(float(v2ff_margin_delta_v1.mean()), 3),
             "v2_four_factor_total_mae_delta_vs_v1": round(float(v2ff_total_delta_v1.mean()), 3),
             "v2_four_factor_margin_delta_vs_v1_ci95_low": v1_margin_ci["ci_low"],
             "v2_four_factor_margin_delta_vs_v1_ci95_high": v1_margin_ci["ci_high"],
             "v2_four_factor_total_delta_vs_v1_ci95_low": v1_total_ci["ci_low"],
             "v2_four_factor_total_delta_vs_v1_ci95_high": v1_total_ci["ci_high"],
+            "v2_four_factor_margin_vs_v1_bootstrap_dates": v1_margin_ci["dates"],
+            "v2_four_factor_total_vs_v1_bootstrap_dates": v1_total_ci["dates"],
+            "base_factor_uncertainty_method": "paired target-Eastern-date cluster bootstrap; one-date cohorts report point estimates without confidence intervals",
             "v2_four_factor_margin_better_than_v1_games": int((v2ff_margin_delta_v1 < 0).sum()),
             "v2_four_factor_total_better_than_v1_games": int((v2ff_total_delta_v1 < 0).sum()),
             "four_factor_margin_better_games": int((margin_delta < 0).sum()),
