@@ -328,6 +328,16 @@ class CalibrationDiagnosticsTests(unittest.TestCase):
         self.assertAlmostEqual(float(row["raw_brier"]), (0.40**2 + 0.40**2) / 2, places=6)
         self.assertAlmostEqual(float(row["calibrated_brier"]), (0.35**2 + 0.45**2) / 2, places=6)
         self.assertEqual(row["uncertainty_method"], "PAIRED_TARGET_DATE_BLOCK_BOOTSTRAP")
+        self.assertAlmostEqual(float(row["market_blend_model_weight"]), 0.20)
+        # The market blend is evaluated on the exact same two OOS games.
+        self.assertAlmostEqual(
+            float(row["raw_market_blend_brier"]),
+            (((0.20 * 0.60 + 0.80 * 0.62) - 1) ** 2
+             + ((0.20 * 0.40 + 0.80 * 0.42) - 0) ** 2) / 2,
+            places=6,
+        )
+        self.assertIsNotNone(row["raw_blend_minus_market_brier_ci95_low"])
+        self.assertIsNotNone(row["calibrated_blend_minus_market_log_loss_ci95_high"])
 
     def test_walk_forward_moneyline_market_comparison_rejects_outcome_mismatch(self):
         from app.calibration import build_walk_forward_moneyline_market_comparison
