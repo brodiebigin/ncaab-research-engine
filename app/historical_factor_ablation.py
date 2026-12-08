@@ -120,9 +120,22 @@ def evaluate_historical_four_factor_ablation(
         away_delta = pace * away_adjustment / 100.0
         adjusted_margin = base_margin + home_delta - away_delta
         adjusted_total = base_total + home_delta + away_delta
+        home_features = {
+            "efg": (float(home_factor["efg_pct"]) + float(away_factor["efg_pct_def"])) / 2.0 - 50.0,
+            "turnover": 18.0 - (float(home_factor["to_pct"]) + float(away_factor["to_pct_def"])) / 2.0,
+            "rebound": (float(home_factor["or_pct"]) + (100.0 - float(away_factor["dr_pct"]))) / 2.0 - 30.0,
+            "free_throw": (float(home_factor["ftr"]) + float(away_factor["ftr_def"])) / 2.0 - 0.30,
+        }
+        away_features = {
+            "efg": (float(away_factor["efg_pct"]) + float(home_factor["efg_pct_def"])) / 2.0 - 50.0,
+            "turnover": 18.0 - (float(away_factor["to_pct"]) + float(home_factor["to_pct_def"])) / 2.0,
+            "rebound": (float(away_factor["or_pct"]) + (100.0 - float(home_factor["dr_pct"]))) / 2.0 - 30.0,
+            "free_throw": (float(away_factor["ftr"]) + float(home_factor["ftr_def"])) / 2.0 - 0.30,
+        }
         rows.append({
             "game_id": game.get("game_id"),
             "date": game.get("date_result"),
+            "season": int(season),
             "tip_time": game.get("tip_time_result"),
             "tip_time_utc": tip.isoformat(),
             "home_team": game.get("home_team_result"),
@@ -131,6 +144,14 @@ def evaluate_historical_four_factor_ablation(
             "away_factor_games": away_factor.get("games_played"),
             "home_factor_adjustment_per100": round(float(home_adjustment), 4),
             "away_factor_adjustment_per100": round(float(away_adjustment), 4),
+            "ff_efg_margin_advantage": home_features["efg"] - away_features["efg"],
+            "ff_turnover_margin_advantage": home_features["turnover"] - away_features["turnover"],
+            "ff_rebound_margin_advantage": home_features["rebound"] - away_features["rebound"],
+            "ff_free_throw_margin_advantage": home_features["free_throw"] - away_features["free_throw"],
+            "ff_efg_total_opportunity": home_features["efg"] + away_features["efg"],
+            "ff_turnover_total_opportunity": home_features["turnover"] + away_features["turnover"],
+            "ff_rebound_total_opportunity": home_features["rebound"] + away_features["rebound"],
+            "ff_free_throw_total_opportunity": home_features["free_throw"] + away_features["free_throw"],
             "v1_projected_margin_home": float(game["projected_margin_home"]),
             "v1_projected_total": float(game["projected_total"]),
             "base_v2_projected_margin": base_margin,
@@ -148,6 +169,11 @@ def evaluate_historical_four_factor_ablation(
         })
 
     results = pd.DataFrame(rows)
+    if not results.empty:
+        from models.learned_factors import apply_walk_forward_learned_four_factors
+        results = apply_walk_forward_learned_four_factors(
+            results, minimum_prior_games=150, alpha=25.0
+        )
     games = len(results)
     if games:
         margin_delta = (
@@ -166,6 +192,15 @@ def evaluate_historical_four_factor_ablation(
         v2ff_total_delta_v1 = results["v2_four_factor_total_abs_error"] - results["v1_total_abs_error"]
         v1_margin_ci = _paired_bootstrap_mean_ci(v2ff_margin_delta_v1, seed=20261209)
         v1_total_ci = _paired_bootstrap_mean_ci(v2ff_total_delta_v1, seed=20261210)
+        v5_rows = results[results["v5_status"].eq("APPLIED")].copy()
+        v5_margin_delta = v5_rows["v5_margin_abs_error"] - v5_rows["base_v2_margin_abs_error"]
+        v5_total_delta = v5_rows["v5_total_abs_error"] - v5_rows["base_v2_total_abs_error"]
+        v5_margin_ci = _paired_bootstrap_mean_ci(v5_margin_delta, seed=20261221)
+        v5_total_ci = _paired_bootstrap_mean_ci(v5_total_delta, seed=20261222)
+        v5_margin_fixed_delta = v5_rows["v5_margin_abs_error"] - v5_rows["v2_four_factor_margin_abs_error"]
+        v5_total_fixed_delta = v5_rows["v5_total_abs_error"] - v5_rows["v2_four_factor_total_abs_error"]
+        v5_margin_fixed_ci = _paired_bootstrap_mean_ci(v5_margin_fixed_delta, seed=20261223)
+        v5_total_fixed_ci = _paired_bootstrap_mean_ci(v5_total_fixed_delta, seed=20261224)
         summary = {
             "status": "INSUFFICIENT_SAMPLE" if games < 100 else "EVALUATION_ONLY",
             "games": games,
@@ -201,7 +236,27 @@ def evaluate_historical_four_factor_ablation(
             "feature_source": "ESPN team-game box scores via SportsDataverse",
             "feature_adjustment_only": True,
             "same_day_games_excluded": True,
-            "parameter_fitting": False,
+            "v2_fixed_parameter_fitting": False,
+            "v5_parameter_fitting": True,
+            "v5_training_policy": "expanding same-season prior dates only; same-day outcomes excluded",
+            "v5_learned_four_factor_applied_games": int(len(v5_rows)),
+            "v5_minimum_prior_games": 150,
+            "v5_ridge_alpha": 25.0,
+            "v5_learned_margin_mae": round(float(v5_rows["v5_margin_abs_error"].mean()), 3) if len(v5_rows) else None,
+            "v5_learned_total_mae": round(float(v5_rows["v5_total_abs_error"].mean()), 3) if len(v5_rows) else None,
+            "v5_margin_mae_delta_vs_v2_four_factor_fixed_weights": round(float((v5_rows["v5_margin_abs_error"] - v5_rows["v2_four_factor_margin_abs_error"]).mean()), 3) if len(v5_rows) else None,
+            "v5_total_mae_delta_vs_v2_four_factor_fixed_weights": round(float(v5_total_fixed_delta.mean()), 3) if len(v5_rows) else None,
+            "v5_margin_fixed_weights_delta_ci95_low": v5_margin_fixed_ci["ci_low"],
+            "v5_margin_fixed_weights_delta_ci95_high": v5_margin_fixed_ci["ci_high"],
+            "v5_total_fixed_weights_delta_ci95_low": v5_total_fixed_ci["ci_low"],
+            "v5_total_fixed_weights_delta_ci95_high": v5_total_fixed_ci["ci_high"],
+            "v5_margin_mae_delta_vs_v2_base": round(float(v5_margin_delta.mean()), 3) if len(v5_rows) else None,
+            "v5_total_mae_delta_vs_v2_base": round(float(v5_total_delta.mean()), 3) if len(v5_rows) else None,
+            "v5_margin_delta_ci95_low": v5_margin_ci["ci_low"],
+            "v5_margin_delta_ci95_high": v5_margin_ci["ci_high"],
+            "v5_total_delta_ci95_low": v5_total_ci["ci_low"],
+            "v5_total_delta_ci95_high": v5_total_ci["ci_high"],
+            "v5_status": "SHADOW_ONLY; learned residual weights; same-season prior dates only; 150-game minimum; ridge alpha 25",
             "betting_roi_claimed": False,
         }
     else:

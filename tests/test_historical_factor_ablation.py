@@ -78,7 +78,9 @@ class HistoricalFactorAblationTests(unittest.TestCase):
         self.assertTrue(pd.notna(rows.iloc[0]["v2_four_factor_projected_total"]))
         self.assertEqual(summary["snapshot_policy"], "prior_eastern_calendar_day_only")
         self.assertTrue(summary["same_day_games_excluded"])
-        self.assertFalse(summary["parameter_fitting"])
+        self.assertFalse(summary["v2_fixed_parameter_fitting"])
+        self.assertTrue(summary["v5_parameter_fitting"])
+        self.assertEqual(summary["v5_learned_four_factor_applied_games"], 0)
         self.assertFalse(summary["betting_roi_claimed"])
 
     def test_empty_backtest_fails_closed(self):

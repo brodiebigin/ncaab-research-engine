@@ -2572,9 +2572,22 @@ def main():
         "detail": (
             f"Eligible games: {historical_factor_summary.get('games', 0)}; "
             f"missing prior-to-tip factor snapshots: {historical_factor_summary.get('missing_factor_snapshots', 0)}; "
-            f"missing V2 projections: {historical_factor_summary.get('missing_v2_projection_rows', 0)}. "
-            "Applies ESPN team-box Four Factors strictly before each game's tip to stored interaction-only V2 projections; "
-            "isolates the feature adjustment without reconstructing Torvik ratings or fitting parameters."
+            f"missing V2 projections: {historical_factor_summary.get('missing_v2_projection_rows', 0)}; "
+            f"V5 learned-weight applied games: {historical_factor_summary.get('v5_learned_four_factor_applied_games', 0)}; "
+            f"V5 margin MAE delta vs V2 base: {historical_factor_summary.get('v5_margin_mae_delta_vs_v2_base')} "
+            f"(95% CI {historical_factor_summary.get('v5_margin_delta_ci95_low')} to "
+            f"{historical_factor_summary.get('v5_margin_delta_ci95_high')}); "
+            f"V5 total MAE delta vs V2 base: {historical_factor_summary.get('v5_total_mae_delta_vs_v2_base')} "
+            f"(95% CI {historical_factor_summary.get('v5_total_delta_ci95_low')} to "
+            f"{historical_factor_summary.get('v5_total_delta_ci95_high')}); "
+            f"margin delta vs fixed Four-Factor weights: {historical_factor_summary.get('v5_margin_mae_delta_vs_v2_four_factor_fixed_weights')} "
+            f"(95% CI {historical_factor_summary.get('v5_margin_fixed_weights_delta_ci95_low')} to "
+            f"{historical_factor_summary.get('v5_margin_fixed_weights_delta_ci95_high')}); "
+            f"total delta vs fixed weights: {historical_factor_summary.get('v5_total_mae_delta_vs_v2_four_factor_fixed_weights')} "
+            f"(95% CI {historical_factor_summary.get('v5_total_fixed_weights_delta_ci95_low')} to "
+            f"{historical_factor_summary.get('v5_total_fixed_weights_delta_ci95_high')}). "
+            "Applies pre-tip ESPN Four Factors and learns residual weights from earlier same-season games only; "
+            "V5 is shadow-only and cannot affect production picks."
         ),
     })
     try:
