@@ -4,7 +4,10 @@ from pathlib import Path
 
 import pandas as pd
 
-from app.historical_factor_ablation import evaluate_historical_four_factor_ablation
+from app.historical_factor_ablation import (
+    _v5_output_cohort_diagnostics,
+    evaluate_historical_four_factor_ablation,
+)
 
 
 def team_row(game_id, date_time, team_id, opponent_id, team_name, score, opp_score,
@@ -30,6 +33,28 @@ def team_row(game_id, date_time, team_id, opponent_id, team_name, score, opp_sco
 
 
 class HistoricalFactorAblationTests(unittest.TestCase):
+    def test_v5_margin_and_total_metrics_use_independent_cohorts(self):
+        rows = pd.DataFrame({
+            "v5_margin_status": ["APPLIED", "APPLIED", "APPLIED"],
+            "v5_total_status": ["APPLIED", "APPLIED", "INVALID_CURRENT_FEATURES"],
+            "v5_status": ["APPLIED", "APPLIED", "PARTIAL"],
+            "v5_margin_abs_error": [2.0, 4.0, 6.0],
+            "base_v2_margin_abs_error": [3.0, 5.0, 7.0],
+            "v2_four_factor_margin_abs_error": [2.5, 4.5, 6.5],
+            "v5_total_abs_error": [10.0, 12.0, 0.0],
+            "base_v2_total_abs_error": [9.0, 14.0, 0.0],
+            "v2_four_factor_total_abs_error": [11.0, 13.0, 0.0],
+        })
+        result = _v5_output_cohort_diagnostics(rows)
+        self.assertEqual(result["v5_learned_four_factor_applied_games"], 2)
+        self.assertEqual(result["v5_margin_evaluation_games"], 3)
+        self.assertEqual(result["v5_total_evaluation_games"], 2)
+        self.assertEqual(result["v5_partial_applied_games"], 1)
+        self.assertEqual(result["v5_learned_margin_mae"], 4.0)
+        self.assertEqual(result["v5_learned_total_mae"], 11.0)
+        self.assertEqual(result["v5_margin_mae_delta_vs_v2_base"], -1.0)
+        self.assertEqual(result["v5_total_mae_delta_vs_v2_base"], -0.5)
+
     def test_four_factor_adjustment_uses_only_box_scores_before_tip(self):
         prior = [
             team_row("g1", "2026-12-01T22:00:00Z", "H", "O1", "Home U",
