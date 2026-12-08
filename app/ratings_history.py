@@ -700,6 +700,10 @@ def evaluate_torvik_daily_archive_backtest(
         v1_margin_calibrated_error = v2_margin_calibrated_error = pd.Series(dtype=float)
         actual_winner = v1_winner = v2_winner = pd.Series(dtype=float)
         hca_adjusted_winner = v1_margin_calibrated_winner = v2_margin_calibrated_winner = pd.Series(dtype=float)
+        v4_rows = pd.DataFrame()
+        v4_margin_delta = v4_total_delta = v4_margin_delta_vs_linear = v4_total_delta_vs_hca_neutral = pd.Series(dtype=float)
+        v4_margin_ci = v4_total_ci = v4_margin_linear_ci = v4_total_hca_ci = {"ci_low": None, "ci_high": None}
+        v4_winner = v4_actual_winner = pd.Series(dtype=float)
 
     summary = {
         "status": "INSUFFICIENT_SAMPLE" if games < 100 else "EVALUATION_ONLY",
