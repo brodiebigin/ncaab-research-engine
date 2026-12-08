@@ -47,9 +47,40 @@ class LearnedFourFactorTests(unittest.TestCase):
         target = result[result["date"].eq("2027-05-01")]
         self.assertEqual(set(target["v5_status"]), {"APPLIED"})
         self.assertEqual(set(target["v5_training_games"]), {180})
+        self.assertEqual(set(target["v5_margin_training_games"]), {180})
+        self.assertEqual(set(target["v5_total_training_games"]), {180})
         self.assertTrue(np.isfinite(target["v5_learned_margin"]).all())
         self.assertTrue(np.isfinite(target["v5_learned_total"]).all())
         self.assertTrue(result.iloc[:149]["v5_status"].eq("INSUFFICIENT_PRIOR_GAMES").all())
+
+    def test_margin_and_total_use_independent_training_samples(self):
+        frame = self._frame()
+        # Remove one game's total inputs only; its valid margin observation must remain.
+        frame.loc[0, TOTAL_FEATURES] = np.nan
+        result = apply_walk_forward_learned_four_factors(frame, minimum_prior_games=150)
+        target = result[result["date"].eq("2027-05-01")]
+        self.assertEqual(set(target["v5_margin_training_games"]), {180})
+        self.assertEqual(set(target["v5_total_training_games"]), {179})
+        self.assertEqual(set(target["v5_status"]), {"APPLIED"})
+
+        # Conversely, missing margin data must not remove a valid total observation.
+        frame = self._frame()
+        frame.loc[0, MARGIN_FEATURES] = np.nan
+        result = apply_walk_forward_learned_four_factors(frame, minimum_prior_games=150)
+        target = result[result["date"].eq("2027-05-01")]
+        self.assertEqual(set(target["v5_margin_training_games"]), {179})
+        self.assertEqual(set(target["v5_total_training_games"]), {180})
+        self.assertEqual(set(target["v5_status"]), {"APPLIED"})
+
+    def test_margin_can_apply_when_total_current_features_are_missing(self):
+        frame = self._frame()
+        target_mask = frame["date"].eq("2027-05-01")
+        frame.loc[target_mask, TOTAL_FEATURES] = np.nan
+        result = apply_walk_forward_learned_four_factors(frame, minimum_prior_games=150)
+        target = result[target_mask]
+        self.assertEqual(set(target["v5_margin_status"]), {"APPLIED"})
+        self.assertEqual(set(target["v5_total_status"]), {"INVALID_CURRENT_FEATURES"})
+        self.assertEqual(set(target["v5_status"]), {"PARTIAL"})
 
     def test_same_day_outcomes_do_not_change_predictions(self):
         frame = self._frame()

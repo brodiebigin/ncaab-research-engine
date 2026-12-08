@@ -18,7 +18,8 @@ This separation prevents the total model from treating home-side efficiency alon
 ## Training protocol
 
 - Targets are residuals from the stored interaction-only V2 projection.
-- Margin and total use separate ridge regressions.
+- Margin and total use separate ridge regressions and independent eligibility masks. Missing total features/results do not remove a valid margin training row, and vice versa. Current-date feature validity is checked independently for each output.
+- The report records separate margin/total training counts and applied counts; partial application is explicit and is not counted as a fully applied paired V5 game.
 - Expanding-window, same-season training; strictly earlier Eastern dates only.
 - Same-day games are evaluated together and cannot train each other.
 - Minimum 150 eligible prior games; fixed ridge alpha 25.
