@@ -5,6 +5,7 @@ from pathlib import Path
 import pandas as pd
 
 from app.historical_factor_ablation import (
+    _date_block_bootstrap_mean_ci,
     _v5_output_cohort_diagnostics,
     evaluate_historical_four_factor_ablation,
 )
@@ -33,8 +34,28 @@ def team_row(game_id, date_time, team_id, opponent_id, team_name, score, opp_sco
 
 
 class HistoricalFactorAblationTests(unittest.TestCase):
+    def test_v5_uncertainty_resamples_target_dates_as_clusters(self):
+        values = pd.Series([-1.0, -1.0, 3.0, 3.0])
+        dates = pd.Series(["2026-12-01", "2026-12-01", "2026-12-02", "2026-12-02"])
+        result = _date_block_bootstrap_mean_ci(values, dates, iterations=1000, seed=17)
+        self.assertEqual(result["games"], 4)
+        self.assertEqual(result["dates"], 2)
+        self.assertEqual(result["mean"], 1.0)
+        self.assertLess(result["ci_low"], 1.0)
+        self.assertGreater(result["ci_high"], 1.0)
+
+    def test_v5_uncertainty_with_one_date_fails_closed(self):
+        result = _date_block_bootstrap_mean_ci(
+            pd.Series([-1.0, 2.0]), pd.Series(["2026-12-01", "2026-12-01"])
+        )
+        self.assertEqual(result["games"], 2)
+        self.assertEqual(result["dates"], 1)
+        self.assertIsNone(result["ci_low"])
+        self.assertIsNone(result["ci_high"])
+
     def test_v5_margin_and_total_metrics_use_independent_cohorts(self):
         rows = pd.DataFrame({
+            "date": ["2026-12-01", "2026-12-01", "2026-12-02"],
             "v5_margin_status": ["APPLIED", "APPLIED", "APPLIED"],
             "v5_total_status": ["APPLIED", "APPLIED", "INVALID_CURRENT_FEATURES"],
             "v5_status": ["APPLIED", "APPLIED", "PARTIAL"],
