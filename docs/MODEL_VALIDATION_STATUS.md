@@ -1,6 +1,24 @@
 # Model Validation Status
 
-Last updated: 2026-12-04
+Last updated: 2026-12-08
+
+## Current model architecture and validation state
+
+There are only two user-facing model tracks:
+
+- **V1 Production:** protected production baseline; unchanged.
+- **V2 Challenger:** one consolidated shadow challenger. Interaction-only, Four-Factor, learned-residual (V5), adaptive-alpha (V6), venue and calibration work are internal component experiments—not separate user-facing model versions and not automatically stacked.
+
+Margin and total components are selected independently. Every challenger comparison must use leakage-safe chronological data, identical eligible game cohorts for head-to-head claims, and target-date-clustered uncertainty intervals. A component is not promoted because of a small MAE difference or raw winner percentage. Probability calibration and market/betting performance require separate validation against a no-vig market baseline and prospective evidence.
+
+Recent validation code merged:
+- PR #240: V6 adaptive-alpha diagnostics compare V6 and V5 only on the intersection where both actually applied, separately for margin and total.
+- PR #241: fixed Four-Factor ablation comparisons use paired target-Eastern-date cluster bootstrap intervals; fewer than two evaluation dates yields no interval.
+- PR #242: documentation consolidated the user-facing architecture to V1 Production and V2 Challenger.
+
+**Current evidence remains insufficient for V2 promotion.** The latest available production snapshot (run #2458, generated Dec. 8 before the PR #240/#241 merges) reported V1 on 180 settled games and V2 Four-Factor on 155; those totals are not automatically a same-game comparison. Its paired V2 margin MAE improvement was only 0.045 points and the paired uncertainty interval crossed zero; total error was worse. A 41-game Four-Factor ablation suggested a margin improvement against interaction-only V2 (delta -0.711, date-clustered 95% interval -1.220 to -0.220), but totals did not improve and the sample remains too small to promote the component.
+
+**V5/V6 have not yet received a verified post-merge historical replay.** The latest scheduled data-collection run began before PR #240/#241 were merged and cannot validate their newly merged logic. No V5/V6 performance improvement is claimed. V1 production projections, probabilities, wager eligibility and official-pick logic remain unchanged.
 
 ## Production baseline
 
