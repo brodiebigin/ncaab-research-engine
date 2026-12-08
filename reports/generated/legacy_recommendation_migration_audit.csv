@@ -1,0 +1,3 @@
+source_file,source_row,bucket,game_date,game_id,away_team,home_team,market,period,side,line,book,odds,odds_format,missing_fields,validation_error,migration_status
+b_tier_picks.csv,2,b_tier,2026-12-04,6652804,Bradley,North Texas,spread,ft,away,8.5,BetMGM,-110,american,purpose;recorded_at_utc;quote_timestamp_utc,,BLOCKED_MISSING_PROVENANCE
+b_tier_picks.csv,3,b_tier,2026-12-04,6655400,Lafayette,FDU,spread,ft,home,1.5,Caesars,-110,american,purpose;recorded_at_utc;quote_timestamp_utc,,BLOCKED_MISSING_PROVENANCE
