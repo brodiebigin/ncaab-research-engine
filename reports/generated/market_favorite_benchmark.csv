@@ -1,175 +1,210 @@
 game_id,market_source_game_id,market_match_basis,market_orientation_reversed,date,matchup,book_count,median_home_no_vig_probability,market_favorite,actual_winner,actual_home_win,favorite_won,latest_pregame_capture_utc,latest_provider_quote_update_utc
-6653516,1641550128,date_home_away_unordered,False,12/03/2026,Princeton @ Vermont,6,0.400396,away,away,0,1,2026-12-03T22:48:05+00:00,2026-12-03T22:48:05+00:00
-6653995,1641408534,date_home_away_unordered,False,12/03/2026,Binghamton @ Le Moyne,7,0.557895,home,away,0,0,2026-12-03T22:48:05+00:00,2026-12-03T22:48:05+00:00
-6649754,1641408535,date_home_away_unordered,False,12/03/2026,James Madison @ Elon,7,0.42132,away,home,1,0,2026-12-03T22:48:05+00:00,2026-12-03T22:48:05+00:00
-6651992,1641408536,date_home_away_unordered,False,12/03/2026,South Dakota @ North Florida,7,0.514825,home,away,0,0,2026-12-03T22:48:05+00:00,2026-12-03T22:48:05+00:00
-6655481,1641408545,date_home_away_unordered,False,12/03/2026,NIU @ Green Bay,7,0.532468,home,away,0,0,2026-12-03T22:48:05+00:00,2026-12-03T22:48:05+00:00
-6655332,1641408544,date_home_away_unordered,False,12/03/2026,Montana @ Northern Ariz.,7,0.510727,home,away,0,0,2026-12-03T22:48:05+00:00,2026-12-03T22:48:05+00:00
-6654313,1641409821,date_home_away_unordered,False,12/03/2026,Missouri St. @ Arkansas St.,7,0.814332,home,home,1,1,2026-12-03T22:48:05+00:00,2026-12-03T22:48:05+00:00
-6651782,1641408546,date_home_away_unordered,False,12/03/2026,Wright St. @ Milwaukee,7,0.39771,away,away,0,1,2026-12-03T22:48:05+00:00,2026-12-03T22:48:05+00:00
-6655975,1641409822,date_home_away_unordered,False,12/03/2026,Grambling @ Howard,7,0.789474,home,home,1,1,2026-12-03T22:48:05+00:00,2026-12-03T22:48:05+00:00
-6654638,1641410204,date_home_away_unordered,False,12/03/2026,Washington St. @ Southern Ill.,7,0.463807,away,home,1,0,2026-12-03T22:48:05+00:00,2026-12-03T22:48:05+00:00
-6655861,1641410205,date_home_away_unordered,False,12/03/2026,UTRGV @ Nicholls,7,0.425581,away,away,0,1,2026-12-03T22:48:05+00:00,2026-12-03T22:48:05+00:00
-6654684,1641544520,date_home_away_unordered,False,12/03/2026,Idaho @ Northern Colo.,7,0.502632,home,home,1,1,2026-12-03T22:48:05+00:00,2026-12-03T22:48:05+00:00
-6655275,1641410206,date_home_away_unordered,False,12/03/2026,UC Davis @ North Dakota St.,7,0.661383,home,away,0,0,2026-12-03T22:48:05+00:00,2026-12-03T22:48:05+00:00
-6650162,1641410209,date_home_away_unordered,False,12/03/2026,Idaho St. @ Southern Utah,7,0.568502,home,away,0,0,2026-12-03T22:48:05+00:00,2026-12-03T22:48:05+00:00
 6652431,1641408550,date_home_away_unordered,False,12/03/2026,Weber St. @ Utah Tech,7,0.701139,home,home,1,1,2026-12-03T22:48:05+00:00,2026-12-03T22:48:05+00:00
 6654401,1641409828,date_home_away_unordered,False,12/03/2026,UC Riverside @ UC Irvine,7,0.782374,home,home,1,1,2026-12-03T22:48:05+00:00,2026-12-03T22:48:05+00:00
 6653695,1641409829,date_home_away_unordered,False,12/03/2026,UC Santa Barbara @ CSU Bakersfield,7,0.21736,away,home,1,0,2026-12-03T22:48:05+00:00,2026-12-03T22:48:05+00:00
+6654684,1641544520,date_home_away_unordered,False,12/03/2026,Idaho @ Northern Colo.,7,0.502632,home,home,1,1,2026-12-03T22:48:05+00:00,2026-12-03T22:48:05+00:00
+6655275,1641410206,date_home_away_unordered,False,12/03/2026,UC Davis @ North Dakota St.,7,0.661383,home,away,0,0,2026-12-03T22:48:05+00:00,2026-12-03T22:48:05+00:00
+6650162,1641410209,date_home_away_unordered,False,12/03/2026,Idaho St. @ Southern Utah,7,0.568502,home,away,0,0,2026-12-03T22:48:05+00:00,2026-12-03T22:48:05+00:00
+6655015,1641413576,date_home_away_unordered,False,12/03/2026,Eastern Wash. @ Portland St.,7,0.669014,home,home,1,1,2026-12-03T22:48:05+00:00,2026-12-03T22:48:05+00:00
+6649129,1641413575,date_home_away_unordered,False,12/03/2026,Sacramento St. @ Cal St. Fullerton,7,0.707965,home,home,1,1,2026-12-03T22:48:05+00:00,2026-12-03T22:48:05+00:00
+6648948,1641410218,date_home_away_unordered,False,12/03/2026,California Baptist @ UC San Diego,7,0.859873,home,away,0,0,2026-12-03T22:48:05+00:00,2026-12-03T22:48:05+00:00
 6651754,1641410216,date_home_away_unordered,False,12/03/2026,Cal Poly @ CSUN,7,0.612195,home,home,1,1,2026-12-03T22:48:05+00:00,2026-12-03T22:48:05+00:00
 6653424,1641413574,date_home_away_unordered,False,12/03/2026,Utah Valley @ Long Beach St.,7,0.293538,away,home,1,0,2026-12-03T22:48:05+00:00,2026-12-03T22:48:05+00:00
-6649129,1641413575,date_home_away_unordered,False,12/03/2026,Sacramento St. @ Cal St. Fullerton,7,0.707965,home,home,1,1,2026-12-03T22:48:05+00:00,2026-12-03T22:48:05+00:00
-6655015,1641413576,date_home_away_unordered,False,12/03/2026,Eastern Wash. @ Portland St.,7,0.669014,home,home,1,1,2026-12-03T22:48:05+00:00,2026-12-03T22:48:05+00:00
-6648948,1641410218,date_home_away_unordered,False,12/03/2026,California Baptist @ UC San Diego,7,0.859873,home,away,0,0,2026-12-03T22:48:05+00:00,2026-12-03T22:48:05+00:00
+6651992,1641408536,date_home_away_unordered,False,12/03/2026,South Dakota @ North Florida,7,0.514825,home,away,0,0,2026-12-03T22:48:05+00:00,2026-12-03T22:48:05+00:00
+6653995,1641408534,date_home_away_unordered,False,12/03/2026,Binghamton @ Le Moyne,7,0.557895,home,away,0,0,2026-12-03T22:48:05+00:00,2026-12-03T22:48:05+00:00
+6655481,1641408545,date_home_away_unordered,False,12/03/2026,NIU @ Green Bay,7,0.532468,home,away,0,0,2026-12-03T22:48:05+00:00,2026-12-03T22:48:05+00:00
+6653516,1641550128,date_home_away_unordered,False,12/03/2026,Princeton @ Vermont,6,0.400396,away,away,0,1,2026-12-03T22:48:05+00:00,2026-12-03T22:48:05+00:00
+6649754,1641408535,date_home_away_unordered,False,12/03/2026,James Madison @ Elon,7,0.42132,away,home,1,0,2026-12-03T22:48:05+00:00,2026-12-03T22:48:05+00:00
+6654638,1641410204,date_home_away_unordered,False,12/03/2026,Washington St. @ Southern Ill.,7,0.463807,away,home,1,0,2026-12-03T22:48:05+00:00,2026-12-03T22:48:05+00:00
+6655975,1641409822,date_home_away_unordered,False,12/03/2026,Grambling @ Howard,7,0.789474,home,home,1,1,2026-12-03T22:48:05+00:00,2026-12-03T22:48:05+00:00
+6655861,1641410205,date_home_away_unordered,False,12/03/2026,UTRGV @ Nicholls,7,0.425581,away,away,0,1,2026-12-03T22:48:05+00:00,2026-12-03T22:48:05+00:00
+6654313,1641409821,date_home_away_unordered,False,12/03/2026,Missouri St. @ Arkansas St.,7,0.814332,home,home,1,1,2026-12-03T22:48:05+00:00,2026-12-03T22:48:05+00:00
+6655332,1641408544,date_home_away_unordered,False,12/03/2026,Montana @ Northern Ariz.,7,0.510727,home,away,0,0,2026-12-03T22:48:05+00:00,2026-12-03T22:48:05+00:00
+6651782,1641408546,date_home_away_unordered,False,12/03/2026,Wright St. @ Milwaukee,7,0.39771,away,away,0,1,2026-12-03T22:48:05+00:00,2026-12-03T22:48:05+00:00
 6649063,1641409811,date_home_away_unordered,False,12/03/2026,Coppin St. @ VCU,2,0.952816,home,home,1,1,2026-12-03T22:48:05+00:00,2026-12-03T22:48:05+00:00
 6652737,1641550127,date_home_away_unordered,False,12/03/2026,Western Ill. @ Indiana,1,0.932712,home,home,1,1,2026-12-03T22:48:05+00:00,2026-12-03T22:48:05+00:00
-6653828,1641448404,date_home_away_unordered,False,12/04/2026,Mount St. Mary's @ Niagara,7,0.553146,home,home,1,1,2026-12-04T16:50:05+00:00,2026-12-04T16:50:05+00:00
-6652594,1641438303,date_home_away_unordered,False,12/04/2026,Brown @ Bryant,7,0.54837,home,away,0,0,2026-12-04T16:50:05+00:00,2026-12-04T16:50:05+00:00
-6652937,1641619019,date_home_away_unordered,False,12/04/2026,Columbia @ New Haven,7,0.226415,away,away,0,1,2026-12-04T16:50:05+00:00,2026-12-04T16:50:05+00:00
-6653131,1641441020,date_home_away_unordered,False,12/04/2026,Manhattan @ Fairfield,7,0.752426,home,home,1,1,2026-12-04T16:50:05+00:00,2026-12-04T16:50:05+00:00
-6655400,1641441019,date_home_away_unordered,False,12/04/2026,Lafayette @ FDU,6,0.481151,away,home,1,0,2026-12-04T16:50:05+00:00,2026-12-04T16:50:05+00:00
-6651362,1641442266,date_home_away_unordered,False,12/04/2026,UConn @ Illinois,7,0.640382,home,home,1,1,2026-12-04T16:50:05+00:00,2026-12-04T16:50:05+00:00
-6653621,1641442267,date_home_away_unordered,False,12/04/2026,Kansas St. @ Seton Hall,6,0.73925,home,home,1,1,2026-12-04T16:50:05+00:00,2026-12-04T16:50:05+00:00
-6654793,1641442269,date_home_away_unordered,False,12/04/2026,Quinnipiac @ Iona,7,0.603682,home,home,1,1,2026-12-04T16:50:05+00:00,2026-12-04T16:50:05+00:00
 6650507,1641448405,date_home_away_unordered,False,12/04/2026,Rider @ Canisius,6,0.591918,home,away,0,0,2026-12-04T16:50:05+00:00,2026-12-04T16:50:05+00:00
+6654793,1641442269,date_home_away_unordered,False,12/04/2026,Quinnipiac @ Iona,7,0.603682,home,home,1,1,2026-12-04T16:50:05+00:00,2026-12-04T16:50:05+00:00
 6654874,1641448406,date_home_away_unordered,False,12/04/2026,Sacred Heart @ Marist,7,0.565553,home,away,0,0,2026-12-04T16:50:05+00:00,2026-12-04T16:50:05+00:00
-6654855,1641449395,date_home_away_unordered,False,12/04/2026,Merrimack @ Siena,7,0.634518,home,home,1,1,2026-12-04T16:50:05+00:00,2026-12-04T16:50:05+00:00
 6655637,1641448419,date_home_away_unordered,False,12/04/2026,Sam Houston @ Rice,7,0.493113,away,home,1,0,2026-12-04T16:50:05+00:00,2026-12-04T16:50:05+00:00
 6652804,1641449409,date_home_away_unordered,False,12/04/2026,Bradley @ North Texas,7,0.771904,home,home,1,1,2026-12-04T16:50:05+00:00,2026-12-04T16:50:05+00:00
-6654944,1641441018,date_home_away_unordered,False,12/04/2026,Harvard @ Duke,2,0.952829,home,home,1,1,2026-12-04T16:48:05+00:00,2026-12-04T16:48:05+00:00
+6654855,1641449395,date_home_away_unordered,False,12/04/2026,Merrimack @ Siena,7,0.634518,home,home,1,1,2026-12-04T16:50:05+00:00,2026-12-04T16:50:05+00:00
+6652937,1641619019,date_home_away_unordered,False,12/04/2026,Columbia @ New Haven,7,0.226415,away,away,0,1,2026-12-04T16:50:05+00:00,2026-12-04T16:50:05+00:00
+6653828,1641448404,date_home_away_unordered,False,12/04/2026,Mount St. Mary's @ Niagara,7,0.553146,home,home,1,1,2026-12-04T16:50:05+00:00,2026-12-04T16:50:05+00:00
+6652594,1641438303,date_home_away_unordered,False,12/04/2026,Brown @ Bryant,7,0.54837,home,away,0,0,2026-12-04T16:50:05+00:00,2026-12-04T16:50:05+00:00
+6651362,1641442266,date_home_away_unordered,False,12/04/2026,UConn @ Illinois,7,0.640382,home,home,1,1,2026-12-04T16:50:05+00:00,2026-12-04T16:50:05+00:00
+6653621,1641442267,date_home_away_unordered,False,12/04/2026,Kansas St. @ Seton Hall,6,0.73925,home,home,1,1,2026-12-04T16:50:05+00:00,2026-12-04T16:50:05+00:00
+6655400,1641441019,date_home_away_unordered,False,12/04/2026,Lafayette @ FDU,6,0.481151,away,home,1,0,2026-12-04T16:50:05+00:00,2026-12-04T16:50:05+00:00
+6653131,1641441020,date_home_away_unordered,False,12/04/2026,Manhattan @ Fairfield,7,0.752426,home,home,1,1,2026-12-04T16:50:05+00:00,2026-12-04T16:50:05+00:00
 6650825,1641442268,date_home_away_unordered,False,12/04/2026,Wagner @ High Point,2,0.952803,home,home,1,1,2026-12-04T16:48:05+00:00,2026-12-04T16:48:05+00:00
-6654924,1641448431,date_home_away_unordered,False,12/04/2026,Hawaii @ LMU (CA),7,0.583608,home,away,0,0,2026-12-05T01:15:05+00:00,2026-12-05T01:15:05+00:00
+6654944,1641441018,date_home_away_unordered,False,12/04/2026,Harvard @ Duke,2,0.952829,home,home,1,1,2026-12-04T16:48:05+00:00,2026-12-04T16:48:05+00:00
 6652708,1641448430,date_home_away_unordered,False,12/04/2026,Florida A&M @ Norfolk St.,7,0.75,home,home,1,1,2026-12-05T01:15:05+00:00,2026-12-05T01:15:05+00:00
-6652751,1641491532,date_home_away_unordered,False,12/05/2026,Memphis @ Baylor,7,0.811688,home,home,1,1,2026-12-05T16:48:05+00:00,2026-12-05T16:48:05+00:00
-6654039,1641491533,date_home_away_unordered,False,12/05/2026,Louisville @ Michigan,7,0.388259,away,home,1,0,2026-12-05T16:48:05+00:00,2026-12-05T16:48:05+00:00
-6650913,1641494392,date_home_away_unordered,False,12/05/2026,Providence @ Rhode Island,7,0.322265,away,home,1,0,2026-12-05T16:48:05+00:00,2026-12-05T16:48:05+00:00
+6654924,1641448431,date_home_away_unordered,False,12/04/2026,Hawaii @ LMU (CA),7,0.583608,home,away,0,0,2026-12-05T01:15:05+00:00,2026-12-05T01:15:05+00:00
 6652259,1641497521,date_home_away_unordered,False,12/05/2026,Dayton @ Florida St.,7,0.824043,home,home,1,1,2026-12-05T16:48:05+00:00,2026-12-05T16:48:05+00:00
 6653036,1641497520,date_home_away_unordered,True,12/05/2026,Arizona St. @ Oklahoma,7,0.460916,away,away,0,1,2026-12-05T16:48:05+00:00,2026-12-05T16:48:05+00:00
 6652894,1641502013,date_home_away_unordered,False,12/05/2026,Fla. Atlantic @ St. Bonaventure,6,0.711139,home,home,1,1,2026-12-05T16:48:05+00:00,2026-12-05T16:48:05+00:00
 6649548,1641491578,date_home_away_unordered,False,12/05/2026,The Citadel @ Western Caro.,7,0.782686,home,home,1,1,2026-12-05T17:44:05+00:00,2026-12-05T17:44:05+00:00
-6650647,1641502011,date_home_away_unordered,False,12/05/2026,App State @ Kentucky,6,0.921277,home,home,1,1,2026-12-05T17:44:05+00:00,2026-12-05T17:44:05+00:00
-6652379,1641502010,date_home_away_unordered,False,12/05/2026,Holy Cross @ Stonehill,7,0.733471,home,home,1,1,2026-12-05T17:44:05+00:00,2026-12-05T17:44:05+00:00
-6655715,1641502014,date_home_away_unordered,False,12/05/2026,Youngstown St. @ Robert Morris,7,0.512004,home,away,0,0,2026-12-05T17:44:05+00:00,2026-12-05T17:44:05+00:00
-6652016,1641502012,date_home_away_unordered,False,12/05/2026,Stony Brook @ Maine,7,0.286624,away,away,0,1,2026-12-05T17:44:05+00:00,2026-12-05T17:44:05+00:00
+6652751,1641491532,date_home_away_unordered,False,12/05/2026,Memphis @ Baylor,7,0.811688,home,home,1,1,2026-12-05T16:48:05+00:00,2026-12-05T16:48:05+00:00
+6654039,1641491533,date_home_away_unordered,False,12/05/2026,Louisville @ Michigan,7,0.388259,away,home,1,0,2026-12-05T16:48:05+00:00,2026-12-05T16:48:05+00:00
+6650913,1641494392,date_home_away_unordered,False,12/05/2026,Providence @ Rhode Island,7,0.322265,away,home,1,0,2026-12-05T16:48:05+00:00,2026-12-05T16:48:05+00:00
 6650051,1641491575,date_home_away_unordered,False,12/05/2026,Nebraska @ Creighton,7,0.556418,home,away,0,0,2026-12-05T17:44:05+00:00,2026-12-05T17:44:05+00:00
+6653205,1641497554,date_home_away_unordered,False,12/05/2026,Queens (NC) @ Gardner-Webb,6,0.23592,away,away,0,1,2026-12-05T17:44:05+00:00,2026-12-05T17:44:05+00:00
 6650079,1641497555,date_home_away_unordered,False,12/05/2026,Eastern Mich. @ Ball St.,7,0.414013,away,home,1,0,2026-12-05T17:44:05+00:00,2026-12-05T17:44:05+00:00
 6653191,1641497556,date_home_away_unordered,False,12/05/2026,Northern Ky. @ Detroit Mercy,7,0.396318,away,away,0,1,2026-12-05T17:44:05+00:00,2026-12-05T17:44:05+00:00
-6653205,1641497554,date_home_away_unordered,False,12/05/2026,Queens (NC) @ Gardner-Webb,6,0.23592,away,away,0,1,2026-12-05T17:44:05+00:00,2026-12-05T17:44:05+00:00
-6654970,1641497580,date_home_away_unordered,False,12/05/2026,Richmond @ Old Dominion,7,0.503266,home,home,1,1,2026-12-05T18:44:05+00:00,2026-12-05T18:44:05+00:00
-6653919,1641497582,date_home_away_unordered,False,12/05/2026,St. Thomas (MN) @ Bucknell,7,0.196005,away,home,1,0,2026-12-05T18:44:05+00:00,2026-12-05T18:44:05+00:00
-6649884,1641497584,date_home_away_unordered,False,12/05/2026,Western Mich. @ Bowling Green,7,0.529853,home,home,1,1,2026-12-05T18:44:05+00:00,2026-12-05T18:44:05+00:00
-6649690,1641497585,date_home_away_unordered,False,12/05/2026,Yale @ Delaware,7,0.44186,away,home,1,0,2026-12-05T18:44:05+00:00,2026-12-05T18:44:05+00:00
-6653282,1641497587,date_home_away_unordered,False,12/05/2026,Cornell @ Colgate,7,0.639024,home,home,1,1,2026-12-05T18:44:05+00:00,2026-12-05T18:44:05+00:00
-6653870,1641497588,date_home_away_unordered,False,12/05/2026,Cleveland St. @ Purdue Fort Wayne,7,0.644084,home,away,0,0,2026-12-05T18:44:05+00:00,2026-12-05T18:44:05+00:00
-6649428,1641497590,date_home_away_unordered,False,12/05/2026,Oakland @ IU Indy,7,0.454068,away,home,1,0,2026-12-05T18:44:05+00:00,2026-12-05T18:44:05+00:00
-6653369,1641497583,date_home_away_unordered,False,12/05/2026,Georgia St. @ ULM,7,0.309955,away,away,0,1,2026-12-05T18:44:05+00:00,2026-12-05T18:44:05+00:00
-6655362,1641502038,date_home_away_unordered,False,12/05/2026,Hofstra @ LSU,4,0.958294,home,home,1,1,2026-12-05T18:44:05+00:00,2026-12-05T18:44:05+00:00
-6652331,1641497591,date_home_away_unordered,False,12/05/2026,Eastern Ill. @ Bellarmine,7,0.8088,home,home,1,1,2026-12-05T18:44:05+00:00,2026-12-05T18:44:05+00:00
-6649392,1641502039,date_home_away_unordered,False,12/05/2026,Radford @ East Carolina,7,0.554404,home,home,1,1,2026-12-05T18:44:05+00:00,2026-12-05T18:44:05+00:00
+6652379,1641502010,date_home_away_unordered,False,12/05/2026,Holy Cross @ Stonehill,7,0.733471,home,home,1,1,2026-12-05T17:44:05+00:00,2026-12-05T17:44:05+00:00
+6650647,1641502011,date_home_away_unordered,False,12/05/2026,App State @ Kentucky,6,0.921277,home,home,1,1,2026-12-05T17:44:05+00:00,2026-12-05T17:44:05+00:00
+6655715,1641502014,date_home_away_unordered,False,12/05/2026,Youngstown St. @ Robert Morris,7,0.512004,home,away,0,0,2026-12-05T17:44:05+00:00,2026-12-05T17:44:05+00:00
+6652016,1641502012,date_home_away_unordered,False,12/05/2026,Stony Brook @ Maine,7,0.286624,away,away,0,1,2026-12-05T17:44:05+00:00,2026-12-05T17:44:05+00:00
+6655556,1641502046,date_home_away_unordered,False,12/05/2026,Presbyterian @ Morehead St.,7,0.338617,away,home,1,0,2026-12-05T18:44:05+00:00,2026-12-05T18:44:05+00:00
+6654832,1641502148,date_home_away_unordered,False,12/05/2026,UMBC @ Delaware St.,6,0.405132,away,away,0,1,2026-12-05T18:44:05+00:00,2026-12-05T18:44:05+00:00
+6652516,1641502147,date_home_away_unordered,False,12/05/2026,Illinois St. @ Chicago St.,7,0.097456,away,home,1,0,2026-12-05T18:44:05+00:00,2026-12-05T18:44:05+00:00
+6654225,1641502042,date_home_away_unordered,False,12/05/2026,Furman @ UNC Greensboro,7,0.273742,away,away,0,1,2026-12-05T18:44:05+00:00,2026-12-05T18:44:05+00:00
 6653823,1641502044,date_home_away_unordered,False,12/05/2026,Wisconsin @ Marquette,7,0.693512,home,home,1,1,2026-12-05T18:44:05+00:00,2026-12-05T18:44:05+00:00
 6656334,1641502041,date_home_away_unordered,False,12/05/2026,Mercyhurst @ Morgan St.,7,0.425667,away,away,0,1,2026-12-05T18:44:05+00:00,2026-12-05T18:44:05+00:00
-6654225,1641502042,date_home_away_unordered,False,12/05/2026,Furman @ UNC Greensboro,7,0.273742,away,away,0,1,2026-12-05T18:44:05+00:00,2026-12-05T18:44:05+00:00
-6654832,1641502148,date_home_away_unordered,False,12/05/2026,UMBC @ Delaware St.,6,0.405132,away,away,0,1,2026-12-05T18:44:05+00:00,2026-12-05T18:44:05+00:00
-6655556,1641502046,date_home_away_unordered,False,12/05/2026,Presbyterian @ Morehead St.,7,0.338617,away,home,1,0,2026-12-05T18:44:05+00:00,2026-12-05T18:44:05+00:00
-6652516,1641502147,date_home_away_unordered,False,12/05/2026,Illinois St. @ Chicago St.,7,0.097456,away,home,1,0,2026-12-05T18:44:05+00:00,2026-12-05T18:44:05+00:00
-6655873,1641507555,date_home_away_unordered,False,12/05/2026,Wright St. @ Green Bay,7,0.33395,away,home,1,0,2026-12-05T18:44:05+00:00,2026-12-05T18:44:05+00:00
-6654773,1641579984,date_home_away_unordered,False,12/05/2026,La Salle @ Drexel,7,0.490814,away,away,0,1,2026-12-05T18:44:05+00:00,2026-12-05T18:44:05+00:00
-6652710,1641717630,date_home_away_unordered,False,12/05/2026,Norfolk St. @ Campbell,7,0.836998,home,home,1,1,2026-12-05T18:44:05+00:00,2026-12-05T18:44:05+00:00
 6655212,1641518273,date_home_away_unordered,False,12/05/2026,New Mexico St. @ New Mexico,6,0.936184,home,home,1,1,2026-12-05T18:44:05+00:00,2026-12-05T18:44:05+00:00
 6653009,1641508941,date_home_away_unordered,False,12/05/2026,Drake @ Michigan St.,4,0.955936,home,home,1,1,2026-12-05T18:44:05+00:00,2026-12-05T18:44:05+00:00
+6655873,1641507555,date_home_away_unordered,False,12/05/2026,Wright St. @ Green Bay,7,0.33395,away,home,1,0,2026-12-05T18:44:05+00:00,2026-12-05T18:44:05+00:00
+6652710,1641717630,date_home_away_unordered,False,12/05/2026,Norfolk St. @ Campbell,7,0.836998,home,home,1,1,2026-12-05T18:44:05+00:00,2026-12-05T18:44:05+00:00
+6654773,1641579984,date_home_away_unordered,False,12/05/2026,La Salle @ Drexel,7,0.490814,away,away,0,1,2026-12-05T18:44:05+00:00,2026-12-05T18:44:05+00:00
+6649690,1641497585,date_home_away_unordered,False,12/05/2026,Yale @ Delaware,7,0.44186,away,home,1,0,2026-12-05T18:44:05+00:00,2026-12-05T18:44:05+00:00
+6649884,1641497584,date_home_away_unordered,False,12/05/2026,Western Mich. @ Bowling Green,7,0.529853,home,home,1,1,2026-12-05T18:44:05+00:00,2026-12-05T18:44:05+00:00
+6653282,1641497587,date_home_away_unordered,False,12/05/2026,Cornell @ Colgate,7,0.639024,home,home,1,1,2026-12-05T18:44:05+00:00,2026-12-05T18:44:05+00:00
+6654970,1641497580,date_home_away_unordered,False,12/05/2026,Richmond @ Old Dominion,7,0.503266,home,home,1,1,2026-12-05T18:44:05+00:00,2026-12-05T18:44:05+00:00
+6653919,1641497582,date_home_away_unordered,False,12/05/2026,St. Thomas (MN) @ Bucknell,7,0.196005,away,home,1,0,2026-12-05T18:44:05+00:00,2026-12-05T18:44:05+00:00
+6655362,1641502038,date_home_away_unordered,False,12/05/2026,Hofstra @ LSU,4,0.958294,home,home,1,1,2026-12-05T18:44:05+00:00,2026-12-05T18:44:05+00:00
+6649392,1641502039,date_home_away_unordered,False,12/05/2026,Radford @ East Carolina,7,0.554404,home,home,1,1,2026-12-05T18:44:05+00:00,2026-12-05T18:44:05+00:00
+6652331,1641497591,date_home_away_unordered,False,12/05/2026,Eastern Ill. @ Bellarmine,7,0.8088,home,home,1,1,2026-12-05T18:44:05+00:00,2026-12-05T18:44:05+00:00
+6649428,1641497590,date_home_away_unordered,False,12/05/2026,Oakland @ IU Indy,7,0.454068,away,home,1,0,2026-12-05T18:44:05+00:00,2026-12-05T18:44:05+00:00
+6653870,1641497588,date_home_away_unordered,False,12/05/2026,Cleveland St. @ Purdue Fort Wayne,7,0.644084,home,away,0,0,2026-12-05T18:44:05+00:00,2026-12-05T18:44:05+00:00
+6653369,1641497583,date_home_away_unordered,False,12/05/2026,Georgia St. @ ULM,7,0.309955,away,away,0,1,2026-12-05T18:44:05+00:00,2026-12-05T18:44:05+00:00
 6651296,1641497589,date_home_away_unordered,False,12/05/2026,Monmouth @ Lehigh,6,0.518305,home,home,1,1,2026-12-05T18:44:05+00:00,2026-12-05T18:44:05+00:00
-6651996,1641518391,date_home_away_unordered,False,12/05/2026,South Dakota @ San Francisco,7,0.763209,home,home,1,1,2026-12-05T19:45:05+00:00,2026-12-05T19:45:05+00:00
-6651618,1641518487,date_home_away_unordered,False,12/05/2026,Boise St. @ Wichita St.,7,0.65284,home,home,1,1,2026-12-05T19:45:05+00:00,2026-12-05T19:45:05+00:00
-6652490,1641562018,date_home_away_unordered,False,12/05/2026,Valparaiso @ UNCW,6,0.685668,home,home,1,1,2026-12-05T19:45:05+00:00,2026-12-05T19:45:05+00:00
-6679633,1641579985,date_home_away_unordered,False,12/05/2026,Villanova @ Saint Joseph's,7,0.198347,away,away,0,1,2026-12-05T19:45:05+00:00,2026-12-05T19:45:05+00:00
-6649666,1641717578,date_home_away_unordered,False,12/05/2026,Army West Point @ UAlbany,7,0.57732,home,away,0,0,2026-12-05T19:45:05+00:00,2026-12-05T19:45:05+00:00
-6656001,1641508882,date_home_away_unordered,False,12/05/2026,Tennessee St. @ Florida A&M,6,0.070021,away,away,0,1,2026-12-05T19:45:05+00:00,2026-12-05T19:45:05+00:00
-6650360,1641518386,date_home_away_unordered,False,12/05/2026,Kent St. @ Toledo,7,0.544323,home,away,0,0,2026-12-05T19:45:05+00:00,2026-12-05T19:45:05+00:00
-6649131,1641518389,date_home_away_unordered,False,12/05/2026,Long Beach St. @ Cal St. Fullerton,7,0.763359,home,away,0,0,2026-12-05T19:45:05+00:00,2026-12-05T19:45:05+00:00
-6660598,1641518390,date_home_away_unordered,False,12/05/2026,UMass Lowell @ Boston College,6,0.92011,home,home,1,1,2026-12-05T19:45:05+00:00,2026-12-05T19:45:05+00:00
-6656179,1641518294,date_home_away_unordered,True,12/05/2026,Kansas City @ Duquesne,7,0.814792,home,away,0,0,2026-12-05T19:45:05+00:00,2026-12-05T19:45:05+00:00
-6653534,1641579901,date_home_away_unordered,False,12/05/2026,Seattle U @ San Jose St.,7,0.440633,away,away,0,1,2026-12-05T19:45:05+00:00,2026-12-05T19:45:05+00:00
-6650164,1641577213,date_home_away_unordered,False,12/05/2026,Idaho St. @ Utah Tech,7,0.574419,home,home,1,1,2026-12-05T19:45:05+00:00,2026-12-05T19:45:05+00:00
-6653719,1641577091,date_home_away_unordered,False,12/05/2026,Cal Poly @ UC Santa Barbara,6,0.842793,home,home,1,1,2026-12-05T19:45:05+00:00,2026-12-05T19:45:05+00:00
-6648949,1641577212,date_home_away_unordered,False,12/05/2026,California Baptist @ UC Riverside,7,0.737705,home,away,0,0,2026-12-05T19:45:05+00:00,2026-12-05T19:45:05+00:00
-6650218,1641579903,date_home_away_unordered,False,12/05/2026,Gonzaga @ UCLA,7,0.537051,home,home,1,1,2026-12-05T19:45:05+00:00,2026-12-05T19:45:05+00:00
-6655345,1641577215,date_home_away_unordered,False,12/05/2026,UC San Diego @ UC Irvine,7,0.720852,home,home,1,1,2026-12-05T19:45:05+00:00,2026-12-05T19:45:05+00:00
-6654724,1641579902,date_home_away_unordered,False,12/05/2026,Colorado St. @ Colorado,7,0.607595,home,home,1,1,2026-12-05T19:45:05+00:00,2026-12-05T19:45:05+00:00
-6655373,1641577205,date_home_away_unordered,False,12/05/2026,Purdue @ Iowa St.,7,0.771492,home,home,1,1,2026-12-05T19:45:05+00:00,2026-12-05T19:45:05+00:00
-6655333,1641577193,date_home_away_unordered,False,12/05/2026,Montana St. @ Northern Ariz.,7,0.27957,away,home,1,0,2026-12-05T19:45:05+00:00,2026-12-05T19:45:05+00:00
-6653777,1641577207,date_home_away_unordered,False,12/05/2026,Xavier @ Cincinnati,7,0.604849,home,home,1,1,2026-12-05T19:45:05+00:00,2026-12-05T19:45:05+00:00
-6660622,1641577089,date_home_away_unordered,False,12/05/2026,Southern Miss. @ Oregon St.,6,0.922857,home,home,1,1,2026-12-05T19:45:05+00:00,2026-12-05T19:45:05+00:00
-6655567,1641579898,date_home_away_unordered,False,12/05/2026,Weber St. @ Southern Utah,6,0.600074,home,away,0,0,2026-12-05T19:45:05+00:00,2026-12-05T19:45:05+00:00
-6655504,1641577090,date_home_away_unordered,False,12/05/2026,Hampton @ Howard,7,0.727463,home,home,1,1,2026-12-05T19:45:05+00:00,2026-12-05T19:45:05+00:00
-6654069,1641579897,date_home_away_unordered,False,12/05/2026,Santa Clara @ Grand Canyon,7,0.736927,home,home,1,1,2026-12-05T19:45:05+00:00,2026-12-05T19:45:05+00:00
-6652571,1641504530,date_home_away_unordered,False,12/05/2026,Southern California @ Oregon,7,0.331027,away,away,0,1,2026-12-05T19:45:05+00:00,2026-12-05T19:45:05+00:00
-6650983,1641502205,date_home_away_unordered,True,12/05/2026,Northwestern @ BYU,7,0.891169,home,home,1,1,2026-12-05T19:45:05+00:00,2026-12-05T19:45:05+00:00
-6654685,1641504529,date_home_away_unordered,False,12/05/2026,Eastern Wash. @ Northern Colo.,7,0.46321,away,home,1,0,2026-12-05T19:45:05+00:00,2026-12-05T19:45:05+00:00
+6654507,1641502179,date_home_away_unordered,False,12/05/2026,FIU @ Jacksonville,7,0.386397,away,away,0,1,2026-12-05T19:45:05+00:00,2026-12-05T19:45:05+00:00
+6656092,1641504475,date_home_away_unordered,False,12/05/2026,UTSA @ South Alabama,7,0.650734,home,home,1,1,2026-12-05T19:45:05+00:00,2026-12-05T19:45:05+00:00
+6654297,1641508946,date_home_away_unordered,False,12/05/2026,Winthrop @ Coastal Carolina,7,0.61546,home,home,1,1,2026-12-05T19:45:05+00:00,2026-12-05T19:45:05+00:00
+6651784,1641518279,date_home_away_unordered,False,12/05/2026,Milwaukee @ NIU,7,0.631188,home,home,1,1,2026-12-05T19:45:05+00:00,2026-12-05T19:45:05+00:00
+6650340,1641518326,date_home_away_unordered,False,12/05/2026,Washington @ Utah,7,0.536193,home,home,1,1,2026-12-05T19:45:05+00:00,2026-12-05T19:45:05+00:00
+6649942,1641518370,date_home_away_unordered,False,12/05/2026,Ohio @ Central Mich.,7,0.411765,away,away,0,1,2026-12-05T19:45:05+00:00,2026-12-05T19:45:05+00:00
 6651017,1641502084,date_home_away_unordered,False,12/05/2026,Wofford @ Mercer,7,0.634146,home,home,1,1,2026-12-05T19:45:05+00:00,2026-12-05T19:45:05+00:00
 6650857,1641502095,date_home_away_unordered,False,12/05/2026,North Dakota @ UTEP,7,0.859473,home,away,0,0,2026-12-05T19:45:05+00:00,2026-12-05T19:45:05+00:00
+6650983,1641502205,date_home_away_unordered,True,12/05/2026,Northwestern @ BYU,7,0.891169,home,home,1,1,2026-12-05T19:45:05+00:00,2026-12-05T19:45:05+00:00
+6652571,1641504530,date_home_away_unordered,False,12/05/2026,Southern California @ Oregon,7,0.331027,away,away,0,1,2026-12-05T19:45:05+00:00,2026-12-05T19:45:05+00:00
+6654685,1641504529,date_home_away_unordered,False,12/05/2026,Eastern Wash. @ Northern Colo.,7,0.46321,away,home,1,0,2026-12-05T19:45:05+00:00,2026-12-05T19:45:05+00:00
 6653444,1641507570,date_home_away_unordered,False,12/05/2026,Sacramento St. @ Utah Valley,7,0.744639,home,home,1,1,2026-12-05T19:45:05+00:00,2026-12-05T19:45:05+00:00
-6651784,1641518279,date_home_away_unordered,False,12/05/2026,Milwaukee @ NIU,7,0.631188,home,home,1,1,2026-12-05T19:45:05+00:00,2026-12-05T19:45:05+00:00
-6654297,1641508946,date_home_away_unordered,False,12/05/2026,Winthrop @ Coastal Carolina,7,0.61546,home,home,1,1,2026-12-05T19:45:05+00:00,2026-12-05T19:45:05+00:00
-6650340,1641518326,date_home_away_unordered,False,12/05/2026,Washington @ Utah,7,0.536193,home,home,1,1,2026-12-05T19:45:05+00:00,2026-12-05T19:45:05+00:00
-6656092,1641504475,date_home_away_unordered,False,12/05/2026,UTSA @ South Alabama,7,0.650734,home,home,1,1,2026-12-05T19:45:05+00:00,2026-12-05T19:45:05+00:00
-6654507,1641502179,date_home_away_unordered,False,12/05/2026,FIU @ Jacksonville,7,0.386397,away,away,0,1,2026-12-05T19:45:05+00:00,2026-12-05T19:45:05+00:00
-6649942,1641518370,date_home_away_unordered,False,12/05/2026,Ohio @ Central Mich.,7,0.411765,away,away,0,1,2026-12-05T19:45:05+00:00,2026-12-05T19:45:05+00:00
-6655016,1641689092,date_home_away_unordered,False,12/05/2026,Idaho @ Portland St.,7,0.709235,home,home,1,1,2026-12-05T19:45:05+00:00,2026-12-05T19:45:05+00:00
+6656225,1641507572,date_home_away_unordered,False,12/05/2026,San Diego @ Wyoming,7,0.769231,home,home,1,1,2026-12-05T19:45:05+00:00,2026-12-05T19:45:05+00:00
+6654415,1641518287,date_home_away_unordered,False,12/05/2026,Oral Roberts @ Arkansas,4,0.958294,home,home,1,1,2026-12-05T19:45:05+00:00,2026-12-05T19:45:05+00:00
+6652068,1641504541,date_home_away_unordered,False,12/05/2026,UNLV @ San Diego St.,7,0.769231,home,home,1,1,2026-12-05T19:45:05+00:00,2026-12-05T19:45:05+00:00
+6652464,1641518382,date_home_away_unordered,False,12/05/2026,Virginia Tech @ West Virginia,7,0.746988,home,home,1,1,2026-12-05T19:45:05+00:00,2026-12-05T19:45:05+00:00
+6656245,1641583653,date_home_away_unordered,False,12/05/2026,Temple @ Penn,7,0.433766,away,home,1,0,2026-12-05T19:45:05+00:00,2026-12-05T19:45:05+00:00
+6653602,1641504549,date_home_away_unordered,False,12/05/2026,Houston Christian @ McNeese,6,0.780346,home,home,1,1,2026-12-05T19:45:05+00:00,2026-12-05T19:45:05+00:00
+6651756,1641504551,date_home_away_unordered,False,12/05/2026,CSUN @ CSU Bakersfield,7,0.484848,away,away,0,1,2026-12-05T19:45:05+00:00,2026-12-05T19:45:05+00:00
 6649773,1641507473,date_home_away_unordered,False,12/05/2026,Samford @ Tennessee Tech,7,0.761689,home,home,1,1,2026-12-05T19:45:05+00:00,2026-12-05T19:45:05+00:00
-6652425,1641507596,date_home_away_unordered,False,12/05/2026,UAB @ Troy,7,0.450262,away,away,0,1,2026-12-05T19:45:05+00:00,2026-12-05T19:45:05+00:00
 6650779,1641518377,date_home_away_unordered,False,12/05/2026,Miami (OH) @ Buffalo,7,0.304175,away,home,1,0,2026-12-05T19:45:05+00:00,2026-12-05T19:45:05+00:00
+6652425,1641507596,date_home_away_unordered,False,12/05/2026,UAB @ Troy,7,0.450262,away,away,0,1,2026-12-05T19:45:05+00:00,2026-12-05T19:45:05+00:00
+6655016,1641689092,date_home_away_unordered,False,12/05/2026,Idaho @ Portland St.,7,0.709235,home,home,1,1,2026-12-05T19:45:05+00:00,2026-12-05T19:45:05+00:00
 6652619,1641518482,date_home_away_unordered,False,12/05/2026,Texas St. @ Houston,3,0.953982,home,home,1,1,2026-12-05T19:45:05+00:00,2026-12-05T19:45:05+00:00
 6650000,1641507480,date_home_away_unordered,False,12/05/2026,Kennesaw St. @ Austin Peay,7,0.516615,home,away,0,0,2026-12-05T19:45:05+00:00,2026-12-05T19:45:05+00:00
 6651153,1641507506,date_home_away_unordered,False,12/05/2026,SMU @ DePaul,7,0.726496,home,away,0,0,2026-12-05T19:45:05+00:00,2026-12-05T19:45:05+00:00
-6652068,1641504541,date_home_away_unordered,False,12/05/2026,UNLV @ San Diego St.,7,0.769231,home,home,1,1,2026-12-05T19:45:05+00:00,2026-12-05T19:45:05+00:00
-6654415,1641518287,date_home_away_unordered,False,12/05/2026,Oral Roberts @ Arkansas,4,0.958294,home,home,1,1,2026-12-05T19:45:05+00:00,2026-12-05T19:45:05+00:00
-6656225,1641507572,date_home_away_unordered,False,12/05/2026,San Diego @ Wyoming,7,0.769231,home,home,1,1,2026-12-05T19:45:05+00:00,2026-12-05T19:45:05+00:00
-6651756,1641504551,date_home_away_unordered,False,12/05/2026,CSUN @ CSU Bakersfield,7,0.484848,away,away,0,1,2026-12-05T19:45:05+00:00,2026-12-05T19:45:05+00:00
-6653602,1641504549,date_home_away_unordered,False,12/05/2026,Houston Christian @ McNeese,6,0.780346,home,home,1,1,2026-12-05T19:45:05+00:00,2026-12-05T19:45:05+00:00
-6652464,1641518382,date_home_away_unordered,False,12/05/2026,Virginia Tech @ West Virginia,7,0.746988,home,home,1,1,2026-12-05T19:45:05+00:00,2026-12-05T19:45:05+00:00
-6656245,1641583653,date_home_away_unordered,False,12/05/2026,Temple @ Penn,7,0.433766,away,home,1,0,2026-12-05T19:45:05+00:00,2026-12-05T19:45:05+00:00
-6655939,1641507648,date_home_away_unordered,False,12/05/2026,Montana @ Utah St.,2,0.942921,home,home,1,1,2026-12-05T19:45:05+00:00,2026-12-05T19:45:05+00:00
+6656001,1641508882,date_home_away_unordered,False,12/05/2026,Tennessee St. @ Florida A&M,6,0.070021,away,away,0,1,2026-12-05T19:45:05+00:00,2026-12-05T19:45:05+00:00
+6650360,1641518386,date_home_away_unordered,False,12/05/2026,Kent St. @ Toledo,7,0.544323,home,away,0,0,2026-12-05T19:45:05+00:00,2026-12-05T19:45:05+00:00
+6656179,1641518294,date_home_away_unordered,True,12/05/2026,Kansas City @ Duquesne,7,0.814792,home,away,0,0,2026-12-05T19:45:05+00:00,2026-12-05T19:45:05+00:00
+6649131,1641518389,date_home_away_unordered,False,12/05/2026,Long Beach St. @ Cal St. Fullerton,7,0.763359,home,away,0,0,2026-12-05T19:45:05+00:00,2026-12-05T19:45:05+00:00
+6660598,1641518390,date_home_away_unordered,False,12/05/2026,UMass Lowell @ Boston College,6,0.92011,home,home,1,1,2026-12-05T19:45:05+00:00,2026-12-05T19:45:05+00:00
+6651996,1641518391,date_home_away_unordered,False,12/05/2026,South Dakota @ San Francisco,7,0.763209,home,home,1,1,2026-12-05T19:45:05+00:00,2026-12-05T19:45:05+00:00
+6651618,1641518487,date_home_away_unordered,False,12/05/2026,Boise St. @ Wichita St.,7,0.65284,home,home,1,1,2026-12-05T19:45:05+00:00,2026-12-05T19:45:05+00:00
+6652490,1641562018,date_home_away_unordered,False,12/05/2026,Valparaiso @ UNCW,6,0.685668,home,home,1,1,2026-12-05T19:45:05+00:00,2026-12-05T19:45:05+00:00
+6649666,1641717578,date_home_away_unordered,False,12/05/2026,Army West Point @ UAlbany,7,0.57732,home,away,0,0,2026-12-05T19:45:05+00:00,2026-12-05T19:45:05+00:00
+6679633,1641579985,date_home_away_unordered,False,12/05/2026,Villanova @ Saint Joseph's,7,0.198347,away,away,0,1,2026-12-05T19:45:05+00:00,2026-12-05T19:45:05+00:00
+6655333,1641577193,date_home_away_unordered,False,12/05/2026,Montana St. @ Northern Ariz.,7,0.27957,away,home,1,0,2026-12-05T19:45:05+00:00,2026-12-05T19:45:05+00:00
+6653777,1641577207,date_home_away_unordered,False,12/05/2026,Xavier @ Cincinnati,7,0.604849,home,home,1,1,2026-12-05T19:45:05+00:00,2026-12-05T19:45:05+00:00
+6655373,1641577205,date_home_away_unordered,False,12/05/2026,Purdue @ Iowa St.,7,0.771492,home,home,1,1,2026-12-05T19:45:05+00:00,2026-12-05T19:45:05+00:00
+6654069,1641579897,date_home_away_unordered,False,12/05/2026,Santa Clara @ Grand Canyon,7,0.736927,home,home,1,1,2026-12-05T19:45:05+00:00,2026-12-05T19:45:05+00:00
+6660622,1641577089,date_home_away_unordered,False,12/05/2026,Southern Miss. @ Oregon St.,6,0.922857,home,home,1,1,2026-12-05T19:45:05+00:00,2026-12-05T19:45:05+00:00
+6650164,1641577213,date_home_away_unordered,False,12/05/2026,Idaho St. @ Utah Tech,7,0.574419,home,home,1,1,2026-12-05T19:45:05+00:00,2026-12-05T19:45:05+00:00
+6655504,1641577090,date_home_away_unordered,False,12/05/2026,Hampton @ Howard,7,0.727463,home,home,1,1,2026-12-05T19:45:05+00:00,2026-12-05T19:45:05+00:00
+6655567,1641579898,date_home_away_unordered,False,12/05/2026,Weber St. @ Southern Utah,6,0.600074,home,away,0,0,2026-12-05T19:45:05+00:00,2026-12-05T19:45:05+00:00
+6653719,1641577091,date_home_away_unordered,False,12/05/2026,Cal Poly @ UC Santa Barbara,6,0.842793,home,home,1,1,2026-12-05T19:45:05+00:00,2026-12-05T19:45:05+00:00
+6648949,1641577212,date_home_away_unordered,False,12/05/2026,California Baptist @ UC Riverside,7,0.737705,home,away,0,0,2026-12-05T19:45:05+00:00,2026-12-05T19:45:05+00:00
+6653534,1641579901,date_home_away_unordered,False,12/05/2026,Seattle U @ San Jose St.,7,0.440633,away,away,0,1,2026-12-05T19:45:05+00:00,2026-12-05T19:45:05+00:00
+6654724,1641579902,date_home_away_unordered,False,12/05/2026,Colorado St. @ Colorado,7,0.607595,home,home,1,1,2026-12-05T19:45:05+00:00,2026-12-05T19:45:05+00:00
+6655345,1641577215,date_home_away_unordered,False,12/05/2026,UC San Diego @ UC Irvine,7,0.720852,home,home,1,1,2026-12-05T19:45:05+00:00,2026-12-05T19:45:05+00:00
+6650218,1641579903,date_home_away_unordered,False,12/05/2026,Gonzaga @ UCLA,7,0.537051,home,home,1,1,2026-12-05T19:45:05+00:00,2026-12-05T19:45:05+00:00
 6650260,1641518478,date_home_away_unordered,False,12/05/2026,Stetson @ Miami (FL),2,0.952829,home,home,1,1,2026-12-05T19:45:05+00:00,2026-12-05T19:45:05+00:00
-6650458,1641579906,date_home_away_unordered,False,12/06/2026,Vermont @ Florida,2,0.952829,home,home,1,1,2026-12-06T16:38:05+00:00,2026-12-06T16:38:05+00:00
+6655939,1641507648,date_home_away_unordered,False,12/05/2026,Montana @ Utah St.,2,0.942921,home,home,1,1,2026-12-05T19:45:05+00:00,2026-12-05T19:45:05+00:00
 6653958,1641577219,date_home_away_unordered,False,12/06/2026,UT Martin @ South Carolina,7,0.883644,home,home,1,1,2026-12-06T16:44:05+00:00,2026-12-06T16:44:05+00:00
 6652132,1641577216,date_home_away_unordered,False,12/06/2026,Maryland @ Ohio St.,7,0.728803,home,away,0,0,2026-12-06T16:44:05+00:00,2026-12-06T16:44:05+00:00
-6656309,1641577094,date_home_away_unordered,False,12/06/2026,Fairfield @ Merrimack,7,0.695825,home,home,1,1,2026-12-06T17:40:05+00:00,2026-12-06T17:40:05+00:00
-6651905,1641577095,date_home_away_unordered,False,12/06/2026,American @ UCF,7,0.895522,home,home,1,1,2026-12-06T17:40:05+00:00,2026-12-06T17:40:05+00:00
-6654797,1641577096,date_home_away_unordered,False,12/06/2026,Marist @ Iona,7,0.644084,home,home,1,1,2026-12-06T17:40:05+00:00,2026-12-06T17:40:05+00:00
-6650509,1641579907,date_home_away_unordered,False,12/06/2026,Mount St. Mary's @ Canisius,7,0.357006,away,away,0,1,2026-12-06T17:40:05+00:00,2026-12-06T17:40:05+00:00
+6650458,1641579906,date_home_away_unordered,False,12/06/2026,Vermont @ Florida,2,0.952829,home,home,1,1,2026-12-06T16:38:05+00:00,2026-12-06T16:38:05+00:00
 6651540,1641579909,date_home_away_unordered,False,12/06/2026,Wake Forest @ Massachusetts,7,0.178332,away,away,0,1,2026-12-06T17:40:05+00:00,2026-12-06T17:40:05+00:00
 6651229,1641797897,date_home_away_unordered,False,12/06/2026,Princeton @ Northeastern,6,0.489318,away,home,1,0,2026-12-06T17:40:05+00:00,2026-12-06T17:40:05+00:00
+6651905,1641577095,date_home_away_unordered,False,12/06/2026,American @ UCF,7,0.895522,home,home,1,1,2026-12-06T17:40:05+00:00,2026-12-06T17:40:05+00:00
+6656309,1641577094,date_home_away_unordered,False,12/06/2026,Fairfield @ Merrimack,7,0.695825,home,home,1,1,2026-12-06T17:40:05+00:00,2026-12-06T17:40:05+00:00
+6650509,1641579907,date_home_away_unordered,False,12/06/2026,Mount St. Mary's @ Canisius,7,0.357006,away,away,0,1,2026-12-06T17:40:05+00:00,2026-12-06T17:40:05+00:00
+6654797,1641577096,date_home_away_unordered,False,12/06/2026,Marist @ Iona,7,0.644084,home,home,1,1,2026-12-06T17:40:05+00:00,2026-12-06T17:40:05+00:00
 6653022,1641583582,date_home_away_unordered,False,12/06/2026,Le Moyne @ Clemson,3,0.962606,home,home,1,1,2026-12-06T17:38:05+00:00,2026-12-06T17:38:05+00:00
-6650571,1641583584,date_home_away_unordered,False,12/06/2026,Navy @ Air Force,7,0.75131,home,home,1,1,2026-12-06T18:44:05+00:00,2026-12-06T18:44:05+00:00
-6654856,1641577101,date_home_away_unordered,False,12/06/2026,Siena @ Quinnipiac,7,0.355916,away,away,0,1,2026-12-06T18:44:05+00:00,2026-12-06T18:44:05+00:00
-6656146,1641583586,date_home_away_unordered,False,12/06/2026,Southeast Mo. St. @ Saint Louis,4,0.955958,home,home,1,1,2026-12-06T18:44:05+00:00,2026-12-06T18:44:05+00:00
 6654140,1641577098,date_home_away_unordered,False,12/06/2026,Davidson @ Col. of Charleston,7,0.473684,away,away,0,1,2026-12-06T18:44:05+00:00,2026-12-06T18:44:05+00:00
 6649201,1641577099,date_home_away_unordered,False,12/06/2026,Louisiana @ Tulane,7,0.642994,home,away,0,0,2026-12-06T18:44:05+00:00,2026-12-06T18:44:05+00:00
+6654856,1641577101,date_home_away_unordered,False,12/06/2026,Siena @ Quinnipiac,7,0.355916,away,away,0,1,2026-12-06T18:44:05+00:00,2026-12-06T18:44:05+00:00
+6650571,1641583584,date_home_away_unordered,False,12/06/2026,Navy @ Air Force,7,0.75131,home,home,1,1,2026-12-06T18:44:05+00:00,2026-12-06T18:44:05+00:00
+6656146,1641583586,date_home_away_unordered,False,12/06/2026,Southeast Mo. St. @ Saint Louis,4,0.955958,home,home,1,1,2026-12-06T18:44:05+00:00,2026-12-06T18:44:05+00:00
 6653975,1641577097,date_home_away_unordered,False,12/06/2026,Rider @ Niagara,6,0.685001,home,home,1,1,2026-12-06T18:44:05+00:00,2026-12-06T18:44:05+00:00
-6649290,1641579910,date_home_away_unordered,False,12/06/2026,Butler @ North Carolina,7,0.704378,home,home,1,1,2026-12-06T19:43:05+00:00,2026-12-06T19:43:05+00:00
 6654314,1641579911,date_home_away_unordered,False,12/06/2026,Little Rock @ Arkansas St.,7,0.821668,home,home,1,1,2026-12-06T19:43:05+00:00,2026-12-06T19:43:05+00:00
 6652595,1641577103,date_home_away_unordered,False,12/06/2026,Brown @ Central Conn. St.,7,0.355916,away,home,1,0,2026-12-06T19:43:05+00:00,2026-12-06T19:43:05+00:00
-6655307,1641579922,date_home_away_unordered,False,12/06/2026,Pacific @ Stanford,7,0.839748,home,home,1,1,2026-12-06T20:40:05+00:00,2026-12-06T20:40:05+00:00
-6654639,1641579923,date_home_away_unordered,False,12/06/2026,North Dakota St. @ Washington St.,7,0.825688,home,away,0,0,2026-12-06T20:40:05+00:00,2026-12-06T20:40:05+00:00
+6649290,1641579910,date_home_away_unordered,False,12/06/2026,Butler @ North Carolina,7,0.704378,home,home,1,1,2026-12-06T19:43:05+00:00,2026-12-06T19:43:05+00:00
 6649748,1641577106,date_home_away_unordered,False,12/06/2026,Longwood @ James Madison,7,0.801653,home,away,0,0,2026-12-06T20:40:05+00:00,2026-12-06T20:40:05+00:00
 6655382,1641577111,date_home_away_unordered,False,12/06/2026,Murray St. @ Georgia Tech,7,0.205527,away,away,0,1,2026-12-06T20:40:05+00:00,2026-12-06T20:40:05+00:00
+6655307,1641579922,date_home_away_unordered,False,12/06/2026,Pacific @ Stanford,7,0.839748,home,home,1,1,2026-12-06T20:40:05+00:00,2026-12-06T20:40:05+00:00
+6654639,1641579923,date_home_away_unordered,False,12/06/2026,North Dakota St. @ Washington St.,7,0.825688,home,away,0,0,2026-12-06T20:40:05+00:00,2026-12-06T20:40:05+00:00
 6654616,1641577105,date_home_away_unordered,False,12/06/2026,Eastern Ky. @ Auburn,2,0.952829,home,home,1,1,2026-12-06T20:38:05+00:00,2026-12-06T20:38:05+00:00
 6649607,1641577104,date_home_away_unordered,False,12/06/2026,Ark.-Pine Bluff @ Texas A&M,1,0.932712,home,home,1,1,2026-12-06T20:38:05+00:00,2026-12-06T20:38:05+00:00
 6650703,1641583595,date_home_away_unordered,False,12/06/2026,Kansas @ Missouri,7,0.329635,away,away,0,1,2026-12-06T21:46:05+00:00,2026-12-06T21:46:05+00:00
+6651724,1641577116,date_home_away_unordered,False,12/06/2026,Vanderbilt @ California,7,0.213562,away,away,0,1,2026-12-06T23:44:05+00:00,2026-12-06T23:44:05+00:00
 6653564,1641579928,date_home_away_unordered,False,12/06/2026,Tulsa @ Missouri St.,7,0.169184,away,away,0,1,2026-12-06T23:44:05+00:00,2026-12-06T23:44:05+00:00
 6651458,1641583598,date_home_away_unordered,False,12/06/2026,NC State @ Tennessee,7,0.655699,home,away,0,0,2026-12-06T23:44:05+00:00,2026-12-06T23:44:05+00:00
-6651724,1641577116,date_home_away_unordered,False,12/06/2026,Vanderbilt @ California,7,0.213562,away,away,0,1,2026-12-06T23:44:05+00:00,2026-12-06T23:44:05+00:00
-6655402,1641619042,date_home_away_unordered,False,12/07/2026,FDU @ Fordham,5,0.914836,home,home,1,1,2026-12-07T23:56:05+00:00,2026-12-07T23:56:05+00:00
-6655494,1641619043,date_home_away_unordered,False,12/07/2026,NJIT @ Seton Hall,3,0.962606,home,home,1,1,2026-12-07T23:56:05+00:00,2026-12-07T23:56:05+00:00
-6654742,1641619044,date_home_away_unordered,False,12/07/2026,East Texas A&M @ Lamar University,7,0.82533,home,home,1,1,2026-12-07T23:56:05+00:00,2026-12-07T23:56:05+00:00
-6650404,1641619045,date_home_away_unordered,False,12/07/2026,Houston Christian @ Southeastern La.,7,0.492424,away,home,1,0,2026-12-07T23:56:05+00:00,2026-12-07T23:56:05+00:00
-6655607,1641619050,date_home_away_unordered,False,12/07/2026,Penn @ Lafayette,7,0.357006,away,away,0,1,2026-12-07T23:56:05+00:00,2026-12-07T23:56:05+00:00
-6649230,1641624602,date_home_away_unordered,False,12/07/2026,Alabama A&M @ Mississippi St.,3,0.962785,home,home,1,1,2026-12-07T23:55:05+00:00,2026-12-07T23:55:05+00:00
-6649065,1641624603,date_home_away_unordered,False,12/07/2026,Mercyhurst @ Coppin St.,7,0.463807,away,away,0,1,2026-12-07T23:56:05+00:00,2026-12-07T23:56:05+00:00
+6654109,1641631038,date_home_away_unordered,False,12/07/2026,UIW @ McNeese,6,0.919203,home,home,1,1,2026-12-07T23:56:05+00:00,2026-12-07T23:56:05+00:00
 6654485,1641631018,date_home_away_unordered,False,12/07/2026,N.C. Central @ VCU,2,0.952816,home,home,1,1,2026-12-07T23:55:05+00:00,2026-12-07T23:55:05+00:00
 6652739,1641819724,date_home_away_unordered,False,12/07/2026,Indiana @ Iowa,7,0.541237,home,away,0,0,2026-12-07T23:56:05+00:00,2026-12-07T23:56:05+00:00
-6654109,1641631038,date_home_away_unordered,False,12/07/2026,UIW @ McNeese,6,0.919203,home,home,1,1,2026-12-07T23:56:05+00:00,2026-12-07T23:56:05+00:00
-6653756,1641631037,date_home_away_unordered,False,12/07/2026,FGCU @ LMU (CA),7,0.728711,home,home,1,1,2026-12-07T23:56:05+00:00,2026-12-07T23:56:05+00:00
 6653397,1641624621,date_home_away_unordered,False,12/07/2026,William & Mary @ Ole Miss,5,0.953938,home,home,1,1,2026-12-07T23:56:05+00:00,2026-12-07T23:56:05+00:00
+6653756,1641631037,date_home_away_unordered,False,12/07/2026,FGCU @ LMU (CA),7,0.728711,home,home,1,1,2026-12-07T23:56:05+00:00,2026-12-07T23:56:05+00:00
+6654742,1641619044,date_home_away_unordered,False,12/07/2026,East Texas A&M @ Lamar University,7,0.82533,home,home,1,1,2026-12-07T23:56:05+00:00,2026-12-07T23:56:05+00:00
+6650404,1641619045,date_home_away_unordered,False,12/07/2026,Houston Christian @ Southeastern La.,7,0.492424,away,home,1,0,2026-12-07T23:56:05+00:00,2026-12-07T23:56:05+00:00
+6655402,1641619042,date_home_away_unordered,False,12/07/2026,FDU @ Fordham,5,0.914836,home,home,1,1,2026-12-07T23:56:05+00:00,2026-12-07T23:56:05+00:00
+6655494,1641619043,date_home_away_unordered,False,12/07/2026,NJIT @ Seton Hall,3,0.962606,home,home,1,1,2026-12-07T23:56:05+00:00,2026-12-07T23:56:05+00:00
+6649230,1641624602,date_home_away_unordered,False,12/07/2026,Alabama A&M @ Mississippi St.,3,0.962785,home,home,1,1,2026-12-07T23:55:05+00:00,2026-12-07T23:55:05+00:00
+6649065,1641624603,date_home_away_unordered,False,12/07/2026,Mercyhurst @ Coppin St.,7,0.463807,away,away,0,1,2026-12-07T23:56:05+00:00,2026-12-07T23:56:05+00:00
+6655607,1641619050,date_home_away_unordered,False,12/07/2026,Penn @ Lafayette,7,0.357006,away,away,0,1,2026-12-07T23:56:05+00:00,2026-12-07T23:56:05+00:00
 6653043,1641619067,date_home_away_unordered,False,12/07/2026,Alabama St. @ Oklahoma,3,0.957934,home,home,1,1,2026-12-08T01:05:05+00:00,2026-12-08T01:05:05+00:00
 6653120,1641713722,date_home_away_unordered,False,12/08/2026,Bucknell @ UMBC,7,0.604849,home,away,0,0,2026-12-08T22:46:05+00:00,2026-12-08T22:46:05+00:00
+6649037,1641717601,date_home_away_unordered,False,12/08/2026,Loyola Maryland @ Manhattan,7,0.661058,home,home,1,1,2026-12-08T22:46:05+00:00,2026-12-08T22:46:05+00:00
+6653903,1641718200,date_home_away_unordered,False,12/08/2026,Illinois @ Minnesota,7,0.156463,away,away,0,1,2026-12-08T22:46:05+00:00,2026-12-08T22:46:05+00:00
+6653283,1641718198,date_home_away_unordered,False,12/08/2026,Colgate @ Syracuse,7,0.880846,home,home,1,1,2026-12-08T22:46:05+00:00,2026-12-08T22:46:05+00:00
+6652938,1641846102,date_home_away_unordered,False,12/08/2026,Hofstra @ Columbia,7,0.661939,home,away,0,0,2026-12-08T22:46:05+00:00,2026-12-08T22:46:05+00:00
+6655152,1641718203,date_home_away_unordered,False,12/08/2026,Morgan St. @ George Mason,3,0.972894,home,home,1,1,2026-12-08T22:45:05+00:00,2026-12-08T22:45:05+00:00
+6655734,1641846103,date_home_away_unordered,False,12/08/2026,UAlbany @ Cornell,7,0.8088,home,home,1,1,2026-12-08T22:46:05+00:00,2026-12-08T22:46:05+00:00
+6651298,1641718202,date_home_away_unordered,False,12/08/2026,La Salle @ Monmouth,6,0.474093,away,away,0,1,2026-12-08T22:46:05+00:00,2026-12-08T22:46:05+00:00
+6651424,1641842895,date_home_away_unordered,False,12/08/2026,Alabama @ Houston,7,0.830816,home,home,1,1,2026-12-08T22:46:05+00:00,2026-12-08T22:46:05+00:00
+6652985,1641713749,date_home_away_unordered,False,12/08/2026,LIU @ Notre Dame,4,0.96021,home,home,1,1,2026-12-08T22:46:05+00:00,2026-12-08T22:46:05+00:00
+6655767,1641718197,date_home_away_unordered,False,12/08/2026,Denver @ Kansas City,7,0.57732,home,away,0,0,2026-12-08T22:46:05+00:00,2026-12-08T22:46:05+00:00
+6650485,1641713752,date_home_away_unordered,False,12/08/2026,Belmont @ UAB,7,0.721305,home,away,0,0,2026-12-08T22:46:05+00:00,2026-12-08T22:46:05+00:00
+6651542,1641717600,date_home_away_unordered,False,12/08/2026,Hampton @ Wake Forest,4,0.955958,home,home,1,1,2026-12-08T22:46:05+00:00,2026-12-08T22:46:05+00:00
+6652405,1641713750,date_home_away_unordered,False,12/08/2026,Evansville @ Ball St.,7,0.591357,home,away,0,0,2026-12-08T22:46:05+00:00,2026-12-08T22:46:05+00:00
+6652714,1641713751,date_home_away_unordered,False,12/08/2026,Fairfield @ Providence,4,0.958294,home,home,1,1,2026-12-08T22:46:05+00:00,2026-12-08T22:46:05+00:00
+6653996,1641717611,date_home_away_unordered,False,12/08/2026,Binghamton @ Delaware St.,7,0.528497,home,home,1,1,2026-12-09T00:00:05+00:00,2026-12-09T00:00:05+00:00
+6651155,1641717621,date_home_away_unordered,False,12/08/2026,UTSA @ SMU,6,0.928928,home,home,1,1,2026-12-08T23:58:05+00:00,2026-12-08T23:58:05+00:00
+6652809,1641718219,date_home_away_unordered,False,12/08/2026,Green Bay @ Bradley,7,0.544323,home,away,0,0,2026-12-09T00:00:05+00:00,2026-12-09T00:00:05+00:00
+6653334,1641718222,date_home_away_unordered,False,12/08/2026,Nebraska @ Penn St.,7,0.25,away,away,0,1,2026-12-09T00:00:05+00:00,2026-12-09T00:00:05+00:00
+6655325,1641718225,date_home_away_unordered,False,12/08/2026,UTRGV @ Texas St.,7,0.873563,home,home,1,1,2026-12-09T00:00:05+00:00,2026-12-09T00:00:05+00:00
+6650649,1641717612,date_home_away_unordered,False,12/08/2026,Bryant @ Kentucky,4,0.96021,home,home,1,1,2026-12-08T23:58:05+00:00,2026-12-08T23:58:05+00:00
+6655540,1641718217,date_home_away_unordered,False,12/08/2026,Omaha @ Texas Tech,2,0.957575,home,home,1,1,2026-12-08T23:58:05+00:00,2026-12-08T23:58:05+00:00
+6650683,1641713768,date_home_away_unordered,False,12/08/2026,Alabama St. @ TCU,2,0.95314,home,home,1,1,2026-12-08T23:58:05+00:00,2026-12-08T23:58:05+00:00
+6650935,1641717618,date_home_away_unordered,False,12/08/2026,Jackson St. @ Texas,1,0.933944,home,home,1,1,2026-12-08T23:58:05+00:00,2026-12-08T23:58:05+00:00
+6652580,1641795140,date_home_away_unordered,False,12/08/2026,Southern California @ San Diego,7,0.166547,away,away,0,1,2026-12-09T01:15:05+00:00,2026-12-09T01:15:05+00:00
+6653162,1641795241,date_home_away_unordered,False,12/08/2026,Queens (NC) @ Colorado St.,7,0.833693,home,home,1,1,2026-12-09T01:15:05+00:00,2026-12-09T01:15:05+00:00
+6655277,1641849776,date_home_away_unordered,False,12/08/2026,North Dakota St. @ Idaho,7,0.520216,home,home,1,1,2026-12-09T01:15:05+00:00,2026-12-09T01:15:05+00:00
+6653737,1641795247,date_home_away_unordered,False,12/08/2026,Mercer @ Arizona St.,5,0.93633,home,home,1,1,2026-12-09T01:15:05+00:00,2026-12-09T01:15:05+00:00
+6655914,1641791349,date_home_away_unordered,False,12/08/2026,Southern Utah @ Washington,6,0.936067,home,home,1,1,2026-12-09T01:15:05+00:00,2026-12-09T01:15:05+00:00
+6653425,1641795246,date_home_away_unordered,False,12/08/2026,Long Beach St. @ San Jose St.,7,0.763234,home,home,1,1,2026-12-09T01:15:05+00:00,2026-12-09T01:15:05+00:00
+6650330,1641718236,date_home_away_unordered,False,12/08/2026,Oakland @ Arkansas,4,0.96021,home,home,1,1,2026-12-09T01:15:05+00:00,2026-12-09T01:15:05+00:00
+6652623,1641717622,date_home_away_unordered,False,12/08/2026,IU Indy @ Kansas St.,7,0.903342,home,home,1,1,2026-12-09T01:15:05+00:00,2026-12-09T01:15:05+00:00
+6654945,1641795138,date_home_away_unordered,False,12/08/2026,Georgia @ Duke,7,0.856558,home,home,1,1,2026-12-09T01:15:05+00:00,2026-12-09T01:15:05+00:00
+6655099,1641725662,date_home_away_unordered,False,12/08/2026,Purdue @ Wisconsin,7,0.594034,home,away,0,0,2026-12-09T01:15:05+00:00,2026-12-09T01:15:05+00:00
+6651998,1641791328,date_home_away_unordered,False,12/08/2026,South Dakota @ Montana,7,0.661383,home,away,0,0,2026-12-09T01:15:05+00:00,2026-12-09T01:15:05+00:00
+6655691,1641718229,date_home_away_unordered,False,12/08/2026,Maine @ DePaul,3,0.97292,home,home,1,1,2026-12-09T01:15:05+00:00,2026-12-09T01:15:05+00:00
