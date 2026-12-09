@@ -1,10 +1,10 @@
 espn_event_id,date,tip_time,home_team,away_team,home_team_espn_id,away_team_espn_id,home_score,away_score,status,neutral_site,venue,venue_id,venue_city,venue_state,venue_country,source
-401921090,2026-12-08,6:00 PM ET,UMBC,Bucknell,2378,2083,0,0,STATUS_SCHEDULED,False,Chesapeake Employers Insurance Arena,6008,Baltimore,MD,,ESPN public scoreboard
-401906764,2026-12-08,6:30 PM ET,Houston,Alabama,248,333,0,0,STATUS_SCHEDULED,True,Madison Square Garden,1830,New York,NY,,ESPN public scoreboard
-401920684,2026-12-08,6:30 PM ET,St John's,Wagner,2599,2681,0,0,STATUS_SCHEDULED,False,Carnesecca Arena,2019,Queens,NY,,ESPN public scoreboard
-401926836,2026-12-08,6:30 PM ET,Stony Brook,SUNY Canton,2619,111947,0,0,STATUS_SCHEDULED,False,Stony Brook Arena,5309,Stony Brook,NY,,ESPN public scoreboard
-401925713,2026-12-08,6:30 PM ET,Winthrop,Bob Jones,2737,3243,0,0,STATUS_SCHEDULED,False,Winthrop Coliseum,1922,Rock Hill,SC,,ESPN public scoreboard
-401921012,2026-12-08,6:30 PM ET,Kansas City,Denver,140,2172,0,0,STATUS_SCHEDULED,False,Swinney Center,4052,Kansas City,MO,,ESPN public scoreboard
+401906764,2026-12-08,6:30 PM ET,Houston,Alabama,248,333,22,22,STATUS_IN_PROGRESS,True,Madison Square Garden,1830,New York,NY,,ESPN public scoreboard
+401920684,2026-12-08,6:30 PM ET,St John's,Wagner,2599,2681,28,13,STATUS_IN_PROGRESS,False,Carnesecca Arena,2019,Queens,NY,,ESPN public scoreboard
+401921090,2026-12-08,6:00 PM ET,UMBC,Bucknell,2378,2083,16,22,STATUS_HALFTIME,False,Chesapeake Employers Insurance Arena,6008,Baltimore,MD,,ESPN public scoreboard
+401926836,2026-12-08,6:30 PM ET,Stony Brook,SUNY Canton,2619,111947,27,19,STATUS_IN_PROGRESS,False,Stony Brook Arena,5309,Stony Brook,NY,,ESPN public scoreboard
+401925713,2026-12-08,6:30 PM ET,Winthrop,Bob Jones,2737,3243,42,21,STATUS_IN_PROGRESS,False,Winthrop Coliseum,1922,Rock Hill,SC,,ESPN public scoreboard
+401921012,2026-12-08,6:30 PM ET,Kansas City,Denver,140,2172,11,19,STATUS_IN_PROGRESS,False,Swinney Center,4052,Kansas City,MO,,ESPN public scoreboard
 401921883,2026-12-08,7:00 PM ET,Minnesota,Illinois,135,356,0,0,STATUS_SCHEDULED,False,The Barn by Blue Cross and Blue Shield of Minnesota,2094,Minneapolis,MN,,ESPN public scoreboard
 401920431,2026-12-08,7:00 PM ET,Virginia,Bethune,258,2065,0,0,STATUS_SCHEDULED,False,John Paul Jones Arena,1927,Charlottesville,VA,,ESPN public scoreboard
 401920688,2026-12-08,7:00 PM ET,UConn,Miss Valley St,41,2400,0,0,STATUS_SCHEDULED,False,M&T Bank Center at Gampel Pavilion,1956,Storrs,CT,,ESPN public scoreboard

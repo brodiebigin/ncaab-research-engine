@@ -1,8 +1,8 @@
 game_id,date,tip_time,home_team,away_team,projection_status,home_rating_found,away_rating_found,missing_team_names,reason,opponent_classification,classification_sources
-6653120,12/08/2026,6:00 PM ET,UMBC,Bucknell,PROJECTED,True,True,,Both teams matched the ratings lookup,,
-6651424,12/08/2026,6:30 PM ET,Houston,Alabama,PROJECTED,True,True,,Both teams matched the ratings lookup,,
+6653120,12/08/2026,6:00 PM ET,UMBC,Bucknell,PROJECTION_ONLY_STARTED_GAME,True,True,,Game is live/final or scheduled tip has passed; excluded from pregame EV and backtest history,,
+6651424,12/08/2026,6:30 PM ET,Houston,Alabama,PROJECTION_ONLY_STARTED_GAME,True,True,,Game is live/final or scheduled tip has passed; excluded from pregame EV and backtest history,,
 6652651,12/08/2026,6:30 PM ET,St. John's (NY),Wagner,VENUE_STATUS_UNKNOWN,False,True,,Neutral-site status is unknown; excluded rather than assuming home-court advantage.,,
-6655767,12/08/2026,6:30 PM ET,Kansas City,Denver,PROJECTED,True,True,,Both teams matched the ratings lookup,,
+6655767,12/08/2026,6:30 PM ET,Kansas City,Denver,PROJECTION_ONLY_STARTED_GAME,True,True,,Game is live/final or scheduled tip has passed; excluded from pregame EV and backtest history,,
 6656103,12/08/2026,6:30 PM ET,Winthrop,Bob Jones,MISSING_TEAM_RATING,True,False,Bob Jones,"Unresolved team rating; verify alias, classification, and ratings-source coverage",,
 6652018,12/08/2026,6:31 PM ET,Stony Brook,SUNY Canton,MISSING_TEAM_RATING,True,False,SUNY Canton,"Unresolved team rating; verify alias, classification, and ratings-source coverage",,
 6648892,12/08/2026,7:00 PM ET,Lindenwood,Mission U.,NON_NCAA_DI_OPPONENT,True,False,Mission U.,"Opponent classification verified; no NCAA-DI rating expected, so no rating was fabricated",Mission U.: NAIA / NCCAA member (not NCAA Division I),https://gopatriotathletics.com/news/2026/10/23/mission-mens-basketball-2026-2027-season-preview.aspx

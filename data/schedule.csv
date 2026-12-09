@@ -1,10 +1,10 @@
 game_id,date,tip_time,home_team,away_team,venue,neutral_site,status,home_score,away_score,source,venue_id,venue_city,venue_state,home_team_espn_id,away_team_espn_id,venue_metadata_source
-6653120,12/08/2026,6:00 PM ET,UMBC,Bucknell,Chesapeake Employers Insurance Arena,False,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,6008,Baltimore,MD,2378,2083,ESPN public scoreboard cross-check
-6651424,12/08/2026,6:30 PM ET,Houston,Alabama,Madison Square Garden,True,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,1830,New York,NY,248,333,ESPN public scoreboard cross-check
-6652651,12/08/2026,6:30 PM ET,St. John's (NY),Wagner,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,,,,,,NOT_AVAILABLE
-6655767,12/08/2026,6:30 PM ET,Kansas City,Denver,Swinney Center,False,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,4052,Kansas City,MO,140,2172,ESPN public scoreboard cross-check
-6656103,12/08/2026,6:30 PM ET,Winthrop,Bob Jones,Winthrop Coliseum,False,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,1922,Rock Hill,SC,2737,3243,ESPN public scoreboard cross-check
-6652018,12/08/2026,6:31 PM ET,Stony Brook,SUNY Canton,Stony Brook Arena,False,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,5309,Stony Brook,NY,2619,111947,ESPN public scoreboard cross-check
+6653120,12/08/2026,6:00 PM ET,UMBC,Bucknell,Chesapeake Employers Insurance Arena,False,live,16,22,NCAA.com scoreboard via ncaa-api.henrygd.me,6008,Baltimore,MD,2378,2083,ESPN public scoreboard cross-check
+6651424,12/08/2026,6:30 PM ET,Houston,Alabama,Madison Square Garden,True,live,22,22,NCAA.com scoreboard via ncaa-api.henrygd.me,1830,New York,NY,248,333,ESPN public scoreboard cross-check
+6652651,12/08/2026,6:30 PM ET,St. John's (NY),Wagner,,,live,28,12,NCAA.com scoreboard via ncaa-api.henrygd.me,,,,,,NOT_AVAILABLE
+6655767,12/08/2026,6:30 PM ET,Kansas City,Denver,Swinney Center,False,live,8,17,NCAA.com scoreboard via ncaa-api.henrygd.me,4052,Kansas City,MO,140,2172,ESPN public scoreboard cross-check
+6656103,12/08/2026,6:30 PM ET,Winthrop,Bob Jones,Winthrop Coliseum,False,live,40,21,NCAA.com scoreboard via ncaa-api.henrygd.me,1922,Rock Hill,SC,2737,3243,ESPN public scoreboard cross-check
+6652018,12/08/2026,6:31 PM ET,Stony Brook,SUNY Canton,Stony Brook Arena,False,live,27,19,NCAA.com scoreboard via ncaa-api.henrygd.me,5309,Stony Brook,NY,2619,111947,ESPN public scoreboard cross-check
 6648892,12/08/2026,7:00 PM ET,Lindenwood,Mission U.,Hyland Arena,False,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,6839,Saint Charles,MO,2815,405,ESPN public scoreboard cross-check
 6649037,12/08/2026,7:00 PM ET,Manhattan,Loyola Maryland,Draddy Gymnasium,False,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,2062,Riverdale,NY,2363,2352,ESPN public scoreboard cross-check
 6650134,12/08/2026,7:00 PM ET,Saint Joseph's,Boston U.,Michael J. Hagan '85 Arena,False,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,2150,Philadelphia,PA,2603,104,ESPN public scoreboard cross-check
