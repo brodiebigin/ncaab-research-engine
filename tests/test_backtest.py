@@ -1606,6 +1606,47 @@ class BacktestTests(unittest.TestCase):
         self.assertEqual(row["status"], "MATCH_REVIEW_REQUIRED")
 
 
+    def test_market_result_match_audit_separates_pending_and_live_fixtures(self):
+        from app.backtest import build_market_result_match_audit
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "odds_history.csv"
+            pd.DataFrame([
+                {"game_id": "q-final", "date": "2026-12-08T20:00:00Z",
+                 "home_team": "Alpha", "away_team": "Beta", "period": "ft",
+                 "market": "spread", "captured_at": "2026-12-08T19:30:00Z"},
+                {"game_id": "q-pre", "date": "2026-12-08T21:00:00Z",
+                 "home_team": "Gamma", "away_team": "Delta", "period": "ft",
+                 "market": "spread", "captured_at": "2026-12-08T20:30:00Z"},
+                {"game_id": "q-live", "date": "2026-12-08T22:00:00Z",
+                 "home_team": "Epsilon", "away_team": "Zeta", "period": "ft",
+                 "market": "spread", "captured_at": "2026-12-08T21:30:00Z"},
+                {"game_id": "q-unknown", "date": "2026-12-08T23:00:00Z",
+                 "home_team": "Unknown", "away_team": "Opponent", "period": "ft",
+                 "market": "spread", "captured_at": "2026-12-08T22:30:00Z"},
+            ]).to_csv(path, index=False)
+            schedule = pd.DataFrame([
+                {"game_id": "s-final", "date": "12/08/2026",
+                 "home_team": "Alpha", "away_team": "Beta",
+                 "home_score": 70, "away_score": 65, "status": "final"},
+                {"game_id": "s-pre", "date": "12/08/2026",
+                 "home_team": "Gamma", "away_team": "Delta",
+                 "home_score": None, "away_score": None, "status": "pre"},
+                {"game_id": "s-live", "date": "12/08/2026",
+                 "home_team": "Epsilon", "away_team": "Zeta",
+                 "home_score": 30, "away_score": 28, "status": "live"},
+            ])
+            audit = build_market_result_match_audit(path, schedule)
+        row = audit.iloc[0]
+        self.assertEqual(int(row["quote_games"]), 4)
+        self.assertEqual(int(row["matched_by_event_fallback"]), 1)
+        self.assertEqual(int(row["pending_quote_games"]), 2)
+        self.assertEqual(int(row["unmatched_quote_games"]), 1)
+        self.assertEqual(int(row["settled_games"]), 1)
+        self.assertEqual(int(row["settled_games_with_quote"]), 1)
+        self.assertEqual(int(row["settled_games_without_quote"]), 0)
+        self.assertEqual(row["status"], "MATCH_REVIEW_REQUIRED")
+
+
     def test_torvik_archive_results_convert_margin_and_total_to_scores(self):
         from app.backtest import build_torvik_archive_settled_results
         archive = pd.DataFrame([
