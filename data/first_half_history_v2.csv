@@ -260,3 +260,5 @@ event_id,date,home_team_id,away_team_id,home_team,away_team,home_first_half_scor
 401917562,2026-12-08T00:30Z,2351,526,LMU,FGCU,35,23,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-08T12:56:47.046315+00:00
 401925882,2026-12-08T02:00Z,147,110418,Montana St,West Coast,61,25,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-08T12:56:47.046315+00:00
 401906810,2026-12-08T02:00Z,201,2011,Oklahoma,Alabama St,41,24,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-08T12:56:47.046315+00:00
+401921090,2026-12-08T23:00Z,2378,2083,UMBC,Bucknell,16,22,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-09T01:15:02.270048+00:00
+401926836,2026-12-08T23:30Z,2619,111947,Stony Brook,SUNY Canton,45,26,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-09T01:15:02.270048+00:00
