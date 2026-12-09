@@ -1,8 +1,8 @@
 espn_event_id,date,tip_time,home_team,away_team,home_team_espn_id,away_team_espn_id,home_score,away_score,status,neutral_site,venue,venue_id,venue_city,venue_state,venue_country,source
-401925951,2026-12-09,2:00 PM ET,Weber St,Washington St,2692,265,76,71,STATUS_IN_PROGRESS,False,Dee Events Center,2198,Ogden,UT,,ESPN public scoreboard
+401926230,2026-12-09,4:00 PM ET,Denver,Sam Houston,2172,2534,64,77,STATUS_FINAL,True,Swinney Center,4052,Kansas City,MO,,ESPN public scoreboard
+401919010,2026-12-09,5:00 PM ET,Tulane,Dillard,2655,2176,41,22,STATUS_HALFTIME,False,Avron B. Fogelman Arena in the Devlin Fieldhouse,2048,New Orleans,LA,,ESPN public scoreboard
 401923326,2026-12-09,11:00 AM ET,Sacred Heart,UMass Lowell,2529,2349,62,63,STATUS_FINAL,False,William H. Pitt Center,1916,Fairfield,CT,,ESPN public scoreboard
-401926230,2026-12-09,4:00 PM ET,Denver,Sam Houston,2172,2534,0,0,STATUS_SCHEDULED,True,Swinney Center,4052,Kansas City,MO,,ESPN public scoreboard
-401919010,2026-12-09,5:00 PM ET,Tulane,Dillard,2655,2176,0,0,STATUS_SCHEDULED,False,Avron B. Fogelman Arena in the Devlin Fieldhouse,2048,New Orleans,LA,,ESPN public scoreboard
+401925951,2026-12-09,2:00 PM ET,Weber St,Washington St,2692,265,76,75,STATUS_FINAL,False,Dee Events Center,2198,Ogden,UT,,ESPN public scoreboard
 401909712,2026-12-09,6:00 PM ET,Pitt,West Virginia,221,277,0,0,STATUS_SCHEDULED,True,PPG Paints Arena,1837,Pittsburgh,PA,,ESPN public scoreboard
 401921034,2026-12-09,6:00 PM ET,Wofford,GA Southern,2747,290,0,0,STATUS_SCHEDULED,False,Jerry Richardson Indoor Stadium,5426,Spartanburg,SC,,ESPN public scoreboard
 401911316,2026-12-09,6:00 PM ET,Brown,Wheaton (MA),225,111242,0,0,STATUS_SCHEDULED,False,Pizzitola Sports Center,2036,Providence,RI,,ESPN public scoreboard

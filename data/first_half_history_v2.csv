@@ -317,3 +317,5 @@ event_id,date,home_team_id,away_team_id,home_team,away_team,home_first_half_scor
 401921736,2026-12-09T03:00Z,9,2382,Arizona St,Mercer,40,31,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-09T17:34:21.891911+00:00
 401911475,2026-12-09T03:00Z,23,299,San José St,Long Beach St,42,36,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-09T17:34:21.891911+00:00
 401923326,2026-12-09T16:00Z,2529,2349,Sacred Heart,UMass Lowell,26,25,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-09T18:16:30.295351+00:00
+401926230,2026-12-09T21:00Z,2172,2534,Denver,Sam Houston,33,34,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-09T22:55:53.024831+00:00
+401925951,2026-12-09T19:00Z,2692,265,Weber St,Washington St,42,31,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-09T22:55:53.024831+00:00
