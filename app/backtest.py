@@ -2699,21 +2699,17 @@ def build_market_result_match_audit(
     market_history_path: Path,
     settled_results: pd.DataFrame,
 ):
-    """Audit archived market snapshots against settled results before selection.
+    """Audit pregame market snapshots against the complete schedule/result feed.
 
-    Uses historical_snapshot_at for historical archive rows, observed_at for
-    live archive observations, and captured_at only as a final fallback. The
-    audit counts stable-ID matches, unique date/team fallback matches,
-    ambiguous fallbacks, unmatched quote games, and settled games without any
-    pre-tip quote in each period/market cohort. It does not impose the
-    60-minute selection freshness rule: this is archive coverage, not bet
-    eligibility.
+    Scheduled fixtures without a final score are reported as pending, not
+    unmatched. When a status column is present, only explicit final statuses
+    are treated as settled; positive in-progress scores are not final results.
     """
     columns = [
         "period", "market", "quote_games", "matched_by_game_id",
         "matched_by_event_fallback", "game_id_team_mismatch",
-        "ambiguous_event_fallback", "unmatched_quote_games", "settled_games",
-        "settled_games_with_quote", "settled_games_without_quote",
+        "ambiguous_event_fallback", "pending_quote_games", "unmatched_quote_games",
+        "settled_games", "settled_games_with_quote", "settled_games_without_quote",
         "settled_results_missing_game_id", "match_rate_pct",
         "historical_snapshot_rows", "live_observation_rows",
         "invalid_historical_timestamp_rows", "status",
@@ -2729,34 +2725,44 @@ def build_market_result_match_audit(
     required_r = {"game_id", "home_score", "away_score"}
     if quotes.empty or not required_q.issubset(quotes.columns) or not required_r.issubset(settled_results.columns):
         return empty
-    results = settled_results.copy()
-    date_col = next((col for col in ("date_result", "date_pred", "date") if col in results), None)
-    home_col = next((col for col in ("home_team_result", "home_team_pred", "home_team") if col in results), None)
-    away_col = next((col for col in ("away_team_result", "away_team_pred", "away_team") if col in results), None)
+
+    all_results = settled_results.copy()
+    date_col = next((col for col in ("date_result", "date_pred", "date") if col in all_results), None)
+    home_col = next((col for col in ("home_team_result", "home_team_pred", "home_team") if col in all_results), None)
+    away_col = next((col for col in ("away_team_result", "away_team_pred", "away_team") if col in all_results), None)
     if not all((date_col, home_col, away_col)):
         return empty
-    results["home_score"] = pd.to_numeric(results["home_score"], errors="coerce")
-    results["away_score"] = pd.to_numeric(results["away_score"], errors="coerce")
-    results = results.dropna(subset=["home_score", "away_score"]).copy()
-    results = results[(results["home_score"] > 0) & (results["away_score"] > 0)].copy()
-    results["_id"] = results["game_id"].map(_game_key)
-    results["_date"] = pd.to_datetime(results[date_col], errors="coerce").dt.strftime("%Y-%m-%d")
-    results["_home"] = results[home_col].map(_norm_team)
-    results["_away"] = results[away_col].map(_norm_team)
-    results = results[
-        results["_date"].notna() & results["_home"].ne("") & results["_away"].ne("")
+
+    all_results["home_score"] = pd.to_numeric(all_results["home_score"], errors="coerce")
+    all_results["away_score"] = pd.to_numeric(all_results["away_score"], errors="coerce")
+    all_results["_id"] = all_results["game_id"].map(_game_key)
+    all_results["_date"] = pd.to_datetime(all_results[date_col], errors="coerce").dt.strftime("%Y-%m-%d")
+    all_results["_home"] = all_results[home_col].map(_norm_team)
+    all_results["_away"] = all_results[away_col].map(_norm_team)
+    all_results = all_results[
+        all_results["_date"].notna() & all_results["_home"].ne("") & all_results["_away"].ne("")
     ].copy()
+    all_results["_event"] = all_results.apply(
+        lambda row: (row["_date"], tuple(sorted([row["_home"], row["_away"]]))), axis=1
+    )
+
+    # Preserve all scheduled fixtures for pending-vs-unmatched classification.
+    schedule = all_results.copy()
+    status_col = next((col for col in ("status_result", "status_pred", "status") if col in all_results), None)
+    has_scores = all_results["home_score"].gt(0) & all_results["away_score"].gt(0)
+    if status_col:
+        final_statuses = {"final", "status_final", "completed", "complete"}
+        is_final = all_results[status_col].astype("string").str.strip().str.lower().isin(final_statuses)
+        results = all_results[has_scores & is_final].copy()
+    else:
+        # Backward-compatible behavior for callers that provide settled-only
+        # score rows without an explicit game status.
+        results = all_results[has_scores].copy()
+
     valid_result_ids = results["_id"].astype(str).str.strip().ne("")
     results_with_ids = results[valid_result_ids].drop_duplicates("_id", keep="last")
     results_without_ids = results[~valid_result_ids]
     results = pd.concat([results_with_ids, results_without_ids], ignore_index=True)
-    results["_event"] = results.apply(
-        lambda row: (row["_date"], tuple(sorted([row["_home"], row["_away"]]))), axis=1
-    )
-    by_id = set(results["_id"])
-    by_event = {}
-    for _, row in results.iterrows():
-        by_event.setdefault(row["_event"], []).append(row["_id"])
 
     quotes = quotes.copy()
     quotes["_id"] = quotes["game_id"].map(_game_key)
@@ -2767,20 +2773,26 @@ def build_market_result_match_audit(
     if not quote_local_dates.empty:
         quote_ids = set(quotes["_id"].dropna().astype(str).str.strip())
         quote_ids.discard("")
-        in_window = results[
-            results["_date"].between(quote_local_dates.min(), quote_local_dates.max())
-        ]
-        # Retain any settled result explicitly referenced by a stable quote ID,
-        # even if provider and result feeds place the same game on adjacent
-        # calendar dates. Other results remain restricted to the archive window.
-        id_referenced = results[results["_id"].astype(str).isin(quote_ids)]
-        results = pd.concat([in_window, id_referenced], ignore_index=True).drop_duplicates(
-            subset=["_id", "_event"], keep="last"
-        )
-        by_id = set(results["_id"])
-        by_event = {}
-        for _, result_row in results.iterrows():
-            by_event.setdefault(result_row["_event"], []).append(result_row["_id"])
+        date_min, date_max = quote_local_dates.min(), quote_local_dates.max()
+        in_window_results = results[results["_date"].between(date_min, date_max)]
+        id_referenced_results = results[results["_id"].astype(str).isin(quote_ids)]
+        results = pd.concat(
+            [in_window_results, id_referenced_results], ignore_index=True
+        ).drop_duplicates(subset=["_id", "_event"], keep="last")
+        in_window_schedule = schedule[schedule["_date"].between(date_min, date_max)]
+        id_referenced_schedule = schedule[schedule["_id"].astype(str).isin(quote_ids)]
+        schedule = pd.concat(
+            [in_window_schedule, id_referenced_schedule], ignore_index=True
+        ).drop_duplicates(subset=["_id", "_event"], keep="last")
+
+    results["_event"] = results.apply(
+        lambda row: (row["_date"], tuple(sorted([row["_home"], row["_away"]]))), axis=1
+    )
+    schedule_events = set(schedule["_event"])
+    by_event = {}
+    for _, row in results.iterrows():
+        by_event.setdefault(row["_event"], []).append(row["_id"])
+
     historical = pd.to_datetime(
         quotes["historical_snapshot_at"] if "historical_snapshot_at" in quotes
         else pd.Series(pd.NA, index=quotes.index),
@@ -2811,6 +2823,7 @@ def build_market_result_match_audit(
         & quotes["_capture"].lt(quotes["_tip"])
         & ~quotes["_invalid_historical_timestamp"]
     ].copy()
+
     if quotes.empty:
         settled_events = set(results["_event"])
         return pd.DataFrame([
@@ -2818,7 +2831,7 @@ def build_market_result_match_audit(
                 "period": period, "market": market, "quote_games": 0,
                 "matched_by_game_id": 0, "matched_by_event_fallback": 0,
                 "game_id_team_mismatch": 0, "ambiguous_event_fallback": 0,
-                "unmatched_quote_games": 0,
+                "pending_quote_games": 0, "unmatched_quote_games": 0,
                 "settled_games": len(settled_events), "settled_games_with_quote": 0,
                 "settled_games_without_quote": len(settled_events),
                 "settled_results_missing_game_id": int(
@@ -2831,6 +2844,7 @@ def build_market_result_match_audit(
             }
             for (period, market), count in sorted(invalid_historical_counts.items())
         ], columns=columns) if invalid_historical_counts else empty
+
     quotes["_home"] = quotes["home_team"].map(_norm_team)
     quotes["_away"] = quotes["away_team"].map(_norm_team)
     quotes["_date"] = quotes["_tip"].dt.tz_convert("America/New_York").dt.strftime("%Y-%m-%d")
@@ -2850,6 +2864,7 @@ def build_market_result_match_audit(
     result_teams_by_id = results_with_ids.apply(
         lambda row: tuple(sorted([row["_home"], row["_away"]])), axis=1
     ).to_dict()
+
     output = []
     for (period, market), group in quotes.groupby(
         ["period", "market"], dropna=False, sort=True
@@ -2859,12 +2874,10 @@ def build_market_result_match_audit(
         matched_quote_events = set()
         for _, quote in games.iterrows():
             quote_id = str(quote["_id"]).strip()
+            quote_teams = tuple(sorted([quote["_home"], quote["_away"]]))
             if quote_id and quote_id in result_teams_by_id:
-                quote_teams = tuple(sorted([quote["_home"], quote["_away"]]))
                 if quote_teams == result_teams_by_id[quote_id]:
                     statuses[quote["_quote_key"]] = "GAME_ID"
-                    # Stable IDs are authoritative when provider and settled
-                    # feeds encode the tip on different UTC/Eastern dates.
                     matched_quote_events.add(result_event_by_id[quote_id])
                 else:
                     statuses[quote["_quote_key"]] = "ID_TEAM_MISMATCH"
@@ -2875,31 +2888,40 @@ def build_market_result_match_audit(
                     matched_quote_events.add(quote["_event"])
                 elif len(matches) > 1:
                     statuses[quote["_quote_key"]] = "AMBIGUOUS"
+                elif quote["_event"] in schedule_events:
+                    statuses[quote["_quote_key"]] = "PENDING"
                 else:
                     statuses[quote["_quote_key"]] = "UNMATCHED"
+
         settled_events = set(results["_event"])
         matched_result_events = matched_quote_events & settled_events
         matched_id = sum(value == "GAME_ID" for value in statuses.values())
         matched_fallback = sum(value == "EVENT_FALLBACK" for value in statuses.values())
         id_team_mismatch = sum(value == "ID_TEAM_MISMATCH" for value in statuses.values())
         ambiguous = sum(value == "AMBIGUOUS" for value in statuses.values())
+        pending = sum(value == "PENDING" for value in statuses.values())
         unmatched = sum(value == "UNMATCHED" for value in statuses.values())
         settled_games = len(settled_events)
         settled_with_quote = len(matched_result_events)
         quote_games = len(games)
+        resolved_quote_games = quote_games - pending
         output.append({
             "period": period, "market": market,
             "quote_games": quote_games, "matched_by_game_id": matched_id,
             "matched_by_event_fallback": matched_fallback,
             "game_id_team_mismatch": id_team_mismatch,
-            "ambiguous_event_fallback": ambiguous, "unmatched_quote_games": unmatched,
+            "ambiguous_event_fallback": ambiguous,
+            "pending_quote_games": pending, "unmatched_quote_games": unmatched,
             "settled_games": settled_games,
             "settled_games_with_quote": settled_with_quote,
             "settled_games_without_quote": max(0, settled_games - settled_with_quote),
             "settled_results_missing_game_id": int(
                 results.loc[results["_id"].astype(str).str.strip().eq(""), "_event"].nunique()
             ),
-            "match_rate_pct": round(100 * (matched_id + matched_fallback) / quote_games, 2) if quote_games else None,
+            "match_rate_pct": (
+                round(100 * (matched_id + matched_fallback) / resolved_quote_games, 2)
+                if resolved_quote_games else None
+            ),
             "historical_snapshot_rows": int(group["_timestamp_basis"].eq("HISTORICAL_SNAPSHOT_AT").sum()),
             "live_observation_rows": int(group["_timestamp_basis"].eq("LIVE_OBSERVED_AT").sum()),
             "invalid_historical_timestamp_rows": int(invalid_historical_counts.get((period, market), 0)),
@@ -2910,6 +2932,7 @@ def build_market_result_match_audit(
                 else "MATCH_REVIEW_REQUIRED"
             ),
         })
+
     present_groups = {(row["period"], row["market"]) for row in output}
     settled_events = set(results["_event"])
     for (period, market), count in sorted(invalid_historical_counts.items()):
@@ -2919,7 +2942,7 @@ def build_market_result_match_audit(
             "period": period, "market": market, "quote_games": 0,
             "matched_by_game_id": 0, "matched_by_event_fallback": 0,
             "game_id_team_mismatch": 0, "ambiguous_event_fallback": 0,
-            "unmatched_quote_games": 0,
+            "pending_quote_games": 0, "unmatched_quote_games": 0,
             "settled_games": len(settled_events), "settled_games_with_quote": 0,
             "settled_games_without_quote": len(settled_events), "match_rate_pct": None,
             "historical_snapshot_rows": 0, "live_observation_rows": 0,
@@ -2927,8 +2950,6 @@ def build_market_result_match_audit(
             "status": "MATCH_REVIEW_REQUIRED",
         })
     return pd.DataFrame(output, columns=columns)
-
-
 def build_bet_selection_market_price_slices(detail: pd.DataFrame):
     """Summarize each independently selected market/price cohort by actual price band."""
     columns = [
