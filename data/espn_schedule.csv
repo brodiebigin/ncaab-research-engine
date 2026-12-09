@@ -1,5 +1,5 @@
 espn_event_id,date,tip_time,home_team,away_team,home_team_espn_id,away_team_espn_id,home_score,away_score,status,neutral_site,venue,venue_id,venue_city,venue_state,venue_country,source
-401923326,2026-12-09,11:00 AM ET,Sacred Heart,UMass Lowell,2529,2349,43,43,STATUS_IN_PROGRESS,False,William H. Pitt Center,1916,Fairfield,CT,,ESPN public scoreboard
+401923326,2026-12-09,11:00 AM ET,Sacred Heart,UMass Lowell,2529,2349,62,63,STATUS_FINAL,False,William H. Pitt Center,1916,Fairfield,CT,,ESPN public scoreboard
 401925951,2026-12-09,2:00 PM ET,Weber St,Washington St,2692,265,0,0,STATUS_SCHEDULED,False,Dee Events Center,2198,Ogden,UT,,ESPN public scoreboard
 401926230,2026-12-09,4:00 PM ET,Denver,Sam Houston,2172,2534,0,0,STATUS_SCHEDULED,True,Swinney Center,4052,Kansas City,MO,,ESPN public scoreboard
 401919010,2026-12-09,5:00 PM ET,Tulane,Dillard,2655,2176,0,0,STATUS_SCHEDULED,False,Avron B. Fogelman Arena in the Devlin Fieldhouse,2048,New Orleans,LA,,ESPN public scoreboard
