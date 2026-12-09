@@ -409,6 +409,10 @@ class ModelTests(unittest.TestCase):
 
 
 
+    def test_st_johns_ny_scoreboard_name_matches_market_name(self):
+        from models.projection import _norm_team
+        self.assertEqual(_norm_team("St. John's (NY)"), _norm_team("St. John's"))
+
     def test_final_december_schedule_abbreviations_are_reconciled(self):
         from models.projection import _norm_team
         self.assertEqual(_norm_team("Southern Ind."), _norm_team("Southern Indiana"))

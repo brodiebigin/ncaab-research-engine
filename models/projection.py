@@ -80,6 +80,7 @@ TEAM_ALIASES = {
     "cal riverside": "uc riverside",
     "cal state northridge": "cal st northridge",
     "cal poly slo": "cal poly",
+    "st johns ny": "st johns",
     "cs fullerton": "cal st fullerton",
     # ESPN scoreboard abbreviations / short display names.
     "c connecticut": "central connecticut",
