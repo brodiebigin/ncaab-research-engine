@@ -1,6 +1,6 @@
 game_id,date,tip_time,home_team,away_team,venue,neutral_site,status,home_score,away_score,source,venue_id,venue_city,venue_state,home_team_espn_id,away_team_espn_id,venue_metadata_source
 6654875,12/09/2026,11:00 AM ET,Sacred Heart,UMass Lowell,William H. Pitt Center,False,final,62,63,NCAA.com scoreboard via ncaa-api.henrygd.me,1916,Fairfield,CT,2529,2349,ESPN public scoreboard cross-check
-6654640,12/09/2026,2:00 PM ET,Weber St.,Washington St.,Dee Events Center,False,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,2198,Ogden,UT,2692,265,ESPN public scoreboard cross-check
+6654640,12/09/2026,2:00 PM ET,Weber St.,Washington St.,Dee Events Center,False,live,76,71,NCAA.com scoreboard via ncaa-api.henrygd.me,2198,Ogden,UT,2692,265,ESPN public scoreboard cross-check
 6655770,12/09/2026,4:00 PM ET,Sam Houston,Denver,Swinney Center,True,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,4052,Kansas City,MO,2534,2172,ESPN public scoreboard cross-check
 6654156,12/09/2026,5:00 PM ET,Tulane,Dillard,Avron B. Fogelman Arena in the Devlin Fieldhouse,False,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,2048,New Orleans,LA,2655,2176,ESPN public scoreboard cross-check
 6651019,12/09/2026,6:00 PM ET,Wofford,Ga. Southern,Jerry Richardson Indoor Stadium,False,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,5426,Spartanburg,SC,2747,290,ESPN public scoreboard cross-check

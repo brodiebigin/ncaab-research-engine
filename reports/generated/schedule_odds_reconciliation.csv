@@ -1,6 +1,6 @@
 schedule_game_id,home_team,away_team,odds_game_found,odds_game_id,odds_game_ids,provider_event_id_count,status
 6654875,Sacred Heart,UMass Lowell,False,,,0,NO_ODDS_GAME_MATCH
-6654640,Weber St.,Washington St.,True,1641791350,1641791350,1,MATCHED
+6654640,Weber St.,Washington St.,False,,,0,NO_ODDS_GAME_MATCH
 6655770,Sam Houston,Denver,True,1641795169,1641795169,1,MATCHED
 6654156,Tulane,Dillard,False,,,0,NO_ODDS_GAME_MATCH
 6651019,Wofford,Ga. Southern,True,1641795287,1641795287,1,MATCHED
