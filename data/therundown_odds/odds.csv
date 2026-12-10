@@ -1,0 +1,53 @@
+game_id,date,home_team,away_team,book,period,market,side,line,odds,captured_at,observed_at,source,odds_format,line_type,is_alternate_line
+2c649ea40d06d4ce5b06822865424878,2026-12-10T01:30:00Z,Maryland,Michigan State,FanDuel,ft,total,over,142.5,-110,2026-12-09T22:00:58Z,,TheRundown,american,main,False
+2c649ea40d06d4ce5b06822865424878,2026-12-10T01:30:00Z,Maryland,Michigan State,FanDuel,ft,total,under,142.5,-110,2026-12-09T22:00:58Z,,TheRundown,american,main,False
+fb0485ea2bd9a07885df08b1090e6cfe,2026-12-10T01:30:00Z,Robert Morris,Duquesne,FanDuel,ft,total,over,132.5,-110,2026-12-10T00:48:04Z,,TheRundown,american,main,False
+fb0485ea2bd9a07885df08b1090e6cfe,2026-12-10T01:30:00Z,Robert Morris,Duquesne,FanDuel,ft,total,under,132.5,-110,2026-12-10T00:48:04Z,,TheRundown,american,main,False
+7657207dccafbd6522a6792cda64aa2c,2026-12-10T02:00:00Z,Gonzaga,Incarnate Word,DraftKings,ft,total,over,150.5,-109,2026-12-10T00:24:21Z,,TheRundown,american,main,False
+7657207dccafbd6522a6792cda64aa2c,2026-12-10T02:00:00Z,Gonzaga,Incarnate Word,BetMGM,ft,total,over,150.5,-110,2026-12-09T22:29:20Z,,TheRundown,american,main,False
+7657207dccafbd6522a6792cda64aa2c,2026-12-10T02:00:00Z,Gonzaga,Incarnate Word,FanDuel,ft,total,over,150.5,-115,2026-12-09T17:21:33Z,,TheRundown,american,main,False
+7657207dccafbd6522a6792cda64aa2c,2026-12-10T02:00:00Z,Gonzaga,Incarnate Word,FanDuel,ft,total,under,150.5,-105,2026-12-09T17:21:33Z,,TheRundown,american,main,False
+7657207dccafbd6522a6792cda64aa2c,2026-12-10T02:00:00Z,Gonzaga,Incarnate Word,DraftKings,ft,total,under,150.5,-111,2026-12-10T00:24:21Z,,TheRundown,american,main,False
+7657207dccafbd6522a6792cda64aa2c,2026-12-10T02:00:00Z,Gonzaga,Incarnate Word,BetMGM,ft,total,under,150.5,-110,2026-12-09T22:29:20Z,,TheRundown,american,main,False
+85227560a73fd4b8c54e48d8a41b7db1,2026-12-10T02:00:00Z,Fresno State,CSU Northridge,DraftKings,ft,total,over,165.5,-110,2026-12-09T22:26:47Z,,TheRundown,american,main,False
+85227560a73fd4b8c54e48d8a41b7db1,2026-12-10T02:00:00Z,Fresno State,CSU Northridge,BetMGM,ft,total,over,165.5,-110,2026-12-10T01:04:29Z,,TheRundown,american,main,False
+85227560a73fd4b8c54e48d8a41b7db1,2026-12-10T02:00:00Z,Fresno State,CSU Northridge,FanDuel,ft,total,over,165.5,-110,2026-12-09T23:17:09Z,,TheRundown,american,main,False
+85227560a73fd4b8c54e48d8a41b7db1,2026-12-10T02:00:00Z,Fresno State,CSU Northridge,BetMGM,ft,total,under,165.5,-110,2026-12-10T01:04:29Z,,TheRundown,american,main,False
+85227560a73fd4b8c54e48d8a41b7db1,2026-12-10T02:00:00Z,Fresno State,CSU Northridge,FanDuel,ft,total,under,165.5,-110,2026-12-09T23:17:09Z,,TheRundown,american,main,False
+85227560a73fd4b8c54e48d8a41b7db1,2026-12-10T02:00:00Z,Fresno State,CSU Northridge,DraftKings,ft,total,under,165.5,-110,2026-12-09T22:26:47Z,,TheRundown,american,main,False
+8eaadf6d982696813f40ce14b41081d0,2026-12-10T02:00:00Z,Utah,California Baptist,DraftKings,ft,total,over,136.5,-107,2026-12-09T15:54:42Z,,TheRundown,american,main,False
+8eaadf6d982696813f40ce14b41081d0,2026-12-10T02:00:00Z,Utah,California Baptist,BetMGM,ft,total,over,136.5,-115,2026-12-10T01:14:50Z,,TheRundown,american,main,False
+8eaadf6d982696813f40ce14b41081d0,2026-12-10T02:00:00Z,Utah,California Baptist,FanDuel,ft,total,over,136.5,-110,2026-12-09T21:21:35Z,,TheRundown,american,main,False
+8eaadf6d982696813f40ce14b41081d0,2026-12-10T02:00:00Z,Utah,California Baptist,FanDuel,ft,total,under,136.5,-110,2026-12-09T21:21:35Z,,TheRundown,american,main,False
+8eaadf6d982696813f40ce14b41081d0,2026-12-10T02:00:00Z,Utah,California Baptist,DraftKings,ft,total,under,136.5,-113,2026-12-09T15:54:42Z,,TheRundown,american,main,False
+8eaadf6d982696813f40ce14b41081d0,2026-12-10T02:00:00Z,Utah,California Baptist,BetMGM,ft,total,under,136.5,-105,2026-12-10T01:14:50Z,,TheRundown,american,main,False
+c86189772ccfce29b288c345bcd1cac7,2026-12-10T02:00:00Z,Boston College,Northeastern,DraftKings,ft,total,over,141.5,-105,2026-12-10T00:05:12Z,,TheRundown,american,main,False
+c86189772ccfce29b288c345bcd1cac7,2026-12-10T02:00:00Z,Boston College,Northeastern,BetMGM,ft,total,over,141.5,-105,2026-12-09T22:31:52Z,,TheRundown,american,main,False
+c86189772ccfce29b288c345bcd1cac7,2026-12-10T02:00:00Z,Boston College,Northeastern,FanDuel,ft,total,over,141.5,-110,2026-12-09T18:47:40Z,,TheRundown,american,main,False
+c86189772ccfce29b288c345bcd1cac7,2026-12-10T02:00:00Z,Boston College,Northeastern,FanDuel,ft,total,under,141.5,-110,2026-12-09T18:47:40Z,,TheRundown,american,main,False
+c86189772ccfce29b288c345bcd1cac7,2026-12-10T02:00:00Z,Boston College,Northeastern,DraftKings,ft,total,under,141.5,-115,2026-12-10T00:05:12Z,,TheRundown,american,main,False
+c86189772ccfce29b288c345bcd1cac7,2026-12-10T02:00:00Z,Boston College,Northeastern,BetMGM,ft,total,under,141.5,-115,2026-12-09T22:31:52Z,,TheRundown,american,main,False
+cf9c3e2b63225229dda911f2fca4bd16,2026-12-10T02:30:00Z,Pepperdine,Prairie View A&M,DraftKings,ft,total,over,144.5,-111,2026-12-09T16:23:15Z,,TheRundown,american,main,False
+cf9c3e2b63225229dda911f2fca4bd16,2026-12-10T02:30:00Z,Pepperdine,Prairie View A&M,BetMGM,ft,total,over,144.5,-110,2026-12-09T15:33:22Z,,TheRundown,american,main,False
+cf9c3e2b63225229dda911f2fca4bd16,2026-12-10T02:30:00Z,Pepperdine,Prairie View A&M,FanDuel,ft,total,over,144.5,-110,2026-12-09T15:06:48Z,,TheRundown,american,main,False
+cf9c3e2b63225229dda911f2fca4bd16,2026-12-10T02:30:00Z,Pepperdine,Prairie View A&M,FanDuel,ft,total,under,144.5,-110,2026-12-09T15:06:48Z,,TheRundown,american,main,False
+cf9c3e2b63225229dda911f2fca4bd16,2026-12-10T02:30:00Z,Pepperdine,Prairie View A&M,DraftKings,ft,total,under,144.5,-109,2026-12-09T16:23:15Z,,TheRundown,american,main,False
+cf9c3e2b63225229dda911f2fca4bd16,2026-12-10T02:30:00Z,Pepperdine,Prairie View A&M,BetMGM,ft,total,under,144.5,-110,2026-12-09T15:33:22Z,,TheRundown,american,main,False
+1fde5fc13f4f833cfe5056d0e04c321a,2026-12-10T03:00:00Z,BYU,Utah State,DraftKings,ft,total,over,163.5,-110,2026-12-09T23:05:23Z,,TheRundown,american,main,False
+1fde5fc13f4f833cfe5056d0e04c321a,2026-12-10T03:00:00Z,BYU,Utah State,BetMGM,ft,total,over,163.5,-115,2026-12-10T00:46:11Z,,TheRundown,american,main,False
+1fde5fc13f4f833cfe5056d0e04c321a,2026-12-10T03:00:00Z,BYU,Utah State,FanDuel,ft,total,over,164.5,-106,2026-12-10T00:12:27Z,,TheRundown,american,main,False
+1fde5fc13f4f833cfe5056d0e04c321a,2026-12-10T03:00:00Z,BYU,Utah State,DraftKings,ft,total,under,163.5,-110,2026-12-09T23:05:23Z,,TheRundown,american,main,False
+1fde5fc13f4f833cfe5056d0e04c321a,2026-12-10T03:00:00Z,BYU,Utah State,BetMGM,ft,total,under,163.5,-105,2026-12-10T00:46:11Z,,TheRundown,american,main,False
+1fde5fc13f4f833cfe5056d0e04c321a,2026-12-10T03:00:00Z,BYU,Utah State,FanDuel,ft,total,under,164.5,-114,2026-12-10T00:12:27Z,,TheRundown,american,main,False
+4bc272dac915cbf2c4828708076be600,2026-12-10T03:00:00Z,Nevada,Loyola Marymount,DraftKings,ft,total,over,149.5,-114,2026-12-10T00:38:14Z,,TheRundown,american,main,False
+4bc272dac915cbf2c4828708076be600,2026-12-10T03:00:00Z,Nevada,Loyola Marymount,BetMGM,ft,total,over,149.5,-115,2026-12-10T00:38:43Z,,TheRundown,american,main,False
+4bc272dac915cbf2c4828708076be600,2026-12-10T03:00:00Z,Nevada,Loyola Marymount,FanDuel,ft,total,over,149.5,-110,2026-12-10T00:16:14Z,,TheRundown,american,main,False
+4bc272dac915cbf2c4828708076be600,2026-12-10T03:00:00Z,Nevada,Loyola Marymount,BetMGM,ft,total,under,149.5,-105,2026-12-10T00:38:43Z,,TheRundown,american,main,False
+4bc272dac915cbf2c4828708076be600,2026-12-10T03:00:00Z,Nevada,Loyola Marymount,FanDuel,ft,total,under,149.5,-110,2026-12-10T00:16:14Z,,TheRundown,american,main,False
+4bc272dac915cbf2c4828708076be600,2026-12-10T03:00:00Z,Nevada,Loyola Marymount,DraftKings,ft,total,under,149.5,-106,2026-12-10T00:38:14Z,,TheRundown,american,main,False
+ff8a22ce0a18ec0dc797520d955c2b40,2026-12-10T03:00:00Z,St. Mary's,New Mexico State,DraftKings,ft,total,over,145.5,-115,2026-12-09T23:01:28Z,,TheRundown,american,main,False
+ff8a22ce0a18ec0dc797520d955c2b40,2026-12-10T03:00:00Z,St. Mary's,New Mexico State,BetMGM,ft,total,over,146.5,-105,2026-12-09T23:02:38Z,,TheRundown,american,main,False
+ff8a22ce0a18ec0dc797520d955c2b40,2026-12-10T03:00:00Z,St. Mary's,New Mexico State,FanDuel,ft,total,over,146.5,-115,2026-12-09T23:44:59Z,,TheRundown,american,main,False
+ff8a22ce0a18ec0dc797520d955c2b40,2026-12-10T03:00:00Z,St. Mary's,New Mexico State,DraftKings,ft,total,under,145.5,-106,2026-12-09T23:01:28Z,,TheRundown,american,main,False
+ff8a22ce0a18ec0dc797520d955c2b40,2026-12-10T03:00:00Z,St. Mary's,New Mexico State,BetMGM,ft,total,under,146.5,-115,2026-12-09T23:02:38Z,,TheRundown,american,main,False
+ff8a22ce0a18ec0dc797520d955c2b40,2026-12-10T03:00:00Z,St. Mary's,New Mexico State,FanDuel,ft,total,under,146.5,-105,2026-12-09T23:44:59Z,,TheRundown,american,main,False
