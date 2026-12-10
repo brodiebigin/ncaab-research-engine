@@ -1,2 +1,2 @@
 status,expected_dates,covered_dates,dates_fetched,fetch_errors,errors,cached_rows,rows,minimum_date_coverage,games,schedule_rows_total,espn_match_games,ambiguous_games,reversed_orientation_games,midnight_rollover_matches,neutral_site_true,neutral_site_false,neutral_site_unknown,venue_source
-PARTIAL,39,35,4,0,[],2128,2128,0.75,2102,2146,1796,0,36,6,271,1525,306,ESPN historical scoreboard
+PARTIAL,40,36,4,0,[],2128,2128,0.75,2147,2166,1833,0,37,7,272,1561,314,ESPN historical scoreboard

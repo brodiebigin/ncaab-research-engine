@@ -1,54 +1,21 @@
 schedule_game_id,home_team,away_team,odds_game_found,odds_game_id,odds_game_ids,provider_event_id_count,status
-6654875,Sacred Heart,UMass Lowell,False,,,0,NO_ODDS_GAME_MATCH
-6654640,Weber St.,Washington St.,False,,,0,NO_ODDS_GAME_MATCH
-6655770,Sam Houston,Denver,False,,,0,NO_ODDS_GAME_MATCH
-6654156,Tulane,Dillard,False,,,0,NO_ODDS_GAME_MATCH
-6651019,Wofford,Ga. Southern,False,,,0,NO_ODDS_GAME_MATCH
-6652465,Pittsburgh,West Virginia,False,,,0,NO_ODDS_GAME_MATCH
-6652596,Brown,Wheaton (MA),False,,,0,NO_ODDS_GAME_MATCH
-6652332,Kansas City,Eastern Ill.,False,,,0,NO_ODDS_GAME_MATCH
-6653976,Georgetown,Rider,False,,,0,NO_ODDS_GAME_MATCH
-6654040,Rutgers,Michigan,False,,,0,NO_ODDS_GAME_MATCH
-6656246,Temple,Cheyney,False,,,0,NO_ODDS_GAME_MATCH
-6649394,East Carolina,Coastal Carolina,False,,,0,NO_ODDS_GAME_MATCH
-6649692,Yale,Rhode Island Col.,False,,,0,NO_ODDS_GAME_MATCH
-6649756,N.C. A&T,James Madison,False,,,0,NO_ODDS_GAME_MATCH
-6649886,Massachusetts,Western Mich.,False,,,0,NO_ODDS_GAME_MATCH
-6649944,Central Mich.,Kent St.,False,,,0,NO_ODDS_GAME_MATCH
-6650080,Toledo,Eastern Mich.,False,,,0,NO_ODDS_GAME_MATCH
-6650859,SIUE,North Dakota,False,,,0,NO_ODDS_GAME_MATCH
-6652711,Norfolk St.,Apprentice,False,,,0,NO_ODDS_GAME_MATCH
-6652899,Fla. Atlantic,Barry,False,,,0,NO_ODDS_GAME_MATCH
-6653370,Georgia St.,Kennesaw St.,False,,,0,NO_ODDS_GAME_MATCH
-6653598,George Washington,American,False,,,0,NO_ODDS_GAME_MATCH
-6653778,Xavier,Purdue Fort Wayne,False,,,0,NO_ODDS_GAME_MATCH
-6654138,Col. of Charleston,Voorhees,False,,,0,NO_ODDS_GAME_MATCH
-6654857,Siena,St. Bonaventure,False,,,0,NO_ODDS_GAME_MATCH
-6654961,South Fla.,Jacksonville,False,,,0,NO_ODDS_GAME_MATCH
-6655902,New Haven,NJIT,False,,,0,NO_ODDS_GAME_MATCH
-6655964,Georgia Tech,The Citadel,False,,,0,NO_ODDS_GAME_MATCH
-6679651,Cornell,Bry. & Strat. (Syr.),False,,,0,NO_ODDS_GAME_MATCH
-6679745,Wright St.,Cornerstone,False,,,0,NO_ODDS_GAME_MATCH
-6653824,Marquette,New Hampshire,False,,,0,NO_ODDS_GAME_MATCH
-6653959,North Ala.,UT Martin,False,,,0,NO_ODDS_GAME_MATCH
-6655853,Louisiana Tech,Ark. Baptist,False,,,0,NO_ODDS_GAME_MATCH
-6655997,SFA,UT Arlington,False,,,0,NO_ODDS_GAME_MATCH
-6666744,Davidson,Campbell,False,,,0,NO_ODDS_GAME_MATCH
-6652755,Baylor,Queens (NC),False,,,0,NO_ODDS_GAME_MATCH
-6655383,Murray St.,Ark.-Pine Bluff,False,,,0,NO_ODDS_GAME_MATCH
-6655426,Tennessee St.,Oakwood,False,,,0,NO_ODDS_GAME_MATCH
-6655468,Southern Ill.,Southeast Mo. St.,False,,,0,NO_ODDS_GAME_MATCH
-6655516,Abilene Christian,Hardin-Simmons,False,,,0,NO_ODDS_GAME_MATCH
-6655967,Grambling,Jarvis Christian,False,,,0,NO_ODDS_GAME_MATCH
-6652134,Maryland,Michigan St.,True,2c649ea40d06d4ce5b06822865424878,2c649ea40d06d4ce5b06822865424878,1,MATCHED
-6655716,Duquesne,Robert Morris,True,fb0485ea2bd9a07885df08b1090e6cfe,fb0485ea2bd9a07885df08b1090e6cfe,1,MATCHED
-6648941,Utah,California Baptist,True,8eaadf6d982696813f40ce14b41081d0,8eaadf6d982696813f40ce14b41081d0,1,MATCHED
-6650220,Gonzaga,UIW,True,7657207dccafbd6522a6792cda64aa2c,7657207dccafbd6522a6792cda64aa2c,1,MATCHED
-6651758,Fresno St.,CSUN,True,85227560a73fd4b8c54e48d8a41b7db1,85227560a73fd4b8c54e48d8a41b7db1,1,MATCHED
-6662030,Boston College,Northeastern,True,c86189772ccfce29b288c345bcd1cac7,c86189772ccfce29b288c345bcd1cac7,1,MATCHED
-6679643,Oregon,Western Ore.,False,,,0,NO_ODDS_GAME_MATCH
-6656163,Pepperdine,Prairie View,True,cf9c3e2b63225229dda911f2fca4bd16,cf9c3e2b63225229dda911f2fca4bd16,1,MATCHED
-6650985,BYU,Utah St.,True,1fde5fc13f4f833cfe5056d0e04c321a,1fde5fc13f4f833cfe5056d0e04c321a,1,MATCHED
-6651215,Nevada,LMU (CA),True,4bc272dac915cbf2c4828708076be600,4bc272dac915cbf2c4828708076be600,1,MATCHED
-6653470,Saint Mary's (CA),New Mexico St.,False,,,0,NO_ODDS_GAME_MATCH
-6655690,Sacramento St.,Bethesda (CA),False,,,0,NO_ODDS_GAME_MATCH
+6654925,Hawaii,Hawaii Hilo,False,,,0,NO_ODDS_GAME_MATCH
+6654174,Portland,Lamar University,True,1641837581,1641837581,1,MATCHED
+6654098,VMI,Bluefield Univ.,False,,,0,NO_ODDS_GAME_MATCH
+6649067,Coppin St.,Mount St. Mary's,True,1641839385,1641839385,1,MATCHED
+6652517,Illinois St.,Long Beach St.,True,1641841001,1641841001,1,MATCHED
+6652736,Iowa,Iowa St.,True,1641839383,1641839383,1,MATCHED
+6653227,Delaware,William & Mary,True,1641839384,1641839384,1,MATCHED
+6653480,Virginia Tech,UMES,True,1641841003,1641841003,1,MATCHED
+6653517,Merrimack,Vermont,True,1641841002,1641841002,1,MATCHED
+6655444,Fordham,Bryant,True,1641842810,1641842810,1,MATCHED
+6661269,Bellarmine,Spalding,False,,,0,NO_ODDS_GAME_MATCH
+6654110,McNeese,Southern Miss.,True,1641841005,1641841005,1,MATCHED
+6650002,Austin Peay,Air Force,True,1641842813,1641842813,1,MATCHED
+6653920,St. Thomas (MN),UNC Asheville,False,,,0,NO_ODDS_GAME_MATCH
+6655638,Rice,Nicholls,True,1641839390,1641839390,1,MATCHED
+6655642,Howard,Loyola Chicago,True,1641839391,1641839391,1,MATCHED
+6655882,Northern Ariz.,Nelson,False,,,0,NO_ODDS_GAME_MATCH
+6649133,Idaho St.,Cal St. Fullerton,True,1641839393,1641839393,1,MATCHED
+6652432,Utah Tech,Justice U.,False,,,0,NO_ODDS_GAME_MATCH
+6650406,California,Southeastern La.,True,1641841014,1641841014,1,MATCHED
