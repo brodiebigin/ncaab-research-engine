@@ -1,89 +1,95 @@
 schedule_game_id,date,home_team,away_team,event_key,period,market,coverage_status,archive_start_date,archive_end_date,division_classification_status,verified_non_d1_teams,verified_non_d1_classifications,classification_sources
-6660575,2026-12-03,Central Conn. St.,Mitchell,2026-12-03|central connecticut|mitchell,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-10,VERIFIED_NON_NCAA_D1_OPPONENT,Mitchell,NCAA Division III,https://readthefield.com/colleges/mens-basketball/division/d3
-6663377,2026-12-03,Fordham,St. Francis (IL),2026-12-03|fordham|st francis il,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-10,VERIFIED_NON_NCAA_D1_OPPONENT,St. Francis (IL),NAIA,https://gofightingsaints.com/sports/mens-basketball/schedule/2026-27
-6654202,2026-12-03,Radford,Virginia-Lynchburg,2026-12-03|radford|virginia lynchburg,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-10,VERIFIED_NON_NCAA_D1_OPPONENT,Virginia-Lynchburg,NCCAA member (NCCAA Division I; not NCAA Division I),https://thenccaa.org/stats.aspx?path=mbball&year=2026
-6656355,2026-12-03,Southeast Mo. St.,Mission U.,2026-12-03|mission u|southeast missouri st,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-10,VERIFIED_NON_NCAA_D1_OPPONENT,Mission U.,NAIA / NCCAA member (not NCAA Division I),https://gopatriotathletics.com/news/2026/10/23/mission-mens-basketball-2026-2027-season-preview.aspx
-6652275,2026-12-03,St. Thomas (MN),North Central (MN),2026-12-03|north central mn|st thomas,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-10,VERIFIED_NON_NCAA_D1_OPPONENT,North Central (MN),NCAA Division III,https://ncaaorg.s3.amazonaws.com/championships/sports/basketball/d3/men/2025-26D3MBB_PreChamps.pdf
-6655641,2026-12-04,Loyola Chicago,Augustana (IL),2026-12-04|augustana il|loyola chicago,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-10,VERIFIED_NON_NCAA_D1_OPPONENT,Augustana (IL),NCAA Division III,https://web3.ncaa.org/directory/orgDetail?id=40
-6652303,2026-12-04,UNI,Wartburg,2026-12-04|northern iowa|wartburg,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-10,VERIFIED_NON_NCAA_D1_OPPONENT,Wartburg,NCAA Division III,https://web3.ncaa.org/directory/orgDetail?id=750
-6660636,2026-12-04,Prairie View,Jarvis Christian,2026-12-04|jarvis christian|prairie view a&m,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-10,VERIFIED_NON_NCAA_D1_OPPONENT,Jarvis Christian,NAIA,https://www.naia.org/wp-content/uploads/2026/11/2026-Fall-Scholar-Athletes_Institution.pdf
-espn:401917970,2026-12-05,Abilene Chrstn,S Dakota St,2026-12-05|abilene chrstn|s dakota st,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-10,UNRESOLVED,,,
-6651628,2026-12-05,Binghamton,Alfred St.,2026-12-05|alfred st|binghamton,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-10,UNRESOLVED,,,
-6655686,2026-12-05,Central Ark.,Kansas Christian,2026-12-05|central arkansas|kansas christian,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-10,UNRESOLVED,,,
-espn:401917922,2026-12-05,C Arkansas,Kansas Chrstn,2026-12-05|central arkansas|kansas chrstn,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-10,UNRESOLVED,,,
-6652796,2026-12-05,Chattanooga,Brescia,2026-12-05|brescia|chattanooga,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-10,UNRESOLVED,,,
-6654749,2026-12-05,Fresno St.,Southern U.,2026-12-05|fresno st|southern u,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-10,UNRESOLVED,,,
-espn:401919811,2026-12-05,G Washington,Long Island,2026-12-05|g washington|liu,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-10,UNRESOLVED,,,
-6652893,2026-12-05,Ga. Southern,Johnson C. Smith,2026-12-05|georgia southern|johnson c smith,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-10,UNRESOLVED,,,
-espn:401921033,2026-12-05,GA Southern,Johnson C Smth,2026-12-05|georgia southern|johnson c smth,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-10,UNRESOLVED,,,
-espn:401925015,2026-12-05,Lamar,N'Western St,2026-12-05|lamar university|nwestern st,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-10,UNRESOLVED,,,
-6650587,2026-12-05,Liberty,Christendom,2026-12-05|christendom|liberty,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-10,VERIFIED_NON_NCAA_D1_OPPONENT,Christendom,USCAA member (not NCAA Division I),https://www.christendom.edu/campus-life/christendom-crusaders/
-6654381,2026-12-05,Lipscomb,Rhodes,2026-12-05|lipscomb|rhodes,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-10,UNRESOLVED,,,
-espn:401925051,2026-12-05,LSU N Orleans,UT Rio Grande,2026-12-05|lsu n orleans|ut rio grande valley,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-10,UNRESOLVED,,,
-espn:401920861,2026-12-05,Marshall,Bethune,2026-12-05|bethune|marshall,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-10,UNRESOLVED,,,
-6679668,2026-12-05,North Florida,Florida Poly,2026-12-05|florida poly|north florida,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-10,UNRESOLVED,,,
-espn:401922226,2026-12-05,North Florida,Florida Polyte,2026-12-05|florida polyte|north florida,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-10,UNRESOLVED,,,
-espn:401917558,2026-12-05,Oklahoma St,Saint Mary's,2026-12-05|oklahoma st|saint marys,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-10,UNRESOLVED,,,
-espn:401909711,2026-12-05,Pitt,Tarleton St,2026-12-05|pitt|tarleton st,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-10,UNRESOLVED,,,
-espn:401920985,2026-12-05,SF Austin,East Texas A&M,2026-12-05|east texas aandm|sf austin,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-10,UNRESOLVED,,,
-6651512,2026-12-05,St. John's (NY),Arizona,2026-12-05|arizona|st johns ny,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-10,UNRESOLVED,,,
-6649336,2026-12-05,West Florida,Pensacola Christian,2026-12-05|pensacola christian|west florida,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-10,UNRESOLVED,,,
-espn:401922255,2026-12-05,West Florida,Pensacola Chrs,2026-12-05|pensacola chrs|west florida,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-10,UNRESOLVED,,,
-6650286,2026-12-06,Dartmouth,Maine Maritime,2026-12-06|dartmouth|maine maritime,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-10,UNRESOLVED,,,
-6653556,2026-12-06,Elon,N.C. Wesleyan,2026-12-06|elon|nc wesleyan,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-10,UNRESOLVED,,,
-espn:401920417,2026-12-06,High Point,Will Peace,2026-12-06|high point|will peace,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-10,UNRESOLVED,,,
-6650827,2026-12-06,High Point,William Peace,2026-12-06|high point|william peace,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-10,UNRESOLVED,,,
-espn:401928860,2026-12-06,UIC,Calumet,2026-12-06|calumet|illinois chicago,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-10,UNRESOLVED,,,
-6655679,2026-12-06,UIC,Calumet Col.,2026-12-06|calumet col|illinois chicago,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-10,UNRESOLVED,,,
-espn:401923396,2026-12-06,Indiana St,S Indiana,2026-12-06|indiana st|s indiana,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-10,UNRESOLVED,,,
-espn:401926785,2026-12-06,Jax State,Louisiana Tech,2026-12-06|jax st|louisiana tech,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-10,UNRESOLVED,,,
-6655312,2026-12-06,New Haven,Medgar Evers,2026-12-06|medgar evers|new haven,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-10,UNRESOLVED,,,
-espn:401925833,2026-12-06,North Texas,Miss Valley St,2026-12-06|miss valley st|north texas,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-10,UNRESOLVED,,,
-6655042,2026-12-06,UNC Asheville,Alice Lloyd,2026-12-06|alice lloyd|unc asheville,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-10,UNRESOLVED,,,
-6654511,2026-12-06,West Ga.,Life (GA),2026-12-06|life ga|west ga,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-10,UNRESOLVED,,,
-espn:401917907,2026-12-06,West Georgia,Life Univ,2026-12-06|life univ|west georgia,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-10,UNRESOLVED,,,
-6654342,2026-12-07,Army West Point,York (NY),2026-12-07|army west point|york ny,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-10,VERIFIED_NON_NCAA_D1_OPPONENT,York (NY),NCAA Division III,https://ncaaorg.s3.amazonaws.com/governance/d3/ann_rprt/2025-26D3Gov_AnnualReport.pdf#page=57
-6651342,2026-12-07,Charleston So.,Warren Wilson,2026-12-07|charleston southern|warren wilson,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-10,VERIFIED_NON_NCAA_D1_OPPONENT,Warren Wilson,NCAA Division III,https://ncaaorg.s3.amazonaws.com/governance/d3/ann_rprt/2025-26D3Gov_AnnualReport.pdf#page=57
-espn:401925052,2026-12-07,LSU N Orleans,Texas A&M-CC,2026-12-07|lsu n orleans|texas aandm corpus chris,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-10,UNRESOLVED,,,
-espn:401925882,2026-12-07,Montana St,West Coast,2026-12-07|montana st|west coast,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-10,VERIFIED_NON_NCAA_D1_OPPONENT,West Coast,NCCAA Division II (not NCAA Division I),https://s3.amazonaws.com/nccaa.sidearmsports.com/documents/2026/2/25/DII_MBB_Power_Ratings_2_25_26.pdf
-6655817,2026-12-07,Montana St.,West Coast Baptist,2026-12-07|montana st|west coast baptist,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-10,VERIFIED_NON_NCAA_D1_OPPONENT,West Coast Baptist,NCCAA Division II (not NCAA Division I),https://s3.amazonaws.com/nccaa.sidearmsports.com/documents/2026/2/25/DII_MBB_Power_Ratings_2_25_26.pdf
-6654296,2026-12-07,Tennessee Tech,Welch,2026-12-07|tennessee tech|welch,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-10,VERIFIED_NON_NCAA_D1_OPPONENT,Welch,NCCAA Division II (not NCAA Division I),https://s3.amazonaws.com/nccaa.sidearmsports.com/documents/2026/2/25/DII_MBB_Power_Ratings_2_25_26.pdf
-6654097,2026-12-07,VMI,Christendom,2026-12-07|christendom|vmi,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-10,VERIFIED_NON_NCAA_D1_OPPONENT,Christendom,USCAA member (not NCAA Division I),https://www.christendom.edu/campus-life/christendom-crusaders/
-espn:401926209,2026-12-07,W Carolina,S Virginia,2026-12-07|s virginia|western carolina,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-10,UNRESOLVED,,,
-6649550,2026-12-07,Western Caro.,Southern Va.,2026-12-07|southern va|western carolina,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-10,VERIFIED_NON_NCAA_D1_OPPONENT,Southern Va.,NCAA Division III,https://news.svu.edu/2016/southern-virginia-university-granted-full-ncaa-diii-membership-status/
-6652799,2026-12-08,Chattanooga,Point U.,2026-12-08|chattanooga|point u,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-10,UNRESOLVED,,,
-6655949,2026-12-08,Eastern Wash.,Northwest (WA),2026-12-08|eastern washington|northwest wa,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-10,UNRESOLVED,,,
-6653119,2026-12-08,Holy Cross,JWU (Providence),2026-12-08|holy cross|jwu providence,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-10,UNRESOLVED,,,
-6648892,2026-12-08,Lindenwood,Mission U.,2026-12-08|lindenwood|mission u,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-10,VERIFIED_NON_NCAA_D1_OPPONENT,Mission U.,NAIA / NCCAA member (not NCAA Division I),https://gopatriotathletics.com/news/2026/10/23/mission-mens-basketball-2026-2027-season-preview.aspx
-6654492,2026-12-08,Northern Ky.,Defiance,2026-12-08|defiance|northern kentucky,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-10,UNRESOLVED,,,
-6655017,2026-12-08,Portland St.,Evergreen St.,2026-12-08|evergreen st|portland st,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-10,UNRESOLVED,,,
-6654509,2026-12-08,Princeton,Bry. & Strat. (Alb.),2026-12-08|bry and strat alb|princeton,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-10,UNRESOLVED,,,
-6655887,2026-12-08,San Francisco,Grace (CA),2026-12-08|grace ca|san francisco,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-10,UNRESOLVED,,,
-6652651,2026-12-08,St. John's (NY),Wagner,2026-12-08|st johns ny|wagner,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-10,UNRESOLVED,,,
-6652018,2026-12-08,Stony Brook,SUNY Canton,2026-12-08|stony brook|suny canton,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-10,UNRESOLVED,,,
-6653497,2026-12-08,Tarleton St.,UNT Dallas,2026-12-08|tarleton st|unt dallas,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-10,UNRESOLVED,,,
-6653335,2026-12-08,Valparaiso,St. Xavier,2026-12-08|st xavier|valparaiso,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-10,UNRESOLVED,,,
-6656256,2026-12-08,Western Ill.,St. Ambrose,2026-12-08|st ambrose|western illinois,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-10,UNRESOLVED,,,
-6656103,2026-12-08,Winthrop,Bob Jones,2026-12-08|bob jones|winthrop,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-10,UNRESOLVED,,,
-6655516,2026-12-09,Abilene Christian,Hardin-Simmons,2026-12-09|abilene christian|hardin simmons,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-10,UNRESOLVED,,,
-6652596,2026-12-09,Brown,Wheaton (MA),2026-12-09|brown|wheaton ma,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-10,UNRESOLVED,,,
-6654138,2026-12-09,Col. of Charleston,Voorhees,2026-12-09|college of charleston|voorhees,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-10,UNRESOLVED,,,
-6679651,2026-12-09,Cornell,Bry. & Strat. (Syr.),2026-12-09|bry and strat syr|cornell,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-10,UNRESOLVED,,,
-6652899,2026-12-09,Fla. Atlantic,Barry,2026-12-09|barry|florida atlantic,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-10,UNRESOLVED,,,
-6655967,2026-12-09,Grambling,Jarvis Christian,2026-12-09|grambling st|jarvis christian,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-10,VERIFIED_NON_NCAA_D1_OPPONENT,Jarvis Christian,NAIA,https://www.naia.org/wp-content/uploads/2026/11/2026-Fall-Scholar-Athletes_Institution.pdf
-6655853,2026-12-09,Louisiana Tech,Ark. Baptist,2026-12-09|ark baptist|louisiana tech,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-10,UNRESOLVED,,,
-6652711,2026-12-09,Norfolk St.,Apprentice,2026-12-09|apprentice|norfolk st,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-10,UNRESOLVED,,,
-6679643,2026-12-09,Oregon,Western Ore.,2026-12-09|oregon|western ore,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-10,UNRESOLVED,,,
-6655690,2026-12-09,Sacramento St.,Bethesda (CA),2026-12-09|bethesda ca|sacramento st,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-10,UNRESOLVED,,,
-6654875,2026-12-09,Sacred Heart,UMass Lowell,2026-12-09|sacred heart|umass lowell,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-10,UNRESOLVED,,,
-6656246,2026-12-09,Temple,Cheyney,2026-12-09|cheyney|temple,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-10,UNRESOLVED,,,
-6655426,2026-12-09,Tennessee St.,Oakwood,2026-12-09|oakwood|tennessee st,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-10,UNRESOLVED,,,
-6654156,2026-12-09,Tulane,Dillard,2026-12-09|dillard|tulane,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-10,UNRESOLVED,,,
-6679745,2026-12-09,Wright St.,Cornerstone,2026-12-09|cornerstone|wright st,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-10,UNRESOLVED,,,
-6649692,2026-12-09,Yale,Rhode Island Col.,2026-12-09|rhode island col|yale,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-10,UNRESOLVED,,,
-6661269,2026-12-10,Bellarmine,Spalding,2026-12-10|bellarmine|spalding,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-10,UNRESOLVED,,,
-6654925,2026-12-10,Hawaii,Hawaii Hilo,2026-12-10|hawaii|hawaii hilo,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-10,UNRESOLVED,,,
-6655882,2026-12-10,Northern Ariz.,Nelson,2026-12-10|nelson|northern arizona,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-10,UNRESOLVED,,,
-6653920,2026-12-10,St. Thomas (MN),UNC Asheville,2026-12-10|st thomas|unc asheville,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-10,UNRESOLVED,,,
-6652432,2026-12-10,Utah Tech,Justice U.,2026-12-10|justice u|utah tech,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-10,UNRESOLVED,,,
-6654098,2026-12-10,VMI,Bluefield Univ.,2026-12-10|bluefield univ|vmi,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-10,UNRESOLVED,,,
+6660575,2026-12-03,Central Conn. St.,Mitchell,2026-12-03|central connecticut|mitchell,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-11,VERIFIED_NON_NCAA_D1_OPPONENT,Mitchell,NCAA Division III,https://readthefield.com/colleges/mens-basketball/division/d3
+6663377,2026-12-03,Fordham,St. Francis (IL),2026-12-03|fordham|st francis il,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-11,VERIFIED_NON_NCAA_D1_OPPONENT,St. Francis (IL),NAIA,https://gofightingsaints.com/sports/mens-basketball/schedule/2026-27
+6654202,2026-12-03,Radford,Virginia-Lynchburg,2026-12-03|radford|virginia lynchburg,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-11,VERIFIED_NON_NCAA_D1_OPPONENT,Virginia-Lynchburg,NCCAA member (NCCAA Division I; not NCAA Division I),https://thenccaa.org/stats.aspx?path=mbball&year=2026
+6656355,2026-12-03,Southeast Mo. St.,Mission U.,2026-12-03|mission u|southeast missouri st,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-11,VERIFIED_NON_NCAA_D1_OPPONENT,Mission U.,NAIA / NCCAA member (not NCAA Division I),https://gopatriotathletics.com/news/2026/10/23/mission-mens-basketball-2026-2027-season-preview.aspx
+6652275,2026-12-03,St. Thomas (MN),North Central (MN),2026-12-03|north central mn|st thomas,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-11,VERIFIED_NON_NCAA_D1_OPPONENT,North Central (MN),NCAA Division III,https://ncaaorg.s3.amazonaws.com/championships/sports/basketball/d3/men/2025-26D3MBB_PreChamps.pdf
+6655641,2026-12-04,Loyola Chicago,Augustana (IL),2026-12-04|augustana il|loyola chicago,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-11,VERIFIED_NON_NCAA_D1_OPPONENT,Augustana (IL),NCAA Division III,https://web3.ncaa.org/directory/orgDetail?id=40
+6652303,2026-12-04,UNI,Wartburg,2026-12-04|northern iowa|wartburg,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-11,VERIFIED_NON_NCAA_D1_OPPONENT,Wartburg,NCAA Division III,https://web3.ncaa.org/directory/orgDetail?id=750
+6660636,2026-12-04,Prairie View,Jarvis Christian,2026-12-04|jarvis christian|prairie view a&m,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-11,VERIFIED_NON_NCAA_D1_OPPONENT,Jarvis Christian,NAIA,https://www.naia.org/wp-content/uploads/2026/11/2026-Fall-Scholar-Athletes_Institution.pdf
+espn:401917970,2026-12-05,Abilene Chrstn,S Dakota St,2026-12-05|abilene chrstn|s dakota st,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-11,UNRESOLVED,,,
+6651628,2026-12-05,Binghamton,Alfred St.,2026-12-05|alfred st|binghamton,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-11,UNRESOLVED,,,
+6655686,2026-12-05,Central Ark.,Kansas Christian,2026-12-05|central arkansas|kansas christian,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-11,UNRESOLVED,,,
+espn:401917922,2026-12-05,C Arkansas,Kansas Chrstn,2026-12-05|central arkansas|kansas chrstn,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-11,UNRESOLVED,,,
+6652796,2026-12-05,Chattanooga,Brescia,2026-12-05|brescia|chattanooga,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-11,UNRESOLVED,,,
+6654749,2026-12-05,Fresno St.,Southern U.,2026-12-05|fresno st|southern u,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-11,UNRESOLVED,,,
+espn:401919811,2026-12-05,G Washington,Long Island,2026-12-05|g washington|liu,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-11,UNRESOLVED,,,
+6652893,2026-12-05,Ga. Southern,Johnson C. Smith,2026-12-05|georgia southern|johnson c smith,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-11,UNRESOLVED,,,
+espn:401921033,2026-12-05,GA Southern,Johnson C Smth,2026-12-05|georgia southern|johnson c smth,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-11,UNRESOLVED,,,
+espn:401925015,2026-12-05,Lamar,N'Western St,2026-12-05|lamar university|nwestern st,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-11,UNRESOLVED,,,
+6650587,2026-12-05,Liberty,Christendom,2026-12-05|christendom|liberty,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-11,VERIFIED_NON_NCAA_D1_OPPONENT,Christendom,USCAA member (not NCAA Division I),https://www.christendom.edu/campus-life/christendom-crusaders/
+6654381,2026-12-05,Lipscomb,Rhodes,2026-12-05|lipscomb|rhodes,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-11,UNRESOLVED,,,
+espn:401925051,2026-12-05,LSU N Orleans,UT Rio Grande,2026-12-05|lsu n orleans|ut rio grande valley,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-11,UNRESOLVED,,,
+espn:401920861,2026-12-05,Marshall,Bethune,2026-12-05|bethune|marshall,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-11,UNRESOLVED,,,
+6679668,2026-12-05,North Florida,Florida Poly,2026-12-05|florida poly|north florida,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-11,UNRESOLVED,,,
+espn:401922226,2026-12-05,North Florida,Florida Polyte,2026-12-05|florida polyte|north florida,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-11,UNRESOLVED,,,
+espn:401917558,2026-12-05,Oklahoma St,Saint Mary's,2026-12-05|oklahoma st|saint marys,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-11,UNRESOLVED,,,
+espn:401909711,2026-12-05,Pitt,Tarleton St,2026-12-05|pitt|tarleton st,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-11,UNRESOLVED,,,
+espn:401920985,2026-12-05,SF Austin,East Texas A&M,2026-12-05|east texas aandm|sf austin,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-11,UNRESOLVED,,,
+6651512,2026-12-05,St. John's (NY),Arizona,2026-12-05|arizona|st johns ny,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-11,UNRESOLVED,,,
+6649336,2026-12-05,West Florida,Pensacola Christian,2026-12-05|pensacola christian|west florida,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-11,UNRESOLVED,,,
+espn:401922255,2026-12-05,West Florida,Pensacola Chrs,2026-12-05|pensacola chrs|west florida,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-11,UNRESOLVED,,,
+6650286,2026-12-06,Dartmouth,Maine Maritime,2026-12-06|dartmouth|maine maritime,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-11,UNRESOLVED,,,
+6653556,2026-12-06,Elon,N.C. Wesleyan,2026-12-06|elon|nc wesleyan,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-11,UNRESOLVED,,,
+espn:401920417,2026-12-06,High Point,Will Peace,2026-12-06|high point|will peace,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-11,UNRESOLVED,,,
+6650827,2026-12-06,High Point,William Peace,2026-12-06|high point|william peace,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-11,UNRESOLVED,,,
+espn:401928860,2026-12-06,UIC,Calumet,2026-12-06|calumet|illinois chicago,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-11,UNRESOLVED,,,
+6655679,2026-12-06,UIC,Calumet Col.,2026-12-06|calumet col|illinois chicago,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-11,UNRESOLVED,,,
+espn:401923396,2026-12-06,Indiana St,S Indiana,2026-12-06|indiana st|s indiana,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-11,UNRESOLVED,,,
+espn:401926785,2026-12-06,Jax State,Louisiana Tech,2026-12-06|jax st|louisiana tech,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-11,UNRESOLVED,,,
+6655312,2026-12-06,New Haven,Medgar Evers,2026-12-06|medgar evers|new haven,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-11,UNRESOLVED,,,
+espn:401925833,2026-12-06,North Texas,Miss Valley St,2026-12-06|miss valley st|north texas,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-11,UNRESOLVED,,,
+6655042,2026-12-06,UNC Asheville,Alice Lloyd,2026-12-06|alice lloyd|unc asheville,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-11,UNRESOLVED,,,
+6654511,2026-12-06,West Ga.,Life (GA),2026-12-06|life ga|west ga,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-11,UNRESOLVED,,,
+espn:401917907,2026-12-06,West Georgia,Life Univ,2026-12-06|life univ|west georgia,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-11,UNRESOLVED,,,
+6654342,2026-12-07,Army West Point,York (NY),2026-12-07|army west point|york ny,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-11,VERIFIED_NON_NCAA_D1_OPPONENT,York (NY),NCAA Division III,https://ncaaorg.s3.amazonaws.com/governance/d3/ann_rprt/2025-26D3Gov_AnnualReport.pdf#page=57
+6651342,2026-12-07,Charleston So.,Warren Wilson,2026-12-07|charleston southern|warren wilson,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-11,VERIFIED_NON_NCAA_D1_OPPONENT,Warren Wilson,NCAA Division III,https://ncaaorg.s3.amazonaws.com/governance/d3/ann_rprt/2025-26D3Gov_AnnualReport.pdf#page=57
+espn:401925052,2026-12-07,LSU N Orleans,Texas A&M-CC,2026-12-07|lsu n orleans|texas aandm corpus chris,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-11,UNRESOLVED,,,
+espn:401925882,2026-12-07,Montana St,West Coast,2026-12-07|montana st|west coast,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-11,VERIFIED_NON_NCAA_D1_OPPONENT,West Coast,NCCAA Division II (not NCAA Division I),https://s3.amazonaws.com/nccaa.sidearmsports.com/documents/2026/2/25/DII_MBB_Power_Ratings_2_25_26.pdf
+6655817,2026-12-07,Montana St.,West Coast Baptist,2026-12-07|montana st|west coast baptist,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-11,VERIFIED_NON_NCAA_D1_OPPONENT,West Coast Baptist,NCCAA Division II (not NCAA Division I),https://s3.amazonaws.com/nccaa.sidearmsports.com/documents/2026/2/25/DII_MBB_Power_Ratings_2_25_26.pdf
+6654296,2026-12-07,Tennessee Tech,Welch,2026-12-07|tennessee tech|welch,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-11,VERIFIED_NON_NCAA_D1_OPPONENT,Welch,NCCAA Division II (not NCAA Division I),https://s3.amazonaws.com/nccaa.sidearmsports.com/documents/2026/2/25/DII_MBB_Power_Ratings_2_25_26.pdf
+6654097,2026-12-07,VMI,Christendom,2026-12-07|christendom|vmi,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-11,VERIFIED_NON_NCAA_D1_OPPONENT,Christendom,USCAA member (not NCAA Division I),https://www.christendom.edu/campus-life/christendom-crusaders/
+espn:401926209,2026-12-07,W Carolina,S Virginia,2026-12-07|s virginia|western carolina,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-11,UNRESOLVED,,,
+6649550,2026-12-07,Western Caro.,Southern Va.,2026-12-07|southern va|western carolina,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-11,VERIFIED_NON_NCAA_D1_OPPONENT,Southern Va.,NCAA Division III,https://news.svu.edu/2016/southern-virginia-university-granted-full-ncaa-diii-membership-status/
+6652799,2026-12-08,Chattanooga,Point U.,2026-12-08|chattanooga|point u,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-11,UNRESOLVED,,,
+6655949,2026-12-08,Eastern Wash.,Northwest (WA),2026-12-08|eastern washington|northwest wa,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-11,UNRESOLVED,,,
+6653119,2026-12-08,Holy Cross,JWU (Providence),2026-12-08|holy cross|jwu providence,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-11,UNRESOLVED,,,
+6648892,2026-12-08,Lindenwood,Mission U.,2026-12-08|lindenwood|mission u,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-11,VERIFIED_NON_NCAA_D1_OPPONENT,Mission U.,NAIA / NCCAA member (not NCAA Division I),https://gopatriotathletics.com/news/2026/10/23/mission-mens-basketball-2026-2027-season-preview.aspx
+6654492,2026-12-08,Northern Ky.,Defiance,2026-12-08|defiance|northern kentucky,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-11,UNRESOLVED,,,
+6655017,2026-12-08,Portland St.,Evergreen St.,2026-12-08|evergreen st|portland st,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-11,UNRESOLVED,,,
+6654509,2026-12-08,Princeton,Bry. & Strat. (Alb.),2026-12-08|bry and strat alb|princeton,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-11,UNRESOLVED,,,
+6655887,2026-12-08,San Francisco,Grace (CA),2026-12-08|grace ca|san francisco,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-11,UNRESOLVED,,,
+6652651,2026-12-08,St. John's (NY),Wagner,2026-12-08|st johns ny|wagner,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-11,UNRESOLVED,,,
+6652018,2026-12-08,Stony Brook,SUNY Canton,2026-12-08|stony brook|suny canton,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-11,UNRESOLVED,,,
+6653497,2026-12-08,Tarleton St.,UNT Dallas,2026-12-08|tarleton st|unt dallas,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-11,UNRESOLVED,,,
+6653335,2026-12-08,Valparaiso,St. Xavier,2026-12-08|st xavier|valparaiso,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-11,UNRESOLVED,,,
+6656256,2026-12-08,Western Ill.,St. Ambrose,2026-12-08|st ambrose|western illinois,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-11,UNRESOLVED,,,
+6656103,2026-12-08,Winthrop,Bob Jones,2026-12-08|bob jones|winthrop,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-11,UNRESOLVED,,,
+6655516,2026-12-09,Abilene Christian,Hardin-Simmons,2026-12-09|abilene christian|hardin simmons,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-11,UNRESOLVED,,,
+6652596,2026-12-09,Brown,Wheaton (MA),2026-12-09|brown|wheaton ma,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-11,UNRESOLVED,,,
+6654138,2026-12-09,Col. of Charleston,Voorhees,2026-12-09|college of charleston|voorhees,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-11,UNRESOLVED,,,
+6679651,2026-12-09,Cornell,Bry. & Strat. (Syr.),2026-12-09|bry and strat syr|cornell,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-11,UNRESOLVED,,,
+6652899,2026-12-09,Fla. Atlantic,Barry,2026-12-09|barry|florida atlantic,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-11,UNRESOLVED,,,
+6655967,2026-12-09,Grambling,Jarvis Christian,2026-12-09|grambling st|jarvis christian,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-11,VERIFIED_NON_NCAA_D1_OPPONENT,Jarvis Christian,NAIA,https://www.naia.org/wp-content/uploads/2026/11/2026-Fall-Scholar-Athletes_Institution.pdf
+6655853,2026-12-09,Louisiana Tech,Ark. Baptist,2026-12-09|ark baptist|louisiana tech,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-11,UNRESOLVED,,,
+6652711,2026-12-09,Norfolk St.,Apprentice,2026-12-09|apprentice|norfolk st,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-11,UNRESOLVED,,,
+6679643,2026-12-09,Oregon,Western Ore.,2026-12-09|oregon|western ore,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-11,UNRESOLVED,,,
+6655690,2026-12-09,Sacramento St.,Bethesda (CA),2026-12-09|bethesda ca|sacramento st,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-11,UNRESOLVED,,,
+6654875,2026-12-09,Sacred Heart,UMass Lowell,2026-12-09|sacred heart|umass lowell,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-11,UNRESOLVED,,,
+6656246,2026-12-09,Temple,Cheyney,2026-12-09|cheyney|temple,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-11,UNRESOLVED,,,
+6655426,2026-12-09,Tennessee St.,Oakwood,2026-12-09|oakwood|tennessee st,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-11,UNRESOLVED,,,
+6654156,2026-12-09,Tulane,Dillard,2026-12-09|dillard|tulane,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-11,UNRESOLVED,,,
+6679745,2026-12-09,Wright St.,Cornerstone,2026-12-09|cornerstone|wright st,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-11,UNRESOLVED,,,
+6649692,2026-12-09,Yale,Rhode Island Col.,2026-12-09|rhode island col|yale,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-11,UNRESOLVED,,,
+6661269,2026-12-10,Bellarmine,Spalding,2026-12-10|bellarmine|spalding,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-11,UNRESOLVED,,,
+6654925,2026-12-10,Hawaii,Hawaii Hilo,2026-12-10|hawaii|hawaii hilo,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-11,UNRESOLVED,,,
+6655882,2026-12-10,Northern Ariz.,Nelson,2026-12-10|nelson|northern arizona,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-11,UNRESOLVED,,,
+6653920,2026-12-10,St. Thomas (MN),UNC Asheville,2026-12-10|st thomas|unc asheville,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-11,UNRESOLVED,,,
+6652432,2026-12-10,Utah Tech,Justice U.,2026-12-10|justice u|utah tech,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-11,UNRESOLVED,,,
+6654098,2026-12-10,VMI,Bluefield Univ.,2026-12-10|bluefield univ|vmi,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-11,UNRESOLVED,,,
+6655565,2026-12-11,Evansville,Brescia,2026-12-11|brescia|evansville,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-11,UNRESOLVED,,,
+espn:401926798,2026-12-11,Liberty,KCU,2026-12-11|kcu|liberty,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-11,UNRESOLVED,,,
+6650589,2026-12-11,Liberty,Ky. Christian,2026-12-11|ky christian|liberty,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-11,UNRESOLVED,,,
+espn:401929375,2026-12-11,North Alabama,Cumberland,2026-12-11|cumberland|north alabama,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-11,UNRESOLVED,,,
+6655810,2026-12-11,North Ala.,Cumberland (TN),2026-12-11|cumberland tn|north alabama,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-11,UNRESOLVED,,,
+6655773,2026-12-11,UTSA,Denver,2026-12-11|denver|utsa,ft,moneyline,MISSING_PAIRED_SAME_BOOK_PREGAME_QUOTE,2026-12-03,2026-12-11,UNRESOLVED,,,

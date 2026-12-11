@@ -370,3 +370,24 @@ event_id,date,home_team_id,away_team_id,home_team,away_team,home_first_half_scor
 401917564,2026-12-10T03:00Z,2608,166,Saint Mary's,New Mexico St,39,32,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-10T13:21:05.880351+00:00
 401911461,2026-12-10T03:00Z,2440,2351,Nevada,LMU,32,28,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-10T13:21:05.880351+00:00
 401929006,2026-12-10T04:59Z,62,2267,Hawai'i,Hawaiʻi Hilo,50,28,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-10T13:21:05.880351+00:00
+401927372,2026-12-11T17:00Z,339,2855,Evansville,Brescia,47,31,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-11T20:16:12.487375+00:00
+401926231,2026-12-11T17:00Z,2636,2172,UTSA,Denver,35,45,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-11T20:16:12.487375+00:00
+401917565,2026-12-10T21:00Z,2501,2320,Portland,Lamar,48,38,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-11T20:16:12.487375+00:00
+401926205,2026-12-10T23:00Z,2678,495,VMI,Bluefield,36,23,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-11T20:16:12.487375+00:00
+401924269,2026-12-11T00:00Z,2287,299,Illinois St,Long Beach St,45,33,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-11T20:16:12.487375+00:00
+401921110,2026-12-11T00:00Z,91,2589,Bellarmine,Spalding,40,20,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-11T20:16:12.487375+00:00
+401920926,2026-12-11T00:00Z,2154,116,Coppin St,Mount St Marys,28,29,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-11T20:16:12.487375+00:00
+401920697,2026-12-11T00:00Z,2771,261,Merrimack,Vermont,35,44,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-11T20:16:12.487375+00:00
+401920385,2026-12-11T00:00Z,259,2379,Virginia Tech,MD Eastern,46,27,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-11T20:16:12.487375+00:00
+401918459,2026-12-11T00:00Z,48,2729,Delaware,William & Mary,47,38,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-11T20:16:12.487375+00:00
+401911206,2026-12-11T00:00Z,2230,2803,Fordham,Bryant,41,25,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-11T20:16:12.487375+00:00
+401909778,2026-12-11T00:00Z,2294,66,Iowa,Iowa State,23,32,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-11T20:16:12.487375+00:00
+401925034,2026-12-11T00:30Z,2377,2572,McNeese,Southern Miss,43,32,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-11T20:16:12.487375+00:00
+401927868,2026-12-11T01:00Z,2464,131646,N Arizona,Nelson AIC,40,44,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-11T20:16:12.487375+00:00
+401927394,2026-12-11T01:00Z,47,2350,Howard,Loyola Chicago,26,41,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-11T20:16:12.487375+00:00
+401921100,2026-12-11T01:00Z,242,2447,Rice,Nicholls,47,35,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-11T20:16:12.487375+00:00
+401920852,2026-12-11T01:00Z,2900,2427,St Thomas,UNC Asheville,40,36,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-11T20:16:12.487375+00:00
+401911341,2026-12-11T01:00Z,2046,2005,Austin Peay,Air Force,38,27,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-11T20:16:12.487375+00:00
+401925944,2026-12-11T02:00Z,3101,130183,Utah Tech,Justice,61,37,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-11T20:16:12.487375+00:00
+401920161,2026-12-11T02:00Z,304,2239,Idaho St,Fullerton,24,31,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-11T20:16:12.487375+00:00
+401918060,2026-12-11T03:00Z,25,2545,California,SE Louisiana,34,26,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-11T20:16:12.487375+00:00

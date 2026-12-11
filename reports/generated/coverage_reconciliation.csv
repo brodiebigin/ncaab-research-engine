@@ -1,21 +1,20 @@
-game_id,date,tip_time,home_team,away_team,projection_status,home_rating_found,away_rating_found,missing_team_names,reason,opponent_classification,classification_sources
-6654925,12/10/2026,12:00 AM ET,Hawaii,Hawaii Hilo,VENUE_STATUS_UNKNOWN,True,False,,Neutral-site status is unknown; excluded rather than assuming home-court advantage.,,
-6654174,12/10/2026,4:00 PM ET,Portland,Lamar University,PROJECTED,True,True,,Both teams matched the ratings lookup,,
-6654098,12/10/2026,6:00 PM ET,VMI,Bluefield Univ.,VENUE_STATUS_UNKNOWN,True,False,,Neutral-site status is unknown; excluded rather than assuming home-court advantage.,,
-6649067,12/10/2026,7:00 PM ET,Coppin St.,Mount St. Mary's,PROJECTED,True,True,,Both teams matched the ratings lookup,,
-6652517,12/10/2026,7:00 PM ET,Illinois St.,Long Beach St.,PROJECTED,True,True,,Both teams matched the ratings lookup,,
-6652736,12/10/2026,7:00 PM ET,Iowa,Iowa St.,PROJECTED,True,True,,Both teams matched the ratings lookup,,
-6653227,12/10/2026,7:00 PM ET,Delaware,William & Mary,PROJECTED,True,True,,Both teams matched the ratings lookup,,
-6653480,12/10/2026,7:00 PM ET,Virginia Tech,UMES,PROJECTED,True,True,,Both teams matched the ratings lookup,,
-6653517,12/10/2026,7:00 PM ET,Merrimack,Vermont,PROJECTED,True,True,,Both teams matched the ratings lookup,,
-6655444,12/10/2026,7:00 PM ET,Fordham,Bryant,PROJECTED,True,True,,Both teams matched the ratings lookup,,
-6661269,12/10/2026,7:00 PM ET,Bellarmine,Spalding,MISSING_TEAM_RATING,True,False,Spalding,"Unresolved team rating; verify alias, classification, and ratings-source coverage",,
-6654110,12/10/2026,7:30 PM ET,McNeese,Southern Miss.,PROJECTED,True,True,,Both teams matched the ratings lookup,,
-6650002,12/10/2026,8:00 PM ET,Austin Peay,Air Force,PROJECTED,True,True,,Both teams matched the ratings lookup,,
-6653920,12/10/2026,8:00 PM ET,St. Thomas (MN),UNC Asheville,PROJECTED,True,True,,Both teams matched the ratings lookup,,
-6655638,12/10/2026,8:00 PM ET,Rice,Nicholls,PROJECTED,True,True,,Both teams matched the ratings lookup,,
-6655642,12/10/2026,8:00 PM ET,Howard,Loyola Chicago,PROJECTED,True,True,,Both teams matched the ratings lookup,,
-6655882,12/10/2026,8:00 PM ET,Northern Ariz.,Nelson,VENUE_STATUS_UNKNOWN,True,False,,Neutral-site status is unknown; excluded rather than assuming home-court advantage.,,
-6649133,12/10/2026,9:00 PM ET,Idaho St.,Cal St. Fullerton,PROJECTED,True,True,,Both teams matched the ratings lookup,,
-6652432,12/10/2026,9:00 PM ET,Utah Tech,Justice U.,VENUE_STATUS_UNKNOWN,True,False,,Neutral-site status is unknown; excluded rather than assuming home-court advantage.,,
-6650406,12/10/2026,10:00 PM ET,California,Southeastern La.,PROJECTED,True,True,,Both teams matched the ratings lookup,,
+game_id,date,tip_time,home_team,away_team,projection_status,home_rating_found,away_rating_found,missing_team_names,opponent_classification,classification_sources,reason
+6655565,12/11/2026,12:00 PM ET,Evansville,Brescia,MISSING_TEAM_RATING,True,False,Brescia,,,"Unresolved team rating; verify alias, classification, and ratings-source coverage"
+6655773,12/11/2026,12:00 PM ET,UTSA,Denver,PROJECTION_ONLY_STARTED_GAME,True,True,,,,Game is live/final or scheduled tip has passed; excluded from pregame EV and backtest history
+6649671,12/11/2026,7:00 PM ET,Columbia,Army West Point,PROJECTED,True,True,,,,Both teams matched the ratings lookup
+6650589,12/11/2026,7:00 PM ET,Liberty,Ky. Christian,VENUE_STATUS_UNKNOWN,True,False,,,,Neutral-site status is unknown; excluded rather than assuming home-court advantage.
+6651460,12/11/2026,7:00 PM ET,NC State,UNC Greensboro,PROJECTED,True,True,,,,Both teams matched the ratings lookup
+6654493,12/11/2026,7:00 PM ET,Northern Ky.,South Carolina St.,PROJECTED,True,True,,,,Both teams matched the ratings lookup
+6655810,12/11/2026,7:00 PM ET,North Ala.,Cumberland (TN),VENUE_STATUS_UNKNOWN,True,False,,,,Neutral-site status is unknown; excluded rather than assuming home-court advantage.
+6656257,12/11/2026,7:00 PM ET,Western Ill.,Tennessee St.,PROJECTED,True,True,,,,Both teams matched the ratings lookup
+6653017,12/11/2026,7:30 PM ET,Drake,N.C. Central,PROJECTED,True,True,,,,Both teams matched the ratings lookup
+6653106,12/11/2026,8:00 PM ET,Purdue,Tennessee,PROJECTED,True,True,,,,Both teams matched the ratings lookup
+6654070,12/11/2026,8:00 PM ET,Memphis,Grand Canyon,PROJECTED,True,True,,,,Both teams matched the ratings lookup
+6656226,12/11/2026,8:00 PM ET,Colorado St.,Wyoming,PROJECTED,True,True,,,,Both teams matched the ratings lookup
+6651620,12/11/2026,8:30 PM ET,Kansas St.,Wichita St.,PROJECTED,True,True,,,,Both teams matched the ratings lookup
+6654743,12/11/2026,9:30 PM ET,Oregon St.,Lamar University,PROJECTED,True,True,,,,Both teams matched the ratings lookup
+6660583,12/11/2026,9:30 PM ET,San Diego,Prairie View,PROJECTED,True,True,,,,Both teams matched the ratings lookup
+6652071,12/11/2026,10:00 PM ET,San Diego St.,Montana St.,PROJECTED,True,True,,,,Both teams matched the ratings lookup
+6652304,12/11/2026,10:00 PM ET,UC Irvine,UNI,PROJECTED,True,True,,,,Both teams matched the ratings lookup
+espn:401929375,2026-12-11,7:00 PM ET,North Alabama,Cumberland,MISSING_TEAM_RATING,True,False,Cumberland,,,"Unresolved team rating; verify alias, classification, and ratings-source coverage"
+espn:401926798,2026-12-11,7:00 PM ET,Liberty,KCU,MISSING_TEAM_RATING,True,False,KCU,,,"Unresolved team rating; verify alias, classification, and ratings-source coverage"

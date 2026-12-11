@@ -1,2 +1,2 @@
 games,favorites_won,favorites_lost,favorite_accuracy_pct,median_books_per_game,status,method,post_tip_quotes_excluded,games_matched_by_game_id,games_matched_by_date_home_away,unmatched_model_games,unmatched_market_games,missing_book_rows,invalid_odds_format_rows,games_with_reversed_market_orientation,orientation_mismatch_books_excluded
-242,176,66,72.73,7.0,EVALUATION_ONLY,PAIRED_BOOK_NO_VIG_MEDIAN_HOME_PROBABILITY; ID_OR_ET_DATE_UNORDERED_TEAMS; ORIENTATION_CORRECTED,0,0,242,3,52,0,0,5,0
+256,186,70,72.66,7.0,EVALUATION_ONLY,PAIRED_BOOK_NO_VIG_MEDIAN_HOME_PROBABILITY; ID_OR_ET_DATE_UNORDERED_TEAMS; ORIENTATION_CORRECTED,0,0,256,4,51,0,0,5,0
