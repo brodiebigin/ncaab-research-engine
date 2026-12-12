@@ -6,9 +6,9 @@ original_baseline_v1,margin,6653824,12/09/2026,7:30 PM ET,New Hampshire @ Marque
 original_baseline_v1,margin,6655939,12/05/2026,6:30 PM ET,Montana @ Utah St.,11.91,50.0,38.09,38.09,NCAA.com scoreboard via ncaa-api.henrygd.me
 original_baseline_v1,total,6653976,12/09/2026,6:30 PM ET,Rider @ Georgetown,150.21,206.0,55.79,55.79,NCAA.com scoreboard via ncaa-api.henrygd.me
 original_baseline_v1,total,6649428,12/05/2026,2:00 PM ET,Oakland @ IU Indy,152.61,205.0,52.39,52.39,NCAA.com scoreboard via ncaa-api.henrygd.me
+original_baseline_v1,total,6654743,12/11/2026,9:30 PM ET,Lamar University @ Oregon St.,159.88,207.0,47.12,47.12,NCAA.com scoreboard via ncaa-api.henrygd.me
 original_baseline_v1,total,6653120,12/08/2026,6:00 PM ET,Bucknell @ UMBC,146.7,100.0,-46.7,46.7,NCAA.com scoreboard via ncaa-api.henrygd.me
 original_baseline_v1,total,6649773,12/05/2026,5:00 PM ET,Samford @ Tennessee Tech,162.8,209.0,46.2,46.2,NCAA.com scoreboard via ncaa-api.henrygd.me
-original_baseline_v1,total,6655275,12/03/2026,8:00 PM ET,UC Davis @ North Dakota St.,147.38,193.0,45.62,45.62,NCAA.com scoreboard via ncaa-api.henrygd.me
 Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware,margin,6649607,12/06/2026,4:00 PM ET,Ark.-Pine Bluff @ Texas A&M,27.05,78.0,50.95,50.95,NCAA.com scoreboard via ncaa-api.henrygd.me
 Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware,margin,6651155,12/08/2026,8:00 PM ET,UTSA @ SMU,12.9,57.0,44.1,44.1,NCAA.com scoreboard via ncaa-api.henrygd.me
 Torvik midpoint plus shrunk offense-defense interaction; neutral-site aware,margin,6650983,12/05/2026,4:00 PM ET,Northwestern @ BYU,-6.5,34.0,40.5,40.5,NCAA.com scoreboard via ncaa-api.henrygd.me
@@ -53,9 +53,9 @@ v2_four_factor_matchup_prior_v2_espn,margin,6651155,12/08/2026,8:00 PM ET,UTSA @
 v2_four_factor_matchup_prior_v2_espn,margin,6653824,12/09/2026,7:30 PM ET,New Hampshire @ Marquette,16.29,51.0,34.71,34.71,NCAA.com scoreboard via ncaa-api.henrygd.me
 v2_four_factor_matchup_prior_v2_espn,margin,6655716,12/09/2026,8:30 PM ET,Duquesne @ Robert Morris,7.11,-23.0,-30.11,30.11,NCAA.com scoreboard via ncaa-api.henrygd.me
 v2_four_factor_matchup_prior_v2_espn,margin,6649133,12/10/2026,9:00 PM ET,Cal St. Fullerton @ Idaho St.,-0.04,-30.0,-29.96,29.96,NCAA.com scoreboard via ncaa-api.henrygd.me
-v2_four_factor_matchup_prior_v2_espn,margin,6653778,12/09/2026,7:00 PM ET,Purdue Fort Wayne @ Xavier,12.74,40.0,27.26,27.26,NCAA.com scoreboard via ncaa-api.henrygd.me
+v2_four_factor_matchup_prior_v2_espn,margin,6653106,12/11/2026,8:00 PM ET,Tennessee @ Purdue,-2.06,27.0,29.06,29.06,NCAA.com scoreboard via ncaa-api.henrygd.me
 v2_four_factor_matchup_prior_v2_espn,total,6653976,12/09/2026,6:30 PM ET,Rider @ Georgetown,150.34,206.0,55.66,55.66,NCAA.com scoreboard via ncaa-api.henrygd.me
 v2_four_factor_matchup_prior_v2_espn,total,6653120,12/08/2026,6:00 PM ET,Bucknell @ UMBC,145.71,100.0,-45.71,45.71,NCAA.com scoreboard via ncaa-api.henrygd.me
+v2_four_factor_matchup_prior_v2_espn,total,6654743,12/11/2026,9:30 PM ET,Lamar University @ Oregon St.,163.31,207.0,43.69,43.69,NCAA.com scoreboard via ncaa-api.henrygd.me
 v2_four_factor_matchup_prior_v2_espn,total,6655325,12/08/2026,8:00 PM ET,UTRGV @ Texas St.,145.89,108.0,-37.89,37.89,NCAA.com scoreboard via ncaa-api.henrygd.me
 v2_four_factor_matchup_prior_v2_espn,total,6649394,12/09/2026,7:00 PM ET,Coastal Carolina @ East Carolina,148.89,112.0,-36.89,36.89,NCAA.com scoreboard via ncaa-api.henrygd.me
-v2_four_factor_matchup_prior_v2_espn,total,6655716,12/09/2026,8:30 PM ET,Duquesne @ Robert Morris,142.06,109.0,-33.06,33.06,NCAA.com scoreboard via ncaa-api.henrygd.me

@@ -1,1 +1,2 @@
-
+date,normalized_team_pair,provider_game_ids,provider_event_id_count,provider_event_rows,provider_orientations,status
+2026-12-12,florida atlantic @ vcu,1641935451;1642100879,2,98,Florida Atlantic @ VCU | VCU @ Florida Atlantic,DUPLICATE_PROVIDER_EVENT_IDS_SAME_MATCHUP
