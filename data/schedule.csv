@@ -1,33 +1,32 @@
 game_id,date,tip_time,home_team,away_team,venue,neutral_site,status,home_score,away_score,source,venue_metadata_source,venue_id,venue_city,venue_state,home_team_espn_id,away_team_espn_id
 6652993,12/13/2026,12:00 AM ET,Hawaii,Southeastern La.,,,final,81,55,NCAA.com scoreboard via ncaa-api.henrygd.me,NOT_AVAILABLE,,,,,
 6655269,12/13/2026,12:00 AM ET,Murray St.,Santa Clara,,,final,83,65,NCAA.com scoreboard via ncaa-api.henrygd.me,NOT_AVAILABLE,,,,,
-6649552,12/13/2026,12:00 PM ET,Virginia,Western Caro.,John Paul Jones Arena,False,live,81,43,NCAA.com scoreboard via ncaa-api.henrygd.me,ESPN public scoreboard cross-check,1927,Charlottesville,VA,258,2717
-6652246,12/13/2026,12:00 PM ET,FGCU,Alcorn,,,live,77,66,NCAA.com scoreboard via ncaa-api.henrygd.me,NOT_AVAILABLE,,,,,
-6649338,12/13/2026,1:00 PM ET,West Florida,Navy,UWF Field House,False,live,45,40,NCAA.com scoreboard via ncaa-api.henrygd.me,ESPN public scoreboard cross-check,11945,Pensacola,FL,2697,2426
-6653481,12/13/2026,1:00 PM ET,Virginia Tech,Radford,Cassell Coliseum,False,live,34,21,NCAA.com scoreboard via ncaa-api.henrygd.me,ESPN public scoreboard cross-check,2119,Blacksburg,VA,259,2515
-6654365,12/13/2026,1:00 PM ET,App State,East Carolina,Holmes Convocation Center,False,live,48,36,NCAA.com scoreboard via ncaa-api.henrygd.me,ESPN public scoreboard cross-check,2137,Boone,NC,2026,151
-6649294,12/13/2026,2:00 PM ET,Cleveland St.,Penn St.-Altoona,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,NOT_AVAILABLE,,,,,
-6651300,12/13/2026,2:00 PM ET,Robert Morris,Monmouth,UPMC Events Center,False,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,ESPN public scoreboard cross-check,5470,Moon Township,PA,2523,2405
-6651847,12/13/2026,2:00 PM ET,Georgia,Alabama A&M,Stegeman Coliseum,False,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,ESPN public scoreboard cross-check,2088,Athens,GA,61,2010
-6652581,12/13/2026,2:00 PM ET,Texas Tech,Southern California,Ariat Arena,True,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,ESPN public scoreboard cross-check,6297,Fort Worth,TX,2641,30
-6654888,12/13/2026,2:00 PM ET,UMES,American,Hytche Center,False,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,ESPN public scoreboard cross-check,2064,Princess Anne,MD,2379,44
-6656129,12/13/2026,2:00 PM ET,Niagara,Mansfield,Gallagher Center,False,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,ESPN public scoreboard cross-check,2177,Niagara Falls,NY,315,2365
-6661563,12/13/2026,2:00 PM ET,Akron,Frostburg St.,James A. Rhodes Arena,False,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,ESPN public scoreboard cross-check,2203,Akron,OH,2006,341
-6650346,12/13/2026,3:00 PM ET,Utah,Abilene Christian,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,NOT_AVAILABLE,,,,,
-6652466,12/13/2026,3:00 PM ET,West Virginia,Coppin St.,Hope Coliseum,False,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,ESPN public scoreboard cross-check,2199,Morgantown,WV,277,2154
-6652946,12/13/2026,3:00 PM ET,Grambling,LSU New Orleans ,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,NOT_AVAILABLE,,,,,
-6654299,12/13/2026,3:00 PM ET,Coastal Carolina,CarolinaU,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,NOT_AVAILABLE,,,,,
-6655924,12/13/2026,3:00 PM ET,Charlotte,Johnson C. Smith,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,NOT_AVAILABLE,,,,,
-6652620,12/13/2026,3:30 PM ET,Houston,LSU,Toyota Center (Houston),True,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,ESPN public scoreboard cross-check,1394,Houston,TX,248,99
-6652194,12/13/2026,4:00 PM ET,NJIT,Drexel,Joel & Diane Bloom Wellness and Events Center,False,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,ESPN public scoreboard cross-check,5420,Newark,NJ,2885,2182
-6652544,12/13/2026,4:00 PM ET,SIUE,Mo. Baptist,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,NOT_AVAILABLE,,,,,
-6653192,12/13/2026,4:00 PM ET,Detroit Mercy,Cleary,Calihan Hall,False,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,ESPN public scoreboard cross-check,2005,Detroit,MI,2174,128438
-6653518,12/13/2026,4:00 PM ET,Vermont,Northeastern,Patrick Gymnasium,False,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,ESPN public scoreboard cross-check,2118,Burlington,VT,261,111
-6653670,12/13/2026,4:00 PM ET,Auburn,Alabama St.,Neville Arena,False,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,ESPN public scoreboard cross-check,1953,Auburn,AL,2,2011
-6654175,12/13/2026,4:00 PM ET,Portland,Eastern Wash.,Chiles Center,False,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,ESPN public scoreboard cross-check,2136,Portland,OR,2501,331
-6654382,12/13/2026,4:00 PM ET,Eastern Ky.,Lipscomb,Baptist Health Arena,False,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,ESPN public scoreboard cross-check,1915,Richmond,KY,2198,288
-6655617,12/13/2026,4:00 PM ET,Ohio,Kent St.-Tuscarawas,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,NOT_AVAILABLE,,,,,
-6655326,12/13/2026,4:30 PM ET,Texas St.,North Texas,Ariat Arena,True,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,ESPN public scoreboard cross-check,6297,Fort Worth,TX,326,249
+6649552,12/13/2026,12:00 PM ET,Virginia,Western Caro.,John Paul Jones Arena,False,final,92,54,NCAA.com scoreboard via ncaa-api.henrygd.me,ESPN public scoreboard cross-check,1927,Charlottesville,VA,258,2717
+6652246,12/13/2026,12:00 PM ET,FGCU,Alcorn,,,final,87,76,NCAA.com scoreboard via ncaa-api.henrygd.me,NOT_AVAILABLE,,,,,
+6649338,12/13/2026,1:00 PM ET,West Florida,Navy,UWF Field House,False,final,73,76,NCAA.com scoreboard via ncaa-api.henrygd.me,ESPN public scoreboard cross-check,11945,Pensacola,FL,2697,2426
+6653481,12/13/2026,1:00 PM ET,Virginia Tech,Radford,Cassell Coliseum,False,final,86,48,NCAA.com scoreboard via ncaa-api.henrygd.me,ESPN public scoreboard cross-check,2119,Blacksburg,VA,259,2515
+6654365,12/13/2026,1:00 PM ET,App State,East Carolina,Holmes Convocation Center,False,final,89,62,NCAA.com scoreboard via ncaa-api.henrygd.me,ESPN public scoreboard cross-check,2137,Boone,NC,2026,151
+6649294,12/13/2026,2:00 PM ET,Cleveland St.,Penn St.-Altoona,,,final,89,56,NCAA.com scoreboard via ncaa-api.henrygd.me,NOT_AVAILABLE,,,,,
+6651300,12/13/2026,2:00 PM ET,Robert Morris,Monmouth,UPMC Events Center,False,final,76,57,NCAA.com scoreboard via ncaa-api.henrygd.me,ESPN public scoreboard cross-check,5470,Moon Township,PA,2523,2405
+6651847,12/13/2026,2:00 PM ET,Georgia,Alabama A&M,Stegeman Coliseum,False,final,92,56,NCAA.com scoreboard via ncaa-api.henrygd.me,ESPN public scoreboard cross-check,2088,Athens,GA,61,2010
+6652581,12/13/2026,2:00 PM ET,Texas Tech,Southern California,Ariat Arena,True,final,63,69,NCAA.com scoreboard via ncaa-api.henrygd.me,ESPN public scoreboard cross-check,6297,Fort Worth,TX,2641,30
+6654888,12/13/2026,2:00 PM ET,UMES,American,Hytche Center,False,final,42,75,NCAA.com scoreboard via ncaa-api.henrygd.me,ESPN public scoreboard cross-check,2064,Princess Anne,MD,2379,44
+6656129,12/13/2026,2:00 PM ET,Niagara,Mansfield,Gallagher Center,False,final,96,70,NCAA.com scoreboard via ncaa-api.henrygd.me,ESPN public scoreboard cross-check,2177,Niagara Falls,NY,315,2365
+6661563,12/13/2026,2:00 PM ET,Akron,Frostburg St.,James A. Rhodes Arena,False,final,124,54,NCAA.com scoreboard via ncaa-api.henrygd.me,ESPN public scoreboard cross-check,2203,Akron,OH,2006,341
+6650346,12/13/2026,3:00 PM ET,Utah,Abilene Christian,,,live,75,65,NCAA.com scoreboard via ncaa-api.henrygd.me,NOT_AVAILABLE,,,,,
+6652466,12/13/2026,3:00 PM ET,West Virginia,Coppin St.,Hope Coliseum,False,final,89,47,NCAA.com scoreboard via ncaa-api.henrygd.me,ESPN public scoreboard cross-check,2199,Morgantown,WV,277,2154
+6652946,12/13/2026,3:00 PM ET,Grambling,LSU New Orleans ,,,final,81,80,NCAA.com scoreboard via ncaa-api.henrygd.me,NOT_AVAILABLE,,,,,
+6654299,12/13/2026,3:00 PM ET,Coastal Carolina,CarolinaU,,,final,91,49,NCAA.com scoreboard via ncaa-api.henrygd.me,NOT_AVAILABLE,,,,,
+6655924,12/13/2026,3:00 PM ET,Charlotte,Johnson C. Smith,,,final,102,51,NCAA.com scoreboard via ncaa-api.henrygd.me,NOT_AVAILABLE,,,,,
+6652620,12/13/2026,3:30 PM ET,Houston,LSU,Toyota Center (Houston),True,live,45,48,NCAA.com scoreboard via ncaa-api.henrygd.me,ESPN public scoreboard cross-check,1394,Houston,TX,248,99
+6652194,12/13/2026,4:00 PM ET,NJIT,Drexel,Joel & Diane Bloom Wellness and Events Center,False,live,20,34,NCAA.com scoreboard via ncaa-api.henrygd.me,ESPN public scoreboard cross-check,5420,Newark,NJ,2885,2182
+6652544,12/13/2026,4:00 PM ET,SIUE,Mo. Baptist,,,live,48,22,NCAA.com scoreboard via ncaa-api.henrygd.me,NOT_AVAILABLE,,,,,
+6653192,12/13/2026,4:00 PM ET,Detroit Mercy,Cleary,Calihan Hall,False,live,48,27,NCAA.com scoreboard via ncaa-api.henrygd.me,ESPN public scoreboard cross-check,2005,Detroit,MI,2174,128438
+6653518,12/13/2026,4:00 PM ET,Vermont,Northeastern,Patrick Gymnasium,False,live,35,43,NCAA.com scoreboard via ncaa-api.henrygd.me,ESPN public scoreboard cross-check,2118,Burlington,VT,261,111
+6653670,12/13/2026,4:00 PM ET,Auburn,Alabama St.,Neville Arena,False,live,34,25,NCAA.com scoreboard via ncaa-api.henrygd.me,ESPN public scoreboard cross-check,1953,Auburn,AL,2,2011
+6654175,12/13/2026,4:00 PM ET,Portland,Eastern Wash.,Chiles Center,False,live,33,52,NCAA.com scoreboard via ncaa-api.henrygd.me,ESPN public scoreboard cross-check,2136,Portland,OR,2501,331
+6654382,12/13/2026,4:00 PM ET,Eastern Ky.,Lipscomb,Baptist Health Arena,False,live,42,47,NCAA.com scoreboard via ncaa-api.henrygd.me,ESPN public scoreboard cross-check,1915,Richmond,KY,2198,288
+6655617,12/13/2026,4:00 PM ET,Ohio,Kent St.-Tuscarawas,,,live,56,29,NCAA.com scoreboard via ncaa-api.henrygd.me,NOT_AVAILABLE,,,,,
 6649039,12/13/2026,5:00 PM ET,Loyola Maryland,Central Conn. St.,Reitz Arena,False,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,ESPN public scoreboard cross-check,2093,Baltimore,MD,2352,2115
 6652518,12/13/2026,5:00 PM ET,Illinois St.,North Dakota St.,CEFCU Arena,False,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,ESPN public scoreboard cross-check,1932,Normal,IL,2287,2449
 6654416,12/13/2026,5:00 PM ET,Arkansas,UT Arlington,Bud Walton Arena,False,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,ESPN public scoreboard cross-check,2142,Fayetteville,AR,8,250
