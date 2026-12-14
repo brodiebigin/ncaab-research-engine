@@ -1,37 +1,17 @@
 espn_event_id,date,tip_time,home_team,away_team,home_team_espn_id,away_team_espn_id,home_score,away_score,status,neutral_site,venue,venue_id,venue_city,venue_state,venue_country,source
-401921890,2026-12-13,8:00 PM ET,Washington,UCLA,264,26,15,25,STATUS_IN_PROGRESS,False,Alaska Airlines Arena,782,Seattle,WA,,ESPN public scoreboard
-401917571,2026-12-13,7:00 PM ET,LMU,McNeese,2351,2377,35,54,STATUS_IN_PROGRESS,True,Lee's Family Forum,7259,Henderson,NV,,ESPN public scoreboard
-401921705,2026-12-13,3:30 PM ET,Houston,LSU,248,99,63,76,STATUS_FINAL,True,Toyota Center (Houston),1394,Houston,TX,,ESPN public scoreboard
-401921136,2026-12-13,2:00 PM ET,Texas Tech,USC,2641,30,63,69,STATUS_FINAL,True,Ariat Arena,6297,Fort Worth,TX,,ESPN public scoreboard
-401920432,2026-12-13,12:00 PM ET,Virginia,W Carolina,258,2717,92,54,STATUS_FINAL,False,John Paul Jones Arena,1927,Charlottesville,VA,,ESPN public scoreboard
-401922214,2026-12-13,12:00 PM ET,FGCU,Alcorn St,526,2016,87,76,STATUS_FINAL,False,Alico Arena,2101,Fort Myers,FL,,ESPN public scoreboard
-401921246,2026-12-13,1:00 PM ET,West Florida,Navy,2697,2426,73,76,STATUS_FINAL,False,UWF Field House,11945,Pensacola,FL,,ESPN public scoreboard
-401920386,2026-12-13,1:00 PM ET,Virginia Tech,Radford,259,2515,86,48,STATUS_FINAL,False,Cassell Coliseum,2119,Blacksburg,VA,,ESPN public scoreboard
-401918983,2026-12-13,1:00 PM ET,App State,East Carolina,2026,151,89,62,STATUS_FINAL,False,Holmes Convocation Center,2137,Boone,NC,,ESPN public scoreboard
-401928837,2026-12-13,2:00 PM ET,Akron,Frostburg St,2006,341,124,54,STATUS_FINAL,False,James A. Rhodes Arena,2203,Akron,OH,,ESPN public scoreboard
-401926832,2026-12-13,2:00 PM ET,Robert Morris,Monmouth,2523,2405,76,57,STATUS_FINAL,False,UPMC Events Center,5470,Moon Township,PA,,ESPN public scoreboard
-401924847,2026-12-13,2:00 PM ET,Niagara,Mansfield,315,2365,96,70,STATUS_FINAL,False,Gallagher Center,2177,Niagara Falls,NY,,ESPN public scoreboard
-401921171,2026-12-13,2:00 PM ET,Cleveland St,PSU Altoona,325,478,89,56,STATUS_FINAL,False,Woodling Gymnasium,4828,Cleveland,OH,,ESPN public scoreboard
-401912218,2026-12-13,2:00 PM ET,MD Eastern,American,2379,44,42,75,STATUS_FINAL,False,Hytche Center,2064,Princess Anne,MD,,ESPN public scoreboard
-401906787,2026-12-13,2:00 PM ET,Georgia,Alabama A&M,61,2010,92,56,STATUS_FINAL,False,Stegeman Coliseum,2088,Athens,GA,,ESPN public scoreboard
-401929448,2026-12-13,3:00 PM ET,Coastal,Carolina U,324,108942,91,49,STATUS_FINAL,False,The HTC Center,4308,Conway,SC,,ESPN public scoreboard
-401925824,2026-12-13,3:00 PM ET,Charlotte,Johnson C Smth,2429,2304,102,51,STATUS_FINAL,False,Halton Arena,239,Charlotte,NC,,ESPN public scoreboard
-401925053,2026-12-13,3:00 PM ET,Grambling,LSU N Orleans,2755,2443,81,80,STATUS_FINAL,False,Fredrick C. Hobdy Assembly Center,1928,Grambling,LA,,ESPN public scoreboard
-401921769,2026-12-13,3:00 PM ET,West Virginia,Coppin St,277,2154,89,47,STATUS_FINAL,False,Hope Coliseum,2199,Morgantown,WV,,ESPN public scoreboard
-401917972,2026-12-13,3:00 PM ET,Utah,Abilene Chrstn,254,2000,100,96,STATUS_FINAL,False,Jon M. Huntsman Center,2196,Salt Lake City,UT,,ESPN public scoreboard
-401928846,2026-12-13,4:00 PM ET,Ohio,Kent St Tusc,195,134939,113,51,STATUS_FINAL,False,Convocation Center (OH),2135,Athens,OH,,ESPN public scoreboard
-401928805,2026-12-13,4:00 PM ET,Detroit Mercy,Cleary,2174,128438,90,66,STATUS_FINAL,False,Calihan Hall,2005,Detroit,MI,,ESPN public scoreboard
-401926149,2026-12-13,4:00 PM ET,SIUE,Missouri Bapt,2565,2880,109,38,STATUS_FINAL,False,First Community Arena,1919,Edwardsville,IL,,ESPN public scoreboard
-401920873,2026-12-13,4:00 PM ET,NJIT,Drexel,2885,2182,50,62,STATUS_FINAL,False,Joel & Diane Bloom Wellness and Events Center,5420,Newark,NJ,,ESPN public scoreboard
-401920801,2026-12-13,4:00 PM ET,Auburn,Alabama St,2,2011,88,44,STATUS_FINAL,False,Neville Arena,1953,Auburn,AL,,ESPN public scoreboard
-401920712,2026-12-13,4:00 PM ET,E Kentucky,Lipscomb,2198,288,105,103,STATUS_FINAL,False,Baptist Health Arena,1915,Richmond,KY,,ESPN public scoreboard
-401920698,2026-12-13,4:00 PM ET,Vermont,Northeastern,261,111,69,76,STATUS_FINAL,False,Patrick Gymnasium,2118,Burlington,VT,,ESPN public scoreboard
-401917572,2026-12-13,4:00 PM ET,Portland,E Washington,2501,331,72,89,STATUS_FINAL,False,Chiles Center,2136,Portland,OR,,ESPN public scoreboard
-401921421,2026-12-13,4:30 PM ET,North Texas,Texas St,249,326,73,83,STATUS_FINAL,True,Ariat Arena,6297,Fort Worth,TX,,ESPN public scoreboard
-401929360,2026-12-13,5:00 PM ET,Arkansas,UT Arlington,8,250,101,71,STATUS_FINAL,False,Bud Walton Arena,2142,Fayetteville,AR,,ESPN public scoreboard
-401927376,2026-12-13,5:00 PM ET,Illinois St,N Dakota St,2287,2449,94,73,STATUS_FINAL,False,CEFCU Arena,1932,Normal,IL,,ESPN public scoreboard
-401921270,2026-12-13,5:00 PM ET,Loyola MD,C Connecticut,2352,2115,69,53,STATUS_FINAL,False,Reitz Arena,2093,Baltimore,MD,,ESPN public scoreboard
-401920352,2026-12-13,5:00 PM ET,Sacramento St,Pepperdine,16,2492,63,76,STATUS_FINAL,False,Hornet Pavilion,11561,Sacramento,CA,,ESPN public scoreboard
-401919789,2026-12-13,5:00 PM ET,Fairfield,Le Moyne,2217,2330,75,63,STATUS_FINAL,False,Leo D. Mahoney Arena,7413,Fairfield,CT,,ESPN public scoreboard
-401920729,2026-12-13,6:00 PM ET,Iowa,W Illinois,2294,2710,76,49,STATUS_FINAL,False,Carver-Hawkeye Arena,363,Iowa City,IA,,ESPN public scoreboard
-401909779,2026-12-13,6:00 PM ET,Iowa State,NC Central,66,2428,93,42,STATUS_FINAL,False,Hilton Coliseum,432,Ames,IA,,ESPN public scoreboard
+401919833,2026-12-14,12:00 PM ET,Mercyhurst,Mt Aloysius,2385,111943,58,32,STATUS_IN_PROGRESS,False,Mercyhurst Athletic Center,9639,Erie,PA,,ESPN public scoreboard
+401922235,2026-12-14,11:00 AM ET,Sacred Heart,Queens,2529,2511,85,89,STATUS_FINAL,False,William H. Pitt Center,1916,Fairfield,CT,,ESPN public scoreboard
+401927869,2026-12-14,12:00 PM ET,N Arizona,Justice,2464,130183,93,65,STATUS_FINAL,False,Rolle Activity Center,4088,Flagstaff,AZ,,ESPN public scoreboard
+401926860,2026-12-14,7:00 PM ET,Howard,Towson,47,119,0,0,STATUS_SCHEDULED,False,Burr Gymnasium,1978,Washington,DC,,ESPN public scoreboard
+401926737,2026-12-14,7:00 PM ET,UT Martin,N'Western St,2630,2466,0,0,STATUS_SCHEDULED,False,Kathleen and Tom Elam Center,7229,Martin,TN,,ESPN public scoreboard
+401921750,2026-12-14,7:00 PM ET,Cincinnati,Stetson,2132,56,0,0,STATUS_SCHEDULED,False,Fifth Third Arena (OH),201,Cincinnati,OH,,ESPN public scoreboard
+401920764,2026-12-14,7:30 PM ET,Belmont,Charleston,2057,232,0,0,STATUS_SCHEDULED,False,Curb Event Center Arena,2098,Nashville,TN,,ESPN public scoreboard
+401919036,2026-12-14,7:30 PM ET,Wichita St,Cameron,2724,2096,0,0,STATUS_SCHEDULED,False,Charles Koch Arena,2086,Wichita,KS,,ESPN public scoreboard
+401929443,2026-12-14,8:00 PM ET,Southern Miss,Tuskegee,2572,2657,0,0,STATUS_SCHEDULED,False,Reed Green Coliseum,2009,Hattiesburg,MS,,ESPN public scoreboard
+401929435,2026-12-14,8:00 PM ET,S Dakota St,Buena Vista,2571,63,0,0,STATUS_SCHEDULED,False,First Bank & Trust Arena,10796,Brookings,SD,,ESPN public scoreboard
+401924924,2026-12-14,8:30 PM ET,Wyoming,Winthrop,2751,2737,0,0,STATUS_SCHEDULED,False,Arena-Auditorium,2053,Laramie,WY,,ESPN public scoreboard
+401925945,2026-12-14,9:00 PM ET,Utah Tech,Denver,3101,2172,0,0,STATUS_SCHEDULED,False,Burns Arena,7095,St. George,UT,,ESPN public scoreboard
+401917573,2026-12-14,9:00 PM ET,McNeese,Santa Clara,2377,2541,0,0,STATUS_SCHEDULED,True,Lee's Family Forum,7259,Henderson,NV,,ESPN public scoreboard
+401911527,2026-12-14,9:00 PM ET,UC Davis,CA Baptist,302,2856,0,0,STATUS_SCHEDULED,False,University Credit Union Center,2212,Davis,CA,,ESPN public scoreboard
+401921737,2026-12-14,10:00 PM ET,Oregon St,Arizona St,204,9,0,0,STATUS_SCHEDULED,False,Gill Coliseum,506,Corvallis,OR,,ESPN public scoreboard
+401921730,2026-12-14,10:00 PM ET,Stanford,N Colorado,24,2458,0,0,STATUS_SCHEDULED,False,Maples Pavilion,820,Stanford,CA,,ESPN public scoreboard
