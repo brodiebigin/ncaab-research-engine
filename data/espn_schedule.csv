@@ -1,5 +1,5 @@
 espn_event_id,date,tip_time,home_team,away_team,home_team_espn_id,away_team_espn_id,home_score,away_score,status,neutral_site,venue,venue_id,venue_city,venue_state,venue_country,source
-401919833,2026-12-14,12:00 PM ET,Mercyhurst,Mt Aloysius,2385,111943,58,32,STATUS_IN_PROGRESS,False,Mercyhurst Athletic Center,9639,Erie,PA,,ESPN public scoreboard
+401919833,2026-12-14,12:00 PM ET,Mercyhurst,Mt Aloysius,2385,111943,87,51,STATUS_FINAL,False,Mercyhurst Athletic Center,9639,Erie,PA,,ESPN public scoreboard
 401922235,2026-12-14,11:00 AM ET,Sacred Heart,Queens,2529,2511,85,89,STATUS_FINAL,False,William H. Pitt Center,1916,Fairfield,CT,,ESPN public scoreboard
 401927869,2026-12-14,12:00 PM ET,N Arizona,Justice,2464,130183,93,65,STATUS_FINAL,False,Rolle Activity Center,4088,Flagstaff,AZ,,ESPN public scoreboard
 401926860,2026-12-14,7:00 PM ET,Howard,Towson,47,119,0,0,STATUS_SCHEDULED,False,Burr Gymnasium,1978,Washington,DC,,ESPN public scoreboard

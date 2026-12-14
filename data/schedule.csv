@@ -1,7 +1,7 @@
 game_id,date,tip_time,home_team,away_team,venue,neutral_site,status,home_score,away_score,source,venue_id,venue_city,venue_state,home_team_espn_id,away_team_espn_id,venue_metadata_source
 6653164,12/14/2026,11:00 AM ET,Sacred Heart,Queens (NC),William H. Pitt Center,False,final,85,89,NCAA.com scoreboard via ncaa-api.henrygd.me,1916,Fairfield,CT,2529,2511,ESPN public scoreboard cross-check
 6655883,12/14/2026,12:00 PM ET,Northern Ariz.,Justice U.,,,final,93,65,NCAA.com scoreboard via ncaa-api.henrygd.me,,,,,,NOT_AVAILABLE
-6655890,12/14/2026,12:00 PM ET,Mercyhurst,Mount Aloysius,,,live,56,32,NCAA.com scoreboard via ncaa-api.henrygd.me,,,,,,NOT_AVAILABLE
+6655890,12/14/2026,12:00 PM ET,Mercyhurst,Mount Aloysius,,,live,87,51,NCAA.com scoreboard via ncaa-api.henrygd.me,,,,,,NOT_AVAILABLE
 6649822,12/14/2026,7:00 PM ET,UT Martin,Northwestern St.,,,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,,,,,,NOT_AVAILABLE
 6652675,12/14/2026,7:00 PM ET,Howard,Towson,Burr Gymnasium,False,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,1978,Washington,DC,47,119,ESPN public scoreboard cross-check
 6653882,12/14/2026,7:00 PM ET,Cincinnati,Stetson,Fifth Third Arena (OH),False,pre,,,NCAA.com scoreboard via ncaa-api.henrygd.me,201,Cincinnati,OH,2132,56,ESPN public scoreboard cross-check
