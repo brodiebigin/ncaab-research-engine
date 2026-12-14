@@ -338,4 +338,17 @@ game_id,market_source_game_id,market_match_basis,market_orientation_reversed,dat
 6652625,1641925219,date_home_away_unordered,False,12/12/2026,IU Indy @ Loyola Chicago,5,0.875,home,home,1,1,2026-12-13T00:00:05+00:00,2026-12-13T00:00:05+00:00
 6650511,1641978785,date_home_away_unordered,False,12/12/2026,Canisius @ Duquesne,4,0.958294,home,home,1,1,2026-12-12T23:58:05+00:00,2026-12-12T23:58:05+00:00
 6656104,1641937642,date_home_away_unordered,False,12/12/2026,Winthrop @ Utah St.,2,0.952829,home,home,1,1,2026-12-12T23:58:05+00:00,2026-12-12T23:58:05+00:00
+6652518,1641978890,date_home_away_unordered,False,12/13/2026,North Dakota St. @ Illinois St.,6,0.88112,home,home,1,1,2026-12-13T19:00:05+00:00,2026-12-13T19:00:05+00:00
+6656190,1641978891,date_home_away_unordered,False,12/13/2026,Le Moyne @ Fairfield,6,0.708803,home,home,1,1,2026-12-13T19:00:05+00:00,2026-12-13T19:00:05+00:00
+6655695,1641978788,date_home_away_unordered,False,12/13/2026,Pepperdine @ Sacramento St.,6,0.397256,away,away,0,1,2026-12-13T19:00:05+00:00,2026-12-13T19:00:05+00:00
+6649039,1641978789,date_home_away_unordered,False,12/13/2026,Central Conn. St. @ Loyola Maryland,6,0.45407,away,home,1,0,2026-12-13T19:00:05+00:00,2026-12-13T19:00:05+00:00
+6652620,1641956111,date_home_away_unordered,False,12/13/2026,LSU @ Houston,6,0.839666,home,away,0,0,2026-12-13T19:00:05+00:00,2026-12-13T19:00:05+00:00
+6654175,1641979884,date_home_away_unordered,False,12/13/2026,Eastern Wash. @ Portland,6,0.589644,home,away,0,0,2026-12-13T19:00:05+00:00,2026-12-13T19:00:05+00:00
+6654382,1641979885,date_home_away_unordered,False,12/13/2026,Lipscomb @ Eastern Ky.,6,0.486068,away,home,1,0,2026-12-13T19:00:05+00:00,2026-12-13T19:00:05+00:00
+6652194,1641978782,date_home_away_unordered,False,12/13/2026,Drexel @ NJIT,5,0.392662,away,away,0,1,2026-12-13T19:00:05+00:00,2026-12-13T19:00:05+00:00
+6653518,1641978883,date_home_away_unordered,False,12/13/2026,Northeastern @ Vermont,6,0.606706,home,away,0,0,2026-12-13T19:00:05+00:00,2026-12-13T19:00:05+00:00
+6654416,1641979895,date_home_away_unordered,False,12/13/2026,UT Arlington @ Arkansas,4,0.96021,home,home,1,1,2026-12-13T18:58:05+00:00,2026-12-13T18:58:05+00:00
 6652466,1641978866,date_home_away_unordered,False,12/13/2026,Coppin St. @ West Virginia,1,0.932712,home,home,1,1,2026-12-13T18:58:05+00:00,2026-12-13T18:58:05+00:00
+6653670,1641901450,date_home_away_unordered,False,12/13/2026,Alabama St. @ Auburn,1,0.932712,home,home,1,1,2026-12-13T18:58:05+00:00,2026-12-13T18:58:05+00:00
+6652738,1641978887,date_home_away_unordered,False,12/13/2026,Western Ill. @ Iowa,2,0.950428,home,home,1,1,2026-12-13T21:58:05+00:00,2026-12-13T21:58:05+00:00
+6655196,1641979894,date_home_away_unordered,False,12/13/2026,N.C. Central @ Iowa St.,1,0.932712,home,home,1,1,2026-12-13T21:58:05+00:00,2026-12-13T21:58:05+00:00

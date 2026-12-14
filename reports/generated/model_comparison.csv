@@ -1,5 +1,1 @@
-game_id,date,tip_time,home_team,away_team,captured_at_utc,v1_projected_home,v1_projected_away,v1_projected_margin_home,v1_projected_total,v2_projected_home,v2_projected_away,v2_projected_margin_home,v2_projected_total,v2_minus_v1_margin,v2_minus_v1_total,comparison_status
-6652738,12/13/2026,6:00 PM ET,Iowa,Western Ill.,2026-12-13T22:00:42.864140+00:00,76.04,62.14,13.9,138.18,77.54,61.58,15.96,139.12,2.06,0.94,PAIRED
-6655196,12/13/2026,6:00 PM ET,Iowa St.,N.C. Central,2026-12-13T22:00:42.864140+00:00,79.44,62.24,17.21,141.68,81.09,59.94,21.15,141.03,3.94,-0.65,PAIRED
-6654111,12/13/2026,7:00 PM ET,LMU (CA),McNeese,2026-12-13T22:00:42.864140+00:00,71.91,73.59,-1.68,145.5,74.29,76.37,-2.08,150.66,-0.4,5.16,PAIRED
-6654427,12/13/2026,8:00 PM ET,Washington,UCLA,2026-12-13T22:00:42.864140+00:00,73.39,76.01,-2.63,149.4,73.73,77.55,-3.82,151.28,-1.19,1.88,PAIRED
+
