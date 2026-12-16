@@ -547,3 +547,23 @@ event_id,date,home_team_id,away_team_id,home_team,away_team,home_first_half_scor
 401921890,2026-12-14T01:00Z,264,26,Washington,UCLA,36,55,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-14T19:18:17.362005+00:00
 401917571,2026-12-14T00:00Z,2351,2377,LMU,McNeese,27,36,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-14T19:18:17.362005+00:00
 401919833,2026-12-14T17:00Z,2385,111943,Mercyhurst,Mt Aloysius,33,22,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-14T20:06:20.397535+00:00
+401924885,2026-12-15T22:00Z,2405,2561,Monmouth,Siena,40,40,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-16T00:15:00.667634+00:00
+401919854,2026-12-15T16:00Z,284,2517,Stonehill,Regis College,46,20,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-16T00:15:00.667634+00:00
+401929361,2026-12-15T17:00Z,250,2326,UT Arlington,LeTourneau,45,27,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-16T00:15:00.667634+00:00
+401928349,2026-12-15T17:00Z,2506,2019,Presbyterian,Allen,45,35,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-16T00:15:00.667634+00:00
+401926119,2026-12-15T17:00Z,2535,2081,Samford,Bryan,41,12,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-16T00:15:00.667634+00:00
+401926121,2026-12-15T22:00Z,2504,2637,Prairie View,Texas College,46,27,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-16T00:15:00.667634+00:00
+401920968,2026-12-15T22:00Z,2413,2453,Morehead St,North Alabama,42,26,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-16T00:15:00.667634+00:00
+401926860,2026-12-15T00:00Z,47,119,Howard,Towson,32,35,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-16T00:15:00.667634+00:00
+401926737,2026-12-15T00:00Z,2630,2466,UT Martin,N'Western St,34,33,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-16T00:15:00.667634+00:00
+401921750,2026-12-15T00:00Z,2132,56,Cincinnati,Stetson,39,21,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-16T00:15:00.667634+00:00
+401920764,2026-12-15T00:30Z,2057,232,Belmont,Charleston,42,32,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-16T00:15:00.667634+00:00
+401919036,2026-12-15T00:30Z,2724,2096,Wichita St,Cameron,50,27,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-16T00:15:00.667634+00:00
+401929443,2026-12-15T01:00Z,2572,2657,Southern Miss,Tuskegee,36,29,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-16T00:15:00.667634+00:00
+401929435,2026-12-15T01:00Z,2571,63,S Dakota St,Buena Vista,49,25,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-16T00:15:00.667634+00:00
+401924924,2026-12-15T01:30Z,2751,2737,Wyoming,Winthrop,38,38,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-16T00:15:00.667634+00:00
+401925945,2026-12-15T02:00Z,3101,2172,Utah Tech,Denver,37,30,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-16T00:15:00.667634+00:00
+401917573,2026-12-15T02:00Z,2377,2541,McNeese,Santa Clara,54,44,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-16T00:15:00.667634+00:00
+401911527,2026-12-15T02:00Z,302,2856,UC Davis,CA Baptist,42,17,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-16T00:15:00.667634+00:00
+401921737,2026-12-15T03:00Z,204,9,Oregon St,Arizona St,39,34,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-16T00:15:00.667634+00:00
+401921730,2026-12-15T03:00Z,24,2458,Stanford,N Colorado,51,35,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-16T00:15:00.667634+00:00
