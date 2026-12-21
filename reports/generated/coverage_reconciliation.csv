@@ -1,43 +1,65 @@
 game_id,date,tip_time,home_team,away_team,projection_status,home_rating_found,away_rating_found,missing_team_names,opponent_classification,classification_sources,reason
-6649672,12/20/2026,12:00 PM ET,Rutgers,Army West Point,RATINGS_UNAVAILABLE,False,False,all teams; ratings unavailable,,,No valid ratings dataset available
-6653285,12/20/2026,12:00 PM ET,Colgate,Siena,RATINGS_UNAVAILABLE,False,False,all teams; ratings unavailable,,,No valid ratings dataset available
-6653832,12/20/2026,12:00 PM ET,Mount St. Mary's,Central Penn,RATINGS_UNAVAILABLE,False,False,all teams; ratings unavailable,,,No valid ratings dataset available
-6662031,12/20/2026,12:00 PM ET,Boston College,New Haven,RATINGS_UNAVAILABLE,False,False,all teams; ratings unavailable,,,No valid ratings dataset available
-6649418,12/20/2026,1:00 PM ET,New Hampshire,Manhattan,RATINGS_UNAVAILABLE,False,False,all teams; ratings unavailable,,,No valid ratings dataset available
-6652261,12/20/2026,1:00 PM ET,Florida St.,Houston,RATINGS_UNAVAILABLE,False,False,all teams; ratings unavailable,,,No valid ratings dataset available
-6652921,12/20/2026,1:00 PM ET,Oklahoma St.,Northwestern,RATINGS_UNAVAILABLE,False,False,all teams; ratings unavailable,,,No valid ratings dataset available
-6653229,12/20/2026,1:00 PM ET,Bryant,Delaware,RATINGS_UNAVAILABLE,False,False,all teams; ratings unavailable,,,No valid ratings dataset available
-6655596,12/20/2026,1:00 PM ET,UMass Lowell,Boston U.,RATINGS_UNAVAILABLE,False,False,all teams; ratings unavailable,,,No valid ratings dataset available
-6649528,12/20/2026,2:00 PM ET,Georgia,Gardner-Webb,RATINGS_UNAVAILABLE,False,False,all teams; ratings unavailable,,,No valid ratings dataset available
-6650158,12/20/2026,2:00 PM ET,North Dakota St.,Idaho St.,RATINGS_UNAVAILABLE,False,False,all teams; ratings unavailable,,,No valid ratings dataset available
-6650292,12/20/2026,2:00 PM ET,Dartmouth,Sacred Heart,RATINGS_UNAVAILABLE,False,False,all teams; ratings unavailable,,,No valid ratings dataset available
-6652245,12/20/2026,2:00 PM ET,Minnesota,Alcorn,VENUE_STATUS_UNKNOWN,False,False,,,,Neutral-site status is unknown; excluded rather than assuming home-court advantage.
-6653519,12/20/2026,2:00 PM ET,Robert Morris,Vermont,RATINGS_UNAVAILABLE,False,False,all teams; ratings unavailable,,,No valid ratings dataset available
-6653839,12/20/2026,2:00 PM ET,Youngstown St.,Bethany (WV),RATINGS_UNAVAILABLE,False,False,all teams; ratings unavailable,,,No valid ratings dataset available
-6655234,12/20/2026,2:00 PM ET,FIU,Lehigh,RATINGS_UNAVAILABLE,False,False,all teams; ratings unavailable,,,No valid ratings dataset available
-6656180,12/20/2026,2:00 PM ET,Duquesne,Niagara,RATINGS_UNAVAILABLE,False,False,all teams; ratings unavailable,,,No valid ratings dataset available
-6660576,12/20/2026,2:00 PM ET,Fordham,Central Conn. St.,RATINGS_UNAVAILABLE,False,False,all teams; ratings unavailable,,,No valid ratings dataset available
-6651370,12/20/2026,3:00 PM ET,Virginia,UConn,RATINGS_UNAVAILABLE,False,False,all teams; ratings unavailable,,,No valid ratings dataset available
-6651728,12/20/2026,3:00 PM ET,California,Southern U.,VENUE_STATUS_UNKNOWN,False,False,,,,Neutral-site status is unknown; excluded rather than assuming home-court advantage.
-6655051,12/20/2026,3:00 PM ET,Saint Louis,Jackson St.,RATINGS_UNAVAILABLE,False,False,all teams; ratings unavailable,,,No valid ratings dataset available
-6661737,12/20/2026,3:00 PM ET,Middle Tenn.,Tenn. Southern,VENUE_STATUS_UNKNOWN,False,False,,,,Neutral-site status is unknown; excluded rather than assuming home-court advantage.
-6650057,12/20/2026,4:00 PM ET,Nebraska,FDU,RATINGS_UNAVAILABLE,False,False,all teams; ratings unavailable,,,No valid ratings dataset available
-6653110,12/20/2026,4:00 PM ET,Tennessee,Marist,RATINGS_UNAVAILABLE,False,False,all teams; ratings unavailable,,,No valid ratings dataset available
-6654494,12/20/2026,4:00 PM ET,Harvard,Northern Ky.,RATINGS_UNAVAILABLE,False,False,all teams; ratings unavailable,,,No valid ratings dataset available
-6654687,12/20/2026,4:00 PM ET,Northern Colo.,Regis (CO),VENUE_STATUS_UNKNOWN,False,False,,,,Neutral-site status is unknown; excluded rather than assuming home-court advantage.
-6656018,12/20/2026,4:00 PM ET,North Texas,Bethune-Cookman,VENUE_STATUS_UNKNOWN,False,False,,,,Neutral-site status is unknown; excluded rather than assuming home-court advantage.
-6654438,12/20/2026,4:30 PM ET,Oregon,Portland St.,RATINGS_UNAVAILABLE,False,False,all teams; ratings unavailable,,,No valid ratings dataset available
-6649137,12/20/2026,5:00 PM ET,Cal St. Fullerton,Utah Tech,RATINGS_UNAVAILABLE,False,False,all teams; ratings unavailable,,,No valid ratings dataset available
-6650865,12/20/2026,6:00 PM ET,Montana St.,North Dakota,RATINGS_UNAVAILABLE,False,False,all teams; ratings unavailable,,,No valid ratings dataset available
-6652915,12/20/2026,6:00 PM ET,Colorado St.,Fla. Atlantic,RATINGS_UNAVAILABLE,False,False,all teams; ratings unavailable,,,No valid ratings dataset available
-6653739,12/20/2026,7:00 PM ET,Arizona St.,San Diego,RATINGS_UNAVAILABLE,False,False,all teams; ratings unavailable,,,No valid ratings dataset available
-6664142,12/20/2026,7:00 PM ET,Omaha,Kent St.,RATINGS_UNAVAILABLE,False,False,all teams; ratings unavailable,,,No valid ratings dataset available
-6650711,12/20/2026,7:30 PM ET,Missouri,Illinois,RATINGS_UNAVAILABLE,False,False,all teams; ratings unavailable,,,No valid ratings dataset available
-6651221,12/20/2026,8:30 PM ET,Loyola Chicago,Nevada,RATINGS_UNAVAILABLE,False,False,all teams; ratings unavailable,,,No valid ratings dataset available
-6656008,12/20/2026,9:00 PM ET,UTEP,Howard,RATINGS_UNAVAILABLE,False,False,all teams; ratings unavailable,,,No valid ratings dataset available
-6654926,12/20/2026,10:00 PM ET,Hawaii,UC Irvine,RATINGS_UNAVAILABLE,False,False,all teams; ratings unavailable,,,No valid ratings dataset available
-espn:401916311,2026-12-20,2:00 PM ET,Minnesota,Alcorn St,RATINGS_UNAVAILABLE,False,False,all teams; ratings unavailable,,,No valid ratings dataset available
-espn:401926014,2026-12-20,3:00 PM ET,MTSU,UT Southern,RATINGS_UNAVAILABLE,False,False,all teams; ratings unavailable,,,No valid ratings dataset available
-espn:401918062,2026-12-20,3:00 PM ET,California,Southern,RATINGS_UNAVAILABLE,False,False,all teams; ratings unavailable,,,No valid ratings dataset available
-espn:401925891,2026-12-20,4:00 PM ET,N Colorado,Regis U,RATINGS_UNAVAILABLE,False,False,all teams; ratings unavailable,,,No valid ratings dataset available
-espn:401925835,2026-12-20,4:00 PM ET,North Texas,Bethune,RATINGS_UNAVAILABLE,False,False,all teams; ratings unavailable,,,No valid ratings dataset available
+6652142,12/21/2026,11:00 AM ET,Massachusetts,UMass Boston,RATINGS_UNAVAILABLE,False,False,all teams; ratings unavailable,,,No valid ratings dataset available
+6652952,12/21/2026,12:00 PM ET,UIW,LSU New Orleans ,VENUE_STATUS_UNKNOWN,False,False,,,,Neutral-site status is unknown; excluded rather than assuming home-court advantage.
+6656077,12/21/2026,12:00 PM ET,UNC Greensboro,CarolinaU,VENUE_STATUS_UNKNOWN,False,False,,,,Neutral-site status is unknown; excluded rather than assuming home-court advantage.
+6656106,12/21/2026,12:00 PM ET,Winthrop,Toccoa Falls,RATINGS_UNAVAILABLE,False,False,all teams; ratings unavailable,,,No valid ratings dataset available
+6650266,12/21/2026,1:00 PM ET,Miami (FL),USC Upstate,RATINGS_UNAVAILABLE,False,False,all teams; ratings unavailable,,,No valid ratings dataset available
+6653952,12/21/2026,1:00 PM ET,UT Arlington,Arlington Baptist,VENUE_STATUS_UNKNOWN,False,False,,,,Neutral-site status is unknown; excluded rather than assuming home-court advantage.
+6661312,12/21/2026,1:00 PM ET,Morehead St.,Ky. Christian,VENUE_STATUS_UNKNOWN,False,False,,,,Neutral-site status is unknown; excluded rather than assuming home-court advantage.
+6666832,12/21/2026,1:00 PM ET,Troy,William Carey,RATINGS_UNAVAILABLE,False,False,all teams; ratings unavailable,,,No valid ratings dataset available
+6649612,12/21/2026,2:00 PM ET,Texas A&M,North Florida,RATINGS_UNAVAILABLE,False,False,all teams; ratings unavailable,,,No valid ratings dataset available
+6652995,12/21/2026,2:00 PM ET,Notre Dame,Le Moyne,RATINGS_UNAVAILABLE,False,False,all teams; ratings unavailable,,,No valid ratings dataset available
+6654379,12/21/2026,2:00 PM ET,Grambling,App State,RATINGS_UNAVAILABLE,False,False,all teams; ratings unavailable,,,No valid ratings dataset available
+6654508,12/21/2026,2:00 PM ET,FIU,Trinity Baptist,RATINGS_UNAVAILABLE,False,False,all teams; ratings unavailable,,,No valid ratings dataset available
+6655693,12/21/2026,2:00 PM ET,Maine,Merrimack,RATINGS_UNAVAILABLE,False,False,all teams; ratings unavailable,,,No valid ratings dataset available
+6661270,12/21/2026,2:00 PM ET,Bellarmine,IU Columbus,RATINGS_UNAVAILABLE,False,False,all teams; ratings unavailable,,,No valid ratings dataset available
+6650579,12/21/2026,3:00 PM ET,Air Force,Eastern Ky.,RATINGS_UNAVAILABLE,False,False,all teams; ratings unavailable,,,No valid ratings dataset available
+6652428,12/21/2026,3:00 PM ET,UAB,UNC Asheville,RATINGS_UNAVAILABLE,False,False,all teams; ratings unavailable,,,No valid ratings dataset available
+6652546,12/21/2026,3:00 PM ET,Kansas City,SIUE,RATINGS_UNAVAILABLE,False,False,all teams; ratings unavailable,,,No valid ratings dataset available
+6653461,12/21/2026,3:00 PM ET,Baylor,Ozarks (MO),RATINGS_UNAVAILABLE,False,False,all teams; ratings unavailable,,,No valid ratings dataset available
+6655547,12/21/2026,3:00 PM ET,Missouri St.,UIC,RATINGS_UNAVAILABLE,False,False,all teams; ratings unavailable,,,No valid ratings dataset available
+6653185,12/21/2026,4:00 PM ET,Michigan,Detroit Mercy,RATINGS_UNAVAILABLE,False,False,all teams; ratings unavailable,,,No valid ratings dataset available
+6653572,12/21/2026,4:00 PM ET,San Francisco,Tulsa,RATINGS_UNAVAILABLE,False,False,all teams; ratings unavailable,,,No valid ratings dataset available
+6651792,12/21/2026,5:00 PM ET,Vanderbilt,Milwaukee,RATINGS_UNAVAILABLE,False,False,all teams; ratings unavailable,,,No valid ratings dataset available
+6656259,12/21/2026,5:00 PM ET,Western Ill.,East-West U.,VENUE_STATUS_UNKNOWN,False,False,,,,Neutral-site status is unknown; excluded rather than assuming home-court advantage.
+6654900,12/21/2026,5:30 PM ET,Santa Clara,Boise St.,RATINGS_UNAVAILABLE,False,False,all teams; ratings unavailable,,,No valid ratings dataset available
+6648945,12/21/2026,6:00 PM ET,Purdue,California Baptist,RATINGS_UNAVAILABLE,False,False,all teams; ratings unavailable,,,No valid ratings dataset available
+6653482,12/21/2026,6:00 PM ET,Virginia Tech,VMI,RATINGS_UNAVAILABLE,False,False,all teams; ratings unavailable,,,No valid ratings dataset available
+6655375,12/21/2026,6:00 PM ET,Iowa St.,Northern Ariz.,RATINGS_UNAVAILABLE,False,False,all teams; ratings unavailable,,,No valid ratings dataset available
+6650084,12/21/2026,6:30 PM ET,Eastern Mich.,Grace Christian (MI),VENUE_STATUS_UNKNOWN,False,False,,,,Neutral-site status is unknown; excluded rather than assuming home-court advantage.
+6653601,12/21/2026,6:30 PM ET,Utah St.,George Washington,VENUE_STATUS_UNKNOWN,False,False,,,,Neutral-site status is unknown; excluded rather than assuming home-court advantage.
+6649043,12/21/2026,7:00 PM ET,High Point,Loyola Maryland,RATINGS_UNAVAILABLE,False,False,all teams; ratings unavailable,,,No valid ratings dataset available
+6649069,12/21/2026,7:00 PM ET,West Virginia,South Carolina St.,RATINGS_UNAVAILABLE,False,False,all teams; ratings unavailable,,,No valid ratings dataset available
+6649344,12/21/2026,7:00 PM ET,North Ala.,West Florida,RATINGS_UNAVAILABLE,False,False,all teams; ratings unavailable,,,No valid ratings dataset available
+6650463,12/21/2026,7:00 PM ET,Florida,Florida A&M,RATINGS_UNAVAILABLE,False,False,all teams; ratings unavailable,,,No valid ratings dataset available
+6651306,12/21/2026,7:00 PM ET,Monmouth,Cornell,RATINGS_UNAVAILABLE,False,False,all teams; ratings unavailable,,,No valid ratings dataset available
+6651430,12/21/2026,7:00 PM ET,Iowa,Alabama,RATINGS_UNAVAILABLE,False,False,all teams; ratings unavailable,,,No valid ratings dataset available
+6651626,12/21/2026,7:00 PM ET,Wichita St.,Jacksonville St.,VENUE_STATUS_UNKNOWN,False,False,,,,Neutral-site status is unknown; excluded rather than assuming home-court advantage.
+6652306,12/21/2026,7:00 PM ET,UNI,Bradley,RATINGS_UNAVAILABLE,False,False,all teams; ratings unavailable,,,No valid ratings dataset available
+6653169,12/21/2026,7:00 PM ET,West Ga.,Queens (NC),VENUE_STATUS_UNKNOWN,False,False,,,,Neutral-site status is unknown; excluded rather than assuming home-court advantage.
+6653500,12/21/2026,7:00 PM ET,Stetson,Tarleton St.,RATINGS_UNAVAILABLE,False,False,all teams; ratings unavailable,,,No valid ratings dataset available
+6653662,12/21/2026,7:00 PM ET,Pittsburgh,Cleveland St.,VENUE_STATUS_UNKNOWN,False,False,,,,Neutral-site status is unknown; excluded rather than assuming home-court advantage.
+6653757,12/21/2026,7:00 PM ET,FGCU,Abilene Christian,VENUE_STATUS_UNKNOWN,False,False,,,,Neutral-site status is unknown; excluded rather than assuming home-court advantage.
+6654178,12/21/2026,7:00 PM ET,Texas Tech,Duke,RATINGS_UNAVAILABLE,False,False,all teams; ratings unavailable,,,No valid ratings dataset available
+6655137,12/21/2026,7:00 PM ET,Kennesaw St.,Reinhardt,RATINGS_UNAVAILABLE,False,False,all teams; ratings unavailable,,,No valid ratings dataset available
+6655608,12/21/2026,7:00 PM ET,Richmond,Lafayette,RATINGS_UNAVAILABLE,False,False,all teams; ratings unavailable,,,No valid ratings dataset available
+6656002,12/21/2026,7:00 PM ET,Hofstra,Bucknell,RATINGS_UNAVAILABLE,False,False,all teams; ratings unavailable,,,No valid ratings dataset available
+6656165,12/21/2026,7:00 PM ET,Pepperdine,Quinnipiac,RATINGS_UNAVAILABLE,False,False,all teams; ratings unavailable,,,No valid ratings dataset available
+6679874,12/21/2026,7:00 PM ET,Omaha,Howard,RATINGS_UNAVAILABLE,False,False,all teams; ratings unavailable,,,No valid ratings dataset available
+6649826,12/21/2026,7:30 PM ET,Northwestern St.,Southeastern La.,VENUE_STATUS_UNKNOWN,False,False,,,,Neutral-site status is unknown; excluded rather than assuming home-court advantage.
+6654113,12/21/2026,7:30 PM ET,East Texas A&M,McNeese,RATINGS_UNAVAILABLE,False,False,all teams; ratings unavailable,,,No valid ratings dataset available
+6661622,12/21/2026,7:30 PM ET,UTRGV,Lamar University,RATINGS_UNAVAILABLE,False,False,all teams; ratings unavailable,,,No valid ratings dataset available
+6648909,12/21/2026,8:00 PM ET,Kansas St.,Lindenwood,RATINGS_UNAVAILABLE,False,False,all teams; ratings unavailable,,,No valid ratings dataset available
+6650008,12/21/2026,8:00 PM ET,Austin Peay,Lipscomb,RATINGS_UNAVAILABLE,False,False,all teams; ratings unavailable,,,No valid ratings dataset available
+6650939,12/21/2026,8:00 PM ET,Texas,Prairie View,RATINGS_UNAVAILABLE,False,False,all teams; ratings unavailable,,,No valid ratings dataset available
+6651642,12/21/2026,8:00 PM ET,North Carolina,The Citadel,RATINGS_UNAVAILABLE,False,False,all teams; ratings unavailable,,,No valid ratings dataset available
+6651962,12/21/2026,8:00 PM ET,South Dakota St.,Green Bay,VENUE_STATUS_UNKNOWN,False,False,,,,Neutral-site status is unknown; excluded rather than assuming home-court advantage.
+6653213,12/21/2026,8:00 PM ET,Southern Ind.,Wright St.-Lake,VENUE_STATUS_UNKNOWN,False,False,,,,Neutral-site status is unknown; excluded rather than assuming home-court advantage.
+6653447,12/21/2026,8:00 PM ET,Utah Valley,Justice U.,VENUE_STATUS_UNKNOWN,False,False,,,,Neutral-site status is unknown; excluded rather than assuming home-court advantage.
+6655214,12/21/2026,8:00 PM ET,New Mexico,Oregon St.,RATINGS_UNAVAILABLE,False,False,all teams; ratings unavailable,,,No valid ratings dataset available
+6655440,12/21/2026,8:00 PM ET,A&M-Corpus Christi,SFA,VENUE_STATUS_UNKNOWN,False,False,,,,Neutral-site status is unknown; excluded rather than assuming home-court advantage.
+6679876,12/21/2026,8:30 PM ET,New Mexico St.,Nelson,VENUE_STATUS_UNKNOWN,False,False,,,,Neutral-site status is unknown; excluded rather than assuming home-court advantage.
+6651518,12/21/2026,9:00 PM ET,Arizona,NIU,RATINGS_UNAVAILABLE,False,False,all teams; ratings unavailable,,,No valid ratings dataset available
+6652277,12/21/2026,9:00 PM ET,Illinois St.,Belmont,RATINGS_UNAVAILABLE,False,False,all teams; ratings unavailable,,,No valid ratings dataset available
+6655942,12/21/2026,9:00 PM ET,Montana,Providence (MT),RATINGS_UNAVAILABLE,False,False,all teams; ratings unavailable,,,No valid ratings dataset available
+6679875,12/21/2026,9:00 PM ET,UTEP,Kent St.,RATINGS_UNAVAILABLE,False,False,all teams; ratings unavailable,,,No valid ratings dataset available

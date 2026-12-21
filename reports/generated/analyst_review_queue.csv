@@ -1,43 +1,65 @@
 game_id,date,tip_time,home_team,away_team,venue,neutral_site,review_status,availability_status_and_sources,expected_rotation_and_role_impact,offensive_matchup_thesis,defensive_matchup_thesis,pace_and_possessions_thesis,shot_profile_and_rim_three_point_matchup,rebounding_and_turnover_matchup,comparable_games_and_transferable_traits,coaching_and_tactical_interaction,schedule_venue_and_situational_context,strongest_countercase,invalidation_conditions,preferred_market_and_exact_side_line,verified_book_and_current_odds,maximum_playable_price,confidence_and_reason,final_decision,source_urls,source_timestamps_utc,analyst,decision_timestamp_utc,recommendation_purpose,recommendation_bucket,market,period,side,line,line_convention,book,odds,odds_format,quote_timestamp_utc,model_version,model_probability,probability_status,break_even_probability,estimated_ev_per_unit,rank,stake_units,candidate_id,candidate_refresh_status
-6649672,12/20/2026,12:00 PM ET,Rutgers,Army West Point,Jersey Mike’s Arena,False,NOT_REVIEWED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,CURRENT
-6653285,12/20/2026,12:00 PM ET,Colgate,Siena,Cotterell Court,False,NOT_REVIEWED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,CURRENT
-6653832,12/20/2026,12:00 PM ET,Mount St. Mary's,Central Penn,Knott Arena,False,NOT_REVIEWED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,CURRENT
-6662031,12/20/2026,12:00 PM ET,Boston College,New Haven,Conte Forum,False,NOT_REVIEWED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,CURRENT
-6649418,12/20/2026,1:00 PM ET,New Hampshire,Manhattan,Lundholm Gymnasium,False,NOT_REVIEWED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,CURRENT
-6652261,12/20/2026,1:00 PM ET,Florida St.,Houston,VyStar Veterans Memorial Arena,True,NOT_REVIEWED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,CURRENT
-6652921,12/20/2026,1:00 PM ET,Oklahoma St.,Northwestern,BOK Center,True,NOT_REVIEWED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,CURRENT
-6653229,12/20/2026,1:00 PM ET,Bryant,Delaware,Chace Athletic Center,False,NOT_REVIEWED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,CURRENT
-6655596,12/20/2026,1:00 PM ET,UMass Lowell,Boston U.,Kennedy Family Athletic Complex,False,NOT_REVIEWED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,CURRENT
-6649528,12/20/2026,2:00 PM ET,Georgia,Gardner-Webb,Stegeman Coliseum,False,NOT_REVIEWED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,CURRENT
-6650158,12/20/2026,2:00 PM ET,North Dakota St.,Idaho St.,Scheels Center,False,NOT_REVIEWED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,CURRENT
-6650292,12/20/2026,2:00 PM ET,Dartmouth,Sacred Heart,Leede Arena,False,NOT_REVIEWED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,CURRENT
-6652245,12/20/2026,2:00 PM ET,Minnesota,Alcorn,,,NOT_REVIEWED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,CURRENT
-6653519,12/20/2026,2:00 PM ET,Robert Morris,Vermont,UPMC Events Center,False,NOT_REVIEWED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,CURRENT
-6653839,12/20/2026,2:00 PM ET,Youngstown St.,Bethany (WV),Zidian Family Arena at Beeghly Center,False,NOT_REVIEWED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,CURRENT
-6655234,12/20/2026,2:00 PM ET,FIU,Lehigh,Ocean Bank Convocation Center,False,NOT_REVIEWED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,CURRENT
-6656180,12/20/2026,2:00 PM ET,Duquesne,Niagara,UPMC Cooper Fieldhouse,False,NOT_REVIEWED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,CURRENT
-6660576,12/20/2026,2:00 PM ET,Fordham,Central Conn. St.,Rose Hill Gym,False,NOT_REVIEWED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,CURRENT
-6651370,12/20/2026,3:00 PM ET,Virginia,UConn,Madison Square Garden,True,NOT_REVIEWED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,CURRENT
-6651728,12/20/2026,3:00 PM ET,California,Southern U.,,,NOT_REVIEWED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,CURRENT
-6655051,12/20/2026,3:00 PM ET,Saint Louis,Jackson St.,Chaifetz Arena,False,NOT_REVIEWED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,CURRENT
-6661737,12/20/2026,3:00 PM ET,Middle Tenn.,Tenn. Southern,,,NOT_REVIEWED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,CURRENT
-6650057,12/20/2026,4:00 PM ET,Nebraska,FDU,Pinnacle Bank Arena,False,NOT_REVIEWED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,CURRENT
-6653110,12/20/2026,4:00 PM ET,Tennessee,Marist,Food City Center,False,NOT_REVIEWED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,CURRENT
-6654494,12/20/2026,4:00 PM ET,Harvard,Northern Ky.,Lavietes Pavilion,False,NOT_REVIEWED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,CURRENT
-6654687,12/20/2026,4:00 PM ET,Northern Colo.,Regis (CO),,,NOT_REVIEWED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,CURRENT
-6656018,12/20/2026,4:00 PM ET,North Texas,Bethune-Cookman,,,NOT_REVIEWED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,CURRENT
-6654438,12/20/2026,4:30 PM ET,Oregon,Portland St.,Matthew Knight Arena,False,NOT_REVIEWED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,CURRENT
-6649137,12/20/2026,5:00 PM ET,Cal St. Fullerton,Utah Tech,Titan Gym,False,NOT_REVIEWED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,CURRENT
-6650865,12/20/2026,6:00 PM ET,Montana St.,North Dakota,Worthington Arena,False,NOT_REVIEWED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,CURRENT
-6652915,12/20/2026,6:00 PM ET,Colorado St.,Fla. Atlantic,Fifth Third Arena (TX),True,NOT_REVIEWED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,CURRENT
-6653739,12/20/2026,7:00 PM ET,Arizona St.,San Diego,Desert Financial Arena,False,NOT_REVIEWED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,CURRENT
-6664142,12/20/2026,7:00 PM ET,Omaha,Kent St.,Don Haskins Center,True,NOT_REVIEWED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,CURRENT
-6650711,12/20/2026,7:30 PM ET,Missouri,Illinois,Enterprise Center,True,NOT_REVIEWED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,CURRENT
-6651221,12/20/2026,8:30 PM ET,Loyola Chicago,Nevada,Fifth Third Arena (TX),True,NOT_REVIEWED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,CURRENT
-6656008,12/20/2026,9:00 PM ET,UTEP,Howard,Don Haskins Center,False,NOT_REVIEWED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,CURRENT
-6654926,12/20/2026,10:00 PM ET,Hawaii,UC Irvine,Stan Sheriff Center,False,NOT_REVIEWED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,CURRENT
-espn:401916311,2026-12-20,2:00 PM ET,Minnesota,Alcorn St,The Barn by Blue Cross and Blue Shield of Minnesota,False,NOT_REVIEWED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,CURRENT
-espn:401926014,2026-12-20,3:00 PM ET,MTSU,UT Southern,Murphy Center,False,NOT_REVIEWED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,CURRENT
-espn:401918062,2026-12-20,3:00 PM ET,California,Southern,Haas Pavilion,False,NOT_REVIEWED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,CURRENT
-espn:401925891,2026-12-20,4:00 PM ET,N Colorado,Regis U,Bank of Colorado Arena,False,NOT_REVIEWED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,CURRENT
-espn:401925835,2026-12-20,4:00 PM ET,North Texas,Bethune,The Super Pit,False,NOT_REVIEWED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,CURRENT
+6652142,12/21/2026,11:00 AM ET,Massachusetts,UMass Boston,Mullins Center,False,NOT_REVIEWED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,CURRENT
+6652952,12/21/2026,12:00 PM ET,UIW,LSU New Orleans ,,,NOT_REVIEWED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,CURRENT
+6656077,12/21/2026,12:00 PM ET,UNC Greensboro,CarolinaU,,,NOT_REVIEWED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,CURRENT
+6656106,12/21/2026,12:00 PM ET,Winthrop,Toccoa Falls,Winthrop Coliseum,False,NOT_REVIEWED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,CURRENT
+6650266,12/21/2026,1:00 PM ET,Miami (FL),USC Upstate,Watsco Center,False,NOT_REVIEWED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,CURRENT
+6653952,12/21/2026,1:00 PM ET,UT Arlington,Arlington Baptist,,,NOT_REVIEWED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,CURRENT
+6661312,12/21/2026,1:00 PM ET,Morehead St.,Ky. Christian,,,NOT_REVIEWED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,CURRENT
+6666832,12/21/2026,1:00 PM ET,Troy,William Carey,Trojan Arena,False,NOT_REVIEWED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,CURRENT
+6649612,12/21/2026,2:00 PM ET,Texas A&M,North Florida,Reed Arena,False,NOT_REVIEWED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,CURRENT
+6652995,12/21/2026,2:00 PM ET,Notre Dame,Le Moyne,Purcell Pavilion,False,NOT_REVIEWED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,CURRENT
+6654379,12/21/2026,2:00 PM ET,Grambling,App State,Fredrick C. Hobdy Assembly Center,False,NOT_REVIEWED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,CURRENT
+6654508,12/21/2026,2:00 PM ET,FIU,Trinity Baptist,Ocean Bank Convocation Center,False,NOT_REVIEWED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,CURRENT
+6655693,12/21/2026,2:00 PM ET,Maine,Merrimack,Skip Chappelle Court in Memorial Gymnasium,False,NOT_REVIEWED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,CURRENT
+6661270,12/21/2026,2:00 PM ET,Bellarmine,IU Columbus,Knights Hall,False,NOT_REVIEWED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,CURRENT
+6650579,12/21/2026,3:00 PM ET,Air Force,Eastern Ky.,Clune Arena,False,NOT_REVIEWED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,CURRENT
+6652428,12/21/2026,3:00 PM ET,UAB,UNC Asheville,Bartow Arena,False,NOT_REVIEWED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,CURRENT
+6652546,12/21/2026,3:00 PM ET,Kansas City,SIUE,Swinney Center,False,NOT_REVIEWED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,CURRENT
+6653461,12/21/2026,3:00 PM ET,Baylor,Ozarks (MO),Foster Pavilion,False,NOT_REVIEWED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,CURRENT
+6655547,12/21/2026,3:00 PM ET,Missouri St.,UIC,Great Southern Bank Arena,False,NOT_REVIEWED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,CURRENT
+6653185,12/21/2026,4:00 PM ET,Michigan,Detroit Mercy,Crisler Center,False,NOT_REVIEWED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,CURRENT
+6653572,12/21/2026,4:00 PM ET,San Francisco,Tulsa,Fifth Third Arena (TX),True,NOT_REVIEWED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,CURRENT
+6651792,12/21/2026,5:00 PM ET,Vanderbilt,Milwaukee,Memorial Gymnasium (TN),False,NOT_REVIEWED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,CURRENT
+6656259,12/21/2026,5:00 PM ET,Western Ill.,East-West U.,,,NOT_REVIEWED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,CURRENT
+6654900,12/21/2026,5:30 PM ET,Santa Clara,Boise St.,Pavilion (CA),True,NOT_REVIEWED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,CURRENT
+6648945,12/21/2026,6:00 PM ET,Purdue,California Baptist,Mackey Arena,False,NOT_REVIEWED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,CURRENT
+6653482,12/21/2026,6:00 PM ET,Virginia Tech,VMI,Cassell Coliseum,False,NOT_REVIEWED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,CURRENT
+6655375,12/21/2026,6:00 PM ET,Iowa St.,Northern Ariz.,Hilton Coliseum,False,NOT_REVIEWED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,CURRENT
+6650084,12/21/2026,6:30 PM ET,Eastern Mich.,Grace Christian (MI),,,NOT_REVIEWED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,CURRENT
+6653601,12/21/2026,6:30 PM ET,Utah St.,George Washington,,,NOT_REVIEWED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,CURRENT
+6649043,12/21/2026,7:00 PM ET,High Point,Loyola Maryland,Qubein Center,False,NOT_REVIEWED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,CURRENT
+6649069,12/21/2026,7:00 PM ET,West Virginia,South Carolina St.,Hope Coliseum,False,NOT_REVIEWED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,CURRENT
+6649344,12/21/2026,7:00 PM ET,North Ala.,West Florida,CB&S Bank Arena at Flowers Hall,False,NOT_REVIEWED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,CURRENT
+6650463,12/21/2026,7:00 PM ET,Florida,Florida A&M,Tower Hill Arena,False,NOT_REVIEWED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,CURRENT
+6651306,12/21/2026,7:00 PM ET,Monmouth,Cornell,Hackensack Meridian Athletic Center,False,NOT_REVIEWED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,CURRENT
+6651430,12/21/2026,7:00 PM ET,Iowa,Alabama,Casey's Center,True,NOT_REVIEWED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,CURRENT
+6651626,12/21/2026,7:00 PM ET,Wichita St.,Jacksonville St.,,,NOT_REVIEWED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,CURRENT
+6652306,12/21/2026,7:00 PM ET,UNI,Bradley,McLeod Center,False,NOT_REVIEWED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,CURRENT
+6653169,12/21/2026,7:00 PM ET,West Ga.,Queens (NC),,,NOT_REVIEWED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,CURRENT
+6653500,12/21/2026,7:00 PM ET,Stetson,Tarleton St.,Insight Credit Union Arena at Edmunds Center,False,NOT_REVIEWED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,CURRENT
+6653662,12/21/2026,7:00 PM ET,Pittsburgh,Cleveland St.,,,NOT_REVIEWED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,CURRENT
+6653757,12/21/2026,7:00 PM ET,FGCU,Abilene Christian,,,NOT_REVIEWED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,CURRENT
+6654178,12/21/2026,7:00 PM ET,Texas Tech,Duke,Madison Square Garden,True,NOT_REVIEWED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,CURRENT
+6655137,12/21/2026,7:00 PM ET,Kennesaw St.,Reinhardt,VyStar Arena,False,NOT_REVIEWED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,CURRENT
+6655608,12/21/2026,7:00 PM ET,Richmond,Lafayette,Robins Center,False,NOT_REVIEWED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,CURRENT
+6656002,12/21/2026,7:00 PM ET,Hofstra,Bucknell,David S. Mack Sports and Exhibition Complex,False,NOT_REVIEWED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,CURRENT
+6656165,12/21/2026,7:00 PM ET,Pepperdine,Quinnipiac,The Mountain at Mullin Park,False,NOT_REVIEWED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,CURRENT
+6679874,12/21/2026,7:00 PM ET,Omaha,Howard,Don Haskins Center,True,NOT_REVIEWED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,CURRENT
+6649826,12/21/2026,7:30 PM ET,Northwestern St.,Southeastern La.,,,NOT_REVIEWED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,CURRENT
+6654113,12/21/2026,7:30 PM ET,East Texas A&M,McNeese,The Field House,False,NOT_REVIEWED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,CURRENT
+6661622,12/21/2026,7:30 PM ET,UTRGV,Lamar University,UTRGV Fieldhouse,False,NOT_REVIEWED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,CURRENT
+6648909,12/21/2026,8:00 PM ET,Kansas St.,Lindenwood,Bramlage Coliseum,False,NOT_REVIEWED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,CURRENT
+6650008,12/21/2026,8:00 PM ET,Austin Peay,Lipscomb,F&M Bank Arena,False,NOT_REVIEWED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,CURRENT
+6650939,12/21/2026,8:00 PM ET,Texas,Prairie View,Moody Center,False,NOT_REVIEWED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,CURRENT
+6651642,12/21/2026,8:00 PM ET,North Carolina,The Citadel,Dean E. Smith Center,False,NOT_REVIEWED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,CURRENT
+6651962,12/21/2026,8:00 PM ET,South Dakota St.,Green Bay,,,NOT_REVIEWED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,CURRENT
+6653213,12/21/2026,8:00 PM ET,Southern Ind.,Wright St.-Lake,,,NOT_REVIEWED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,CURRENT
+6653447,12/21/2026,8:00 PM ET,Utah Valley,Justice U.,,,NOT_REVIEWED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,CURRENT
+6655214,12/21/2026,8:00 PM ET,New Mexico,Oregon St.,Pavilion (CA),True,NOT_REVIEWED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,CURRENT
+6655440,12/21/2026,8:00 PM ET,A&M-Corpus Christi,SFA,,,NOT_REVIEWED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,CURRENT
+6679876,12/21/2026,8:30 PM ET,New Mexico St.,Nelson,,,NOT_REVIEWED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,CURRENT
+6651518,12/21/2026,9:00 PM ET,Arizona,NIU,McKale Center at ALKEME Arena,False,NOT_REVIEWED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,CURRENT
+6652277,12/21/2026,9:00 PM ET,Illinois St.,Belmont,CEFCU Arena,False,NOT_REVIEWED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,CURRENT
+6655942,12/21/2026,9:00 PM ET,Montana,Providence (MT),Dahlberg Arena,False,NOT_REVIEWED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,CURRENT
+6679875,12/21/2026,9:00 PM ET,UTEP,Kent St.,Don Haskins Center,False,NOT_REVIEWED,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,CURRENT
