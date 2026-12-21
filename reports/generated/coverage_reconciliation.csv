@@ -45,7 +45,7 @@ game_id,date,tip_time,home_team,away_team,projection_status,home_rating_found,aw
 6655608,12/21/2026,7:00 PM ET,Richmond,Lafayette,RATINGS_UNAVAILABLE,False,False,all teams; ratings unavailable,,,No valid ratings dataset available
 6656002,12/21/2026,7:00 PM ET,Hofstra,Bucknell,RATINGS_UNAVAILABLE,False,False,all teams; ratings unavailable,,,No valid ratings dataset available
 6656165,12/21/2026,7:00 PM ET,Pepperdine,Quinnipiac,RATINGS_UNAVAILABLE,False,False,all teams; ratings unavailable,,,No valid ratings dataset available
-6679874,12/21/2026,7:00 PM ET,Omaha,Howard,RATINGS_UNAVAILABLE,False,False,all teams; ratings unavailable,,,No valid ratings dataset available
+6679874,12/21/2026,7:00 PM ET,Howard,Omaha,RATINGS_UNAVAILABLE,False,False,all teams; ratings unavailable,,,No valid ratings dataset available
 6649826,12/21/2026,7:30 PM ET,Northwestern St.,Southeastern La.,VENUE_STATUS_UNKNOWN,False,False,,,,Neutral-site status is unknown; excluded rather than assuming home-court advantage.
 6654113,12/21/2026,7:30 PM ET,East Texas A&M,McNeese,RATINGS_UNAVAILABLE,False,False,all teams; ratings unavailable,,,No valid ratings dataset available
 6661622,12/21/2026,7:30 PM ET,UTRGV,Lamar University,RATINGS_UNAVAILABLE,False,False,all teams; ratings unavailable,,,No valid ratings dataset available
