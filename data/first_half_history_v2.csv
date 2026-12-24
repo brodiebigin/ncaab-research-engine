@@ -707,3 +707,13 @@ event_id,date,home_team_id,away_team_id,home_team,away_team,home_first_half_scor
 401923310,2026-12-21T19:00Z,311,2771,Maine,Merrimack,34,31,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-21T21:38:11.367357+00:00
 401921112,2026-12-21T19:00Z,91,130262,Bellarmine,IU Columbus,52,24,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-21T21:38:11.367357+00:00
 401919791,2026-12-21T19:00Z,87,2330,Notre Dame,Le Moyne,37,29,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-21T21:38:11.367357+00:00
+401920577,2026-12-24T01:00Z,2550,2599,Seton Hall,St John's,32,47,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-24T20:28:52.764237+00:00
+401920578,2026-12-23T20:00Z,41,46,UConn,Georgetown,41,20,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-24T20:28:52.764237+00:00
+401920874,2026-12-23T18:00Z,2681,2885,Wagner,NJIT,40,28,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-24T20:28:52.764237+00:00
+401928827,2026-12-23T19:00Z,2523,195,Robert Morris,Ohio,29,37,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-24T20:28:52.764237+00:00
+401929173,2026-12-23T20:30Z,68,167,Boise St,New Mexico,23,33,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-24T20:28:52.764237+00:00
+401920576,2026-12-23T23:00Z,2086,269,Butler,Marquette,32,38,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-24T20:28:52.764237+00:00
+401917589,2026-12-23T23:00Z,204,2541,Oregon St,Santa Clara,46,37,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-24T20:28:52.764237+00:00
+401920863,2026-12-24T00:00Z,276,2706,Marshall,WVU Tech,54,29,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-24T20:28:52.764237+00:00
+401911194,2026-12-24T00:00Z,2168,2545,Dayton,SE Louisiana,35,28,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-24T20:28:52.764237+00:00
+401921738,2026-12-24T01:00Z,9,70,Arizona St,Idaho,26,28,ESPN public scoreboard period 1 first-half line score,ESPN_PERIOD_1_FIRST_HALF_ONLY,2026-12-24T20:28:52.764237+00:00
